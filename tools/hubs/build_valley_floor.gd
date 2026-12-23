@@ -687,16 +687,15 @@ func _bridalveil_fall() -> void:
 
 const TV_W := 64
 const TV_H := 44
-## The view itself is the title painting (El Capitan, Half Dome and
-## Bridalveil Fall from right here), seen through the drop with the vista
-## shader: the camera's top-left at the overlook shows the painting from
-## row TV_VISTA_OFFSET.y, so the cliffs stand over the rim.
-const TV_VISTA := "res://assets/ui/title_background.png"
-const TV_VISTA_ANCHOR := Vector2(592, 418)
-const TV_VISTA_OFFSET := Vector2(0, 225)
-const TV_VISTA_PARALLAX := Vector2(0.0, 0.2)
-## Bridalveil Fall in the painting (tools/ui/tunnel_painting.gd paints it).
-const TV_VISTA_FALLS := [[Vector2(443, 376), Vector2(442, 450), Vector2(2, 2)]]
+## The view itself is painted from the real terrain (El Capitan, Half Dome
+## and Bridalveil Fall from right here, tools/vistas/overlooks.py), seen
+## through the drop with the vista shader: the camera's top-left at the wall,
+## looking up as it does there (scenes/story/dressing/tunnel_view.tscn), shows
+## the painting from TV_VISTA_OFFSET, so the cliffs stand over the rim.
+const TV_VISTA := "res://assets/sprites/valley/tunnel_vista.png"
+const TV_VISTA_ANCHOR := Vector2(592, 232)
+const TV_VISTA_OFFSET := Vector2(72, 20)
+const TV_VISTA_PARALLAX := Vector2(0.12, 0.2)
 
 var _tv_drop := PackedByteArray()
 
@@ -739,7 +738,7 @@ func _tunnel_view() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(V))
 	im.save_png(ProjectSettings.globalize_path(V + "tunnel_view_below.png"))
 	import_assets()
-	_vista(_backdrop("tunnel_view_below", Vector2.ZERO, -8, V), TV_VISTA, TV_VISTA_ANCHOR, TV_VISTA_OFFSET, TV_VISTA_PARALLAX, TV_VISTA_FALLS)
+	_vista(_backdrop("tunnel_view_below", Vector2.ZERO, -8, V), TV_VISTA, TV_VISTA_ANCHOR, TV_VISTA_OFFSET, TV_VISTA_PARALLAX)
 	# The stone wall along the edge.
 	for y in range(15, 23):
 		for x in range(20, 47):
@@ -1221,7 +1220,7 @@ func _mirror_lake() -> void:
 	_place_wall("mirror_lake", 110)
 	_info_sign("MirrorLakeSign", foot(30, 33), "Mirror Lake",
 		"Tenaya Creek forms this seasonal lake below Half Dome. It is slowly filling with sand and gravel, and by late summer it is often a meadow.")
-	_info_sign("WashingtonColumnSign", foot(16, 33), "Washington Column",
+	_info_sign("WashingtonColumnSign", Vector2(540, 1108), "Washington Column",
 		"The granite pillar beside the Royal Arches. Astroman climbs its east face: when John Bachar, Ron Kauk and John Long freed it in 1975, it was the hardest long free climb in the world.")
 	shuttle("ShuttleMirrorLake", "Mirror Lake Trailhead", foot(6, 36))
 	sign_prop("Cairn", B + "crow_cairn.png", foot(62, 24), Vector2(12, 5), "A cairn",

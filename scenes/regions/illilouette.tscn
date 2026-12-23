@@ -39,6 +39,7 @@
 [ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="38_ah32k"]
 [ext_resource type="Shader" path="res://assets/shaders/vista.gdshader" id="39_6h457"]
 [ext_resource type="Texture2D" path="res://assets/sprites/glacier/vista.png" id="40_4wn4a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/glacier/vista_sun.png" id="sun_illil"]
 [ext_resource type="Texture2D" path="res://assets/sprites/glacier/illilouette_view.png" id="41_i0p0k"]
 [ext_resource type="Script" path="res://scripts/world/ambient_fx.gd" id="42_38mue"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_incense_cedar_a.png" id="flora_tree_incense_cedar_a"]
@@ -997,12 +998,14 @@ shader = ExtResource("39_6h457")
 shader_parameter/painting = ExtResource("40_4wn4a")
 shader_parameter/screen_size = null
 shader_parameter/anchor = Vector2(0, 0)
-shader_parameter/offset = Vector2(660, 0)
-shader_parameter/parallax = Vector2(0, 0.05)
+shader_parameter/offset = Vector2(960, 0)
+shader_parameter/parallax = Vector2(0.02, 0.05)
 shader_parameter/marker = null
-shader_parameter/falls = PackedVector4Array(211, 272, 207, 298, 259, 152, 253, 220, 411, 168, 407, 180, 555, 270, 541, 390, 1505, 288, 1521, 310, 1521, 182, 1517, 222)
-shader_parameter/fall_widths = PackedVector2Array(2, 2, 2, 2, 2, 2, 3, 3.66667, 2, 2, 2, 2)
-shader_parameter/fall_count = 6
+shader_parameter/falls = PackedVector4Array(148.5, 165, 134, 241, 1632, 278, 1634, 341, 1662, 204, 1640, 236, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/fall_widths = PackedVector2Array(1.5, 2, 1.5, 2, 1.5, 2, 0, 0, 0, 0, 0, 0)
+shader_parameter/fall_count = 3
+shader_parameter/sun_map = ExtResource("sun_illil")
+shader_parameter/has_sun = true
 
 [node name="Illilouette" type="Node2D" unique_id=1307221812]
 y_sort_enabled = true

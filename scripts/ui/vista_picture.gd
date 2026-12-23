@@ -46,6 +46,8 @@ const KEYS := [
 const SNOW_LINE := [0.56, 0.86, 0.93, -0.1]
 const FALL_NEED := [0.0, 0.3, 0.74, 0.35]
 const SNOW_ON_TREES := [0.15, 0.15, 0.15, 0.55]
+## How far you see before the air takes half the colour (km): winter's is the clearest.
+const HAZE_KM := [32.0, 30.0, 28.0, 50.0]
 const MEADOW_TINT := [Vector3(0.82, 1.06, 0.86), Vector3(1, 1, 1), Vector3(1.18, 0.98, 0.72), Vector3(1.0, 0.96, 0.82)]
 
 ## The view's own facts (view.json): the projection, and "anchors", where
@@ -144,6 +146,9 @@ func show_view(id: String) -> bool:
 	mat.shader = SHADER
 	for part in ["albedo", "light", "terrain", "water"]:
 		mat.set_shader_parameter(part + "_tex", load("%s%s/%s.webp" % [DIR, id, part]))
+	if meta.has("climb_m"):
+		mat.set_shader_parameter("reach_tex", load("%s%s/reach.webp" % [DIR, id]))
+		mat.set_shader_parameter("climb_m", float(meta.climb_m))
 	mat.set_shader_parameter("cloud_tex", load(DIR + "clouds.webp"))
 	mat.set_shader_parameter("tex_size", Vector2(float(meta.size[0]), float(meta.size[1])))
 	for k in ["az0", "hpx", "vpx", "knee", "squeeze"]:
@@ -156,6 +161,7 @@ func show_view(id: String) -> bool:
 	# an overlook keeps them dark, a frame round the distance
 	var shaded := 0.65 if id.begins_with("story_") else 1.0
 	mat.set_shader_parameter("near_shade", 0.0 if meta.get("lit_near", false) else shaded)
+	mat.set_shader_parameter("cloud_scale", float(meta.get("cloud_scale", 1.0)))
 	material = mat
 	set_camera(Vector2.ZERO, 1.0)
 	return true
@@ -170,6 +176,58 @@ func set_camera(origin: Vector2, zoom: float) -> void:
 	mat.set_shader_parameter("rect_size", size)
 	mat.set_shader_parameter("origin", origin)
 	mat.set_shader_parameter("texel_px", zoom / TEXELS)
+
+
+## Lowers the eye [param metres] below where the view was painted from. Only
+## for the views beside the climbs ("climb_m" in their facts: how far down the
+## foot of the route is), which know how far away everything stands: the near
+## walls rise over you and the far country drops behind them.
+func set_lower(metres: float) -> void:
+	var mat := material as ShaderMaterial
+	if mat and meta.has("climb_m"):
+		mat.set_shader_parameter("lower", clampf(metres, 0.0, float(meta.climb_m)))
+
+
+## Up to [param count] spots on the ground that lies [param elevation] metres
+## above the sea, for the fires and lamps of a night: where each stands in the
+## picture (art pixels) with the eye lowered [param metres]. For the views
+## beside the climbs; spots that something nearer hides are left out.
+func lights_on(elevation: float, metres: float, count: int, from_x := 270.0) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var tex: Texture2D = load("%s%s/reach.webp" % [DIR, view_id]) if meta.has("climb_m") else null
+	var reach := tex.get_image() if tex else null
+	if reach == null:
+		return out
+	if reach.is_compressed():
+		reach.decompress()
+	var drop := elevation - float(meta.eye.elevation_m)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(view_id)
+	for i in 4000:
+		if out.size() >= count:
+			break
+		var x := rng.randi_range(int(from_x * TEXELS), reach.get_width() - 1)
+		var row := rng.randi_range(int(meta.horizon_row) + 8, reach.get_height() - 1)
+		var far := _far(reach, x, row)
+		var slope := tan(deg_to_rad(up_of(meta, (row + 0.5) / TEXELS)))
+		if far < 500.0 or far > 9000.0 or absf(far * slope - drop) > 40.0:
+			continue
+		var stands := slope + metres / far
+		var hidden := false
+		for r in range(row + 1, reach.get_height(), 2):
+			if tan(deg_to_rad(up_of(meta, (r + 0.5) / TEXELS))) + metres / _far(reach, x, r) > stands + 0.002:
+				hidden = true
+				break
+		if not hidden:
+			out.append(Vector2(x / TEXELS, y_of(meta, rad_to_deg(atan(stands)))).snappedf(1.0 / TEXELS))
+	return out
+
+
+## How far away (m) texel [param x], [param row] of a climb's view stands
+## (tools/vistas/bake.py, reach).
+static func _far(reach: Image, x: int, row: int) -> float:
+	var c := reach.get_pixel(x, row)
+	return 8.0 * pow(2.0, (c.r8 * 256 + c.g8) / 65535.0 * 14.0)
 
 
 ## Stops the clouds, the water and the stars where they'd be at
@@ -213,7 +271,31 @@ func set_light(hour: float, season := 1, weather: Dictionary = {}) -> void:
 	var storm: float = clampf(maxf(weather.get("rain", 0.0), weather.get("snow", 0.0)), 0.0, 1.0)
 	mat.set_shader_parameter("storm", storm)
 	mat.set_shader_parameter("cover", clampf(0.12 + float(weather.get("clouds", 0.3)) * 0.9, 0.0, 1.0))
-	mat.set_shader_parameter("haze_km", 30.0)
+	mat.set_shader_parameter("haze_km", HAZE_KM[season])
+
+
+## Lifts what the night's sky sheds on the land [param times] over: a wall in
+## the moon's shade fills a climber's view for a whole night, so it wants to be
+## made out. Nothing by day. Call it after [method set_light].
+func set_moonlight(times: float) -> void:
+	var mat := material as ShaderMaterial
+	if mat:
+		var dark: float = mat.get_shader_parameter("night")
+		mat.set_shader_parameter("amb_col", (mat.get_shader_parameter("amb_col") as Vector3) * lerpf(1.0, times, dark))
+
+
+## Lays the snow by how deep it lies today (Seasons.snow_now, 0..1) in place
+## of the season's usual. Call it after [method set_light].
+func set_snow(depth: float) -> void:
+	var mat := material as ShaderMaterial
+	if mat == null:
+		return
+	var bare: float = mat.get_shader_parameter("snow_line")
+	if bare < 0.0:
+		bare = SNOW_LINE[GameClock.Season.FALL]
+	var lying := smoothstep(0.0, 0.35, depth)
+	mat.set_shader_parameter("snow_line", lerpf(bare, SNOW_LINE[GameClock.Season.WINTER], lying))
+	mat.set_shader_parameter("snow_on_trees", lerpf(0.15, SNOW_ON_TREES[GameClock.Season.WINTER], lying))
 
 
 ## The light at [param hour]: {w: Vector4, sun, amb, haze, top, mid, low:

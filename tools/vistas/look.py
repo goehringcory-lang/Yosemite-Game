@@ -4,9 +4,15 @@ the haze of distance. Used to preview a view without the game.
 """
 from __future__ import annotations
 
+import json
 import math
+import os
 
 import numpy as np
+from PIL import Image
+
+VISTAS = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "vistas"))
+DEPTH_FAR = 120000.0  # metres: how bake.py packs the distance
 
 # hour -> sun weights (dawn, morning, afternoon, dusk), sun colour, sky light, haze, sky top / middle / horizon
 KEYS = [
@@ -51,31 +57,102 @@ SNOW_LINE = [0.56, 0.86, 0.93, -0.1]
 FALL_NEED = [0.0, 0.3, 0.74, 0.35]
 
 
+def _smooth(a, b, x):
+	t = np.clip((x - a) / (b - a), 0.0, 1.0)
+	return t * t * (3.0 - 2.0 * t)
+
+
+def _hash(x, y):
+	x, y = np.mod(x * 123.34, 1.0), np.mod(y * 456.21, 1.0)
+	k = x * (x + 45.32) + y * (y + 45.32)
+	return np.mod((x + k) * (y + k), 1.0)
+
+
+def _vnoise(x, y):
+	"""The shader's vnoise."""
+	ix, iy = np.floor(x), np.floor(y)
+	fx, fy = x - ix, y - iy
+	fx, fy = fx * fx * (3.0 - 2.0 * fx), fy * fy * (3.0 - 2.0 * fy)
+	top = _hash(ix, iy) * (1 - fx) + _hash(ix + 1, iy) * fx
+	foot = _hash(ix, iy + 1) * (1 - fx) + _hash(ix + 1, iy + 1) * fx
+	return top * (1 - fy) + foot * fy
+
+
 def _bayer(shape):
 	m = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], np.float64) / 16.0 - 0.47
 	y, x = np.indices(shape)
 	return m[y % 4, x % 4]
 
 
-def compose(b: dict, hour: float, season: int = 1, haze_km: float = 30.0, cover: float = 0.45, bands: int = 5, tones: int = 18) -> np.ndarray:
+def view_size(vid: str) -> tuple[int, int]:
+	"""How wide and tall a baked view is."""
+	with open(os.path.join(VISTAS, vid, "view.json")) as f:
+		return tuple(json.load(f)["size"])
+
+
+def open_view(vid: str, box: tuple[int, int, int, int] | None = None) -> dict:
+	"""A baked view (assets/vistas/<vid>/), unpacked for compose(): the whole
+	of it, or the part inside box (x0, y0, x1, y1). A box may stand above the
+	picture's top edge, where there is only more sky."""
+	folder = os.path.join(VISTAS, vid)
+	with open(os.path.join(folder, "view.json")) as f:
+		meta = json.load(f)
+	W, H = meta["size"]
+	x0, y0, x1, y1 = box or (0, 0, W, H)
+	x0, x1, y1 = max(0, x0), min(W, x1), min(H, y1)
+	up = max(0, -y0)
+
+	def layer(name: str) -> np.ndarray:
+		im = Image.open(os.path.join(folder, name + ".webp")).convert("RGBA")
+		a = np.asarray(im.crop((x0, y0 + up, x1, y1)), np.float32) / 255.0
+		return np.pad(a, ((up, 0), (0, 0), (0, 0)))
+
+	albedo, light_, terrain, water = (layer(n) for n in ("albedo", "light", "terrain", "water"))
+	sun = light_.copy()
+	sun[..., 3] = np.clip((sun[..., 3] * 255.0 - 1.0) / 254.0, 0.0, 1.0)
+	rows = np.arange(y0, y1) + 0.5
+	knee = (meta["top"] - meta["knee"]) * meta["vpx"]
+	deg = np.where(rows <= knee, meta["top"] - rows / meta["vpx"], meta["knee"] - (rows - knee) / (meta["vpx"] * meta["squeeze"]))
+	return {"albedo": albedo[..., :3], "land": albedo[..., 3] > 0.5, "sun": sun, "open": terrain[..., 0],
+		"depth": terrain[..., 1] ** 2 * DEPTH_FAR, "snow": terrain[..., 2],
+		"material": np.round(terrain[..., 3] * 255.0 / 32.0 - 1.0).astype(int),
+		"fall": water[..., 0], "perm": water[..., 1], "mist": water[..., 2], "row_deg": deg,
+		"az0": meta["az0"] + x0 / meta["hpx"], "hpx": meta["hpx"], "lit_near": meta.get("lit_near", False), "cloud_scale": meta.get("cloud_scale", 1.0)}
+
+
+def compose(b: dict, hour: float, season: int = 1, haze_km: float = 30.0, cover: float = 0.45, bands: int = 5, tones: int = 18, dither: float = 1.0) -> np.ndarray:
 	"""b: albedo (H,W,3), sun (H,W,4), open, depth (m), snow, material, fall,
-	perm, mist, land, row_deg. Returns the lit picture, 0..1."""
-	from scene import MEADOW, TREE, WATER, FOREST
+	perm, mist, land, row_deg. Returns the lit picture, 0..1. `dither` softens
+	the steps between tones (0 leaves flat planes)."""
+	from scene import FOREST, MEADOW, ROCK, TREE, WATER
 	L = light(hour)
 	alb = b["albedo"].astype(np.float64).copy()
 	mat = b["material"]
 	land = b["land"]
-	dith = _bayer(land.shape)
+	dith = _bayer(land.shape) * dither
 	d = np.where(land, b["depth"], 0.0).astype(np.float64)
 	# the season: snow, and the meadows' colour
 	snow = np.clip((b["snow"] - SNOW_LINE[season]) / 0.06, 0.0, 1.0)
-	snow = snow * np.where((mat == TREE) | (mat == FOREST), 0.55 if season == 3 else 0.15, 1.0) * (mat != WATER)
+	# (on the woods it lies along the boughs that catch the light)
+	bough = (0.55 if season == 3 else 0.15) * (0.2 + 1.2 * _smooth(0.165, 0.235, b["albedo"] @ np.array([0.3, 0.55, 0.15])))
+	snow = snow * np.where((mat == TREE) | (mat == FOREST), bough, 1.0) * (mat != WATER)
+	# rock too steep to hold it stays bare, and on the slabs it hangs on in
+	# ragged tongues; the granite between is winter's, wet and grey
+	rock = mat == ROCK
+	row, column = np.indices(land.shape).astype(np.float64)
+	cling = _vnoise(column / 5.0, row / 16.0) * 0.6 + _vnoise(column / 2.0, row / 5.0) * 0.4
+	snow = snow * np.where(rock, b["snow"] > 0.02 + cling * 0.15, 1.0)
+	if season == 3:
+		grey = (alb @ np.array([0.3, 0.55, 0.15]))[..., None] * np.array([0.98, 1.0, 1.06])
+		alb = np.where(rock[..., None], (alb * 0.6 + grey * 0.4) * 0.93, alb)
 	if season == 2:
 		alb[mat == MEADOW] = alb[mat == MEADOW] * np.array([1.18, 0.98, 0.72])
 	elif season == 0:
 		alb[mat == MEADOW] = alb[mat == MEADOW] * np.array([0.82, 1.06, 0.86])
-	alb = alb * (1 - snow[..., None]) + np.array([0.93, 0.95, 1.0]) * snow[..., None]
 	direct = (b["sun"] * np.asarray(L["w"])[None, None, :]).sum(-1)
+	# (the snow keeps its shape in full sun: a little greyer where it turns away)
+	turned = 1.0 - np.clip(direct / max(np.sum(L["w"]), 0.01), 0.0, 1.0)
+	alb = alb * (1 - snow[..., None]) + np.array([0.93, 0.95, 1.0]) * (1.0 - 0.2 * turned[..., None]) * snow[..., None]
 	leafy = (mat == TREE) | (mat == FOREST)
 	# the overlook itself stands in shade, a dark frame round the bright distance
 	frame = np.clip((d - 140.0) / 420.0, 0.0, 1.0)
@@ -94,7 +171,7 @@ def compose(b: dict, hour: float, season: int = 1, haze_km: float = 30.0, cover:
 	sky_light = (0.12 + 0.88 * skyl)[..., None] * amb
 	# sunlit rock throws warm light back into the shade beside it
 	bounce = sun * (0.07 * (1.0 - direct) * np.asarray(L["w"]).sum())[..., None]
-	col = alb * (sun * (direct * np.where(leafy, 1.15, 1.45))[..., None] + sky_light * (1.05 - 0.5 * direct)[..., None] + bounce)
+	col = alb * (sun * (direct * np.where(leafy | (mat == MEADOW), 1.15, 1.45))[..., None] + sky_light * (1.05 - 0.5 * direct)[..., None] + bounce)
 	# water mirrors the sky
 	w = mat == WATER
 	sky_ref = np.asarray(L["mid"]) * 0.55 + np.asarray(L["low"]) * 0.45
@@ -141,8 +218,9 @@ def compose(b: dict, hour: float, season: int = 1, haze_km: float = 30.0, cover:
 	if "clouds" in b:
 		tone, ident, alpha = b["clouds"]
 		H, W = land.shape
-		cx = ((b["az0"] + (np.arange(W) + 0.5) / b["hpx"]) % 360.0 / 360.0 * tone.shape[1]).astype(int) % tone.shape[1]
-		cy = np.clip(tone.shape[0] - 1 - (b["row_deg"] + 1.5) * 18.0, -1, tone.shape[0] - 1).astype(int)
+		near = b.get("cloud_scale", 1.0)
+		cx = ((b["az0"] + (np.arange(W) + 0.5) / b["hpx"]) * near % 360.0 / 360.0 * tone.shape[1]).astype(int) % tone.shape[1]
+		cy = np.clip(tone.shape[0] - 1 - (b["row_deg"] * near + 1.5) * 18.0, -1, tone.shape[0] - 1).astype(int)
 		ok = cy >= 0
 		t = tone[cy][:, cx]
 		a = alpha[cy][:, cx] * ok[:, None] * (ident[cy][:, cx] < cover)

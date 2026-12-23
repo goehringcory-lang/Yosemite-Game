@@ -16,6 +16,10 @@ const ARRIVAL_WAIT := 3.0
 const HINTS_SHOWN := 3.0
 ## The wipe's color: the deep night of the palette, not flat black.
 const WIPE_COLOR := Color(0.067, 0.059, 0.09)
+## Over everything drawn on the world, the depth pass last (HD2DPost, on 2):
+## under it, the date at the top of the screen went soft and pale with the
+## far hills. Under the lookouts' film bars and every menu.
+const LAYER := 5
 const COVERING_GROUPS := ["journal", "pause_menu", "park_map", "day_summary", "photo_album", "gear_tent", "park_guide"]
 
 var _player: Player
@@ -99,6 +103,7 @@ var _gamepad := false
 
 
 func _ready() -> void:
+	layer = LAYER
 	add_to_group("hud")
 	add_to_group(UiText.GROUP)
 	UiScale.layer(self)

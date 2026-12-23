@@ -357,8 +357,9 @@ static func medal(ci: CanvasItem, center: Vector2, medal_id: int) -> void:
 ## The card shown before the climb: a postcard of the view, where and who's on
 ## belay, the pitches, the gear you'll need and carry, and what to eat. The
 ## text runs the full width under the postcard, the facts and the topo, so
-## nothing is cut off however long a route's blurb is.
-static func route_card(ci: CanvasItem, state: ClimbState, profile: Dictionary, belayer: Dictionary, recommended_food: int, age: float, view := {}) -> void:
+## nothing is cut off however long a route's blurb is. Returns where the
+## postcard is, for a screen that lays its own picture there.
+static func route_card(ci: CanvasItem, state: ClimbState, profile: Dictionary, belayer: Dictionary, recommended_food: int, age: float, view := {}) -> Rect2:
 	ci.draw_rect(Rect2(Vector2.ZERO, SCREEN), Color(0.03, 0.03, 0.06, 0.55 * minf(age * 4.0, 1.0)))
 	var route := state.route
 	var too_late := ClimbState.starts_too_late(route, state.start_minutes, ClimbState.estimate_minutes(route))
@@ -506,6 +507,7 @@ static func route_card(ci: CanvasItem, state: ClimbState, profile: Dictionary, b
 	var ok := state.food_ready(recommended_food)
 	UI.ink(ci, Vector2(x + 16, fy), "Food: %d energy" % carrying + ("" if recommended_food <= 0 else "  (bring about %d)" % recommended_food), UI.GOOD_INK if ok else UI.WARN_DARK, 10)
 	UI.keys(ci, Vector2(r.end.x - 16, fy), ("[%s] Not yet" % UI.button(ci, "Esc", "B")) if too_late else "[%s] Start climbing    [%s] Not yet" % [UI.button(ci, "E", "A"), UI.button(ci, "Esc", "B")], UI.INK_SOFT, 10, HORIZONTAL_ALIGNMENT_RIGHT)
+	return card
 
 
 static func result_card(ci: CanvasItem, state: ClimbState, profile: Dictionary, belayer_line: String, age: float, won: bool, extra := {}) -> void:

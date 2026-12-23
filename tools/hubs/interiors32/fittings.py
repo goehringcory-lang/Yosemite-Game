@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "ahwahnee32"))
 sys.path.insert(0, HERE)
 
 import materials as M  # noqa: E402
+import pictures  # noqa: E402
 from kit import ROOT, Canvas, down, hash2, math, np, radial, text, up  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("ahw_props", os.path.join(HERE, "..", "ahwahnee32", "props.py"))
@@ -246,61 +247,6 @@ def box(cv: Canvas, x: int, y: int, w: int, h: int, c: str) -> None:
     cv.vline(x + w - 1, y + 1, h - 1, down(c))
     cv.hline(x + 1, y + 3, w - 2, "N")
     cv.px(x + w // 2, y + h - 3, down(c))
-
-
-def view(cv: Canvas, x: int, y: int, w: int, h: int, seed: int, kind: str = "valley", mono: bool = False) -> None:
-    """A little picture of the park: sky, a granite wall with a fall, pines
-    and meadow (a cliff, falls or sunset), or the same in black and white."""
-    for yy in range(h):
-        v = yy / max(1, h - 1)
-        for xx in range(w):
-            u = xx / max(1, w - 1)
-            b = 0.5
-            if kind == "sunset":
-                ridge = 0.42 + 0.22 * (u - 0.35) ** 2 * 4 - 0.12 * max(0, 1 - abs(u - 0.7) * 5)
-            elif kind == "falls":
-                ridge = 0.22 + 0.1 * math.sin(u * 5 + seed)
-            else:
-                ridge = (0.3 + 0.55 * (u - 0.32) ** 2) if u < 0.62 else 0.36 + 0.08 * math.sin(u * 13 + seed)
-            if v < ridge:
-                if kind == "sunset":
-                    c = ["A1", "A2", "A3", "T3"][min(3, int(v / ridge * 4 + b * 0.8))]
-                else:
-                    c = ["W5", "W4", "W4", "W3"][min(3, int(v * 6 + b * 0.8))]
-            elif v < 0.74:
-                d = (v - ridge) / max(0.05, 0.74 - ridge)
-                lit = u < 0.5
-                if kind == "sunset":
-                    c = ["A2", "T2", "T1", "B2"][min(3, int(d * 3 + b * 0.8))]
-                else:
-                    c = (["G5", "G4", "G4", "G3"] if lit else ["G4", "G3", "G3", "G2"])[min(3, int(d * 3 + b * 0.8))]
-            elif v < 0.86:
-                c = "P1" if (xx // 4 + int(hash2(xx // 4, 1, seed) * 2)) % 2 else "P2"
-                if kind == "sunset":
-                    c = "P0" if c == "P1" else "P1"
-            else:
-                c = "M0" if kind == "sunset" else ("M1" if v < 0.93 else "O2")
-            cv.px(x + xx, y + yy, c)
-    if kind in ("valley", "falls"):
-        fx = x + int(w * (0.68 if kind == "valley" else 0.45))
-        top = y + int(h * (0.38 if kind == "valley" else 0.24))
-        cv.vline(fx, top, int(h * 0.36), "N")
-        cv.vline(fx + 1, top + 2, int(h * 0.3), "W5")
-        cv.ellipse(fx, y + int(h * 0.74), 3, 1.5, "N")
-    if mono:
-        lum = {"K0": 0, "K1": 0, "B0": 0, "P0": 0, "P1": 1, "W0": 1, "B1": 1, "G0": 1, "P2": 2, "G1": 2, "B2": 2, "A0": 2,
-               "P3": 2, "M0": 3, "G2": 3, "B3": 3, "T0": 2, "T1": 3, "W1": 2, "W2": 3, "O0": 3, "M1": 3, "A1": 3,
-               "G3": 3, "O1": 3, "T2": 4, "W3": 4, "M2": 4, "O2": 4, "A2": 4, "G4": 4, "W4": 5, "T3": 4, "M3": 5,
-               "O3": 5, "A3": 5, "G5": 5, "W5": 5, "N": 5, "L": 2, "S": 4, "R": 2}
-        import kit
-        inv = {kit.C[k]: k for k in lum}
-        ramp = ["K0", "G0", "G1", "G2", "G3", "G4", "G5", "N"]
-        for yy in range(h):
-            for xx in range(w):
-                px = tuple(int(v) for v in cv.a[y + yy, x + xx, :3])
-                name = inv.get(px)
-                if name is not None:
-                    cv.a[y + yy, x + xx, :3] = kit.C[ramp[min(7, lum[name] + 1)]]
 
 
 def picture_frame(cv: Canvas, x: int, y: int, w: int, h: int, gilt: bool) -> None:
@@ -655,7 +601,6 @@ def postcards(w: int, h: int) -> Canvas:
     cv.vline(cx - 1, 50, h - 54, "B3")
     cv.ellipse(cx, h - 4, 9, 3, "B0")
     cv.ellipse(cx, h - 5, 8, 2, "B2")
-    kinds = ["valley", "falls", "sunset"]
     for row in range(3):
         y = 2 + row * 17
         cv.rect(3, y, w - 6, 17, "B1")
@@ -663,7 +608,7 @@ def postcards(w: int, h: int) -> Canvas:
         cv.hline(3, y + 16, w - 6, "B0")
         for k in range(3):
             x = 5 + k * 10
-            view(cv, x, y + 2, 9, 12, row * 3 + k, kinds[(row + k) % 3])
+            pictures.hang(cv, x, y + 2, 9, 12, pictures.POSTCARDS[(row * 3 + k * 2) % len(pictures.POSTCARDS)])
             cv.frame(x, y + 2, 9, 12, "N")
     return finish(cv)
 
@@ -915,7 +860,7 @@ def panel(w: int, h: int) -> Canvas:
     cv.hline(4, 4, w - 8, "N")
     cv.rect(4, 4, w - 8, 5, "P1")
     cv.hline(7, 6, 22, "G5")
-    view(cv, 7, 12, w - 14, 16, 30, "valley")
+    pictures.hang(cv, 7, 12, w - 14, 16, pictures.PANEL)
     cv.frame(6, 11, w - 12, 18, "B0")
     for k, ly in enumerate(range(32, 44, 3)):
         cv.hline(7, ly, int(w - 16 - hash2(k, 2, 4) * 14), "B2")
@@ -944,11 +889,10 @@ def easel(look: str):
         if look == "photo":
             picture_frame(cv, x, y, cw, ch, False)
             cv.rect(x, y, cw, ch, "N")
-            view(cv, x + 3, y + 3, cw - 6, ch - 6, 41, "valley", mono=True)
+            pictures.hang(cv, x + 3, y + 3, cw - 6, ch - 6, pictures.EASELS[look], mono=True)
         else:
             picture_frame(cv, x, y, cw, ch, True)
-            kind = {"painting": "valley", "two": "sunset", "half": "falls"}[look]
-            view(cv, x, y, cw, ch, 17 if look == "painting" else 23, kind)
+            pictures.hang(cv, x, y, cw, ch, pictures.EASELS[look])
             if look == "half":
                 # the lower part still bare canvas, the sketch in pencil
                 cv.rect(x, y + 17, cw, ch - 17, "G5")
@@ -1295,7 +1239,7 @@ def hearth(style: str):
                     cv.px(fw // 2, my - 7, "K0")
                     cv.px(fw // 2 + 1, my - 6, "K0")
                 else:
-                    view(cv, fw // 2 - 5, my - 9, 10, 8, 3, "valley", mono=True)
+                    pictures.hang(cv, fw // 2 - 5, my - 9, 10, 8, pictures.MANTEL, mono=True)
             # stone voussoirs round the opening's head
             cv.rect(ox0 - 3, oy0 - 3, ow + 6, oh + 3, "G4")
             cv.hline(ox0 - 3, oy0 - 3, ow + 6, "G5")

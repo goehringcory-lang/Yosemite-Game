@@ -15,6 +15,7 @@ the sprites in the regions it lights.
                                                      # every sprite that region uses
     python3 tools/normals/normals.py --outdoors      # every region under the sky
     python3 tools/normals/normals.py --indoors       # every room
+    python3 tools/normals/normals.py --again         # every one there is already
     python3 tools/normals/normals.py --preview OUT.png FILE
                                                      # the sprite lit three ways
 
@@ -32,6 +33,7 @@ import sys
 
 import numpy as np
 from PIL import Image
+from scipy import ndimage as ndi
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 SPRITES = "assets/sprites/"
@@ -48,6 +50,12 @@ GROUND_PREFIX = "ground_"
 LUMA_RELIEF = 2.2
 GROUND_RELIEF = 1.1
 BEVEL_HEIGHT = 2.5
+## How much a shape's outline is smoothed before its edge is rounded (pixels),
+## and how wide a picture is taken to go on past its own sides.
+EDGE_SOFT = 1.4
+WIDE = 900
+## Smaller ones that also carry on from the picture beside them.
+GOES_ON = ("hetch_hetchy_tunnel_roof.png",)
 ## Normal maps are stored in steps of this (of 255) per channel.
 QUANT = 8
 
@@ -66,24 +74,22 @@ def blur3(a: np.ndarray) -> np.ndarray:
     return out / 9.0
 
 
-def edge_distance(solid: np.ndarray, reach: int) -> np.ndarray:
-    """Pixels from each solid pixel to the nearest see-through one (8-way),
-    capped at reach."""
-    dist = np.where(solid, reach, 0).astype(np.float32)
-    for step in range(1, reach + 1):
-        p = np.pad(dist, 1, mode="constant", constant_values=0)
-        near = np.minimum.reduce([
-            p[1 + dy:1 + dy + dist.shape[0], 1 + dx:1 + dx + dist.shape[1]]
-            for dy in (-1, 0, 1) for dx in (-1, 0, 1)
-        ])
-        dist = np.where(solid, np.minimum(dist, near + 1), 0)
-    return dist
+def inside(solid: np.ndarray, reach: int, goes_on: bool) -> np.ndarray:
+    """How far each pixel is in from the shape's edge: 0 at the edge, 1 from
+    reach pixels in. The outline's stair steps are smoothed away first, or a
+    slanting edge would comb the slope behind it into little ridges."""
+    pad = 8
+    # a painting as wide as a map (a cliff, a far view) goes on past its frame
+    big = np.pad(solid, pad, mode="edge") if goes_on or solid.shape[1] >= WIDE else np.pad(solid, pad)
+    d = ndi.distance_transform_edt(big).astype(np.float32) - ndi.distance_transform_edt(~big).astype(np.float32)
+    d = ndi.gaussian_filter(np.clip(d, -reach, reach * 2), EDGE_SOFT)
+    return np.clip(d[pad:-pad, pad:-pad] / reach, 0.0, 1.0)
 
 
-def normal_map(rgba: np.ndarray, ground: bool = False) -> np.ndarray:
+def normal_map(rgba: np.ndarray, ground: bool = False, goes_on: bool = False) -> np.ndarray:
     """RGBA uint8 normal map for an RGBA uint8 picture. Normals use Godot's
     convention: red right, green up (toward the top of the picture), blue out
-    of the screen."""
+    of the screen. [goes_on]: the picture's frame isn't its shape's edge."""
     alpha = rgba[..., 3] / 255.0
     solid = alpha > 0.5
     h = luma(rgba[..., :3].astype(np.float32))
@@ -91,8 +97,14 @@ def normal_map(rgba: np.ndarray, ground: bool = False) -> np.ndarray:
     if not ground:
         size = min(rgba.shape[0], rgba.shape[1])
         reach = int(np.clip(size // 10, 2, 6))
-        d = edge_distance(solid, reach) / reach
+        d = inside(solid, reach, goes_on)
         bevel = d * d * (3.0 - 2.0 * d)
+        # the dark outline is drawn, not a groove: there the surface keeps
+        # the height of the paint beside it
+        near = solid.astype(np.float32)
+        beside = ndi.gaussian_filter(h * near, 3.0) / np.maximum(ndi.gaussian_filter(near, 3.0), 1e-3)
+        paint = np.clip(d * 2.0 - 0.4, 0.0, 1.0)
+        h = h * paint + beside * (1.0 - paint)
         h = h * np.clip(d * 2.0, 0.0, 1.0) + bevel * BEVEL_HEIGHT
         h = np.where(solid, h, 0.0)
     p = np.pad(h, 1, mode="edge")
@@ -211,7 +223,7 @@ def make(sprite: str) -> str | None:
     ground = os.path.basename(sprite).startswith(GROUND_PREFIX)
     out = normal_path(sprite)
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    Image.fromarray(normal_map(img, ground)).save(out, optimize=True)
+    Image.fromarray(normal_map(img, ground, os.path.basename(sprite) in GOES_ON)).save(out, optimize=True)
     write_import(out)
     return out
 
@@ -259,6 +271,7 @@ def main() -> None:
     ap.add_argument("--region", action="append", default=[])
     ap.add_argument("--outdoors", action="store_true", help="every outdoor region")
     ap.add_argument("--indoors", action="store_true", help="every room")
+    ap.add_argument("--again", action="store_true", help="every sprite that has one, but the grounds")
     ap.add_argument("--preview")
     args = ap.parse_args()
     if args.preview:
@@ -281,6 +294,12 @@ def main() -> None:
         args.region += regions(indoors=True)
     for region in args.region:
         files += region_sprites(region)
+    if args.again:
+        for folder, _dirs, names in os.walk(os.path.join(ROOT, NORMALS)):
+            for name in names:
+                sprite = os.path.join(folder, name).replace(os.path.join(ROOT, NORMALS), os.path.join(ROOT, SPRITES))
+                if name.endswith(".png") and not name.startswith(GROUND_PREFIX) and os.path.exists(sprite):
+                    files.append(sprite)
     made = 0
     for f in sorted(set(files)):
         if make(f):

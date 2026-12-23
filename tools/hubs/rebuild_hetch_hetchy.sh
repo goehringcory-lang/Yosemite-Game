@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Rebuilds Hetch Hetchy alone onto the 32px grid (the same steps as
-# rebuild_exploration_regions.sh, for one region): paints the gorge under the
-# dam, runs the 16px builder, upgrades its own PNGs, migrates the scene to
-# 32px, restores shared art load_flora() redrew, paints native 32px ground,
-# dresses wild clutter, and makes normal maps and water cells.
+# rebuild_exploration_regions.sh, for one region): runs the 16px builder,
+# upgrades its own PNGs, migrates the scene to 32px, restores shared art
+# load_flora() redrew, paints native 32px ground, dresses wild clutter, paints
+# the cliffs, the dam's gorge and the tunnel over the builder's stand-ins, and
+# makes normal maps and water cells.
 #
 #   GODOT=~/godot/godot PYTHON=/usr/bin/python3 tools/hubs/rebuild_hetch_hetchy.sh
 set -eu
@@ -15,7 +16,6 @@ tmp="$(mktemp -d)"
 trap 'rm -f "$stamp" "$stamp.cells"; rm -rf "$tmp"' EXIT
 sleep 1
 
-"$PYTHON" tools/hubs/hetch_hetchy_gorge.py
 "$PYTHON" tools/hubs/hetch_hetchy_entrance.py
 "$GODOT" --headless --path . --import > /dev/null 2>&1 || true
 "$GODOT" --headless --path . res://tools/hubs/build_hetch_hetchy.tscn
@@ -41,7 +41,10 @@ done
 "$GODOT" --headless --path . res://tools/art32/ground32/dump.tscn -- "$tmp/dump" hetch_hetchy
 "$PYTHON" tools/art32/ground32/paint.py "$tmp/dump" hetch_hetchy
 "$GODOT" --headless --path . res://tools/hubs/dress_wilds.tscn -- hetch_hetchy
-"$PYTHON" tools/hubs/hetch_hetchy_tunnel.py
+"$PYTHON" tools/art32/walls32/walls_calm.py "$tmp/dump" hetch_hetchy
+"$PYTHON" tools/art32/walls32/wall_snow.py assets/sprites/valley/hetch_hetchy_wall.png
+"$PYTHON" tools/art32/views32.py valley/hetch_hetchy_below
+"$PYTHON" tools/art32/walls32/dam.py
 "$PYTHON" tools/normals/normals.py "${mine[@]}" assets/sprites/valley/hetch_hetchy_entrance.png assets/sprites/valley/hetch_hetchy_tunnel_roof.png assets/sprites/valley/hetch_hetchy_tunnel_floor.png
 
 cp data/park/water_cells.json "$stamp.cells"

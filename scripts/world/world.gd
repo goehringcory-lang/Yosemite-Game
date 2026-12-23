@@ -131,6 +131,8 @@ var seam: Seam
 var _extras: Dictionary = {}
 ## The regions whose grounds thin out over their edges now (_thin_edges).
 var _edged: Array[Region] = []
+## The areas whose ground is carried on past its edges now (_lay_aprons).
+var _aproned: Array[Region] = []
 ## Seam areas fading in or out as one seam gives way to another along an
 ## edge (Tuolumne's two trails over its east edge): region -> Tween. The
 ## view looks over the edge at both, so one swapped for the other in a
@@ -1077,7 +1079,9 @@ func _arrive() -> void:
 		plants.refresh()
 	if not region.indoors:
 		Chongo.visit(region)
-	RoomWindows.attach(region)
+	var windows := RoomWindows.attach(region)
+	if windows:
+		windows.walker = player
 	GuideRack.attach(region)
 	region_changed.emit(region)
 	Calendar.entered_region(region.region_id)
@@ -2175,25 +2179,60 @@ func _fit_camera(ease := false, soon := false) -> void:
 			skies.append(SeamBackdrop.skies_of(r, rect))
 			places.append([r.region_id, r.hub_id])
 		var depths := all.map(func(r: Region) -> float: return SeamBackdrop.painting_depth(r))
+		var tops := all.map(func(r: Region) -> float: return SeamBackdrop.painting_top(r))
+		var ends := all.map(func(r: Region) -> Vector2: return SeamBackdrop.painting_ends(r))
 		# the overlooks' far views, which the woods come down over where
 		# the camera sees past their maps' edges
 		var drops := []
+		var aprons := []
 		for i in all.size():
 			var art := SeamBackdrop.vista_sprite(all[i])
 			var drop := SeamBackdrop.drop_of(all[i])
+			var shift := maps[i].position - all[i].get_bounds().position
+			var sides := SeamBackdrop.drop_sides(all[i])
+			for k in 4:
+				sides[k] += Vector2.ONE * shift[k % 2]
+			aprons.append(SeamBackdrop.apron_sides(maps[i], depths[i], tops[i], sides))
 			if art == null or not drop.has_area():
 				continue
-			var shift := maps[i].position - all[i].get_bounds().position
-			drops.append([maps[i], Rect2(drop.position + shift, drop.size), art.texture, art.position + shift, art.texture.get_size() * art.scale])
-		backdrop.cover(Rect2(bounds.position - frame, bounds.size), maps, skies, places, soon, SeamBackdrop.joints_of(maps, depths, all.map(func(r: Region) -> float: return SeamBackdrop.painting_top(r))), drops, depths)
+			drops.append([maps[i], Rect2(drop.position + shift, drop.size), art.texture, art.position + shift, art.texture.get_size() * art.scale, sides])
+		backdrop.cover(Rect2(bounds.position - frame, bounds.size), maps, skies, places, soon, SeamBackdrop.joints_of(maps, depths, tops, ends), drops, depths, aprons)
+		_lay_aprons(all, maps, aprons)
 	else:
 		backdrop.cover(Rect2())
+		_lay_aprons([], [], [])
+
+
+## Carries the ground of the maps [param all] laid out here (at [param maps])
+## on past their edges under the woods, along the parts [param aprons] gives
+## each (GroundApron), and puts away that of maps no longer laid out.
+func _lay_aprons(all: Array[Region], maps: Array[Rect2], aprons: Array) -> void:
+	for r: Region in _aproned:
+		if is_instance_valid(r) and not r in all:
+			(r.get_node("GroundApron") as GroundApron).visible = false
+	_aproned.clear()
+	for i in all.size():
+		var apron := all[i].get_node_or_null("GroundApron") as GroundApron
+		if apron == null:
+			continue
+		var others: Array[Rect2] = []
+		for j in all.size():
+			if j != i:
+				others.append(Rect2(maps[j].position - maps[i].position, maps[j].size))
+		var high := Climate.elevation(all[i].region_id, all[i].hub_id) >= SeamBackdrop.HIGH_WOODS_FT
+		var open: Array[Vector2] = []
+		for side in 4:
+			# along the top and the bottom from the map's left, along its
+			# sides from its top
+			open.append(aprons[i][side] - Vector2.ONE * (maps[i].position.x if side % 2 == 0 else maps[i].position.y))
+		apron.lay(open, others, GroundApron.REACH_HIGH if high else GroundApron.REACH)
+		_aproned.append(all[i])
 
 
 ## [param r]'s map bounds in the current region's coordinates (r laid out).
 ## Lets the areas laid out round this one show through each other's painted
-## ground over the strips their maps overlap (a dither thinning out toward
-## the edge, as a seam's blend does), so no edge between two of them is a
+## ground over the strips their maps overlap (in torn patches, thinning out
+## toward the edge as a seam's do), so no edge between two of them is a
 ## hard cut. Each map thins out over the maps drawn beneath it (the region
 ## the player is in is on top), which lie whole, so where three meet nothing
 ## is left uncovered. The seam's own edge blends both ways already

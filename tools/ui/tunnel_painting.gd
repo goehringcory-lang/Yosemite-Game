@@ -1,9 +1,8 @@
 extends Node
-## Paints assets/ui/title_background.png, the view from the Tunnel View
-## overlook in the world (and the title's stand-in), from the same bake of the
-## real valley the title shows, one art pixel to a screen pixel. Prints where
-## Bridalveil Fall and the level line land, for the overlook's shader
-## (tools/hubs/build_valley_floor.gd TV_VISTA_FALLS, OutdoorSky.VISTA_ART).
+## Paints assets/ui/title_background.png, the title screen's stand-in until
+## its own picture has loaded, from the same bake of the real valley the title
+## shows, one art pixel to a screen pixel. (The view from the Tunnel View
+## overlook in the world is tools/vistas/overlooks.py's.)
 ## Needs a window:
 ##   godot --path . res://tools/ui/tunnel_painting.tscn
 
@@ -32,8 +31,4 @@ func _ready() -> void:
 	var image := view.get_texture().get_image()
 	image.convert(Image.FORMAT_RGB8)
 	image.save_png(ProjectSettings.globalize_path("res://assets/ui/title_background.png"))
-	var meta := picture.meta
-	for id in ["bridalveil_fall", "half_dome", "el_capitan"]:
-		print(id, " at ", (VistaPicture.anchor_of(meta, id) + AT) * UiScale.FACTOR)
-	print("level line at row ", (VistaPicture.horizon_of(meta) + AT.y) * UiScale.FACTOR)
 	get_tree().quit()

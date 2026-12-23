@@ -16,6 +16,8 @@ signal finished(done: bool)
 const UI := preload("res://scripts/climb/art/climb_ui.gd")
 const P := preload("res://scripts/climb/art/climb_paint.gd")
 const SCREEN := Vector2(480, 270)
+## The string is packed in the morning.
+const HOUR := 8.0
 const OUTLINE := Color("2a1b14")
 ## The mules' coats, in NAMES order.
 const COATS := ["6e4a32", "a8643a", "4a4244", "a8a4a0", "5e3e30"]
@@ -30,11 +32,6 @@ const TROUBLE := {
 	"left": "leans left",
 	"right": "leans right",
 }
-## What you see from the corral: the high peaks up the river.
-const VIEW := [
-	{"k": "mt_conness", "x": 330, "s": 0.8, "l": 2},
-	{"k": "high_sierra", "x": 150, "s": 1.0, "l": 2},
-]
 const NAMES := ["Tule", "Rosie", "Biscuit", "Juniper", "Dot"]
 
 var packing: PackLoad
@@ -55,6 +52,8 @@ func setup(seed: int) -> void:
 func _ready() -> void:
 	layer = 20
 	UiScale.layer(self)
+	# Wildcat Point over the river, from the corral
+	add_child(MiniArt.far_view("game_glen_aulin", 176.0, HOUR))
 	_canvas = Control.new()
 	UiScale.fit(_canvas)
 	UiText.keep_plain(_canvas)
@@ -67,12 +66,12 @@ func _ready() -> void:
 	Sound.play("ui_open")
 
 
-## The canyon behind the corral at morning: a granite wall, lodgepoles, the
-## dust of the corral and the hitch rail. Then the five mules and the two
-## sizes of canvas pack, all at full size.
+## The corral at morning: lodgepoles, the dust and the hitch rail (the canyon
+## behind it is the far view). Then the five mules and the two sizes of canvas
+## pack, all at full size.
 func _paint_back() -> void:
-	var pal := ClimbSky.palette(8.0)
-	var im: Image = SlacklineArt.backdrop(pal, 33, false, VIEW)
+	var pal := MiniArt.palette(HOUR)
+	var im := SlacklineArt.clearing(pal, 33)
 	_paint_corral(im, pal)
 	_back = MiniArt.texture(im)
 	_mules.clear()

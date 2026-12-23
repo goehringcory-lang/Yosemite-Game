@@ -167,7 +167,7 @@ func _hetch_hetchy() -> void:
 
 ## The drop below the dam: the lit lip and the cliff's shadow
 ## (GlacierArt.view_below), over a painting of the Tuolumne gorge with the
-## outlet jets thundering out of the dam's foot (tools/hubs/hetch_hetchy_gorge.py).
+## outlet jets thundering out of the dam's foot (tools/art32/walls32/dam.py).
 func _place_gorge() -> void:
 	var im := GlacierArt.new().view_below(_drop, W, H)
 	im.save_png(ProjectSettings.globalize_path(V + "hetch_hetchy_below.png"))
@@ -176,13 +176,15 @@ func _place_gorge() -> void:
 
 
 ## The painting under the dam, and where the camera's top-left is when the
-## player stands mid-crest (see _vista and assets/shaders/vista.gdshader).
+## player stands mid-crest (see _vista and assets/shaders/vista.gdshader). The
+## gorge is only a few hundred feet down and its dam is the one you're standing
+## on, so it slides nearly as fast as the ground.
 const GORGE := "res://assets/sprites/valley/hetch_hetchy_gorge.png"
 const GORGE_ANCHOR := Vector2(144, 770)
-const GORGE_OFFSET := Vector2(0, 0)
-const GORGE_PARALLAX := Vector2(0.15, 0.25)
+const GORGE_OFFSET := Vector2(120, -80)
+const GORGE_PARALLAX := Vector2(0.8, 0.8)
 ## The outlet jets in the painting: top xy, bottom xy, half widths.
-const GORGE_JETS := [[Vector2(396, 330), Vector2(318, 420), Vector2(3, 10)], [Vector2(398, 392), Vector2(344, 470), Vector2(2, 7)]]
+const GORGE_JETS := [[Vector2(405, 427), Vector2(325, 476), Vector2(3, 10)], [Vector2(408, 450), Vector2(295, 477), Vector2(3, 9)]]
 
 
 func _place_hetch_features() -> void:

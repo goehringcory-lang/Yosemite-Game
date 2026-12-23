@@ -55,10 +55,6 @@ const TURN_DAYS := 7.0
 ## How a sprite's drawings change (see [method kind_of]).
 enum Kind { OTHER, EVERGREEN, DECIDUOUS, FLOWER }
 
-## Regions that don't get the shimmer on their water (Tuolumne's river runs by
-## its own "water_flow" instead; see the shader).
-const STILL_WATER := ["tuolumne_meadows"]
-
 ## Project the area's own cliff painting upside down into each basin.
 ## Ground pixels, from the far shore to the near shore. The water mask
 ## clips these rectangles and leaves trails, islands and dry sand alone.
@@ -68,6 +64,7 @@ const BASINS := {
 	"merced_lake": [Vector4(0, 780, 1690, 620)],
 	"cathedral_lakes": [Vector4(440, 640, 940, 550), Vector4(1590, 1260, 850, 540)],
 	"ostrander_lake": [Vector4(530, 420, 1200, 610)],
+	"may_lake": [Vector4(320, 430, 1536, 420)],
 }
 
 ## Sprites with no place in a season: they are hidden, not swapped.
@@ -126,11 +123,13 @@ var _date_key_int := -1
 var _sprites: Array[Sprite2D] = []
 ## Sprites that take a snow cap, all sharing one material.
 var _caps: Array[Sprite2D] = []
-## The cliff wall paintings ("...Wall" along the map's top) that have a
-## snowy drawing (tools/art32/walls32/wall_snow.py): swapped in with the
-## roofs' snow, so the trees at the cliffs' feet aren't summer green over
-## a snowy map.
+## The cliff paintings (a "...Wall" along the map's top, and the "...Drop"
+## and "...Walls" that fall away below the north rim) that have a snowy
+## drawing (tools/art32/walls32/wall_snow.py and north_rim.py): swapped in
+## with the roofs' snow, so the trees at the cliffs' feet aren't summer green
+## over a snowy map.
 var _walls: Array[Sprite2D] = []
+const WALLS := {"Wall": "_wall.png", "Drop": "_drop.png", "Walls": "_walls.png"}
 static var _cap_material: ShaderMaterial
 ## Each capped sprite's own picture, for when the snow on its roof melts.
 var _bare: Dictionary = {}
@@ -172,7 +171,7 @@ func _ready() -> void:
 				_names.append(tex_name)
 				_hashes.append(spot_hash(sprite.global_position))
 				continue
-		if sprite.get_parent() == region and String(sprite.name).ends_with("Wall") and path.ends_with("_wall.png") \
+		if sprite.get_parent() == region and _is_wall(String(sprite.name), path) \
 				and ResourceLoader.exists("%s/seasons/%s_snow.png" % [path.get_base_dir(), path.get_file().get_basename()]):
 			_walls.append(sprite)
 			continue
@@ -183,30 +182,34 @@ func _ready() -> void:
 		if ground:
 			ground.material = ShaderMaterial.new()
 			(ground.material as ShaderMaterial).shader = GROUND_SHADER
-			# a region whose painted river runs (see the shader)
-			(ground.material as ShaderMaterial).set_shader_parameter("flow", region.get_meta("water_flow", Vector2.ZERO))
 			if region is Region:
 				var id := (region as Region).region_id
 				var mat := ground.material as ShaderMaterial
-				RiverFlow.apply(mat, id)
 				if LitSprites.active() and BASINS.has(id):
 					var basins: Array = BASINS[id]
 					mat.set_shader_parameter("lake_wall", load("res://assets/sprites/valley/%s_wall.png" % id))
 					mat.set_shader_parameter("basin", basins[0])
 					if basins.size() > 1:
 						mat.set_shader_parameter("second_basin", basins[1])
-			# and the rest shimmer (STILL_WATER keeps theirs as painted)
-			var still: bool = region is Region and (region as Region).region_id in STILL_WATER
-			(ground.material as ShaderMaterial).set_shader_parameter("water_shimmer", 0.0 if still else 1.0)
+			(ground.material as ShaderMaterial).set_shader_parameter("water_shimmer", 1.0)
 			_grounds.append(ground)
 	# The needles and slabs lying on the ground (tools/hubs/dress_wilds.gd)
-	# turn with it: each sprite uses its parent's material.
-	var detail := region.get_node_or_null("Entities/WildDressing/GroundDetail") as CanvasItem
-	if detail:
-		detail.material = ShaderMaterial.new()
-		(detail.material as ShaderMaterial).shader = GROUND_SHADER
-		_grounds.append(detail)
+	# turn with it: each sprite uses its parent's material. So does the ground
+	# past the map's edges (GroundApron).
+	for path: String in ["Entities/WildDressing/GroundDetail", "GroundApron"]:
+		var more := region.get_node_or_null(path) as CanvasItem
+		if more:
+			more.material = ShaderMaterial.new()
+			(more.material as ShaderMaterial).shader = GROUND_SHADER
+			_grounds.append(more)
 	apply()
+
+
+static func _is_wall(sprite_name: String, path: String) -> bool:
+	for tail: String in WALLS:
+		if sprite_name.ends_with(tail) and path.ends_with(WALLS[tail]):
+			return true
+	return false
 
 
 func _process(delta: float) -> void:
@@ -266,7 +269,29 @@ func apply() -> void:
 	_season = clampi(GameClock.season, 0, 3)
 	_wet_wait = 0.0
 	_cap_state = -1
+	_lay_ice()
 	_dress(_snow_here())
+
+
+## Freezes the area's lakes on its painted ground, as far as they have by
+## today (Seasons.ice_cover; see lake_ice.gdshaderinc).
+func _lay_ice() -> void:
+	var region := get_parent() as Region
+	if region == null or region.indoors:
+		return
+	var ice := Seasons.ice_cover(-1, -1, region.region_id, region.hub_id)
+	for ground in _grounds:
+		if not ground is Sprite2D:
+			continue
+		var mat := ground.material as ShaderMaterial
+		mat.set_shader_parameter("ice", ice)
+		if ice <= 0.0:
+			continue
+		var flow: Variant = WaterFlow.of(region)
+		mat.set_shader_parameter("has_flow", flow != null)
+		if flow != null:
+			mat.set_shader_parameter("flow_tex", flow.tex)
+			mat.set_shader_parameter("flow_size", Vector2(flow.tex.get_size()) * WaterFlow.CELL)
 
 
 ## This area's own snow now (up high it lies deeper and longer), so an

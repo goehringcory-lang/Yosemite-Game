@@ -2,7 +2,10 @@ class_name ClimbNight
 extends RefCounted
 ## The night on the wall: stars over the Valley, a few campfires far below, and
 ## you and your partner on a ledge or a portaledge, eating by headlamp around a
-## little stove. Warm lamplight, a flickering flame, drifting steam.
+## little stove. Warm lamplight, a flickering flame, drifting steam. Where the
+## climb has a real view beside it, the scene hangs on the wall you've been
+## climbing, with the country under the moon (ClimbMinigame draws both) and the
+## campfires on the Valley floor.
 
 const P := preload("res://scripts/climb/art/climb_paint.gd")
 const UI := preload("res://scripts/climb/art/climb_ui.gd")
@@ -12,23 +15,34 @@ const WALL_W := 330
 const PLAYER_LOOK := {"id": "player", "skin": "f0c088", "hair": "6a4428", "hat": "8a5a2a", "hat_kind": "fedora", "top": "b3362b", "bottom": "3a4466"}
 
 const GLOW_RADIUS := 150
+## The middle of the ledge you sleep on.
+const CAMP := Vector2(170, 168)
 
 static var _wall_tex: ImageTexture
 static var _sky_tex: ImageTexture
 static var _glow_tex: ImageTexture
 
 
-static func draw(ci: CanvasItem, info: Dictionary, state: ClimbState, route: RouteData, profile: Dictionary, age: float, time: float, kit: Dictionary) -> void:
-	_sky(ci, time)
-	_valley(ci, time)
-	_wall(ci)
+## [param fires]: where the campfires burn on the real view, or null to paint
+## the whole scene here.
+static func draw(ci: CanvasItem, info: Dictionary, state: ClimbState, route: RouteData, profile: Dictionary, age: float, time: float, kit: Dictionary, fires: Variant = null) -> void:
+	if fires == null:
+		_sky(ci, time)
+		_valley(ci, time)
+		_wall(ci)
+	else:
+		for i in fires.size():
+			_fire(ci, fires[i], time, i)
 	var hanging: bool = info.get("place", "ledge") == "hanging"
-	var cx := 170.0
-	var cy := 168.0
+	var camp := camp_at(hanging, fires != null)
+	var cx := camp.x
+	var cy := camp.y
 	_glow(ci, Vector2(cx, cy - 14), time)
 	if hanging:
 		_portaledge(ci, cx, cy, time)
 	else:
+		if fires == null:
+			_shelf(ci, cx, cy)
 		_ledge(ci, cx, cy)
 	# The haul bag hangs below.
 	if state.has_haul_bag:
@@ -54,6 +68,12 @@ static func draw(ci: CanvasItem, info: Dictionary, state: ClimbState, route: Rou
 	var fade := clampf(1.0 - age * 2.0, 0.0, 1.0)
 	if fade > 0.0:
 		ci.draw_rect(Rect2(Vector2.ZERO, SCREEN), Color(0, 0, 0, fade))
+
+
+## The middle of the camp: on the wall's own belay ledge, when the scene hangs
+## on the real wall ([param real]).
+static func camp_at(hanging: bool, real: bool) -> Vector2:
+	return CAMP - Vector2(0, 11) if real and not hanging else CAMP
 
 
 # ---------------------------------------------------------------- sky
@@ -117,13 +137,18 @@ static func _valley(ci: CanvasItem, time: float) -> void:
 	for i in 16:
 		var fx := floorf(340.0 + P.noise(i, 5, 9) * 135.0)
 		var fy := floorf(206.0 + P.noise(i, 6, 9) * 48.0)
-		var flick := 0.6 + 0.4 * sin(time * 5.0 + i * 3.0 + sin(time * 2.1 + i))
-		ci.draw_circle(Vector2(fx + 1, fy + 1), 4.0, Color(1.0, 0.6, 0.2, 0.05 * flick))
-		ci.draw_rect(Rect2(fx, fy, 2, 2), Color(1.0, 0.7, 0.3, 0.55 + 0.45 * flick))
-		ci.draw_rect(Rect2(fx, fy, 1, 1), Color(1.0, 0.95, 0.7, 0.6 + 0.4 * flick))
+		_fire(ci, Vector2(fx, fy), time, i, 2.0)
 	for i in 6:
 		var rx := fposmod(time * (4.0 + i) + i * 77.0, 150.0)
 		ci.draw_rect(Rect2(345.0 + rx, 236 + (i % 2) * 2, 1, 1), Color(0.961, 0.933, 0.878, 0.8) if i % 2 == 0 else Color(0.702, 0.212, 0.169, 0.7))
+
+
+## A campfire a long way down, [param px] menu pixels across, flickering.
+static func _fire(ci: CanvasItem, at: Vector2, time: float, i: int, px := 1.0) -> void:
+	var flick := 0.6 + 0.4 * sin(time * 5.0 + i * 3.0 + sin(time * 2.1 + i))
+	ci.draw_circle(at + Vector2(px, px) * 0.5, px * 2.0, Color(1.0, 0.6, 0.2, 0.05 * flick))
+	ci.draw_rect(Rect2(at, Vector2(px, px)), Color(1.0, 0.7, 0.3, 0.55 + 0.45 * flick))
+	ci.draw_rect(Rect2(at, Vector2(px, px) * 0.5), Color(1.0, 0.95, 0.7, 0.6 + 0.4 * flick))
 
 
 # ---------------------------------------------------------------- wall
@@ -188,7 +213,8 @@ static func _glow_image() -> Image:
 	return im
 
 
-static func _ledge(ci: CanvasItem, cx: float, cy: float) -> void:
+## The shelf you sleep on, where the scene paints its own wall.
+static func _shelf(ci: CanvasItem, cx: float, cy: float) -> void:
 	var lx := cx - 108.0
 	var lw := 236.0
 	# The shelf: a block of granite with a lit top and a shadowed face.
@@ -200,18 +226,45 @@ static func _ledge(ci: CanvasItem, cx: float, cy: float) -> void:
 	for i in 10:
 		var x := lx + P.noise(i, 20, 2) * lw
 		ci.draw_rect(Rect2(x, cy + 11 + P.noise(i, 21, 2) * 5.0, 3, 1), Color("2d3050"))
-	# Sleeping bags rolled out behind, rack and rope coil hung on an anchor.
-	ci.draw_rect(Rect2(cx - 100, cy - 4, 30, 12), Color("235679"))
-	ci.draw_rect(Rect2(cx - 100, cy - 4, 30, 2), Color("3a86a8"))
-	ci.draw_rect(Rect2(cx - 100, cy + 6, 30, 2), Color("142f47"))
-	ci.draw_rect(Rect2(cx + 70, cy - 4, 32, 12), Color("6b4829"))
-	ci.draw_rect(Rect2(cx + 70, cy - 4, 32, 2), Color("92693d"))
-	ci.draw_rect(Rect2(cx + 70, cy + 6, 32, 2), Color("47301f"))
+
+
+## What lies about on it: sleeping bags rolled out either side, and the rack
+## hung on an anchor.
+static func _ledge(ci: CanvasItem, cx: float, cy: float) -> void:
+	_bag(ci, cx - 106, cy + 8, -1, [Color("142f47"), Color("235679"), Color("3a86a8"), Color("63b3c6")])
+	_bag(ci, cx + 66, cy + 8, 1, [Color("47301f"), Color("8a3a24"), Color("b3562f"), Color("d9772a")])
 	# Anchor bolts and a small gear rack on the wall above.
 	for k in [-50.0, 60.0]:
 		ci.draw_rect(Rect2(cx + k, cy - 70, 3, 3), Color("bdb8ae"))
 	for i in 4:
 		ci.draw_texture(ClimbSprites.hardware("cam", i), Vector2(cx + 96 + i * 6, cy - 70 + (i % 2) * 2), Color(0.961, 0.933, 0.878, 0.9))
+
+
+## A down bag rolled out on the rock with its foot on [param y], its hood at the
+## end away from the stove ([param out], -1 left or 1 right). [param tones] run
+## dark to light.
+static func _bag(ci: CanvasItem, x: float, y: float, out: int, tones: Array) -> void:
+	const LONG := 42
+	for k in LONG:
+		# it's fattest at the shoulders and tapers to the feet, and every baffle
+		# puffs up between its seams
+		var along := float(k) / (LONG - 1) # 0 the hood, 1 the feet
+		var tall := 8.5 - 3.5 * along
+		if k < 3 or k > LONG - 3:
+			tall -= 2.0 - minf(k, LONG - 1 - k)
+		var seam := k % 6 == 5
+		var high := roundf(tall - (1.0 if seam else 0.0))
+		var at := x + (k if out < 0 else LONG - 1 - k)
+		ci.draw_rect(Rect2(at, y - high, 1, high), tones[0] if seam else tones[1])
+		ci.draw_rect(Rect2(at, y - 1, 1, 1), tones[0])
+		if not seam:
+			ci.draw_rect(Rect2(at, y - high, 1, 1), tones[3] if k % 6 in [1, 2] else tones[2])
+			ci.draw_rect(Rect2(at, y - high + 1, 1, 1), tones[2])
+	# the hood, turned back to show its pale lining, with a stuff sack for a pillow
+	var hood := x + (2.0 if out < 0 else LONG - 9.0)
+	ci.draw_rect(Rect2(hood, y - 6, 7, 4), Color("93918f"))
+	ci.draw_rect(Rect2(hood, y - 7, 7, 2), Color("e4ddcc"))
+	ci.draw_rect(Rect2(hood + 1, y - 8, 5, 1), Color("f5eee0"))
 
 
 static func _portaledge(ci: CanvasItem, cx: float, cy: float, time: float) -> void:
@@ -269,22 +322,26 @@ static func _stove(ci: CanvasItem, cx: float, cy: float, time: float) -> void:
 		ci.draw_rect(Rect2(fx, cy - h + 1, 2, h), Color("3a86a8"))
 		ci.draw_rect(Rect2(fx, cy - h + 1, 2, 1), Color("f1cf6a"))
 	ci.draw_circle(Vector2(cx, cy - 2), 14.0, Color(0.435, 0.353, 0.651, 0.04))
-	# Pot: steel with a rolled rim, a bale handle and a lid.
-	ci.draw_rect(Rect2(cx - 8, cy - 13, 16, 12), Color("93918f"))
-	ci.draw_rect(Rect2(cx - 8, cy - 13, 3, 12), Color("bdb8ae"))
-	ci.draw_rect(Rect2(cx + 4, cy - 13, 4, 12), Color("6a6a70"))
-	ci.draw_rect(Rect2(cx - 9, cy - 14, 18, 2), Color("d6f1ee"))
-	ci.draw_rect(Rect2(cx - 9, cy - 12, 18, 1), Color("47464d"))
-	ci.draw_rect(Rect2(cx - 8, cy - 2, 16, 1), Color("47464d"))
-	ci.draw_rect(Rect2(cx - 3, cy - 10, 5, 3), Color("2b2a30"))
-	ci.draw_arc(Vector2(cx, cy - 14), 8.0, PI, TAU, 10, Color("2b2a30"), 1.0)
-
+	# The pot, sooty at the foot, its lid on, with a knob and two folding handles.
+	ci.draw_rect(Rect2(cx - 7, cy - 9, 14, 8), Color("93918f"))
+	ci.draw_rect(Rect2(cx - 7, cy - 9, 3, 7), Color("bdb8ae"))
+	ci.draw_rect(Rect2(cx - 6, cy - 8, 1, 5), Color("e4ddcc"))
+	ci.draw_rect(Rect2(cx + 4, cy - 9, 3, 8), Color("6a6a70"))
+	ci.draw_rect(Rect2(cx - 7, cy - 3, 14, 1), Color("6a6a70"))
+	ci.draw_rect(Rect2(cx - 6, cy - 2, 12, 1), Color("47464d"))
+	ci.draw_rect(Rect2(cx - 8, cy - 11, 16, 2), Color("bdb8ae"))
+	ci.draw_rect(Rect2(cx - 7, cy - 12, 14, 1), Color("e4ddcc"))
+	ci.draw_rect(Rect2(cx - 8, cy - 9, 16, 1), Color("47464d"))
+	ci.draw_rect(Rect2(cx - 1, cy - 14, 3, 2), Color("2b2a30"))
+	for side: float in [-1.0, 1.0]:
+		ci.draw_rect(Rect2(cx + (7.0 if side > 0.0 else -9.0), cy - 7, 2, 1), Color("2b2a30"))
+		ci.draw_rect(Rect2(cx + (9.0 if side > 0.0 else -10.0), cy - 7, 1, 4), Color("2b2a30"))
 
 static func _meal(ci: CanvasItem, cx: float, cy: float, time: float) -> void:
 	# Steam, curling up out of the pot.
 	for i in 7:
 		var life := fposmod(time * 12.0 + i * 5.0, 36.0)
-		var sy := cy - 16.0 - life
+		var sy := cy - 15.0 - life
 		var sx := cx - 2.0 + sin(time * 1.8 + i * 1.7 + life * 0.15) * (2.0 + life * 0.08)
 		var a := 0.55 * (1.0 - life / 36.0)
 		var sz := 2 if life < 18.0 else 3

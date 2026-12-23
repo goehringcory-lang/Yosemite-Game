@@ -3,7 +3,7 @@
 #
 # - Dewey Point (the Pohono Trail along the south rim past Stanford, Crocker
 #   and Dewey Points), in Glacier Point's look with its own painting of El
-#   Capitan over the drop (tools/hubs/dewey_vista_art.gd).
+#   Capitan over the drop (tools/vistas/overlooks.py, which this doesn't run).
 # - Badger Pass (the ski area, Summit Meadow and the road down to
 #   Chinquapin), with its art drawn by tools/hubs/badger_art.gd.
 # - Ostrander Lake and its stone ski hut under Horse Ridge.
@@ -38,7 +38,7 @@ mine=()
 for id in "${ids[@]}"; do
 	mine+=("assets/sprites/ahwahnee/ground_$id.png")
 	case "$id" in
-		dewey_point) mine+=(assets/sprites/glacier/dewey_point_view.png assets/sprites/glacier/dewey_vista.png) ;;
+		dewey_point) mine+=(assets/sprites/glacier/dewey_point_view.png) ;;
 		ostrander_lake) mine+=(assets/sprites/valley/ostrander_lake_wall.png) ;;
 	esac
 done

@@ -122,6 +122,14 @@ PEAKS: dict[str, Peak] = {
     "lake_cliffs": _p("sunrise_lakes/lake_cliffs", "sunrise_lakes", "LakeCliffs", (37.7925, -119.4468), 160, 800, 2850, dist=2000, reach=350, apron=400, trees=0.5, seed=43),
     # the north wall of the Merced's canyon above Little Yosemite Valley
     "canyon_wall": _p("merced_river/canyon_wall", "merced_river", "CanyonWall", (37.7420, -119.4700), 20, 1500, 2000, dist=2800, reach=500, apron=600, seed=44),
+    # over the Sunrise Lakes, from their shore
+    "sunrise_mountain": _p("sunrise_lakes/sunrise_mountain", "sunrise_lakes", "SunriseMountain", (37.8002, -119.4380), 75, 1900, 2830, dist=3000, reach=500, apron=700, snow=0.2, trees=0.7, seed=45),
+    # on the west side of Lyell Canyon, where Ireland Creek comes in
+    "potter_point": _p("lyell/potter_point", "lyell_canyon", "PotterPoint", (37.8109, -119.2803), 235, 1250, 2760, dist=3000, reach=600, apron=700, snow=0.15, seed=46),
+    # the south wall of the Merced's canyon above Merced Lake, from the north
+    "bunnell_point": _p("echo_creek/bunnell_point", "echo_creek", "BunnellPoint", (37.7390, -119.4674), 195, 1300, 2050, dist=3000, reach=500, apron=700, seed=47),
+    # Matthes Crest end on, from the head of Echo Creek
+    "matthes_south": _p("echo_creek/matthes_south", "echo_creek", "MatthesSouth", (37.8215, -119.3985), 350, 900, 2980, dist=2600, reach=500, apron=600, trees=0.6, seed=48),
     "pothole_dome": _p("tuolumne/pothole_dome", "tuolumne_meadows", "PotholeDome", (37.8806, -119.3940), 10, 800, 2610, dist=2000, reach=350, seed=39),
 }
 
@@ -232,7 +240,10 @@ def outline_of(pk: Peak, v, fp: np.ndarray, foot: float) -> np.ndarray:
     # (as knolls and shoulders of rock, not a ruled bench)
     lump = calm.fold(W, 1, 70, 1, pk.seed + 7)[0] * 0.7 + calm.fold(W, 1, 23, 1, pk.seed + 8)[0] * 0.3
     env = ndi.minimum_filter1d(env, 9) - 3.0 - (H - env) * 0.42 * np.clip(lump, 0, 1) ** 1.3
-    env = np.maximum(env, foot - edge * 3.0)
+    # its sides come down in steps and lumps too, where the tiles leave no
+    # room for a slope
+    lump = (calm.fold(W, 1, 17, 1, pk.seed + 9)[0] - 0.5) * 30 + (calm.fold(W, 1, 6, 1, pk.seed + 10)[0] - 0.5) * 12
+    env = np.maximum(env, foot - np.maximum(edge + lump * np.clip(edge / 24.0, 0, 1), 0) * 3.0)
     return np.clip(np.minimum(line, env), 2, H - 2)
 
 

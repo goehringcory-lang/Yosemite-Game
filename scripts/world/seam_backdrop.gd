@@ -6,18 +6,22 @@ extends Node2D
 ## them: it sees deep woods there, not the void.
 ##
 ## The woods are drawn in two layers. Under the maps (Z): the forest floor in
-## deep shade, with trees and understory standing on a jittered grid, darker
-## and bluer the further they stand from a map, so the forest falls away into
-## shadow. Over everything standing on the maps (FRINGE_Z): the brush along
-## each map's edge and the trees whose crowns reach just over it. And on the
-## maps' ground (SHADE_Z): the woods' shade, lying a few ragged pixels onto
-## it. So a map's ground darkens into ferns and treetops and doesn't end along
-## a ruled line.
+## deep shade, with trees and understory standing on a jittered grid, few and
+## sunlit by the maps, closer, darker and bluer the further they stand from
+## one, so the forest falls away into shadow. Between that floor and the
+## trees each map's own ground carries on a way past its edge (GroundApron),
+## so there is no line where the map stops. Over everything standing on the
+## maps (FRINGE_Z): the brush along each map's edge and the trees whose crowns
+## reach just over it. And on the maps' ground (SHADE_Z): the woods' shade,
+## lying a few ragged pixels onto it. So a map's ground darkens into ferns and
+## treetops and doesn't end along a ruled line.
 
 const SeasonalDressing = preload("res://scripts/world/seasonal_dressing.gd")
 
-## Under everything the regions draw (their lowest is -12).
+## Under everything the regions draw (their lowest is -12), and the woods'
+## floor under that, with the maps' ground aprons (GroundApron.Z) between.
 const Z := -40
+const FLOOR_Z := -42
 ## Over the people, trees and props on the maps (and the birds, sparkles and
 ## spray above them), under the water's reflections, the cloud shadows and
 ## the weather.
@@ -38,8 +42,12 @@ const SPACING := 44.0
 ## The tallest tree: one standing this far below the view still reaches
 ## into it.
 const TALLEST := 320.0
-## One cell in five has no tree, so the rows behind show through.
+## One cell in five has no tree, so the rows behind show through; and by a
+## map's edge where its ground carries on, most have none, thickening over
+## CLEARINGS_REACH pixels, so the woods close in instead of starting as a wall.
 const CLEARINGS := 0.2
+const CLEARINGS_NEAR := 0.7
+const CLEARINGS_REACH := 200.0
 ## And about half have a fern or a shrub.
 const UNDERSTORY := 0.55
 const SPRITE_DIR := "res://assets/sprites/ahwahnee/"
@@ -92,12 +100,21 @@ const BRUSH_HIGH: Array = [
 const BRUSH_STEP := 44.0
 const BRUSH_STEP_SIDE := 30.0
 const BRUSH_GAPS := 0.25
+## ...and where the map's ground carries on past its edge, all but one in
+## four: a hedge would draw the edge again.
+const BRUSH_GAPS_OPEN := 0.76
 ## How far a treetop below a map, a crown beside one, and the brush along
 ## one may reach over its edge (pixels). Kept small: what stands there hides
 ## the last of the map.
 const TIP_OVER := 56.0
 const CROWN_OVER := 24.0
 const BRUSH_OVER := 14.0
+## Where a map's ground carries on past its edge the woods stand back from
+## that by up to SHY more, wandering in and out every SHY_STEP or so.
+const SHY := 150.0
+const SHY_STEP := 170.0
+## The ground carries on past a part of an edge this long at least.
+const OPEN_LEAST := 96.0
 ## The woods' shade on a map's ground along its edge: two flat steps of it,
 ## each a few pixels deep and ragged, in columns this wide. On snow it is
 ## the blue of a drift's shadow, and fainter.
@@ -111,8 +128,10 @@ const SHADE_COLUMN := 4.0
 ## woods are as dark as they get this far (pixels) from the nearest map.
 const NEAR := Color(0.93, 0.96, 0.91)
 const FAR := Color(0.36, 0.45, 0.5)
-## The brush along a map's edge stands in the trees' shade.
+## The brush along a map's edge stands in the trees' shade, or half in it
+## where the map's ground carries on past the edge.
 const BRUSH_LIGHT := Color(0.62, 0.73, 0.61)
+const BRUSH_LIGHT_OPEN := Color(0.79, 0.86, 0.77)
 const DEEP := 280.0
 const SHADES := 5.0
 
@@ -131,15 +150,16 @@ var _places: Array = []
 ## wooded gully.
 var _joints: Array[Rect2] = []
 ## Overlooks' far views (vista.gdshader drops) laid out here: [map, drop
-## (the marker's box), mask texture, its top-left, its drawn size] each,
+## (the marker's box), mask texture, its top-left, its drawn size, where along
+## each side of the map it reaches the edge (drop_sides)] each,
 ## in the same frame as the maps. Seen from beside the overlook, past the
 ## map's edge, the painting would hang there cut off along a ruled line with
 ## the woods above it; instead the woods come down over the drop as far as
 ## the camera sees past that edge (see _curtain_reach).
 var _drops: Array = []
 ## The curtains over them: [layer, rect it may cover, open sides (top,
-## right, bottom, left as 1.0/0.0), drop index] each, and what stands on
-## each, back to front.
+## right, bottom, left as 1.0/0.0), drop index, what stands on it back to
+## front, and the stretch of each side that is open (from and to)] each.
 var _curtains: Array = []
 ## The ragged rims along the tops of cliff paintings that face the woods:
 ## [x from, map top, depths (one per RIM_COLUMN)] each. A painting's top is
@@ -149,6 +169,9 @@ var _rims: Array = []
 ## How deep each map's cliff painting reaches (painting_depth), in the
 ## maps' order; 0.0 for none.
 var _painted: Array = []
+## Where along each side of each map its ground carries on past it ([up,
+## right, down, left] each, see apron_sides), in the maps' order.
+var _aprons: Array = []
 ## What stands in the woods, back to front: [texture, top-left, tint] each.
 ## Under the maps, and over them.
 var _under: Array = []
@@ -218,7 +241,8 @@ func _ready() -> void:
 	# tree's picture must never wrap round at its edges)
 	_behind.use_parent_material = true
 	_behind.name = "Floor"
-	_behind.show_behind_parent = true
+	_behind.z_index = FLOOR_Z
+	_behind.z_as_relative = false
 	_behind.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	_behind.draw.connect(_draw_floor)
 	add_child(_behind)
@@ -270,14 +294,14 @@ func _notification(what: int) -> void:
 ## the woods still out of view) works new trees out a few rows a frame
 ## (layout_budget_usec) instead of all at once, which stalled a frame for up
 ## to 100 ms in Yosemite Village.
-func cover(rect: Rect2, maps: Array[Rect2] = [], skies: Array = [], places: Array = [], soon := false, joints: Array[Rect2] = [], drops: Array = [], painted: Array = []) -> void:
+func cover(rect: Rect2, maps: Array[Rect2] = [], skies: Array = [], places: Array = [], soon := false, joints: Array[Rect2] = [], drops: Array = [], painted: Array = [], aprons: Array = []) -> void:
 	if not rect.has_area():
 		visible = false
 		set_process(false)
 		return
 	visible = true
 	set_process(true)
-	if rect == _rect and maps == _maps and skies == _skies and places == _places and joints == _joints and drops == _drops and painted == _painted \
+	if rect == _rect and maps == _maps and skies == _skies and places == _places and joints == _joints and drops == _drops and painted == _painted and aprons == _aprons \
 			and (not _job.is_empty() or _look_key() == _look):
 		# wanted now (arriving, the view settling): the rows still to come
 		# are laid at once, so the woods aren't seen filling in
@@ -291,6 +315,7 @@ func cover(rect: Rect2, maps: Array[Rect2] = [], skies: Array = [], places: Arra
 	_joints = joints
 	_drops = drops
 	_painted = painted
+	_aprons = aprons
 	_places = places
 	layouts += 1
 	if soon:
@@ -445,6 +470,32 @@ static func painting_depth(region: Region) -> float:
 	return deepest
 
 
+## How deep [param region]'s cliff paintings are by its left edge and by its
+## right one (x and y), in its own pixels: an overlook's drop may take up only
+## one side of its map, and a wall may run lower at one end than the other.
+static func painting_ends(region: Region) -> Vector2:
+	var width := region.get_bounds().size.x
+	var deepest := Vector2.ZERO
+	for child in region.get_children():
+		var art := child as Sprite2D
+		if art == null or art.texture == null or art.centered or art.z_index != -8 or art.position.y > 0.5:
+			continue
+		if int(_vista_data().get("tops", {}).get(art_path(art.texture), 0)) > 0:
+			continue # a rim's drop, down the map's foot
+		var whole := painting_depth(region)
+		var ends: Array = _vista_data().get("ends", {}).get(art_path(art.texture), [])
+		var left := art.position.y + float(ends[0]) * art.scale.y if ends.size() == 2 and int(ends[0]) > 0 else 0.0
+		var right := art.position.y + float(ends[1]) * art.scale.y if ends.size() == 2 and int(ends[1]) > 0 else 0.0
+		if ends.is_empty():
+			left = whole
+			right = whole
+		if art.position.x <= JOINT:
+			deepest.x = maxf(deepest.x, left)
+		if art.position.x + art.texture.get_width() * art.scale.x >= width - JOINT:
+			deepest.y = maxf(deepest.y, right)
+	return deepest
+
+
 ## Where [param region]'s cliff paintings start, in its own pixels: 0.0
 ## for a "...Wall" along its top, further down for a picture drawn over the
 ## whole map but clear above its foot (a rim's drop, such as Eagle Peak's).
@@ -508,6 +559,22 @@ static func drop_of(region: Region) -> Rect2:
 	return Rect2(lo, hi - lo)
 
 
+## Where along each side of its map ([up, right, down, left]) [param region]'s
+## far view reaches the edge: from and to along it, in the region's own pixels
+## (the same where it doesn't).
+static func drop_sides(region: Region) -> Array[Vector2]:
+	var out: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]
+	var art := vista_sprite(region)
+	if art == null:
+		return out
+	var known: Array = _vista_data().get("sides", {}).get(art_path(art.texture), [])
+	for k in known.size():
+		var from: float = art.position[k % 2] + float(known[k][0]) * art.scale[k % 2]
+		var to: float = art.position[k % 2] + float(known[k][1]) * art.scale[k % 2]
+		out[k] = Vector2(from, to) if to > from else Vector2.ZERO
+	return out
+
+
 ## Tells [param region]'s far view where its drop ends (vista.gdshader's
 ## drop_min/drop_max, in the sprite's pixels), so seen from beside the
 ## overlook the painting stops at the drop's edge instead of smearing its
@@ -553,7 +620,8 @@ static func _drawn_height(tex: Texture2D) -> float:
 ## ([param depths]: painting_depth of each, in the same order, 0.0 if none):
 ## a JOINT-wide column on each painted side, from that map's top (or where
 ## its painting starts, [param tops]: painting_top of each, if given) down
-## to its painting's foot.
+## to its painting's foot by the join ([param ends]: painting_ends of each, if
+## given).
 const JOINT := 112.0
 ## The rims: columns this wide, each RIM_MIN..RIM_MAX deep (on the 2 px grain).
 const RIM_COLUMN := 8.0
@@ -563,7 +631,7 @@ const RIM_MAX := 30.0
 const JOINT_RAG := 12.0
 const JOINT_FOOT_RAG := 26.0
 ## The curtain over an overlook's drop: the woods reach this many pixels in
-## from the map's edge for each pixel the camera sees past it, dithered over
+## from the map's edge for each pixel the camera sees past it, ragged over
 ## the last CURTAIN_SOFT.
 const CURTAIN_K := 4.0
 const CURTAIN_SOFT := 48.0
@@ -572,7 +640,7 @@ const CURTAIN_SHADER := preload("res://assets/shaders/drop_curtain.gdshader")
 const WOODS_SHADER := preload("res://assets/shaders/unlit_woods.gdshader")
 const DROPS_PATH := "res://data/park/vista_drops.json"
 static var _drop_data = null
-static func joints_of(maps: Array[Rect2], depths: Array, tops: Array = []) -> Array[Rect2]:
+static func joints_of(maps: Array[Rect2], depths: Array, tops: Array = [], ends: Array = []) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	for i in maps.size():
 		for j in maps.size():
@@ -583,11 +651,11 @@ static func joints_of(maps: Array[Rect2], depths: Array, tops: Array = []) -> Ar
 				continue
 			if minf(a.end.y, b.end.y) <= maxf(a.position.y, b.position.y):
 				continue
-			if float(depths[i]) <= 0.0 and float(depths[j]) <= 0.0:
-				continue
 			var x := (a.end.x + b.position.x) / 2.0
 			for k in [i, j]:
 				var depth := float(depths[k])
+				if k < ends.size():
+					depth = (ends[k] as Vector2).y if k == i else (ends[k] as Vector2).x
 				var map := maps[k]
 				var from := maxf(x - JOINT, map.position.x)
 				var to := minf(x + JOINT, map.end.x)
@@ -647,7 +715,7 @@ func _begin_layout() -> void:
 	for i in mini(_maps.size(), _skies.size()):
 		for stretch: Vector2 in _facing_woods(_maps[i], Vector2i.UP):
 			# on into where the next map overlaps this one, since their
-			# grounds dither into each other there
+			# grounds mingle there
 			stretch = Vector2(maxf(stretch.x - Seam.OVERLAP, _maps[i].position.x), minf(stretch.y + Seam.OVERLAP, _maps[i].end.x))
 			for sky: Rect2 in _skies[i]:
 				var from := maxf(sky.position.x, stretch.x)
@@ -720,7 +788,7 @@ func _lay_rows(job: Dictionary, until: int) -> bool:
 				var banded := _on_band(foot)
 				# no clearings where the woods lie over a painting: a bare
 				# patch there shows the flat floor's edges
-				if (banded or _hash(cell + Vector2i(91, 7)) >= CLEARINGS) and _in_woods(foot):
+				if (banded or _hash(cell + Vector2i(91, 7)) >= (CLEARINGS if curtain >= 0 else _clearings(foot))) and _in_woods(foot):
 					var trees: Array[Texture2D] = woods[mini(_nearest(foot), woods.size() - 1)]
 					var tree: Texture2D = trees[int(noise * trees.size()) % trees.size()]
 					var size := tree.get_size()
@@ -729,7 +797,9 @@ func _lay_rows(job: Dictionary, until: int) -> bool:
 						# too short to reach up into the view from there
 						continue
 					var item := [foot.y, tree, at, _shade(_gap(foot) if curtain < 0 else _curtain_gap(foot, curtain))]
-					var layer := 4 if curtain >= 0 else 3 if banded else _standing(foot, Rect2(at, size))
+					var layer := 3 if banded else _standing(foot, Rect2(at, size))
+					if curtain >= 0:
+						layer = 4 if _clear_above(foot, at.y, _drops[_curtains[curtain][3]][0]) else 0
 					# one standing past the view is never drawn over a map:
 					# the camera can't look past that edge, and with no seam
 					# open nothing stands there
@@ -748,8 +818,11 @@ func _lay_rows(job: Dictionary, until: int) -> bool:
 					var plant_curtain := _on_curtain(_snap((Vector2(cell) + Vector2(fmod(pick * 31.0, 1.0), fmod(pick * 17.0, 1.0))) * SPACING))
 					var root := _snap((Vector2(cell) + Vector2(fmod(pick * 31.0, 1.0), fmod(pick * 17.0, 1.0))) * SPACING)
 					var plant: Texture2D = brush[kind]
+					var plant_at := root - Vector2(plant.get_width() * 0.5, plant.get_height() - float(kinds[m][kind][2]))
 					if root.y - plant.get_height() < _rect.end.y and _in_woods(root):
-						(_curtains[plant_curtain][4] if plant_curtain >= 0 else on_bands if _on_band(root) else under).append([root.y, plant, root - Vector2(plant.get_width() * 0.5, plant.get_height() - float(kinds[m][kind][2])), _shade(_gap(root))])
+						var layer: Array = _curtains[plant_curtain][4] if plant_curtain >= 0 else on_bands if _on_band(root) else under
+						if layer != under or _in_the_clear(Rect2(plant_at, plant.get_size()), root):
+							layer.append([root.y, plant, plant_at, _shade(_gap(root))])
 		if Time.get_ticks_usec() >= until:
 			break
 	return job.row > last.y
@@ -933,15 +1006,18 @@ static func _back_to_front(items: Array) -> Array:
 ## its edge. None where the next map is, or along an edge the
 ## camera can't look past.
 func _line_edges(map: Rect2, brush: Array[Texture2D], kinds: Array, out: Array) -> void:
+	var index := _maps.find(map)
 	for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		var side_index: int = {Vector2i.UP: 0, Vector2i.RIGHT: 1, Vector2i.DOWN: 2, Vector2i.LEFT: 3}[side]
 		var across := side.y != 0
 		var length := map.size.x if across else map.size.y
 		var from := map.position.x if across else map.position.y
 		var key := side.x * 3 + side.y * 5 + 1000 + roundi((map.position.y if across else map.position.x) / 7.0)
 		# The shade, along each stretch that faces the woods: the deep step
 		# changes every other column and the pale one every third, so the
-		# columns between changes are one strip.
-		for stretch: Vector2 in _facing_woods(map, side):
+		# columns between changes are one strip. (None where the ground goes
+		# on past the edge: it shades itself, further out.)
+		for stretch: Vector2 in _less(_facing_woods(map, side), _aprons[index][side_index] if index < _aprons.size() else Vector2.ZERO):
 			var columns := int((stretch.y - stretch.x) / SHADE_COLUMN)
 			var run_from := 0
 			var deep := 0.0
@@ -966,7 +1042,11 @@ func _line_edges(map: Rect2, brush: Array[Texture2D], kinds: Array, out: Array) 
 		for step in int(length / apart) + 1:
 			var noise := _hash(Vector2i(roundi(from / apart) + step, key))
 			var along := from + (step + 0.6 * fmod(noise * 11.0, 1.0)) * apart
-			if along > from + length or fmod(noise * 23.0, 1.0) < BRUSH_GAPS or not _faces_woods(map, side, along):
+			var goes_on := _goes_on(index, side_index, along)
+			if along > from + length or fmod(noise * 23.0, 1.0) < (BRUSH_GAPS_OPEN if goes_on else BRUSH_GAPS) or not _faces_woods(map, side, along):
+				continue
+			# the woods come on over an overlook's drop: no hedge between
+			if _curtained(Vector2(along, map.position.y if side.y < 0 else map.end.y) if across else Vector2(map.position.x if side.x < 0 else map.end.x, along)):
 				continue
 			var kind := int(noise * kinds.size()) % kinds.size()
 			var plant: Texture2D = brush[kind]
@@ -987,7 +1067,54 @@ func _line_edges(map: Rect2, brush: Array[Texture2D], kinds: Array, out: Array) 
 				Vector2i.RIGHT:
 					at = Vector2(map.end.x - over - clear_side, along - size.y * 0.5)
 			at = _snap(at)
-			out.append([at.y + size.y - clear_bottom, plant, at, BRUSH_LIGHT])
+			out.append([at.y + size.y - clear_bottom, plant, at, BRUSH_LIGHT_OPEN if goes_on else BRUSH_LIGHT])
+
+
+## The part of each side of [param map] ([up, right, down, left]) its ground
+## carries on past: from and to along it, in the map's frame; the same where
+## there is none. Not along the top where a cliff is painted there ([param
+## depth] and [param top], see painting_depth and painting_top), since the woods
+## come down over the cliff's own rim; nor where an overlook's drop reaches the
+## edge ([param drops], see drop_sides, in the same frame), where there is only
+## air.
+static func apron_sides(map: Rect2, depth: float, top: float, drops: Array[Vector2]) -> Array[Vector2]:
+	var open: Array[Vector2] = []
+	for k in 4:
+		var side := Vector2(map.position[k % 2], map.end[k % 2])
+		open.append(_beside(side, drops[k].x, drops[k].y) if drops[k].y > drops[k].x else side)
+	if depth > 0.0 and top <= 0.0 and drops[0].y <= drops[0].x:
+		open[0] = Vector2.ZERO
+	return open
+
+
+## The longer stretch of [param side] left beside what takes up
+## [param from] to [param to] of it, if it is worth having.
+static func _beside(side: Vector2, from: float, to: float) -> Vector2:
+	var before := Vector2(side.x, minf(from, side.y))
+	var after := Vector2(maxf(to, side.x), side.y)
+	var best := before if before.y - before.x >= after.y - after.x else after
+	return best if best.y - best.x >= OPEN_LEAST else Vector2.ZERO
+
+
+## True if the ground of map [param i] carries on past its [param side] (0 up,
+## 1 right, 2 down, 3 left) at [param along] it.
+func _goes_on(i: int, side: int, along: float) -> bool:
+	if i < 0 or i >= _aprons.size():
+		return false
+	var open: Vector2 = _aprons[i][side]
+	return along >= open.x and along < open.y
+
+
+## How many cells in one have no tree about [param foot].
+func _clearings(foot: Vector2) -> float:
+	if _aprons.is_empty():
+		return CLEARINGS
+	var i := _nearest(foot)
+	var map := _maps[i]
+	if not ((foot.y < map.position.y and _goes_on(i, 0, foot.x)) or (foot.x > map.end.x and _goes_on(i, 1, foot.y))
+			or (foot.y > map.end.y and _goes_on(i, 2, foot.x)) or (foot.x < map.position.x and _goes_on(i, 3, foot.y))):
+		return CLEARINGS
+	return lerpf(CLEARINGS_NEAR, CLEARINGS, clampf(_gap(foot) / CLEARINGS_REACH, 0.0, 1.0))
 
 
 ## True if the woods stand just past [param map]'s [param side] at
@@ -1028,17 +1155,22 @@ func _facing_woods(map: Rect2, side: Vector2i) -> Array[Vector2]:
 		if past < from or past >= to:
 			continue
 		var gone := Vector2(rect.position.x, rect.end.x) if across else Vector2(rect.position.y, rect.end.y)
-		var left: Array[Vector2] = []
-		for stretch in stretches:
-			if gone.y <= stretch.x or gone.x >= stretch.y:
-				left.append(stretch)
-				continue
-			if gone.x > stretch.x:
-				left.append(Vector2(stretch.x, gone.x))
-			if gone.y < stretch.y:
-				left.append(Vector2(gone.y, stretch.y))
-		stretches = left
+		stretches = _less(stretches, gone)
 	return stretches
+
+
+## [param stretches] without the part from [param gone].x to its y.
+static func _less(stretches: Array[Vector2], gone: Vector2) -> Array[Vector2]:
+	var left: Array[Vector2] = []
+	for stretch in stretches:
+		if gone.y <= gone.x or gone.y <= stretch.x or gone.x >= stretch.y:
+			left.append(stretch)
+			continue
+		if gone.x > stretch.x:
+			left.append(Vector2(stretch.x, gone.x))
+		if gone.y < stretch.y:
+			left.append(Vector2(gone.y, stretch.y))
+	return left
 
 
 ## A strip of [param map]'s ground from [param along] its [param side] for
@@ -1110,27 +1242,67 @@ func _shade(gap: float) -> Color:
 ## the maps (they hide what reaches onto them: its top, standing below a
 ## map, or its roots, standing above one), 2 over them (its top reaches no
 ## more than TIP_OVER onto the map above it, or its crown CROWN_OVER onto the
-## map beside it), or 0 nowhere (it stands so close beside a map that the
-## map's edge would slice its crown).
+## map beside it), or 0 nowhere (the map's edge would slice its crown: it
+## stands too close beside a map, or too close below one whose ground carries
+## on past its edge, where the woods keep back by [method _shy]).
 func _standing(foot: Vector2, rect: Rect2) -> int:
-	var layer := 1
+	var hidden := false
 	var over := false
-	for map in _maps:
-		if not map.intersects(rect):
-			continue
+	for i in _maps.size():
+		var map := _maps[i]
+		# how far the crown (or the top) reaches over this map's edge; less
+		# than nothing is how far short of it it stops
 		if foot.y >= map.end.y:
-			if map.end.y - rect.position.y <= TIP_OVER:
+			if rect.end.x <= map.position.x or rect.position.x >= map.end.x:
+				continue
+			var top := map.end.y - rect.position.y
+			if _goes_on(i, 2, foot.x):
+				# one past the view only shows the top it has below the map
+				if top > (TIP_OVER if _rect.has_point(foot) else 0.0) - _shy(foot.x, i):
+					return 0
+				over = over or top > 0.0
+			elif top > TIP_OVER:
+				hidden = true
+			elif top > 0.0:
 				over = true
-			else:
-				return 1
 		elif foot.y > map.position.y:
-			var reach := map.end.x - rect.position.x if foot.x >= map.end.x else rect.end.x - map.position.x
-			if reach > CROWN_OVER:
+			var right := foot.x >= map.end.x
+			var reach := map.end.x - rect.position.x if right else rect.end.x - map.position.x
+			if reach > CROWN_OVER - (_shy(foot.y, i + 5) if _goes_on(i, 1 if right else 3, foot.y) else 0.0):
 				return 0
-			over = true
-	if over:
-		layer = 2
-	return layer
+			over = over or reach > 0.0
+	return 2 if over and not hidden else 1
+
+
+## True if a tree at [param foot] with its top at [param top], standing on an
+## overlook's drop on map [param own], reaches no more than TIP_OVER up onto
+## another map.
+func _clear_above(foot: Vector2, top: float, own: Rect2) -> bool:
+	for map in _maps:
+		if map != own and foot.x >= map.position.x and foot.x < map.end.x and foot.y >= map.end.y and map.end.y - top > TIP_OVER:
+			return false
+	return true
+
+
+## True if no map's edge slices a plant with its foot at [param root], drawn
+## over [param rect]: at most the edge hides its foot, behind a map's top.
+func _in_the_clear(rect: Rect2, root: Vector2) -> bool:
+	for map in _maps:
+		var hidden := rect.intersection(map).size
+		if minf(hidden.x, hidden.y) > (12.0 if root.y < map.position.y else 4.0):
+			return false
+	return true
+
+
+## How far back the edge of the woods stands from the edge of map [param i] at
+## [param along] it, over what TIP_OVER and CROWN_OVER would let it reach: it
+## wanders, where the map's ground carries on, so the woods don't draw the
+## map's edge again.
+func _shy(along: float, i: int) -> float:
+	var at := along / SHY_STEP
+	var from := floori(at)
+	var t := smoothstep(0.0, 1.0, at - from)
+	return SHY * lerpf(_hash(Vector2i(from, i * 31 + 607)), _hash(Vector2i(from + 1, i * 31 + 607)), t)
 
 
 static func _snap(at: Vector2) -> Vector2:
@@ -1323,7 +1495,7 @@ func _lay_curtains() -> void:
 		var map: Rect2 = _drops[d][0]
 		var box: Rect2 = _drops[d][1]
 		var open := [0.0, 0.0, 0.0, 0.0]
-		var thin := Vector4.ZERO
+		var spans: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]
 		var rect := Rect2()
 		for k in 4:
 			var side := sides_of[k]
@@ -1346,18 +1518,19 @@ func _lay_curtains() -> void:
 				continue
 			var lo := box.position.x if side.y != 0 else box.position.y
 			var hi := box.end.x if side.y != 0 else box.end.y
-			var faces := false
+			if (_drops[d] as Array).size() > 5:
+				lo = _drops[d][5][k].x
+				hi = _drops[d][5][k].y
+			# the longest stretch of the drop's edge that faces the woods
+			var span := Vector2.ZERO
 			for stretch: Vector2 in _facing_woods(map, side):
-				if stretch.y > lo and stretch.x < hi:
-					faces = true
-			if not faces:
-				# another map lies over this edge: the woods thin out
-				# across the overlap, as the two grounds do
-				thin[k] = Seam.OVERLAP
-				continue
-			if past <= 0.0:
+				var part := Vector2(maxf(stretch.x, lo), minf(stretch.y, hi))
+				if part.y - part.x > span.y - span.x:
+					span = part
+			if span.y <= span.x or past <= 0.0:
 				continue
 			open[k] = 1.0
+			spans[k] = span
 			var depth := CURTAIN_K * past + CURTAIN_SOFT
 			var strip: Rect2
 			match side:
@@ -1365,6 +1538,9 @@ func _lay_curtains() -> void:
 				Vector2i.DOWN: strip = Rect2(box.position.x, maxf(box.end.y - depth, box.position.y), box.size.x, minf(depth, box.size.y))
 				Vector2i.LEFT: strip = Rect2(box.position.x, box.position.y, minf(depth, box.size.x), box.size.y)
 				_: strip = Rect2(maxf(box.end.x - depth, box.position.x), box.position.y, minf(depth, box.size.x), box.size.y)
+			var near := Rect2(span.x - depth, strip.position.y, span.y - span.x + depth * 2.0, strip.size.y) if side.y != 0 \
+					else Rect2(strip.position.x, span.x - depth, strip.size.x, span.y - span.x + depth * 2.0)
+			strip = strip.intersection(near)
 			rect = strip if not rect.has_area() else rect.merge(strip)
 		if not rect.has_area():
 			continue
@@ -1381,13 +1557,31 @@ func _lay_curtains() -> void:
 		mat.set_shader_parameter("mask_size", _drops[d][4])
 		mat.set_shader_parameter("map_rect", Vector4(map.position.x, map.position.y, map.size.x, map.size.y))
 		mat.set_shader_parameter("soft", CURTAIN_SOFT)
-		mat.set_shader_parameter("thin", thin)
+		mat.set_shader_parameter("open_from_to", PackedVector2Array(spans))
+		# where another map lies over this one's edge, the woods thin out
+		# across the overlap, as the two grounds do
+		var others: Array[Vector4] = []
+		for other in _maps:
+			if other != map and others.size() < 8:
+				others.append(Vector4(other.position.x, other.position.y, other.end.x, other.end.y))
+		mat.set_shader_parameter("other_count", others.size())
+		while others.size() < 8:
+			others.append(Vector4.ZERO)
+		mat.set_shader_parameter("other", others)
 		layer.material = mat
 		var floor_rect := rect
 		layer.draw.connect(func() -> void: layer.draw_texture_rect(_floor, floor_rect, true))
 		add_child(layer)
-		_curtains.append([layer, rect, open, d, []])
+		_curtains.append([layer, rect, open, d, [], spans])
 	_curtain_reach()
+
+
+## True if an overlook's curtain comes down over a map's edge at [param at].
+func _curtained(at: Vector2) -> bool:
+	for curtain: Array in _curtains:
+		if (curtain[1] as Rect2).grow(8.0).has_point(at):
+			return true
+	return false
 
 
 ## Which curtain [param foot] stands on (its trees go there), or -1. Not too
@@ -1419,20 +1613,23 @@ func _on_curtain(foot: Vector2) -> int:
 func _curtain_gap(foot: Vector2, c: int) -> float:
 	var map: Rect2 = _drops[_curtains[c][3]][0]
 	var open: Array = _curtains[c][2]
+	var spans: Array[Vector2] = _curtains[c][5]
 	var edge := INF
-	if float(open[0]) > 0.0:
-		edge = minf(edge, foot.y - map.position.y)
-	if float(open[1]) > 0.0:
-		edge = minf(edge, map.end.x - foot.x)
-	if float(open[2]) > 0.0:
-		edge = minf(edge, map.end.y - foot.y)
-	if float(open[3]) > 0.0:
-		edge = minf(edge, foot.x - map.position.x)
-	return minf(maxf(edge, 0.0), _gap_beside(foot, map))
+	for k in 4:
+		if float(open[k]) <= 0.0:
+			continue
+		var along := foot.x if k % 2 == 0 else foot.y
+		var beside := maxf(maxf(spans[k].x - along, along - spans[k].y), 0.0)
+		var off := [foot.y - map.position.y, map.end.x - foot.x, map.end.y - foot.y, foot.x - map.position.x][k] as float
+		edge = minf(edge, Vector2(maxf(off, 0.0), beside).length())
+	return minf(edge, _gap_beside(foot, map))
 
 
 ## How far in each curtain's woods reach now: CURTAIN_K times how far the
-## view sees past each of its open edges.
+## view sees past each of its open edges (less how far off along the edge the
+## stretch that faces the woods lies); and round the ends of that stretch, over
+## the drop beside it, the same times how much of the stretch is in sight, so
+## they never hang over an overlook that shows no woods to come from.
 func _curtain_reach() -> void:
 	if _curtains.is_empty() or not is_inside_tree():
 		return
@@ -1441,12 +1638,19 @@ func _curtain_reach() -> void:
 	for curtain: Array in _curtains:
 		var map: Rect2 = _drops[curtain[3]][0]
 		var open: Array = curtain[2]
-		var reach := Vector4(
-				float(open[0]) * CURTAIN_K * maxf(0.0, map.position.y - view.position.y),
-				float(open[1]) * CURTAIN_K * maxf(0.0, view.end.x - map.end.x),
-				float(open[2]) * CURTAIN_K * maxf(0.0, view.end.y - map.end.y),
-				float(open[3]) * CURTAIN_K * maxf(0.0, map.position.x - view.position.x))
-		((curtain[0] as Node2D).material as ShaderMaterial).set_shader_parameter("reach", reach)
+		var spans: Array[Vector2] = curtain[5]
+		var past := [map.position.y - view.position.y, view.end.x - map.end.x, view.end.y - map.end.y, map.position.x - view.position.x]
+		var reach := Vector4.ZERO
+		var round_end := Vector4.ZERO
+		for k in 4:
+			var from := view.position.x if k % 2 == 0 else view.position.y
+			var to := view.end.x if k % 2 == 0 else view.end.y
+			var beside := maxf(maxf(spans[k].x - to, from - spans[k].y), 0.0)
+			reach[k] = float(open[k]) * CURTAIN_K * maxf(0.0, float(past[k]) - beside)
+			round_end[k] = minf(reach[k], CURTAIN_K * maxf(0.0, minf(to, spans[k].y) - maxf(from, spans[k].x)))
+		var mat := (curtain[0] as Node2D).material as ShaderMaterial
+		mat.set_shader_parameter("reach", reach)
+		mat.set_shader_parameter("round_end", round_end)
 
 
 func _draw_floor() -> void:

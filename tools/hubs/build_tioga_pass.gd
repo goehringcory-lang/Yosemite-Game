@@ -312,9 +312,8 @@ func _place_gate() -> void:
 func _place_tp_road() -> void:
 	for wall: Array in [[24, 66.2], [38, 63.6], [56, 60.6], [72, 56.4], [88, 49.2]]:
 		decor("RoadWall%d" % int(wall[0]), TG + "road_wall.png", foot(wall[0], wall[1]), Vector2(60, 6))
-	# Stone walls along the road where it bridges the Dana Fork.
-	decor("BridgeWallNorth", TG + "road_wall.png", foot(12.5, 68.6), Vector2(60, 6))
-	decor("BridgeWallSouth", TG + "road_wall.png", foot(12.5, 72.4), Vector2(60, 6))
+	# (Where the road bridges the Dana Fork the ground picture has the bridge's
+	# own parapets: tools/art32/ground32/paint.py, _road_bridge.)
 	_info_sign("TiogaRoadSign", foot(40, 69), "The Tioga Road",
 		"The first road over the pass was the Great Sierra Wagon Road, built by Chinese and Euro-American crews in 1883 to haul machinery to the Great Sierra Mine above the pass. The mine failed within a year; the road was bought for the park in 1915, and rebuilt to its present line in 1961.")
 	_info_sign("DanaForkSign", foot(60, 66), "Dana Fork of the Tuolumne",

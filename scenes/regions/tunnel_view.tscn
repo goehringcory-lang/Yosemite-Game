@@ -42,7 +42,8 @@
 [ext_resource type="Script" path="res://scripts/world/place.gd" id="42_xmr3o"]
 [ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="43_bl26k"]
 [ext_resource type="Shader" path="res://assets/shaders/vista.gdshader" id="44_elh75"]
-[ext_resource type="Texture2D" path="res://assets/ui/title_background.png" id="45_l7ew7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/valley/tunnel_vista.png" id="45_l7ew7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/valley/tunnel_vista_sun.png" id="sun_tunne"]
 [ext_resource type="Texture2D" path="res://assets/sprites/valley/tunnel_view_below.png" id="46_ynwk5"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_live_oak_a.png" id="flora_tree_live_oak_a"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_ponderosa_d.png" id="mix_tree_ponderosa_d"]
@@ -312,13 +313,15 @@ size = Vector2(128, 24)
 shader = ExtResource("44_elh75")
 shader_parameter/painting = ExtResource("45_l7ew7")
 shader_parameter/screen_size = null
-shader_parameter/anchor = Vector2(592, 418)
-shader_parameter/offset = Vector2(0, 225)
-shader_parameter/parallax = Vector2(0, 0.2)
+shader_parameter/anchor = Vector2(592, 232)
+shader_parameter/offset = Vector2(72, 20)
+shader_parameter/parallax = Vector2(0.12, 0.2)
 shader_parameter/marker = null
-shader_parameter/falls = PackedVector4Array(443, 376, 442, 450)
-shader_parameter/fall_widths = PackedVector2Array(2, 2)
+shader_parameter/falls = PackedVector4Array(751, 300, 747, 376)
+shader_parameter/fall_widths = PackedVector2Array(1.5, 3.5)
 shader_parameter/fall_count = 1
+shader_parameter/sun_map = ExtResource("sun_tunne")
+shader_parameter/has_sun = true
 
 [node name="TunnelView" type="Node2D" unique_id=1542420504]
 y_sort_enabled = true

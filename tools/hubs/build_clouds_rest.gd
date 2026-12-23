@@ -24,7 +24,7 @@ extends "res://tools/hubs/build_outer_hub.gd"
 ##
 ## The north-west of the map is the canyon: the drop
 ## (assets/sprites/clouds_rest/clouds_rest_view.png) shows the painting of
-## the view west (clouds_rest_vista_art.gd): Half Dome from above and behind,
+## the view west (tools/vistas/overlooks.py): Half Dome from above and behind,
 ## Mount Watkins across the canyon, the Valley far off, Tenaya Lake up the
 ## canyon and Mount Hoffmann.
 ##
@@ -33,7 +33,6 @@ extends "res://tools/hubs/build_outer_hub.gd"
 ## native 32px ground, dress wild clutter, and make normal maps and water
 ## cells.
 
-const VistaArt = preload("res://tools/hubs/clouds_rest_vista_art.gd")
 const CR := "res://assets/sprites/clouds_rest/"
 const GEO := Vector2(-119.4897, 37.7676)
 const W := 100
@@ -60,8 +59,6 @@ var drop := PackedByteArray()
 
 
 func _ready() -> void:
-	print("== Clouds Rest art")
-	VistaArt.new().save_clouds_rest_vista()
 	load_flora()
 	import_assets()
 	print("== Clouds Rest")
@@ -206,7 +203,7 @@ func _place_view() -> void:
 	var im := GlacierArt.new().view_below(drop, W, H)
 	im.save_png(ProjectSettings.globalize_path(CR + "clouds_rest_view.png"))
 	import_assets()
-	_vista(_backdrop("clouds_rest_view", Vector2.ZERO, -8, CR), CR + "vista.png", Vector2(240, 1708), Vector2(0, 300), Vector2(0.7, 0.08), [])
+	_vista(_backdrop("clouds_rest_view", Vector2.ZERO, -8, CR), CR + "vista.png", Vector2(240, 1708), Vector2(0, 300), Vector2(0.7, 0.08))
 
 
 func _place_ridge() -> void:

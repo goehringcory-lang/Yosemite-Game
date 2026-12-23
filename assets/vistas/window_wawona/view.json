@@ -1,0 +1,26 @@
+{
+	"title": "From Wawona Meadow",
+	"az0": -10.0,
+	"az1": 110.0,
+	"hpx": 2.4,
+	"vpx": 3.0,
+	"top": 30.0,
+	"bottom": -6.6667,
+	"knee": -14.0,
+	"squeeze": 0.5,
+	"size": [
+		288,
+		110
+	],
+	"horizon_row": 90.0,
+	"eye": {
+		"lon": -119.65721,
+		"lat": 37.53404,
+		"elevation_m": 1243
+	},
+	"top_land": false,
+	"anchors": {},
+	"lit_near": true,
+	"cloud_scale": 0.4,
+	"from": "from_wawona"
+}

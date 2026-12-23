@@ -34,6 +34,14 @@ uniform vec2 screen_size = vec2(960.0, 540.0);
 varying vec2 local;
 varying vec2 world;
 
+// The dissolve round the hidden box, the same one backdrop_unlit.gdshader
+// makes in the painting under this.
+float bayer4(vec2 p) {
+	ivec2 i = ivec2(mod(p * 2.0, 4.0));
+	int m[16] = int[](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
+	return (float(m[i.y * 4 + i.x]) + 0.5) / 16.0;
+}
+
 const int SKIES = 15;
 const vec3 SKY_BLUES[15] = vec3[15](
 	vec3(86.0, 147.0, 188.0), vec3(103.0, 162.0, 199.0), vec3(122.0, 175.0, 206.0),
@@ -82,7 +90,7 @@ void fragment() {
 		vec2 q = floor(UV / TEXTURE_PIXEL_SIZE / 2.0) * 2.0 + 1.0;
 		vec4 e = vec4(q.x - hide.x, q.y - hide.y, hide.z - q.x, hide.w - q.y);
 		float inside = min(min(e.x, e.y), min(e.z, e.w));
-		if (inside > 0.0 && sky_bayer4(floor(q / 2.0)) < clamp(inside / hide_soft, 0.0, 1.0)) {
+		if (inside > 0.0 && bayer4(floor(q / 2.0)) < clamp(inside / hide_soft, 0.0, 1.0)) {
 			discard;
 		}
 	}
@@ -92,27 +100,10 @@ void fragment() {
 		// sized in units of two pixels, cut one pixel at a time
 		vec2 p = vec2(floor(world.x - shift), floor(texel.y)) * 0.5;
 		float down = texel.y / max(sky_rows, 1.0);
-		vec3 c = sky_lit(p, down, SCREEN_UV.x);
-		float cover = sky_look.y;
+		vec3 c = sky_lit(down, SCREEN_UV.x);
 		vec2 cp = p + floor(sky_drift) * 0.5;
-		float n = cloud(cp);
-		float edge = 0.78 - cover * 0.34;
-		float body = n - edge;
-
-		if (body < 0.0) {
-			c = sky_stars(c, p, down);
-		}
-		if (body > 0.0) {
-			// three flat tones: a lit top, the body, and a shaded base
-			float under = n - cloud(cp + vec2(0.0, -4.0));
-			vec3 lit = mix(mix(sky_low, sky_side.rgb, abs(sky_side.a) * 0.6), vec3(1.0), 0.45 * (1.0 - sky_look.x));
-			vec3 mid = mix(sky_low, sky_mid, 0.3);
-			vec3 base = mix(sky_mid, sky_low, 0.25) * vec3(0.94, 0.94, 0.98);
-			vec3 cc = under > 0.02 ? lit : (under > -0.03 ? mid : base);
-			// ragged, see-through edges
-			float a = body > 0.035 ? 1.0 : 0.5;
-			c = mix(c, cc, a * 0.85);
-		}
+		float body = cloud(cp) - sky_cloud_edge();
+		c = body > 0.0 ? sky_cloud(c, cp, body) : sky_stars(c, p, down);
 		c = sky_overcast(c, cp);
 		COLOR = vec4(c * sky_undo, 1.0);
 	}

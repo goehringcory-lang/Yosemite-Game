@@ -220,12 +220,12 @@ const WILDERNESS := "Wilderness"
 ## where the camera is (see _vista_subjects).
 const VISTAS := {
 	"tunnel_view": {
-		"El Capitan": Vector2(130, 270), "Half Dome": Vector2(303, 332),
-		"Bridalveil Fall": Vector2(443, 410), "Cathedral Rocks": Vector2(490, 268),
+		"El Capitan": Vector2(364, 110), "Half Dome": Vector2(581, 223),
+		"Bridalveil Fall": Vector2(738, 342), "Cathedral Rocks": Vector2(819, 157),
 	},
 	"glacier_point": {
-		"Yosemite Falls": Vector2(255, 190), "Half Dome": Vector2(1240, 110),
-		"Nevada Fall": Vector2(1519, 202), "Vernal Fall": Vector2(1513, 298),
+		"Yosemite Falls": Vector2(142, 200), "Half Dome": Vector2(1272, 90),
+		"Nevada Fall": Vector2(1654, 222), "Vernal Fall": Vector2(1633, 310),
 	},
 }
 const VISTA_SHADER := "res://assets/shaders/vista.gdshader"

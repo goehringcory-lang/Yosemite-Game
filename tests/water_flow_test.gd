@@ -3,8 +3,8 @@ extends Node
 ## away from its waterfall and keeps one way round a bend, a side stream
 ## runs into the river it joins, the water above a fall runs toward it; a river across the
 ## map runs west and one down the map runs down it; the Merced runs west
-## below El Capitan, Bridalveil Creek runs away from the fall, a lake lies
-## still and a river the ground already runs is left to it; fish rise most at dawn and dusk;
+## below El Capitan and out of Merced Lake, Bridalveil Creek runs away from
+## the fall, and a lake lies still; fish rise most at dawn and dusk;
 ## rings start, age and go, and the player wading a creek leaves them.
 ## Run: godot --headless --path . res://tests/water_flow_test.tscn
 ## Exit code is the number of failed checks. Uses its own settings and save.
@@ -77,6 +77,15 @@ func _test_directions() -> void:
 	# a region's own way wins
 	dirs = WaterFlow.directions(river, Vector2(1, 0))
 	check((dirs[Vector2i(6, 0)] as Vector2).x > 0.9, "a region can say which way is downstream")
+	# a lone creek cell out in a lake is lake: it left a hole in the ice
+	var pond := {}
+	for x in range(1, 4):
+		for y in range(1, 4):
+			pond[Vector2i(x, y)] = true
+	pond.erase(Vector2i(2, 2))
+	check(WaterFlow._stray(Vector2i(2, 2), {Vector2i(2, 2): Terrain.CREEK}, pond), "a creek cell alone in a lake is the lake's")
+	check(not WaterFlow._stray(Vector2i(2, 2), {Vector2i(2, 2): Terrain.CREEK, Vector2i(3, 3): Terrain.CREEK}, pond), "but a creek running into it is a creek")
+	check(not WaterFlow._stray(Vector2i(2, 2), {Vector2i(2, 2): Terrain.CREEK}, {}), "and so is a spring with no lake about it")
 	var rects := WaterFlow.rects(river)
 	check(rects.size() == 2 and rects[0].size == Vector2(12 * 32, 32), "running cells join into rows of ground pixels")
 	check(WaterFlow.rects(river, [Rect2(0, 0, 12 * 32, 32)]).size() == 1, "cells the painted water already covers are left out")
@@ -152,7 +161,17 @@ func _test_regions() -> void:
 	await world.go_to_region("merced_river", "arrival")
 	for i in 3:
 		await get_tree().process_frame
-	check(_surface()._flow == null, "a river the ground already runs (the Merced's gorge) is left to it")
+	check(_surface()._flow != null, "the Merced runs down its canyon")
+	if _surface()._flow:
+		var flow: Image = _surface()._flow.tex.get_image()
+		var ground: TileMapLayer = world.forage.ground
+		var river := 0
+		var west := 0
+		for cell in ground.get_used_cells():
+			if cell.x >= 0 and cell.y >= 0 and ground.get_cell_source_id(cell) == ForageSpawner.SOURCE_TERRAIN and ground.get_cell_atlas_coords(cell).y == Terrain.RIVER:
+				river += 1
+				west += int(flow.get_pixelv(cell).r < 0.5)
+		check(river > 50 and west > river * 0.8, "west, out of Merced Lake (%d of %d cells)" % [west, river])
 
 
 func _test_rings() -> void:

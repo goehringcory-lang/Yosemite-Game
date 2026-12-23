@@ -76,6 +76,17 @@ const VIEW_FT := 3000.0
 ## it comes up on its own after the longer one.
 const SUMMIT_SKIP := 1.8
 const SUMMIT_HOLD := 9.0
+## The hour a night on the wall is drawn at, and how high the Valley's floor
+## lies (metres above the sea), where its campfires burn.
+const NIGHT_HOUR := 22.0
+const VALLEY_FLOOR_M := 1212.0
+## How often (s) the country beside the wall draws again for its clouds, its
+## water and its stars alone.
+const COUNTRY_TICK := 1.0 / 15.0
+## The part of the 960x540 screen on the route card's postcard, and how far
+## below the top it is taken from (0 the top, 1 the foot).
+const CARD_SHOT := Rect2i(528, 28, 432, 244)
+const CARD_BELOW := 0.65
 const FLOW_CALL := 3
 ## The top of the gear tray along the bottom. A belayer whose feet sink below
 ## this is off the bottom of the picture, not half hidden behind the tray.
@@ -98,13 +109,30 @@ var _canvas: Control
 ## own under _canvas, so real light (ClimbLight) falls on the wall alone.
 var _back: Control
 var _wall_view: Control
+## The country beside the wall, painted from the real terrain at the foot of
+## this climb (tools/vistas/bake.py "wall_<route>"), when there is one. It
+## falls away below you as you go up; without one ClimbVista paints the view.
+## It draws in a viewport of its own, a pixel to a pixel, and only as often as
+## it changes: finding what's in sight from part of the way up is slow work,
+## too slow to do over at every pixel of a big window.
+var _country: VistaPicture
+var _country_shot: SubViewport
+var _country_view: TextureRect
+## Where it was last drawn from ({lower, origin}), and how long ago.
+var _country_from := {}
+var _country_age := 0.0
+## The light it was last put in: the hour, and how much of a storm is on it.
+var _country_hour := -1.0
+var _country_storm := -1.0
 var _light: ClimbLight
 var _phase := Phase.INTRO
 var _pal: Dictionary
 var _sky_tex: Texture2D
 var _clouds: Array[Texture2D] = []
-## The route card's picture of the view.
+## The route card's picture of the view: painted, or the real view laid over
+## the card (see _add_postcard).
 var _postcard: Texture2D
+var _card_view: TextureRect
 var _layers: Array[Dictionary] = []
 var _falls: Array[Dictionary] = []
 var _wall_tex: Texture2D
@@ -153,6 +181,8 @@ var _crux_result := ""
 var _crux_result_age := 99.0
 var _night := {}
 var _night_age := 0.0
+## The Valley's campfires below you that night (menu pixels), on the real view.
+var _fires := PackedVector2Array()
 var _lightning := 0.0
 var _next_lightning := 4.0
 var _bird_phase := 0.0
@@ -258,6 +288,7 @@ func _ready() -> void:
 	# The wall draws on its own canvas item with its own shader on every
 	# setting: on High the sun and the headlamp light it (ClimbLight); on
 	# both it carves the stone's fine relief along its granite ramp.
+	_add_country()
 	_back = _screen_item(_draw_back)
 	_wall_view = _screen_item(_draw_wall_view)
 	if LitSprites.active():
@@ -271,6 +302,7 @@ func _ready() -> void:
 	if _light:
 		_canvas.add_child(_light)
 	_add_summit_view()
+	_add_postcard()
 	_start_minutes = GameClock.minutes
 	state.start_minutes = _start_minutes
 	_paint_scenery()
@@ -349,7 +381,7 @@ func _process(delta: float) -> void:
 	# the catch, so the bounce plays in a still frame.
 	var follow_y := float(state.row) if _move_kind == "fall" and _caught and _move_t < 1.0 else _shown.y
 	var look_row := lerpf(follow_y, _look_row(), _look * _look * (3.0 - 2.0 * _look))
-	_view_row = lerpf(_view_row, look_row, minf(delta * 6.0, 1.0))
+	_view_row = lerpf(_view_row, look_row, minf(delta * 6.0, 1.0)) if _phase != Phase.NIGHT else _camp_row()
 	_fade = maxf(_fade - delta * 2.5, 0.0)
 	if _phase == Phase.CRUX:
 		_update_crux(delta)
@@ -371,12 +403,19 @@ func _process(delta: float) -> void:
 		_fx.sweat(_torso() + Vector2(4, -16))
 	_canvas.queue_redraw()
 	_back.queue_redraw()
+	_update_country(delta)
+	if _card_view and _phase != Phase.INTRO:
+		# (the card is put away for good, and its little viewport with it)
+		_card_view.queue_free()
+		_card_view = null
 	_wall_view.queue_redraw()
 	if _front:
 		_front.queue_redraw()
 		_update_summit_view()
 	if _light:
-		_light.update(fmod(_hour(), 24.0), _pal.night and _phase != Phase.NIGHT, _torso() + Vector2(0, -14), 1.0 if state.is_stormy() else 0.0)
+		# (at camp the headlamps shine on the stove between you)
+		var lamp := ClimbNight.camp_at(_camp_row() > 0.0, true) - Vector2(0, 18) if _camped() else _torso() + Vector2(0, -14)
+		_light.update(fmod(_hour(), 24.0), _pal.night and (_phase != Phase.NIGHT or _camped()), lamp, 1.0 if state.is_stormy() else 0.0)
 
 
 # ---------------------------------------------------------------- input
@@ -1153,6 +1192,7 @@ func _events() -> void:
 				_night = e
 				_night_age = 0.0
 				_phase = Phase.NIGHT
+				_make_camp()
 			"topout":
 				Sound.play("climb_topout", 0.0, 0.0)
 				Rumble.play("top")
@@ -1358,6 +1398,29 @@ func _leap_now() -> void:
 	if check:
 		check.let_go()
 		_after_check(check)
+
+
+## Hangs the night's scene on the wall you've been climbing, under the moon,
+## with the real country below (ClimbNight paints its own without one).
+func _make_camp() -> void:
+	if _country == null or _summit_pic == null:
+		return
+	_shown = Vector2(state.col, state.row)
+	_from = _shown
+	_paint_scenery()
+	# The belay's own ledge is the one you sleep on; a portaledge hangs from
+	# bare rock higher up.
+	_view_row = _camp_row()
+	var at := _country_at()
+	_fires = _country.lights_on(VALLEY_FLOOR_M, at.x, 16)
+	for i in _fires.size():
+		_fires[i] += Vector2(0.0, at.y).snappedf(MiniArt.PX)
+
+
+## The row of the pitch the view holds on through a night: its belay ledge, or
+## the bare rock between its two for a portaledge.
+func _camp_row() -> float:
+	return 0.0 if _night.get("place", "ledge") == "ledge" else clampf(state.top_row - 5.2, 2.8, 4.2)
 
 
 func _end_night() -> void:
@@ -1730,6 +1793,8 @@ func _resolve_crux(result: String) -> void:
 # ---------------------------------------------------------------- scenery
 
 func _hour() -> float:
+	if _phase == Phase.NIGHT:
+		return NIGHT_HOUR # (the clock has already slept until dawn)
 	return (_start_minutes + state.minutes) / 60.0
 
 
@@ -1737,6 +1802,12 @@ func _hour() -> float:
 func _paint_scenery() -> void:
 	_pal = ClimbSky.palette(_hour())
 	var seed_value := hash(route.id)
+	if _country and (_summit_pic or route.boulder):
+		# The real view is there already, below and from the top (a boulder has
+		# no view from its top): only the trees you start among are painted here.
+		_paint_wall(seed_value)
+		_layers.assign([_near_layer(seed_value)])
+		return
 	# The valley and the clouds paint on a worker thread while this one paints
 	# the wall; both are plain Image work with their own seeds.
 	var view := {}
@@ -1748,21 +1819,30 @@ func _paint_scenery() -> void:
 		view["postcard"] = ClimbVista.postcard(view.sky, view.layers)
 		view["clouds"] = range(4).map(func(i: int) -> Image: return VistaArt.cloud(pal, seed_value + i)))
 	_paint_wall(seed_value)
-	var near := ClimbVista.near_trees(profile.get("ground", ""), _pal, seed_value)
+	var near := _near_layer(seed_value)
 	WorkerThreadPool.wait_for_task_completion(task)
-	view.layers.append(near)
 	_sky_tex = MiniArt.texture(view.sky)
 	_postcard = MiniArt.texture(view.postcard)
 	_layers.clear()
 	for entry: Dictionary in view.layers:
-		var layer: Dictionary = entry.duplicate()
-		layer.erase("image")
-		layer["tex"] = MiniArt.texture(entry.image)
-		_layers.append(layer)
+		_layers.append(_as_layer(entry))
+	_layers.append(near)
 	_falls = view.falls
 	_clouds.clear()
 	for im: Image in view.clouds:
 		_clouds.append(MiniArt.texture(im))
+
+
+## A painted layer ({"image", "sink", "pad"}) as the screen draws it, with "tex".
+func _as_layer(painted: Dictionary) -> Dictionary:
+	var out := painted.duplicate()
+	out.erase("image")
+	out["tex"] = MiniArt.texture(painted.image)
+	return out
+
+
+func _near_layer(seed_value: int) -> Dictionary:
+	return _as_layer(ClimbVista.near_trees(profile.get("ground", ""), _pal, seed_value, 0.3 if _country else 1.0))
 
 
 ## Paints this pitch's wall (or roof) for the current light.
@@ -1780,10 +1860,10 @@ func _paint_wall(seed_value: int) -> void:
 	_wall_edge = wall.edge
 	_wall_outline = wall.outline
 	_wall_gap = wall.gap
-	if state.pitch == 0:
-		ClimbGround.paint_base(im, profile.get("ground", ""), state, _pal, _wall_outline, seed_value)
 	if state.pitch == route.pitches.size() - 1:
 		ClimbGround.paint_finish(im, profile.get("finish", ""), state, _pal, _wall_outline, wall.ramp, seed_value)
+	if state.pitch == 0:
+		im = ClimbGround.paint_base(im, profile.get("ground", ""), state, _pal, seed_value, int(SCREEN.x / MiniArt.PX))
 	_wall_tex = MiniArt.texture(im)
 	_light_wall(wall.ramp, im.get_size())
 	_wall_pitch = state.pitch
@@ -1901,7 +1981,7 @@ func _belay_spot() -> Vector2:
 
 func _draw_screen() -> void:
 	if _phase == Phase.NIGHT:
-		ClimbNight.draw(_canvas, _night, state, route, profile, _night_age, _time, _kit)
+		ClimbNight.draw(_canvas, _night, state, route, profile, _night_age, _time, _kit, _fires if _camped() else null)
 		return
 	var height := _progress()
 	_canvas.draw_set_transform(_shake_offset())
@@ -1942,7 +2022,10 @@ func _draw_over(height: float) -> void:
 		_canvas.draw_rect(Rect2(Vector2.ZERO, SCREEN), Color(0, 0, 0, _fade))
 	match _phase:
 		Phase.INTRO:
-			ClimbHud.route_card(_canvas, state, profile, belayer_look, _recommended_food(), _card_age, {"postcard": _postcard, "record": _record_before})
+			var card := ClimbHud.route_card(_canvas, state, profile, belayer_look, _recommended_food(), _card_age, {"postcard": _postcard, "record": _record_before})
+			if _card_view:
+				_card_view.position = card.position
+				_card_view.visible = true
 		Phase.CRUX:
 			ClimbHud.crux(_canvas, _crux.kind, _crux.name, _crux, _time)
 		Phase.PAUSE:
@@ -2089,10 +2172,11 @@ func _shake_offset() -> Vector2:
 
 
 func _draw_sky(height: float) -> void:
-	_canvas.draw_texture(_sky_tex, Vector2.ZERO)
-	_draw_stars()
-	_draw_clouds(height)
-	_draw_layers(0.5 if _roof else height)
+	if _country == null:
+		_canvas.draw_texture(_sky_tex, Vector2.ZERO)
+		_draw_stars()
+		_draw_clouds(height)
+	_draw_layers(0.5 if _under_the_top() else height)
 	_draw_birds()
 
 
@@ -2105,7 +2189,7 @@ func _draw_stars() -> void:
 
 ## The sky behind the wall, on its own canvas item.
 func _draw_back() -> void:
-	if _phase == Phase.NIGHT:
+	if _phase == Phase.NIGHT and not _camped():
 		return
 	var front := _canvas
 	_canvas = _back
@@ -2117,7 +2201,7 @@ func _draw_back() -> void:
 ## The wall's picture, on its own canvas item with its own shader (and, on
 ## High, real light).
 func _draw_wall_view() -> void:
-	if _phase == Phase.NIGHT:
+	if _phase == Phase.NIGHT and not _camped():
 		return
 	_wall_view.draw_set_transform(_shake_offset())
 	_draw_wall_picture(_wall_view)
@@ -2244,6 +2328,115 @@ func _draw_summit_words() -> void:
 		UI.keys(_canvas, Vector2(SCREEN.x - 12, SCREEN.y - 10), "[%s] Carry on" % _button("E", "A"), UI.CREAM, 10, HORIZONTAL_ALIGNMENT_RIGHT)
 
 
+# ---------------------------------------------------------------- the country
+
+## Sets up the real view beside this climb, if it has one, behind the wall.
+func _add_country() -> void:
+	var id := "wall_" + route.id
+	if not VistaPicture.has_view(id):
+		return
+	_country_shot = SubViewport.new()
+	_country_shot.size = Vector2i(SCREEN * VistaPicture.TEXELS)
+	_country_shot.disable_3d = true
+	_country_shot.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_country = VistaPicture.new()
+	_country.size = _country_shot.size
+	_country_shot.add_child(_country)
+	_country.show_view(id)
+	_country_view = TextureRect.new()
+	_country_view.texture = _country_shot.get_texture()
+	_country_view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_country_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_country_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UiScale.fit(_country_view)
+	_country_view.add_child(_country_shot)
+	add_child(_country_view)
+
+
+## The route card's picture of the real view, from part of the way up: drawn
+## at twice the size of the card's frame and shown at half, so it's as fine as
+## a photograph.
+func _add_postcard() -> void:
+	if _country == null:
+		return
+	var shot := SubViewport.new()
+	shot.size = CARD_SHOT.size
+	shot.disable_3d = true
+	shot.render_target_update_mode = SubViewport.UPDATE_ONCE
+	var pic := VistaPicture.new()
+	pic.size = CARD_SHOT.size
+	shot.add_child(pic)
+	pic.show_view("wall_" + route.id)
+	pic.set_light(fmod(GameClock.minutes / 60.0, 24.0), GameClock.season, Weather.today())
+	var meta := pic.meta
+	pic.set_lower(CARD_BELOW * float(meta.climb_m))
+	var level := lerpf(float(meta.level[0]), float(meta.level[1]), sqrt(1.0 - CARD_BELOW))
+	pic.set_camera(Vector2(0.0, (level - VistaPicture.horizon_of(meta)) * VistaPicture.TEXELS).round() - Vector2(CARD_SHOT.position), VistaPicture.TEXELS)
+	_card_view = TextureRect.new()
+	_card_view.texture = shot.get_texture()
+	_card_view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_card_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_card_view.size = Vector2(CARD_SHOT.size) / 4.0
+	_card_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_card_view.visible = false
+	_card_view.add_child(shot)
+	add_child(_card_view)
+
+
+## Looks out from as high as you are, in the light of the hour: at the foot
+## of the route the level line stands low, with the far walls over you, and it
+## rises up the screen as the Valley opens out below.
+func _update_country(delta: float) -> void:
+	if _country == null:
+		return
+	_country_view.visible = (_phase != Phase.NIGHT or _camped()) and (_summit_pic == null or _summit_age < 0.0 or _summit_open() < 1.0)
+	if not _country_view.visible:
+		return
+	var hour := fmod(_hour(), 24.0)
+	var storm := 1.0 if state.is_stormy() else 0.0
+	storm = storm if _country_storm < 0.0 else move_toward(_country_storm, storm, delta * 0.5)
+	_country_age += delta
+	if hour != _country_hour or storm != _country_storm:
+		_country_age = COUNTRY_TICK
+		_country_hour = hour
+		_country_storm = storm
+		var weather := Weather.today().duplicate()
+		weather["clouds"] = lerpf(weather.get("clouds", 0.3), 0.9, storm)
+		weather["rain"] = 0.6 * storm
+		weather["snow"] = 0.0
+		_country.set_light(hour, GameClock.season, weather)
+		_country.set_moonlight(2.8)
+	var at := _country_at()
+	var from := {"lower": at.x, "origin": ((Vector2(0.0, at.y) + _shake_offset()) * VistaPicture.TEXELS).round()}
+	if from == _country_from and _country_age < COUNTRY_TICK:
+		return
+	_country_from = from
+	_country_age = 0.0
+	_country.set_lower(from.lower)
+	_country.set_camera(from.origin, VistaPicture.TEXELS)
+	_country_shot.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+## Where the view beside the wall looks from now: how far below the top (m),
+## and where the picture's top edge goes on the screen.
+func _country_at() -> Vector2:
+	var up := 1.0 if _under_the_top() else _progress()
+	var meta := _country.meta
+	var level := lerpf(float(meta.level[0]), float(meta.level[1]), sqrt(up))
+	return Vector2((1.0 - up) * float(meta.climb_m), level - VistaPicture.horizon_of(meta))
+
+
+## True on a route that is all one roof: you cross under the rim, and the view
+## keeps to one height. (The Nose's roof is only one pitch on the way up.)
+func _under_the_top() -> bool:
+	return _roof and route.pitches.size() == 1
+
+
+## True through a night spent with the real country below.
+func _camped() -> bool:
+	return _phase == Phase.NIGHT and _country != null and _summit_pic != null
+
+
 # ---------------------------------------------------------------- the top
 
 ## Sets up the painted view from the top of this climb, if it has one: the
@@ -2288,8 +2481,6 @@ func _summit_zoom() -> float:
 func _update_summit_view() -> void:
 	var open := _summit_open() if _summit_age >= 0.0 else 0.0
 	_summit_pic.visible = open > 0.0
-	# The view is painted, not code-drawn: the palette snap would only
-	# band it. The words and the cards in front are on the palette already.
 	if open <= 0.0:
 		return
 	var meta := _summit_pic.meta

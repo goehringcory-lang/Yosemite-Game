@@ -1,0 +1,29 @@
+{
+	"title": "Beside Higher Cathedral Spire",
+	"az0": 275.0,
+	"az1": 371.0,
+	"hpx": 10.0,
+	"vpx": 15.0,
+	"top": 17.0,
+	"bottom": -45.0,
+	"knee": -40.0,
+	"squeeze": 0.5,
+	"size": [
+		960,
+		893
+	],
+	"horizon_row": 255.0,
+	"eye": {
+		"lon": -119.6312,
+		"lat": 37.7152,
+		"elevation_m": 1855
+	},
+	"top_land": false,
+	"anchors": {},
+	"climb_m": 152.0,
+	"level": [
+		200,
+		150
+	],
+	"lit_near": true
+}

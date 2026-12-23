@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Rebuilds Clouds Rest onto the 32px grid: runs its 16px builder (which also
-# paints the view west, assets/sprites/clouds_rest/vista.png, and the drop it
-# shows through), upgrades the PNGs it owns, migrates the scene to 32px,
+# paints the drop its view west shows through; the view itself is
+# tools/vistas/overlooks.py's), upgrades the PNGs it owns, migrates the scene to 32px,
 # restores shared art untouched, paints native 32px ground with
 # tools/art32/ground32/paint.py, dresses wild ground clutter, generates normal
 # maps and water cells, and re-imports.
@@ -23,7 +23,6 @@ grounds=(
 )
 mine=(
 	"${grounds[@]}"
-	assets/sprites/clouds_rest/vista.png
 	assets/sprites/clouds_rest/clouds_rest_view.png
 )
 mapfile -t fresh < <(find assets -name '*.png' -newer "$stamp")

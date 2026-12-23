@@ -30,11 +30,13 @@ const LENS_FULL := 340.0
 ## of the title band.
 const TOP_CLEAR := 62.0
 const BAND := Color(0.08, 0.06, 0.05, 0.82)
-## A view painted from the real terrain is shown this much bigger than its
-## pixels: about 53 degrees across the screen, as the eye takes in a view.
-const PAINTED_ZOOM := 1.5
+## A view painted from the real terrain is shown at its own size, a painted
+## pixel to each of the game's: about 80 degrees across the screen. (A whole
+## number, or the painted pixels come out uneven.)
+const PAINTED_ZOOM := 1.0
 
-## How close this painted view is drawn (PAINTED_ZOOM, or 1 for a tall one).
+## How close this painted view is drawn (PAINTED_ZOOM, or more where the
+## picture is too short to fill the space between the bands).
 var _painted_zoom := PAINTED_ZOOM
 
 var vista: Dictionary = {}
@@ -104,8 +106,8 @@ func _finish_painting() -> void:
 		tilt = maxf(tilt - 0.02, _tilt_min)
 
 
-## Frames a painted view on its landmarks: close in when they fit, the
-## whole height of them in the middle of the open picture.
+## Frames a painted view on its landmarks: the whole height of them in the
+## middle of the open picture.
 func _frame_painting() -> void:
 	var lo := INF
 	var hi := -INF
@@ -114,9 +116,8 @@ func _frame_painting() -> void:
 		hi = maxf(hi, a.y)
 	var open_top := TOP_CLEAR - 14.0
 	var open := _view_bottom() - open_top
-	_painted_zoom = PAINTED_ZOOM if (hi - lo) * PAINTED_ZOOM <= open * 0.62 else 1.0
 	if _bake.get("top_land", false):
-		_painted_zoom = maxf(_painted_zoom, open / VistaPicture.size_of(_bake).y)
+		_painted_zoom = maxf(PAINTED_ZOOM, ceilf(open / VistaPicture.size_of(_bake).y))
 	zoom = _painted_zoom
 	var half := CENTER.x / zoom
 	_from_x = half

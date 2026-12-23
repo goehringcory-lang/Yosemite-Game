@@ -18,7 +18,13 @@ const GOLD := Color("f1cf6a")
 const FADE_IN := 0.4
 const HOLD := 1.4
 const FADE_OUT := 0.6
+## A soft dark glow behind the words, reaching this far past them, so they
+## read over snow and sunlit granite as well as over shade.
+const SHADE_SHADER := preload("res://assets/shaders/soft_shade.gdshader")
+const SHADE_PAST := Vector2(110.0, 30.0)
+const SHADE := 0.28
 
+var _shade := ColorRect.new()
 var _title := ""
 var _subtitle := ""
 var _note := ""
@@ -35,6 +41,13 @@ func _ready() -> void:
 	size = UiScale.SCREEN
 	visible = false
 	modulate.a = 0.0
+	var soft := ShaderMaterial.new()
+	soft.shader = SHADE_SHADER
+	_shade.material = soft
+	_shade.color = Color(DARK, SHADE)
+	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_shade.show_behind_parent = true
+	add_child(_shade)
 
 
 ## True while a card is on screen.
@@ -45,6 +58,7 @@ func is_showing() -> bool:
 ## Hides the card without ending it while a menu or conversation covers the HUD.
 func set_covered(covered: bool) -> void:
 	self_modulate.a = 0.0 if covered else 1.0
+	_shade.visible = not covered
 
 
 ## [param note] celebrates completing a part of the park.
@@ -60,6 +74,13 @@ func show_title(title: String, subtitle: String, note := "") -> void:
 		if font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x <= MAX_WIDTH:
 			_title_size = s
 			break
+	var words := Vector2(font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, _title_size).x, font.get_height(_title_size) + 3.0)
+	for line: Array in [[subtitle, SUBTITLE_SIZE], [note, NOTE_SIZE]]:
+		if line[0] != "":
+			words.x = maxf(words.x, font.get_string_size(line[0], HORIZONTAL_ALIGNMENT_LEFT, -1, line[1]).x)
+			words.y += font.get_height(line[1]) + 3.0
+	_shade.size = (words + SHADE_PAST * 2.0).ceil().min(UiScale.SCREEN)
+	_shade.position = Vector2(floorf((UiScale.SCREEN.x - _shade.size.x) / 2.0), TOP - SHADE_PAST.y)
 	_rule = 0.0
 	_showing = true
 	visible = true
@@ -96,17 +117,6 @@ func _draw() -> void:
 	if not _showing:
 		return
 	var font := get_theme_default_font()
-	# a soft dark band behind the words, stepped out at the ends, so they read
-	# over snow and sunlit granite as well as over shade
-	var title_w := font.get_string_size(_title, HORIZONTAL_ALIGNMENT_LEFT, -1, _title_size).x
-	var band_h := font.get_height(_title_size) + (font.get_height(SUBTITLE_SIZE) + 6.0 if _subtitle != "" else 2.0) + 10.0
-	if _note != "":
-		band_h += font.get_height(NOTE_SIZE) + 2.0
-	var band_w := minf(title_w + 64.0, UiScale.SCREEN.x)
-	for step in 3:
-		var inset := float(step) * 10.0
-		var band := Rect2(floorf((UiScale.SCREEN.x - band_w) / 2.0) + inset, TOP - 5.0, band_w - inset * 2.0, band_h)
-		draw_rect(band, Color(DARK, 0.2))
 	var w := _draw_centered(font, _title, TOP, _title_size, CREAM)
 	var rule_y := floorf(TOP + font.get_height(_title_size) + 3.0)
 	var half := floorf(clampf(w, 40.0, MAX_WIDTH) / 2.0 * _rule)

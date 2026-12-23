@@ -89,7 +89,6 @@ func _ready() -> void:
 	if look != "current":
 		var n := _swap_textures(out_root.path_join(look))
 		print("look %s: %d pictures swapped" % [look, n])
-		_swap_shaders(out_root.path_join(look))
 		var hud_theme := out_root.path_join(look).path_join("hud_theme.json")
 		if FileAccess.file_exists(hud_theme):
 			_restyle_theme(JSON.parse_string(FileAccess.get_file_as_string(hud_theme)))
@@ -156,19 +155,6 @@ func _ready() -> void:
 	print("saved ", stem)
 	SaveManager.delete_save()
 	get_tree().quit()
-
-
-## The candidate's shader texts (the river's painted colours) replace the
-## cached shaders' code for this run.
-func _swap_shaders(dir: String) -> void:
-	var d := DirAccess.open(dir.path_join("assets/shaders"))
-	if d == null:
-		return
-	for f in d.get_files():
-		if f.ends_with(".gdshader"):
-			var shader: Shader = load("res://assets/shaders/" + f)
-			shader.code = FileAccess.get_file_as_string(dir.path_join("assets/shaders").path_join(f))
-			_held.append(shader)
 
 
 ## The parts of the HUD that are styled in code (the energy slot under the

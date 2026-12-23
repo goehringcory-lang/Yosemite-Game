@@ -76,6 +76,9 @@ for _n in _NAMES:
     DOWN[_IDX[_n]] = _IDX[_DOWN[_n]]
 PAL = np.array(P.COLORS, dtype=np.uint8)
 
+# The alpha of window glass in a saved picture (room_pane.gdshader reads it).
+GLASS = 250
+
 # Light is laid on in this many even parts of a palette step.
 LIGHT_PARTS = 3
 
@@ -144,6 +147,8 @@ class Canvas:
         self.a = np.zeros((h, w, 4), dtype=np.uint8)
         # light gathered by tone(), in ladder steps, laid on by lit()
         self.d = np.zeros((h, w), dtype=np.float32)
+        # window panes as glass() found them: x, y and the view painted there
+        self.panes: list[tuple[int, int, np.ndarray]] = []
         if fill is not None:
             self.rect(0, 0, w, h, fill)
 
@@ -307,9 +312,20 @@ class Canvas:
         d[bot] = shade
         self.tone(d)
 
+    def glass(self, x: int, y: int, w: int, h: int) -> None:
+        """Says that what is painted at x, y, w, h by now is the view through
+        a window. Wherever it still shows when the picture is saved (not under
+        a sash or a curtain) is glass: its alpha is GLASS, and the game shows
+        the day outside there (RoomWindows)."""
+        self.panes.append((x, y, self.a[y:y + h, x:x + w, :3].copy()))
+
     def save(self, path: str) -> None:
         a = self.lit()
         a[..., 3] = np.where(a[..., 3] >= 128, 255, 0)
+        for x, y, seen in self.panes:
+            h, w = seen.shape[:2]
+            still = np.all(self.a[y:y + h, x:x + w, :3] == seen, axis=-1)
+            a[y:y + h, x:x + w, 3][still] = GLASS
         a[a[..., 3] == 0] = 0
         Image.fromarray(a, "RGBA").save(path, optimize=True)
 

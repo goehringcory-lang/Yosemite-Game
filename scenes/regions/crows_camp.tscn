@@ -343,6 +343,13 @@ offset = Vector2(0, -112)
 position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_glwc1")
 
+[node name="NightLight" type="PointLight2D" parent="Entities/Overhang" unique_id=731904452]
+position = Vector2(60, -42)
+script = ExtResource("9_0flb5")
+strength = 0.75
+radius = 84
+flicker = 0.25
+
 [node name="BearBox" type="StaticBody2D" parent="Entities" unique_id=160382867]
 position = Vector2(1040, 416)
 collision_mask = 0

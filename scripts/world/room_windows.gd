@@ -1,13 +1,16 @@
 class_name RoomWindows
 extends Node2D
 ## A room's windows, following the clock. The room pictures are painted at
-## noon: the view in the glass is a bright day and the sun falls through each
-## window in a pale shaft across the floor. This takes that light back out as
-## the sun goes down (no sunny floor at midnight), lays the low sun in long
-## and warm and leaning across the room at either end of the day, lets a faint
-## cool moonbeam in on clear nights near full moon, and turns the glass to the
-## hour's sky: gold and pink at dusk, deep blue with stars at night, grey
-## under cloud, the land beyond gone to a dark silhouette.
+## noon, with the sun falling through each window in a pale shaft across the
+## floor. This takes that light back out as the sun goes down (no sunny floor
+## at midnight), lays the low sun in long and warm and leaning across the room
+## at either end of the day, and lets a faint cool moonbeam in on clear nights
+## near full moon.
+##
+## Beyond the glass is the park itself: each window holds a piece of the real
+## view from there (VistaPicture, assets/vistas/window_*), with the hour's sun
+## and sky on it, the day's clouds, rain and snow, and the stars at night. It
+## slides a little behind the sashes as you walk by.
 ##
 ## Where each room's windows and painted shafts are comes from
 ## data/park/room_windows.json, which tools/hubs/interiors32/room_windows.py
@@ -48,21 +51,30 @@ const PATCH_REACH := 0.62
 const PATCH_BAR := 4.0
 ## The colors a stained window throws, light by light.
 const STAINED := [Color(0.35, 0.55, 1.0), Color(1.0, 0.35, 0.3), Color(1.0, 0.78, 0.3), Color(0.3, 0.75, 0.95)]
+## How far the view slides behind the glass, in pixels, from the middle of the
+## room to either end (pictures.py leaves it this much room: SWAY).
+const SWAY := 12.0
 ## The light through the windows moves on in steps of this many hours
 ## (1.2 game minutes, under a second of play).
 const HOUR_STEP := 0.02
 
 static var _data := {}
 
-## Where the windows are: {panes: [{x, y, w, h, kind}], shafts: [{x, w, y, len, strength, slant}],
-## lamps: [{x, y, kind}]}.
+## Where the windows are: {panes: [{x, y, w, h, kind, view, at}],
+## shafts: [{x, w, y, len, strength, slant}], lamps: [{x, y, kind}]}. A pane's
+## "view" is the panorama beyond it, and "at" where in it the pane's corner falls.
 var spec: Dictionary
 ## Set to an hour (0-24) to hold the windows there (screenshots); -1 follows the clock.
 var hour_override := -1.0
+## Who walks the room, for the view beyond the glass to keep pace with.
+var walker: Node2D
 
 var _cancel: Node2D
 var _sun: Node2D
 var _panes: Array[Sprite2D] = []
+var _views: Array[VistaPicture] = []
+var _room_width := 0.0
+var _slide := INF
 var _state := {}
 var _key := ""
 
@@ -101,7 +113,9 @@ func _init() -> void:
 
 
 func _build(texture: Texture2D) -> void:
+	_room_width = texture.get_width()
 	for pane: Dictionary in spec.get("panes", []):
+		_add_view(pane)
 		var sprite := Sprite2D.new()
 		sprite.texture = texture
 		sprite.centered = false
@@ -130,6 +144,20 @@ func _build(texture: Texture2D) -> void:
 	_update()
 
 
+## The park beyond [param pane]'s glass.
+func _add_view(pane: Dictionary) -> void:
+	var id := str(pane.get("view", ""))
+	if id.is_empty() or not VistaPicture.has_view(id):
+		return
+	var view := VistaPicture.new()
+	view.position = Vector2(pane.x, pane.y)
+	view.size = Vector2(pane.w, pane.h)
+	view.show_view(id)
+	view.set_meta("at", Vector2(pane.at[0], pane.at[1]))
+	add_child(view)
+	_views.append(view)
+
+
 ## A NightLight on each painted wall lamp.
 func _add_lamps() -> void:
 	for i in spec.get("lamps", []).size():
@@ -145,11 +173,30 @@ func _add_lamps() -> void:
 
 func _process(_delta: float) -> void:
 	_update()
+	if not _views.is_empty():
+		_look_out()
+
+
+## Slides the views with the player, a whole pixel at a time (what's far off
+## keeps pace with you behind the sashes), and keeps the room's own dim
+## (RoomLight) off them.
+func _look_out() -> void:
+	var off := Vector3(RoomLight.tint.r, RoomLight.tint.g, RoomLight.tint.b)
+	var clear := Color(1.0 / off.x, 1.0 / off.y, 1.0 / off.z)
+	var slide := 0.0
+	if is_instance_valid(walker):
+		slide = roundf(clampf(to_local(walker.global_position).x / _room_width * 2.0 - 1.0, -1.0, 1.0) * SWAY)
+	for view in _views:
+		view.self_modulate = clear
+		if slide != _slide:
+			var at: Vector2 = view.get_meta("at")
+			view.set_camera(Vector2(slide - at.x, -at.y), VistaPicture.TEXELS)
+	_slide = slide
 
 
 ## How the light through the windows stands at [param hour]: what share of
 ## the painted noon light stays, the low sun's and the moon's beams, their
-## lean and reach, and the glass's colors.
+## lean and reach, and the daylight behind stained glass.
 static func light_at(hour: float, weather: Dictionary) -> Dictionary:
 	var clouds: float = weather.get("clouds", 0.0)
 	var wet: float = maxf(weather.get("rain", 0.0), weather.get("snow", 0.0))
@@ -165,11 +212,10 @@ static func light_at(hour: float, weather: Dictionary) -> Dictionary:
 	var sun_dir := Sun.direction(hour)
 	var night := Sun.night(hour)
 	var moon_dir := Sun.moon_direction(hour)
-	var pal := ClimbSky.palette(hour)
 	var dark := 1.0 - daylight
-	var tint: Color = pal.tint
-	var land := Color.WHITE.lerp(tint * lerpf(1.0, 0.55, night), clampf(dark + golden * 0.5, 0.0, 1.0))
-	land = land.lerp(Color(0.8, 0.8, 0.82), clouds * 0.4 * daylight)
+	var tint: Color = ClimbSky.palette(hour).tint
+	var stained := Color.WHITE.lerp(tint * lerpf(1.0, 0.55, night), clampf(dark + golden * 0.5, 0.0, 1.0))
+	stained = stained.lerp(Color(0.8, 0.8, 0.82), clouds * 0.4 * daylight)
 	return {
 		"noon": noon,
 		"golden": golden * daylight * clear,
@@ -179,9 +225,7 @@ static func light_at(hour: float, weather: Dictionary) -> Dictionary:
 		"moon": night * Sun.moon() * (1.0 - clouds) * (1.0 - wet),
 		"moon_lean": -moon_dir.x * 0.8,
 		"glow": dark * 0.5 + (1.0 - clear) * 0.5 * daylight,
-		"sky_mix": clampf(maxf(dark, golden * 0.75) + clouds * 0.3, 0.0, 1.0),
-		"sky_top": pal.top, "sky_mid": pal.mid, "sky_low": pal.low,
-		"land": land, "night": night, "clouds": clouds,
+		"stained": stained, "night": night,
 	}
 
 
@@ -200,14 +244,11 @@ func _update() -> void:
 	_state = light_at(hour, weather)
 	for sprite in _panes:
 		var mat := sprite.material as ShaderMaterial
-		mat.set_shader_parameter("snow", snow)
-		mat.set_shader_parameter("sky_top", _state.sky_top)
-		mat.set_shader_parameter("sky_mid", _state.sky_mid)
-		mat.set_shader_parameter("sky_low", _state.sky_low)
-		mat.set_shader_parameter("sky_mix", _state.sky_mix)
-		mat.set_shader_parameter("land_tint", _state.land)
+		mat.set_shader_parameter("daylight", _state.stained)
 		mat.set_shader_parameter("night", _state.night)
-		mat.set_shader_parameter("clouds", _state.clouds)
+	for view in _views:
+		view.set_light(hour, GameClock.season, weather)
+		view.set_snow(snow)
 	_cancel.queue_redraw()
 	_sun.queue_redraw()
 

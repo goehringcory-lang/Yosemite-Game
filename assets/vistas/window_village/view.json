@@ -1,0 +1,26 @@
+{
+	"title": "From Cook's Meadow",
+	"az0": 235.0,
+	"az1": 365.0,
+	"hpx": 2.4,
+	"vpx": 3.0,
+	"top": 40.0,
+	"bottom": 1.6667,
+	"knee": -14.0,
+	"squeeze": 0.5,
+	"size": [
+		312,
+		115
+	],
+	"horizon_row": 120.0,
+	"eye": {
+		"lon": -119.5935,
+		"lat": 37.7445,
+		"elevation_m": 1211
+	},
+	"top_land": false,
+	"anchors": {},
+	"lit_near": true,
+	"cloud_scale": 0.4,
+	"from": "story_village"
+}

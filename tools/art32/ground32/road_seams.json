@@ -1,5 +1,5 @@
 {
- "_note": "Where each road crosses a seam onto the next map, agreed by both maps (game px along the edge, in the map's own frame). Written by road_seams.py; paint.py bends roads to meet them.",
+ "_note": "Where each road, trail and creek crosses a seam onto the next map, agreed by both maps (game px along the edge, in the map's own frame). Written by road_seams.py; paint.py bends them to meet.",
  "regions": {
   "ahwahnee_meadow": [
    {
@@ -524,6 +524,1150 @@
     "dir": [
      -1.0,
      -0.0
+    ]
+   }
+  ]
+ },
+ "trails": {
+  "ahwahnee_meadow": [
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 851.0,
+    "to": "yosemite_village",
+    "dir": [
+     -0.9998,
+     -0.0206
+    ]
+   }
+  ],
+  "bridalveil_creek": [
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 1156.0,
+    "to": "dewey_point",
+    "dir": [
+     -0.9874,
+     -0.1582
+    ]
+   }
+  ],
+  "cathedral_lakes": [
+   {
+    "side": [
+     0,
+     -1
+    ],
+    "at": 1612.0,
+    "to": "tuolumne_meadows",
+    "dir": [
+     -0.0105,
+     -0.9999
+    ]
+   },
+   {
+    "side": [
+     0,
+     1
+    ],
+    "at": 1720.0,
+    "to": "upper_long_meadow"
+   }
+  ],
+  "clouds_rest": [
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 90.0,
+    "to": "sunrise_lakes",
+    "dir": [
+     0.9991,
+     -0.0432
+    ]
+   }
+  ],
+  "crane_flat": [
+   {
+    "side": [
+     0,
+     1
+    ],
+    "at": 331.0,
+    "to": "merced_grove",
+    "dir": [
+     -0.0825,
+     0.9966
+    ]
+   },
+   {
+    "side": [
+     0,
+     -1
+    ],
+    "at": 1809.0,
+    "to": "tuolumne_grove",
+    "dir": [
+     0.0003,
+     -1.0
+    ]
+   }
+  ],
+  "dewey_point": [
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 1284.0,
+    "to": "bridalveil_creek",
+    "dir": [
+     0.9874,
+     0.1582
+    ]
+   }
+  ],
+  "donohue_pass": [
+   {
+    "side": [
+     0,
+     -1
+    ],
+    "at": 1271.0,
+    "to": "lyell_canyon",
+    "dir": [
+     0.1592,
+     -0.9872
+    ]
+   }
+  ],
+  "eagle_peak": [
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 509.0,
+    "to": "yosemite_point"
+   }
+  ],
+  "echo_creek": [
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 4343.0,
+    "to": "merced_lake",
+    "dir": [
+     0.9998,
+     -0.0207
+    ]
+   },
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 4684.0,
+    "to": "merced_river",
+    "dir": [
+     -0.9992,
+     0.0403
+    ]
+   },
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 266.0,
+    "to": "sunrise_camp",
+    "dir": [
+     -0.999,
+     0.0445
+    ]
+   }
+  ],
+  "fletcher_creek": [
+   {
+    "side": [
+     0,
+     1
+    ],
+    "at": 1903.0,
+    "to": "merced_lake",
+    "dir": [
+     -0.0542,
+     0.9985
+    ]
+   },
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 460.0,
+    "to": "vogelsang",
+    "dir": [
+     0.998,
+     -0.0635
+    ]
+   }
+  ],
+  "four_mile_trailhead": [
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 744.0,
+    "to": "southside_woods",
+    "dir": [
+     0.9956,
+     0.0938
+    ]
+   }
+  ],
+  "glacier_point": [
+   {
+    "side": [
+     0,
+     1
+    ],
+    "at": 2819.0,
+    "to": "illilouette",
+    "dir": [
+     0.0752,
+     0.9972
+    ]
+   },
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 1710.0,
+    "to": "taft_point",
+    "dir": [
+     -1.0,
+     0.0043
+    ]
+   },
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 603.0,
+    "to": "union_point",
+    "dir": [
+     -0.9912,
+     -0.1326
+    ]
+   }
+  ],
+  "glen_aulin": [
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 332.0,
+    "to": "grand_canyon_tuolumne",
+    "dir": [
+     -1.0,
+     0.0
+    ]
+   },
+   {
+    "side": [
+     0,
+     1
+    ],
+    "at": 321.0,
+    "to": "mcgee_lake",
+    "dir": [
+     -0.166,
+     0.9861
+    ]
+   },
+   {
+    "side": [
+     0,
+     1
+    ],
+    "at": 1996.0,
+    "to": "tuolumne_meadows",
+    "dir": [
+     0.031,
+     0.9995
+    ]
+   }
+  ],
+  "grand_canyon_tuolumne": [
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 1996.0,
+    "to": "glen_aulin",
+    "dir": [
+     1.0,
+     -0.0
+    ]
+   }
+  ],
+  "housekeeping_camp": [
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 794.0,
+    "to": "southside_woods"
+   }
+  ],
+  "illilouette": [
+   {
+    "side": [
+     0,
+     -1
+    ],
+    "at": 323.0,
+    "to": "glacier_point",
+    "dir": [
+     -0.0752,
+     -0.9972
+    ]
+   }
+  ],
+  "lyell_canyon": [
+   {
+    "side": [
+     0,
+     1
+    ],
+    "at": 2039.0,
+    "to": "donohue_pass",
+    "dir": [
+     -0.1592,
+     0.9872
+    ]
+   },
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 268.0,
+    "to": "tuolumne_meadows",
+    "dir": [
+     -1.0,
+     0.0057
+    ]
+   }
+  ],
+  "may_lake": [
+   {
+    "side": [
+     0,
+     -1
+    ],
+    "at": 2748.0,
+    "to": "mcgee_lake"
+   },
+   {
+    "side": [
+     0,
+     1
+    ],
+    "at": 3321.0,
+    "to": "tenaya_lake",
+    "dir": [
+     -0.1059,
+     0.9944
+    ]
+   }
+  ],
+  "mcgee_lake": [
+   {
+    "side": [
+     0,
+     -1
+    ],
+    "at": 2353.0,
+    "to": "glen_aulin",
+    "dir": [
+     0.166,
+     -0.9861
+    ]
+   },
+   {
+    "side": [
+     0,
+     1
+    ],
+    "at": 1852.0,
+    "to": "may_lake"
+   }
+  ],
+  "merced_grove": [
+   {
+    "side": [
+     0,
+     -1
+    ],
+    "at": 1355.0,
+    "to": "crane_flat",
+    "dir": [
+     0.0825,
+     -0.9966
+    ]
+   }
+  ],
+  "merced_lake": [
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 743.0,
+    "to": "echo_creek",
+    "dir": [
+     -0.9998,
+     0.0207
+    ]
+   },
+   {
+    "side": [
+     0,
+     -1
+    ],
+    "at": 3726.0,
+    "to": "fletcher_creek",
+    "dir": [
+     0.0542,
+     -0.9985
+    ]
+   }
+  ],
+  "merced_river": [
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 1420.0,
+    "to": "echo_creek",
+    "dir": [
+     0.9992,
+     -0.0403
+    ]
+   }
+  ],
+  "mirror_lake": [
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 601.0,
+    "to": "tenaya_canyon",
+    "dir": [
+     0.9993,
+     0.0375
+    ]
+   },
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 1017.0,
+    "to": "tenaya_canyon",
+    "dir": [
+     1.0,
+     0.0025
+    ]
+   },
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 1197.0,
+    "to": "tenaya_creek",
+    "dir": [
+     -0.9988,
+     0.0483
+    ]
+   }
+  ],
+  "north_dome": [
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 960.0,
+    "to": "yosemite_point",
+    "dir": [
+     -0.9962,
+     0.0873
+    ]
+   }
+  ],
+  "southside_woods": [
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 632.0,
+    "to": "four_mile_trailhead",
+    "dir": [
+     -0.9956,
+     -0.0938
+    ]
+   },
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 619.0,
+    "to": "housekeeping_camp"
+   },
+   {
+    "side": [
+     0,
+     -1
+    ],
+    "at": 1292.0,
+    "to": "yosemite_village",
+    "dir": [
+     0.0,
+     -1.0
+    ]
+   }
+  ],
+  "sunrise_camp": [
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 1901.2,
+    "to": "echo_creek",
+    "dir": [
+     0.999,
+     -0.0445
+    ]
+   },
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 1780.0,
+    "to": "sunrise_lakes",
+    "dir": [
+     -0.9512,
+     -0.3086
+    ]
+   },
+   {
+    "side": [
+     0,
+     -1
+    ],
+    "at": 1457.0,
+    "to": "upper_long_meadow",
+    "dir": [
+     0.0684,
+     -0.9977
+    ]
+   }
+  ],
+  "sunrise_lakes": [
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 1978.0,
+    "to": "clouds_rest",
+    "dir": [
+     -0.9991,
+     0.0432
+    ]
+   },
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 1876.0,
+    "to": "sunrise_camp",
+    "dir": [
+     0.9512,
+     0.3086
+    ]
+   }
+  ],
+  "taft_point": [
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 1006.0,
+    "to": "glacier_point",
+    "dir": [
+     1.0,
+     -0.0043
+    ]
+   }
+  ],
+  "tenaya_canyon": [
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 601.0,
+    "to": "mirror_lake",
+    "dir": [
+     -0.9993,
+     -0.0375
+    ]
+   },
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 1017.0,
+    "to": "mirror_lake",
+    "dir": [
+     -1.0,
+     -0.0025
+    ]
+   }
+  ],
+  "tenaya_creek": [
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 269.0,
+    "to": "mirror_lake",
+    "dir": [
+     0.9988,
+     -0.0483
+    ]
+   },
+   {
+    "side": [
+     0,
+     1
+    ],
+    "at": 1052.0,
+    "to": "upper_pines",
+    "dir": [
+     0.0,
+     1.0
+    ]
+   }
+  ],
+  "tenaya_lake": [
+   {
+    "side": [
+     0,
+     -1
+    ],
+    "at": 185.0,
+    "to": "may_lake",
+    "dir": [
+     0.1059,
+     -0.9944
+    ]
+   }
+  ],
+  "tuolumne_grove": [
+   {
+    "side": [
+     0,
+     1
+    ],
+    "at": 1361.0,
+    "to": "crane_flat",
+    "dir": [
+     -0.0003,
+     1.0
+    ]
+   }
+  ],
+  "tuolumne_meadows": [
+   {
+    "side": [
+     0,
+     1
+    ],
+    "at": 1132.0,
+    "to": "cathedral_lakes",
+    "dir": [
+     0.0105,
+     0.9999
+    ]
+   },
+   {
+    "side": [
+     0,
+     -1
+    ],
+    "at": 1996.0,
+    "to": "glen_aulin",
+    "dir": [
+     -0.031,
+     -0.9995
+    ]
+   },
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 2252.0,
+    "to": "lyell_canyon",
+    "dir": [
+     1.0,
+     -0.0057
+    ]
+   },
+   {
+    "side": [
+     0,
+     1
+    ],
+    "at": 4376.0,
+    "to": "vogelsang",
+    "dir": [
+     -0.0622,
+     0.9981
+    ]
+   }
+  ],
+  "union_point": [
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 1179.0,
+    "to": "glacier_point",
+    "dir": [
+     0.9912,
+     0.1326
+    ]
+   }
+  ],
+  "upper_long_meadow": [
+   {
+    "side": [
+     0,
+     -1
+    ],
+    "at": 1400.0,
+    "to": "cathedral_lakes"
+   },
+   {
+    "side": [
+     0,
+     1
+    ],
+    "at": 1457.0,
+    "to": "sunrise_camp",
+    "dir": [
+     -0.0684,
+     0.9977
+    ]
+   }
+  ],
+  "upper_pines": [
+   {
+    "side": [
+     0,
+     -1
+    ],
+    "at": 1052.0,
+    "to": "tenaya_creek",
+    "dir": [
+     -0.0,
+     -1.0
+    ]
+   }
+  ],
+  "vogelsang": [
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 2956.0,
+    "to": "fletcher_creek",
+    "dir": [
+     -0.998,
+     0.0635
+    ]
+   },
+   {
+    "side": [
+     0,
+     -1
+    ],
+    "at": 1848.0,
+    "to": "tuolumne_meadows",
+    "dir": [
+     0.0622,
+     -0.9981
+    ]
+   }
+  ],
+  "yosemite_falls_trail": [
+   {
+    "side": [
+     0,
+     -1
+    ],
+    "at": 652.0,
+    "to": "yosemite_point",
+    "dir": [
+     0.0138,
+     -0.9999
+    ]
+   }
+  ],
+  "yosemite_point": [
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 509.0,
+    "to": "eagle_peak"
+   },
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 960.0,
+    "to": "north_dome",
+    "dir": [
+     0.9962,
+     -0.0873
+    ]
+   },
+   {
+    "side": [
+     0,
+     1
+    ],
+    "at": 1100.0,
+    "to": "yosemite_falls_trail",
+    "dir": [
+     -0.0138,
+     0.9999
+    ]
+   }
+  ],
+  "yosemite_village": [
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 1572.0,
+    "to": "ahwahnee_meadow",
+    "dir": [
+     0.9998,
+     0.0206
+    ]
+   },
+   {
+    "side": [
+     0,
+     1
+    ],
+    "at": 1292.0,
+    "to": "southside_woods",
+    "dir": [
+     -0.0,
+     1.0
+    ]
+   }
+  ]
+ },
+ "creeks": {
+  "bridalveil_creek": [
+   {
+    "side": [
+     0,
+     -1
+    ],
+    "at": 206.0,
+    "to": "glacier_point",
+    "dir": [
+     -0.0003,
+     -1.0
+    ]
+   }
+  ],
+  "bridalveil_fall": [
+   {
+    "side": [
+     0,
+     -1
+    ],
+    "at": 1102.0,
+    "to": "el_capitan_meadow",
+    "dir": [
+     0.0,
+     -1.0
+    ]
+   },
+   {
+    "side": [
+     0,
+     -1
+    ],
+    "at": 1204.0,
+    "to": "el_capitan_meadow",
+    "dir": [
+     -0.1441,
+     -0.9896
+    ]
+   }
+  ],
+  "crows_camp": [
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 853.0,
+    "to": "tenaya_canyon"
+   }
+  ],
+  "echo_creek": [
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 173.0,
+    "to": "sunrise_camp",
+    "dir": [
+     -0.9988,
+     -0.0494
+    ]
+   }
+  ],
+  "el_capitan_meadow": [
+   {
+    "side": [
+     0,
+     1
+    ],
+    "at": 1614.0,
+    "to": "bridalveil_fall",
+    "dir": [
+     -0.0,
+     1.0
+    ]
+   },
+   {
+    "side": [
+     0,
+     1
+    ],
+    "at": 1716.0,
+    "to": "bridalveil_fall",
+    "dir": [
+     0.1441,
+     0.9896
+    ]
+   }
+  ],
+  "fletcher_creek": [
+   {
+    "side": [
+     0,
+     1
+    ],
+    "at": 1518.0,
+    "to": "merced_lake",
+    "dir": [
+     0.0001,
+     1.0
+    ]
+   },
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 553.0,
+    "to": "vogelsang",
+    "dir": [
+     0.8832,
+     -0.469
+    ]
+   }
+  ],
+  "glacier_point": [
+   {
+    "side": [
+     0,
+     1
+    ],
+    "at": 206.0,
+    "to": "bridalveil_creek",
+    "dir": [
+     0.0003,
+     1.0
+    ]
+   }
+  ],
+  "merced_lake": [
+   {
+    "side": [
+     0,
+     -1
+    ],
+    "at": 3341.0,
+    "to": "fletcher_creek",
+    "dir": [
+     -0.0001,
+     -1.0
+    ]
+   }
+  ],
+  "mirror_lake": [
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 792.0,
+    "to": "tenaya_canyon"
+   },
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 1302.0,
+    "to": "tenaya_creek",
+    "dir": [
+     -0.9994,
+     0.0354
+    ]
+   }
+  ],
+  "sunrise_camp": [
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 1808.2,
+    "to": "echo_creek",
+    "dir": [
+     0.9988,
+     0.0494
+    ]
+   },
+   {
+    "side": [
+     0,
+     -1
+    ],
+    "at": 1997.0,
+    "to": "upper_long_meadow",
+    "dir": [
+     0.064,
+     -0.9979
+    ]
+   }
+  ],
+  "tenaya_canyon": [
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 597.0,
+    "to": "crows_camp"
+   },
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 792.0,
+    "to": "mirror_lake"
+   }
+  ],
+  "tenaya_creek": [
+   {
+    "side": [
+     1,
+     0
+    ],
+    "at": 374.0,
+    "to": "mirror_lake",
+    "dir": [
+     0.9994,
+     -0.0354
+    ]
+   }
+  ],
+  "upper_long_meadow": [
+   {
+    "side": [
+     0,
+     1
+    ],
+    "at": 1997.0,
+    "to": "sunrise_camp",
+    "dir": [
+     -0.064,
+     0.9979
+    ]
+   }
+  ],
+  "vogelsang": [
+   {
+    "side": [
+     -1,
+     0
+    ],
+    "at": 3049.0,
+    "to": "fletcher_creek",
+    "dir": [
+     -0.8832,
+     0.469
     ]
    }
   ]

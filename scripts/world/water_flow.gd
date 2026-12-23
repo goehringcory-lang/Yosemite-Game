@@ -8,9 +8,9 @@ extends RefCounted
 ## Made when a region loads, from its Ground layer's terrain (Terrain.RIVER,
 ## CREEK and FALLS run; LAKE is still), so nothing is stored. Each running
 ## cell runs toward its water's mouth, the end furthest downstream: by
-## [constant DOWNSTREAM] for the region, else away from a waterfall at one
-## end of it, else the park's lie (west along a river across the map, and
-## down the map along one that runs up and down it).
+## [constant DOWNSTREAM] for the region or its "water_flow" metadata, else
+## away from a waterfall at one end of it, else the park's lie (west along a
+## river across the map, and down the map along one that runs up and down it).
 ##
 ## Texel: R, G the direction (0.5 + 0.5 * x, y), B how fast (river 0.5,
 ## creek 0.8, falls 1, see [constant RAPIDS]), A 1 where it runs (0.8 in a bank's cells beside it,
@@ -28,8 +28,16 @@ const RAPIDS := ["glen_aulin", "grand_canyon_tuolumne"]
 const UNDER_A_FALL := 0.85
 const RUNNING := [Terrain.RIVER, Terrain.CREEK, Terrain.FALLS]
 
+## Stretches of river that tumble (region cells): they riffle like a creek.
+const QUICK := {
+	# the Lyell Fork coming down over cobbles from the southeast, and where
+	# the forks meet under the road bridge
+	"tuolumne_meadows": [Rect2i(117, 30, 23, 11), Rect2i(111, 25, 10, 6)],
+}
+
 ## Regions whose water runs some other way than the rules above give: the
 ## way downstream, roughly (only its sign along each cell's line is used).
+## A region can say it in its scene instead, as "water_flow" metadata.
 const DOWNSTREAM := {
 	# the Tuolumne leaves the reservoir westward over the dam, and Wapama's
 	# creek runs south into it
@@ -44,6 +52,16 @@ const DOWNSTREAM := {
 	# Lyell Fork runs north-west down its canyon toward Tuolumne Meadows
 	"lyell_canyon": Vector2(-1, -1),
 }
+
+
+## [method build], kept with the region: the water's surface reads it, and in
+## winter the painted ground too (a lake's ice stops where a stream runs).
+static func of(region: Region) -> Variant:
+	if not region.has_meta("flow_map"):
+		var made: Variant = build(region)
+		region.set_meta("flow_map", made if made != null else {})
+	var kept: Dictionary = region.get_meta("flow_map")
+	return null if kept.is_empty() else kept
 
 
 ## The flow map for [param region], or null if nothing in it runs (or it
@@ -67,9 +85,16 @@ static func build(region: Region) -> Variant:
 		if kind in RUNNING and cell.x >= 0 and cell.y >= 0:
 			running[cell] = kind
 			size = Vector2i(maxi(size.x, cell.x + 1), maxi(size.y, cell.y + 1))
+	# a lone creek cell out in a lake is the lake's (it left a hole in its ice)
+	for cell: Vector2i in running.keys():
+		if _stray(cell, running, lakes):
+			running.erase(cell)
+			lakes[cell] = true
 	if running.is_empty():
 		return null
-	var dirs := directions(running, DOWNSTREAM.get(region.region_id, Vector2.ZERO))
+	var lean: Vector2 = region.get_meta("water_flow", Vector2.ZERO)
+	var dirs := directions(running, DOWNSTREAM.get(region.region_id, lean.normalized()))
+	var quick: Array = QUICK.get(region.region_id, [])
 	size += Vector2i.ONE
 	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0.5, 0.5, 0.0, 0.0))
@@ -78,6 +103,9 @@ static func build(region: Region) -> Variant:
 		var speed: float = SPEED[running[cell]]
 		if region.region_id not in RAPIDS:
 			speed = minf(speed, UNDER_A_FALL)
+		for stretch: Rect2i in quick:
+			if stretch.has_point(cell):
+				speed = maxf(speed, SPEED[Terrain.CREEK])
 		img.set_pixel(cell.x, cell.y, Color(0.5 + 0.5 * dir.x, 0.5 + 0.5 * dir.y, speed, 1.0))
 	# The water painted along a bank often lies in the bank's cells (meadow,
 	# sand): they run with the stream beside them, so its edges run too.
@@ -103,6 +131,18 @@ static func build(region: Region) -> Variant:
 		img.set_pixel(n.x, n.y, Color(0.5 + 0.5 * dir.x, 0.5 + 0.5 * dir.y, float(e[1]) / int(e[2]), 0.8))
 		running[n] = Terrain.RIVER
 	return {"tex": ImageTexture.create_from_image(img), "cells": running}
+
+
+## Whether [param cell] runs with no running water beside it, in a lake.
+static func _stray(cell: Vector2i, running: Dictionary, lakes: Dictionary) -> bool:
+	var still := 0
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			var n := cell + Vector2i(dx, dy)
+			if n != cell and running.has(n):
+				return false
+			still += 1 if lakes.has(n) else 0
+	return still >= 4
 
 
 ## Which way the water runs in each running cell (unit vectors). Each body

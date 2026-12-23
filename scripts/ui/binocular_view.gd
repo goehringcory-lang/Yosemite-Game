@@ -1307,7 +1307,8 @@ func _draw_dials(c: CanvasItem, font: Font) -> void:
 		_label(c, font, "Every one!", Vector2(rx, 122), 8, GOLD)
 	_label(c, font, "SEEING", Vector2(rx, 150), 8, DIM)
 	_label(c, font, seeing(), Vector2(rx, 162), 10, PAPER)
-	_label(c, font, "%s  %s" % [spec.title, spec.elevation], Vector2(rx, 194), 8, Color(PAPER, 0.6))
+	_label(c, font, str(spec.title), Vector2(rx, 183), 8, Color(PAPER, 0.6))
+	_label(c, font, str(spec.elevation), Vector2(rx, 194), 8, Color(PAPER, 0.6))
 	_label(c, font, _clock_text(), Vector2(rx, 205), 8, Color(PAPER, 0.6))
 
 

@@ -86,6 +86,9 @@ PLACES: dict[str, Wall] = {
 # another map lies over the top of these: no sky may show
 NO_SKY = {"cathedral_lakes", "merced_lake", "big_oak_flat_junction", "taft_point", "tenaya_creek"}
 NEW_SKY = set(PLACES) - NO_SKY
+# where a rib of rock comes down over the map in front of its wall (tile
+# columns): the wall runs on behind it, and dam.py paints the rib
+RIBS = {"hetch_hetchy": (21, 31)}
 
 
 def walls() -> dict[str, Wall]:
@@ -123,6 +126,9 @@ def paint(rid: str, wall: Wall, dump: dict) -> tuple[np.ndarray, np.ndarray]:
     T = dump["tile"]
     line = np.repeat(PT.cliff_rows(dump) * T, T)[:W].astype(np.float32)
     line = np.pad(line, (0, W - len(line)), mode="edge")
+    if rid in RIBS:
+        a, b = (c * T for c in RIBS[rid])
+        line[a:b] = np.linspace(line[a - 1], line[b], b - a)
     soft = PT.soften(line, 40)
     falls = [(a["x"] + a["w"] / 2.0) for a in dump.get("anims", []) if a["name"] == wall.fall and a["y"] < 24]
     view, frame = None, None
@@ -205,6 +211,11 @@ def paint(rid: str, wall: Wall, dump: dict) -> tuple[np.ndarray, np.ndarray]:
             half = 26 + wob
             m = (np.abs(xs[None, :] - cx) < half[:, None]) & (np.arange(H)[:, None] < bot + 6) & (old[..., 3] > 0) & ground
             out[m] = old[m]
+    if rid in RIBS:
+        import dam
+        rib = dam.rib(dam.Ground())[:dam.TUNNEL_TOP - dam.RIB_Y]
+        part = out[dam.RIB_Y:dam.TUNNEL_TOP, dam.RIB_X:dam.RIB_X + rib.shape[1]]
+        part[rib[..., 3] > 0] = rib[rib[..., 3] > 0]
     skyline = np.where(sky.any(axis=0), sky.sum(axis=0), 0)
     return out, skyline
 

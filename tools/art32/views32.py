@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Repaints at full size the far views, drops and stonework that were painted
-at half size and doubled: one picture pixel is one game pixel.
+"""Repaints at full size the drops, side walls and stonework that were painted
+at half size and doubled: one picture pixel is one game pixel. (The far views
+past the drops are tools/vistas/overlooks.py's.)
 
 The composition stays (the same rivers, ridges, cliffs and stones in the same
 places, read from the picture as it was at BASE); everything on top of it is
@@ -28,21 +29,18 @@ import zlib
 import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
+from scipy.spatial import cKDTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 BASE = "5451641b"
 S = "assets/sprites/"
 FILES = [
-    "north_rim/eagle_peak_drop", "north_rim/north_dome_drop", "north_rim/yosemite_point_drop",
-    "north_rim/falls_trail_walls", "north_rim/lost_arrow",
-    "glacier/view_below", "glacier/vista", "glacier/union_point_view", "glacier/dewey_point_view",
-    "glacier/dewey_vista", "glacier/illilouette_view", "glacier/rim_wall_h", "glacier/rim_wall_v",
-    "clouds_rest/clouds_rest_view", "clouds_rest/vista",
-    "valley/tunnel_view_below", "valley/hetch_hetchy_below", "valley/hetch_hetchy_gorge",
-    "valley/hetch_hetchy_entrance", "valley/hetch_hetchy_tunnel_roof",
-    "echo_creek/bunnell_point", "echo_creek/matthes_south", "lyell/potter_point",
-    "sunrise_lakes/sunrise_mountain", "buildings/crow_overhang",
+    "glacier/view_below", "glacier/union_point_view", "glacier/dewey_point_view",
+    "glacier/illilouette_view", "glacier/rim_wall_h", "glacier/rim_wall_v",
+    "clouds_rest/clouds_rest_view",
+    "valley/tunnel_view_below", "valley/hetch_hetchy_below",  # then walls32/dam.py
+    "valley/hetch_hetchy_entrance",
     "lamon/leaching_basin", "tioga/road_wall", "tioga/tailings",
     "ahwahnee/garden_wall_h", "ahwahnee/garden_wall_pillar", "ahwahnee/garden_wall_v",
     "curry/curry_wall", "curry/seasons/curry_wall_snow", "valley/seasons/housekeeping_wall_snow",
@@ -273,68 +271,163 @@ def paint_prop(rel: str) -> np.ndarray:
     return out
 
 
-HAZE, SHADOW = (35, 86, 121), (49, 54, 93)
-STONE = ((76, 76, 86), (147, 145, 143), (197, 190, 176), (228, 221, 204))
+HAZE = (35, 86, 121)
+# The rim of a drop: the tops of its blocks (joint, weathered, plain, bright),
+# the rock turning away under them into shade, and the line where the air
+# starts.
+LIP = ((112, 108, 112), (170, 165, 158), (199, 192, 178), (224, 217, 200))
+TURN = ((134, 131, 138), (108, 107, 120), (84, 86, 105))
+EDGE = (62, 65, 88)
+# A face seen from in front, from its lit lip down into the haze.
+FACE = ((188, 182, 171), (166, 161, 155), (143, 140, 142), (119, 118, 128), (94, 95, 111))
+AIR = (136, 158, 182)
+# How thick the mist lies next the rim, in steps out from it. It is told to
+# the vista shader in the marker's alpha: 255 is clear air, and each step
+# under it hides that much more of the view (vista.gdshader's "mist").
+MIST = (0.62, 0.52, 0.42, 0.33, 0.24, 0.16, 0.08)
+MIST_STEP = 15.0
+# How far down the face of a rim seen from in front shows.
+FACE_DEEP = 52
+
+
+def blocks(where: np.ndarray, size: float, rng) -> tuple[np.ndarray, int]:
+    """Breaks the pixels of [where] into angular blocks about size px across:
+    the number of the block each is in (-1 outside), and how many there are."""
+    ys, xs = np.nonzero(where)
+    ids = np.full(where.shape, -1)
+    if not len(ys):
+        return ids, 0
+    pick = rng.integers(0, len(ys), max(1, int(len(ys) / size ** 2)))
+    seeds = np.stack([ys[pick], xs[pick]], axis=1) + rng.random((len(pick), 2))
+    ids[ys, xs] = cKDTree(seeds).query(np.stack([ys, xs], axis=1), workers=1)[1]
+    return ids, len(pick)
+
+
+def paint_face(out: np.ndarray, front: np.ndarray, run: np.ndarray, rng) -> None:
+    """The cliff under a rim whose land stands over the drop: upright blocks,
+    lit on their left edges, broken across, going off into the haze."""
+    h, w = front.shape
+    ids, x = np.zeros(w, int), 0
+    while x < w:
+        step = int(rng.integers(6, 18))
+        ids[x:x + step] = ids[x - 1] + 1 if x else 0
+        x += step
+    n = ids[-1] + 1
+    deep = (FACE_DEEP + rng.integers(-14, 15, n))[ids] + np.round(noise(1, w, 5, 1, rng)[0] * 4).astype(int)
+    front &= run <= deep[None, :]
+    t = run / np.maximum(deep[None, :], 1)
+    k = np.clip((t * 3.0 + rng.integers(0, 3, n)[ids][None, :] * 0.6 + noise(h, w, 3.5, 5, rng) * 0.35).astype(int), 0, 4)
+    out[front, :3] = np.array(FACE, np.uint8)[k][front]
+    out[front, 3] = 255
+    side = np.zeros(w, bool)
+    side[1:] = ids[1:] != ids[:-1]
+    side = side[None, :] & front
+    out[side, :3] = FACE[4]
+    lit = shifted(side, 0, 1) & front
+    out[lit, :3] = scale(out[lit, :3], 1.13)
+    for i in range(n):
+        for _ in range(int(rng.integers(1, 4))):
+            crack = front & (run == int(rng.integers(9, FACE_DEEP))) & (ids == i)[None, :]
+            out[crack, :3] = FACE[4]
+            crack = shifted(crack, 1, 0) & front
+            out[crack, :3] = scale(out[crack, :3], 1.12)
+    for f, c in ((0.62, 0.25), (0.76, 0.5), (0.9, 0.75)):
+        m = front & (t > f)
+        out[m, :3] = np.round(out[m, :3] * (1 - c) + np.array(AIR) * c).astype(np.uint8)
 
 
 def paint_drop(rel: str, a: np.ndarray) -> np.ndarray:
     """The sheet past an overlook's rim: the vista shader shows the painting
-    through every HAZE pixel, so those must stay that exact colour. Only the
-    lip of rock and the shadow under it are painted."""
+    through every HAZE pixel, so those must stay that exact colour (their
+    alpha says how much mist hangs there). Painted on it: a lip of broken
+    granite and its turn into shade, narrow where the drop is beyond the rim;
+    and where the land stands over the drop (it is up the screen) the cliff's
+    own face going down into the mist."""
     rng = np.random.default_rng(zlib.crc32(rel.encode()))
+    ys, xs = np.nonzero(a[..., 3])
+    y0, x0 = max(ys.min() - 8, 0), max(xs.min() - 8, 0)
+    box = (slice(y0, ys.max() + 9), slice(x0, xs.max() + 9))
+    whole = np.zeros_like(a)
+    a = a[box]
     h, w = a.shape[:2]
     yy, xx = np.mgrid[0:h, 0:w]
-    wx = np.round(noise(h, w, 2.5, 2.5, rng) * 1.6).astype(int)
-    wy = np.round(noise(h, w, 2.5, 2.5, rng) * 1.6).astype(int)
+    wx = np.round(noise(h, w, 7, 5, rng) * 2.2).astype(int)
+    wy = np.round(noise(h, w, 9, 6, rng) * 2.4).astype(int)
     solid = a[np.clip(yy + wy, 0, h - 1), np.clip(xx + wx, 0, w - 1), 3] > 0
-    d = ndi.distance_transform_edt(solid)
     out = np.zeros_like(a)
     out[solid] = (*HAZE, 255)
-    out[solid & (d + noise(h, w, 7, 7, rng) * 7 + noise(h, w, 2, 2, rng) * 2 < 18), :3] = SHADOW
-    lip = solid & (d <= 5.0)
-    out[lip, :3] = STONE[0]
-    face = solid & (d + noise(h, w, 4, 4, rng) * 1.3 <= 3.2)
-    out[face, :3] = STONE[2]
-    # blocks along the lip: lit tops, weathered faces, joints between them
-    block = noise(h, w, 6, 6, rng)
-    out[face & (block > 0.3), :3] = STONE[3]
-    out[face & (block < -0.3), :3] = STONE[1]
-    out[face & (np.abs(noise(h, w, 3, 3, rng)) < 0.07), :3] = STONE[0]
-    return out
+    d = ndi.distance_transform_edt(solid)
+    near = solid & (d < 34)
+    ids, n = blocks(near, 15.0, rng)
+    wide = np.append(5.0 + rng.random(n) ** 1.4 * 8.0, 0.0)[ids]
+    turn = wide + np.append(3.5 + rng.random(n) * 5.0, 0.0)[ids]
+    lip = near & (d <= wide)
+    # (no slivers of a far block left hanging in the air)
+    rock = ndi.binary_opening(near & (d <= turn) | ~solid, np.ones((4, 4), bool)) & solid | near & (d <= 4)
+    lip &= rock
+    # how far straight down from the land above: under it stands the face
+    run = yy - np.maximum.accumulate(np.where(solid, -10 ** 6, yy), axis=0)
+    front = solid & (run < FACE_DEEP + 20) & ndi.binary_opening(solid & (run < FACE_DEEP + 20) & (run > 14), np.ones((9, 9), bool))
+    front = solid & (run < FACE_DEEP + 20) & np.maximum.accumulate(front[::-1], axis=0)[::-1] if front.any() else front
+    if front.any():
+        paint_face(out, front, run, rng)
+    # the mist, from the rock's own outer edge: ragged steps of it, lying
+    # further out in some places than in others
+    off = ndi.distance_transform_edt(solid & ~rock & ~front)
+    lie = np.clip(0.95 + noise(h, w, 130, 90, rng) * 0.6 + noise(h, w, 44, 30, rng) * 0.25, 0.4, 1.7)
+    level = (off + noise(h, w, 22, 9, rng) * 7 + noise(h, w, 6, 4, rng) * 2.5) / (MIST_STEP * lie)
+    thick = np.array((*MIST, 0.0))[np.clip(level.astype(int), 0, len(MIST))]
+    air = solid & ~front
+    out[air, 3] = np.round(255 * (1.0 - thick * 0.5)).astype(np.uint8)[air]
+
+    def lay(m: np.ndarray, col) -> None:
+        out[m, :3] = col
+        out[m, 3] = 255
+
+    lay(solid & ~front & ~rock & ndi.binary_dilation(rock), EDGE)
+    tone = np.append(rng.random(n), 0.0)[ids]
+    turning = rock & ~front
+    lay(turning, TURN[1])
+    lay(turning & (tone > 0.66), TURN[0])
+    lay(turning & (tone < 0.3), TURN[2])
+    lay(turning & (d > turn - 1.5), TURN[2])
+    grain = noise(h, w, 5, 3.5, rng)
+    lay(lip, LIP[2])
+    lay(lip & (tone > 0.6) & (grain > -0.5), LIP[3])
+    lay(lip & ((tone < 0.25) | (grain < -0.62)), LIP[1])
+    # the joints between the blocks, each with its lit edge below and right
+    joint = lip & ((shifted(ids, 0, 1) != ids) | (shifted(ids, 1, 0) != ids)) & (shifted(ids, 0, 1) >= 0) & (shifted(ids, 1, 0) >= 0)
+    lay(joint, LIP[0])
+    lay(lip & ~joint & (shifted(joint, 0, 1) | shifted(joint, 1, 0)), LIP[3])
+    whole[box] = out
+    return whole
 
 
-# The far views with a painted sky.
-SKIES = {"clouds_rest/vista", "glacier/vista", "glacier/dewey_vista"}
+# Where two overlooks' sheets lie over each other at an open seam: the sheet
+# whose rim gives way, the other one, where that one lies on it, and how far
+# above it the rim bends across to meet it. Over the overlap the first is the
+# second, so the rim is one line whichever lies on top.
+MEETS = {"glacier/view_below": ("glacier/illilouette_view", (2496, 2368), 110)}
+MEET_UNDER = 160
 
 
-def sky_of(small: np.ndarray) -> np.ndarray:
-    """The sky and its clouds in the half-size picture: everything in the top
-    of it that isn't joined to the land."""
-    r, g, b = (small[..., i].astype(np.int32) for i in range(3))
-    lum = (r * 3 + g * 6 + b) // 10
-    skyish = (b > r + 8) & (b >= g - 6) & (lum > 85)
-    parts, _ = ndi.label(~skyish)
-    sizes = np.bincount(parts.ravel())
-    sizes[0] = 0
-    sky = parts != sizes.argmax()
-    sky[int(small.shape[0] * 0.56):] = False
-    return sky
-
-
-def smooth_twice(small: np.ndarray) -> np.ndarray:
-    """Twice the size with round edges cut at 1 px: each pixel takes the one
-    of its source neighbours' tones nearest the blend of them."""
-    h, w = small.shape[:2]
-    y, x = (np.arange(h * 2) - 0.5) / 2, (np.arange(w * 2) - 0.5) / 2
-    y0, x0 = np.floor(y).astype(int), np.floor(x).astype(int)
-    fy, fx = (y - y0)[:, None, None], (x - x0)[None, :, None]
-    ys = [np.clip(y0, 0, h - 1), np.clip(y0 + 1, 0, h - 1)]
-    xs = [np.clip(x0, 0, w - 1), np.clip(x0 + 1, 0, w - 1)]
-    near = np.stack([small[j][:, i] for j in ys for i in xs]).astype(np.float32)
-    blend = ((near[0] * (1 - fx) + near[1] * fx) * (1 - fy)
-             + (near[2] * (1 - fx) + near[3] * fx) * fy)
-    best = np.abs(near - blend[None]).sum(axis=3).argmin(axis=0)
-    return np.take_along_axis(near, best[None, ..., None], axis=0)[0].astype(np.uint8)
+def meet(rel: str, a: np.ndarray) -> np.ndarray:
+    """The sheet's drop, with its left rim bent to meet the next one's, and
+    the next one's drop under it for as far as the mist off that rim reaches."""
+    other, (ox, oy), bend = MEETS[rel]
+    b = original(other)
+    a = a.copy()
+    theirs = ox + int(np.nonzero(b[:12, :, 3].min(axis=0))[0].min())
+    for y in range(oy - bend, oy):
+        ours = int(np.nonzero(a[y, :, 3])[0].max(initial=0)) and int(np.nonzero(a[y, ox:, 3])[0].min()) + ox
+        t = (y - oy + bend) / bend
+        t = t * t * (3.0 - 2.0 * t)
+        a[y, ox:int(round(ours + max(theirs - ours, 0) * t))] = 0
+    wide = min(a.shape[1] - ox, b.shape[1])
+    a[oy:, ox:ox + wide] = b[:a.shape[0] - oy, :wide]
+    under = np.zeros((MEET_UNDER,) + a.shape[1:], a.dtype)
+    under[:, ox:ox + wide] = b[a.shape[0] - oy:a.shape[0] - oy + MEET_UNDER, :wide]
+    return np.concatenate([a, under])
 
 
 PROPS = ("garden_wall", "road_wall", "rim_wall", "tailings", "leaching_basin", "hetch_hetchy_entrance")
@@ -346,7 +439,19 @@ def paint(rel: str) -> np.ndarray:
     a = original(rel)
     h, w = a.shape[:2]
     if ((a[..., :3] == HAZE).all(axis=2) & (a[..., 3] > 0)).mean() > 0.01:
-        return paint_drop(rel, a)
+        if rel not in MEETS:
+            return paint_drop(rel, a)
+        out = paint_drop(rel, meet(rel, a))[:h]
+        other, (ox, oy), _bend = MEETS[rel]
+        there = paint(other)[:h - oy, :w - ox]
+        ours = out[oy:, ox:ox + there.shape[1]]
+        # its rim, and the mist passing from ours into its own
+        air = (there[..., :3] == HAZE).all(axis=2) & (ours[..., :3] == HAZE).all(axis=2) & (there[..., 3] > 0) & (ours[..., 3] > 0)
+        t = (np.arange(h - oy) / (h - oy))[:, None]
+        mist = np.round(ours[..., 3] * (1 - t) + there[..., 3] * t).astype(np.uint8)
+        ours[:] = there
+        ours[..., 3] = np.where(air, mist, there[..., 3])
+        return out
     rng = np.random.default_rng(zlib.crc32(rel.encode()))
     small = settle(a[::2, ::2])
     sk = kinds(small[..., :3])
@@ -378,23 +483,15 @@ def paint(rel: str) -> np.ndarray:
     snow = solid & (kind == SNOW)
     rgb[snow & (noise(h, w, 9, 3, rng) > 0.45)] = scale(np.array([220, 228, 240]), 1.0)
     rgb[snow & (rng.random((h, w)) < 0.01)] = (252, 252, 248)
-    if "crow_overhang" not in rel:  # its green streaks are moss, not woods
-        conifers(rgb, solid & (kind == FOREST), rng)
+    conifers(rgb, solid & (kind == FOREST), rng)
     glints(rgb, solid & (kind == WATER), rng)
     if rel == "curry/curry_wall":  # OutdoorSky knows its sky by these blues
         blues = np.array(((86, 147, 188), (98, 156, 195), (112, 165, 200), (124, 173, 205), (135, 182, 208)))
         c = rgb.astype(np.int32)
         sky = solid & (c[..., 2] > c[..., 0] + 25) & (c[..., 2] > c[..., 1]) & (c[..., 2] > 153)
         rgb[sky] = blues[np.abs(c[sky][:, None, :] - blues[None]).sum(axis=2).argmin(axis=1)]
-    if rel in SKIES:
-        # no rock or ragged edges up there: clouds stay round
-        up = np.repeat(np.repeat(sky_of(small), 2, axis=0), 2, axis=1)[:h, :w]
-        rgb[up] = smooth_twice(small)[:h, :w][up][:, :3]
     out[..., :3] = rgb
     out[~solid] = 0
-    if rel in SKIES:
-        # a hair under solid tells the vista shader this is sky, not granite
-        out[up & solid, 3] = 250
     return out
 
 

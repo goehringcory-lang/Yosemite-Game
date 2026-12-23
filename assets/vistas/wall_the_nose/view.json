@@ -1,0 +1,29 @@
+{
+	"title": "Beside the Nose",
+	"az0": 130.0,
+	"az1": 226.0,
+	"hpx": 10.0,
+	"vpx": 15.0,
+	"top": 5.7,
+	"bottom": -75.0,
+	"knee": -40.0,
+	"squeeze": 0.5,
+	"size": [
+		960,
+		948
+	],
+	"horizon_row": 85.5,
+	"eye": {
+		"lon": -119.6375,
+		"lat": 37.7289,
+		"elevation_m": 2206
+	},
+	"top_land": false,
+	"anchors": {},
+	"climb_m": 914.0,
+	"level": [
+		200,
+		65
+	],
+	"lit_near": true
+}

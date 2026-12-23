@@ -77,7 +77,7 @@ func update(hour: float, night: bool, head: Vector2, cloud := 0.0) -> void:
 
 
 ## The wall's granite ramp (ClimbRock.colors(...).ramp): the sun moves stone
-## along it rather than off it, so the palette snap still lets it through.
+## along it rather than off it, so the wall keeps to its own tones.
 static func set_ramp(material: ShaderMaterial, ramp: PackedColorArray) -> void:
 	var tones := PackedVector3Array()
 	var lumas := PackedFloat32Array()

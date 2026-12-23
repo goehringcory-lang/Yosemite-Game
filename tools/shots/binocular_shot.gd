@@ -22,6 +22,7 @@ const SHOTS := [
 
 
 func _ready() -> void:
+	Settings.apply_graphics(get_window())  # letters as sharp as the game's own
 	var dir := OS.get_environment("SHOT_DIR") if OS.get_environment("SHOT_DIR") != "" else "user://"
 	var only := OS.get_environment("SHOT_ONLY")
 	for shot: Array in SHOTS:

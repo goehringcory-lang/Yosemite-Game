@@ -48,6 +48,9 @@ const HI := 18
 const CREAM := 20
 
 const BANDS := 8
+## How far in from the picture's right side the front arete keeps, on the menu
+## grid (x: at most, y: at least): the room past it is the turned face.
+const EDGE_IN := Vector2i(40, 16)
 
 ## How each rock's face is laid out: the flat tones of its planes from shade
 ## to light, how far apart the planes are (bigger is broader), how tall they
@@ -491,8 +494,8 @@ func _make_edge() -> void:
 	edge.resize(h)
 	outline.resize(h)
 	_spine.resize(h)
-	var far := w - ClimbRock.EDGE_IN.x * 2
-	var near := w - ClimbRock.EDGE_IN.y * 2
+	var far := w - EDGE_IN.x * 2
+	var near := w - EDGE_IN.y * 2
 	var ex := near - 14
 	var y := 0
 	while y < h:

@@ -41,9 +41,9 @@ var _copy_world := Rect2()
 ## it, plus the ripples' sway.
 const READ_ABOVE := 128.0
 const READ_AROUND := 8.0
-## How strongly the sky's clouds show in still water, and in a running river.
+## How strongly the sky's clouds show in still water (a running river breaks
+## them up: see the shader).
 const CLOUDS_LAKE := 0.42
-const CLOUDS_RIVER := 0.16
 var _clouds: CloudShadows
 
 var _last_hq := -1
@@ -57,11 +57,10 @@ var _last_season_tint := Color(-1, -1, -1, -1)
 var _last_season_amount := -1.0
 var _last_season_desat := -1.0
 var _last_snow := -1.0
-var _last_river_runs := -1
 var _last_ice := -1.0
 var _last_ice_key := -1
 var _last_run_key := -1
-## Which way the region's streams run (WaterFlow.build), or null.
+## Which way the region's streams run (WaterFlow.of), or null.
 var _flow: Variant = null
 
 ## The surface drawing now, for [method ripple].
@@ -122,7 +121,6 @@ func _process(_delta: float) -> void:
 		_view = Rect2()
 		_last_ground_origin = Vector2.INF
 		_last_season_amount = -1.0
-		_last_river_runs = -1
 		_last_ice_key = -1
 		_last_run_key = -1
 		_rings.clear()
@@ -193,28 +191,14 @@ func _process(_delta: float) -> void:
 	if s_snow != _last_snow:
 		_last_snow = s_snow
 		_mat.set_shader_parameter("snow", s_snow)
-	var flow: Variant = grade.get_shader_parameter("flow") if grade else null
-	var runs := 1 if (flow is Vector2 and flow != Vector2.ZERO) else 0
-	if runs != _last_river_runs:
-		_last_river_runs = runs
-		_mat.set_shader_parameter("river_runs", runs == 1)
-	# the lake's ice, from the date and how high it lies; rivers never freeze
+	# the lake's ice, from the date and how high it lies: the painted ground
+	# draws it (SeasonalDressing), and the surface leaves it alone. Running
+	# water never freezes over (both keep it open where the flow map runs)
 	var ice_key := hash([GameClock.season, GameClock.day, _region.get_instance_id()])
 	if ice_key != _last_ice_key:
 		_last_ice_key = ice_key
 		var reg := region as Region
-		# (a lake lying still in a running river's region freezes: still_zone)
-		var still: Array[Rect2] = []
-		if reg:
-			still = RiverFlow.still_zones(reg.region_id)
-		_mat.set_shader_parameter("still_count", still.size() if runs == 1 else 0)
-		if runs == 1 and not still.is_empty():
-			var rects := PackedVector4Array()
-			for r: Rect2 in still:
-				rects.append(Vector4(r.position.x, r.position.y, r.size.x, r.size.y))
-			rects.resize(4)
-			_mat.set_shader_parameter("still_zone", rects)
-		var frozen := 0.0 if runs == 1 and still.is_empty() else Seasons.ice_cover(-1, -1, reg.region_id, reg.hub_id)
+		var frozen := Seasons.ice_cover(-1, -1, reg.region_id, reg.hub_id)
 		if frozen != _last_ice:
 			_last_ice = frozen
 			_mat.set_shader_parameter("ice", frozen)
@@ -270,7 +254,7 @@ func _process(_delta: float) -> void:
 		_mat.set_shader_parameter("cloud_color", Vector3(cloud_col.r, cloud_col.g, cloud_col.b))
 		_mat.set_shader_parameter("cloud_cover", cover)
 		var show := lerpf(0.3 * Sun.moon(), 1.0, daylight) * (1.0 - overcast)
-		_mat.set_shader_parameter("cloud_amount", (CLOUDS_RIVER if runs == 1 else CLOUDS_LAKE) * show if cover > 0.02 else 0.0)
+		_mat.set_shader_parameter("cloud_amount", CLOUDS_LAKE * show if cover > 0.02 else 0.0)
 	if _clouds == null:
 		_clouds = world.get_node_or_null("CloudShadows") as CloudShadows
 	if _clouds:
@@ -293,8 +277,7 @@ static func rise_rate(hour: float, season: int, rain: float) -> float:
 ## Reads which way the region's streams run (WaterFlow) and adds their
 ## white water to the parts of the view drawn.
 func _set_flow(region: Region) -> void:
-	var runs_own: bool = region.has_meta("water_flow") or RiverFlow.RIVERS.has(region.region_id)
-	_flow = null if runs_own else WaterFlow.build(region)
+	_flow = WaterFlow.of(region)
 	_mat.set_shader_parameter("has_flow", _flow != null)
 	if _flow == null:
 		return

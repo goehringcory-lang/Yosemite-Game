@@ -48,7 +48,7 @@ KEEP = {tuple(int(c[i:i + 2], 16) for i in (0, 2, 4)) for c in RAMPS["haze"] + R
 LANDMARKS = (
     "buildings/upper_falls_backdrop",
     "el_portal/arch_rock",
-    "north_rim/falls_trail_walls", "north_rim/lost_arrow", "north_rim/indian_rock_arch",
+    "north_rim/indian_rock_arch",
     "tuolumne/cathedral_peak", "tuolumne/fairview_dome", "tuolumne/lembert_dome", "tuolumne/pothole_dome",
     "tuolumne/unicorn_peak", "tuolumne/sunrise_dome_south", "tuolumne/sunrise_dome_west",
     "lyell/mount_lyell", "lyell/mount_maclure", "lyell/mammoth_peak", "lyell/amelia_earhart_peak",
@@ -59,7 +59,7 @@ LANDMARKS = (
     "tioga/mount_gibbs", "tioga/mount_dana", "tioga/mammoth_peak", "tioga/mount_lewis", "tioga/gaylor_peak",
     "mcgee_lake/polly_dome", "mcgee_lake/mcgee_dome", "mcgee_lake/mount_hoffmann", "mcgee_lake/tuolumne_peak",
     "fletcher_creek/fletcher_dome", "merced_river/moraine_dome",
-    "may_lake/backdrop/hoffmann", "may_lake/backdrop/hoffmann_reflection",
+    "may_lake/backdrop/hoffmann",
 )
 
 

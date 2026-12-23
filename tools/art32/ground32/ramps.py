@@ -27,6 +27,9 @@ RAMPS: dict[str, list[str]] = {
     "straw": ["5f4232", "926242", "a8753c", "aa8247", "bf9b5c", "e1b760", "f1c879", "fbdb9b"],
     # Chaparral soil: decomposed granite stained red-brown.
     "soil": ["3b271d", "553728", "8c563b", "a76d3b", "a57948", "bc965c", "d3b274"],
+    # Chaparral on the rims (Clouds Rest, Dewey, Illilouette): granite grit
+    # under huckleberry oak and manzanita, brown with dead leaves.
+    "grit": ["2f2620", "4a3b2d", "705a42", "8b7352", "9b8560", "ae9a74", "c9b68e"],
     # Red fir duff at 7,000 feet: dark, with cones.
     "firduff": ["1c171a", "2c2120", "412f28", "594131", "73593c", "847146", "9a8357", "ae986c"],
     # Granite, cool grey to warm white.

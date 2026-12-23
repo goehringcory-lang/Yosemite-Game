@@ -474,7 +474,6 @@ func _build_yosemite_point() -> void:
 	# the end of the creek so the water runs into it (NorthRimArt.pour).
 	_animation("YosemiteCreekFall", "yosemite_creek_fall", 10.0,
 		Vector2(CREEK_X * T - 17.0, 45 * T - NorthRimArt.POUR_LIP), -7, NR)
-	_backdrop("lost_arrow", Vector2(87 * T, 47 * T + 6), -7, NR)
 
 	_south_rail(50, 41, 55, 45, "OverlookRail")
 	_south_rail(87, 44, 101, 51, "PointRail")

@@ -1,0 +1,29 @@
+{
+	"title": "Beside Swan Slab",
+	"az0": 75.0,
+	"az1": 171.0,
+	"hpx": 10.0,
+	"vpx": 15.0,
+	"top": 31.7,
+	"bottom": -45.0,
+	"knee": -40.0,
+	"squeeze": 0.5,
+	"size": [
+		960,
+		1113
+	],
+	"horizon_row": 475.5,
+	"eye": {
+		"lon": -119.603,
+		"lat": 37.7419,
+		"elevation_m": 1247
+	},
+	"top_land": false,
+	"anchors": {},
+	"climb_m": 30.0,
+	"level": [
+		262,
+		254
+	],
+	"lit_near": true
+}

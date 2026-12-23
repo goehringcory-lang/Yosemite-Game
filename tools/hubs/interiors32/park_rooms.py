@@ -16,27 +16,11 @@ sys.path.insert(0, HERE)
 
 import decor as D  # noqa: E402
 import materials as M  # noqa: E402
+import pictures  # noqa: E402
 import specs as SP  # noqa: E402
 import walls as WL  # noqa: E402
 from kit import C, Canvas, down, np, radial, up  # noqa: E402
 import rooms as AR  # noqa: E402  (the Ahwahnee's: scene reading, vignette, furniture light)
-
-# What each room's windows look out on.
-VIEWS = {
-    "welcome_center": "valley", "yosemite_museum": "valley", "bests_studio": "valley",
-    "wilderness_center": "forest", "valley_post_office": "valley", "degnans": "valley",
-    "village_store_inside": "forest", "valley_lodge_lobby": "valley", "yosemite_chapel": "valley",
-    "curry_registration": "forest", "curry_pavilion": "forest",
-    "glacier_snack_stand": "dome", "geology_hut": "dome",
-    "el_portal_market": "forest", "el_portal_post_office": "forest", "yosemite_view_lodge": "forest",
-    "wawona_store": "meadow", "wawona_hotel_lobby": "meadow", "wawona_hotel_dining": "meadow",
-    "hill_studio": "meadow", "clark_cottage": "meadow", "washburn_cottage": "meadow",
-    "hodgdon_cabin": "meadow", "wells_fargo": "meadow", "artist_studio": "meadow",
-    "blacksmith_shop": "meadow", "wawona_jail": "meadow", "grove_museum": "forest",
-    "parsons_lodge": "meadow", "mccauley_cabin": "meadow", "tuolumne_visitor_center": "meadow",
-    "tuolumne_store": "meadow", "tuolumne_lodge": "meadow",
-    "leconte_lodge": "forest",
-}
 
 # Parlors hang curtains at their windows: the fabric's ramp.
 CURTAINS = {
@@ -234,7 +218,6 @@ def paint_spec(spec: dict) -> Canvas:
     W, H = spec["size"][0] * 32, spec["size"][1] * 32
     wh = spec["rows"] * 32
     sd = spec.get("seed", 7)
-    view = VIEWS.get(room_id, "valley")
     cv = Canvas(W, H)
     paint_floor(cv, spec, wh, sd)
     paint_wall(cv, spec, 0, 0, W, wh, sd + 1)
@@ -260,7 +243,7 @@ def paint_spec(spec: dict) -> Canvas:
             M.timber(cv, bx, 16, 10, wh - 24 - (40 if spec.get("wainscot") else 0), sd + bx)
     lights: list[tuple] = []
     for d in spec.get("deco", []):
-        _deco(cv, d, wh, sd, view, lights, room_id, spec.get("deco", []))
+        _deco(cv, d, wh, sd, lights, room_id, spec.get("deco", []))
     for r in spec.get("rugs", []):
         x, y, w, h = r[0] * 2, r[1] * 2, r[2] * 2, r[3] * 2
         field = WL.ramp4(WL.nearest(r[4]))
@@ -350,21 +333,24 @@ def firelight(cv: Canvas, s: np.ndarray) -> None:
         cv.tint((s > 0) & np.all(base == np.array(C[a], np.uint8), axis=-1), b, s)
 
 
-def _deco(cv: Canvas, d: list, wh: int, sd: int, view: str, lights: list, room_id: str, deco_all: list) -> None:
+def _deco(cv: Canvas, d: list, wh: int, sd: int, lights: list, room_id: str, deco_all: list) -> None:
     k = d[0]
     if k == "window":
         x, y, w, h = d[1] * 2, d[2] * 2, d[3] * 2, d[4] * 2
         ln = (d[5] if len(d) > 5 else 60) * 2
         slant = (d[6] if len(d) > 6 else 0) / max(1, (d[5] if len(d) > 5 else 60))
-        D.window(cv, x, y, w, h, view, sd + x, CURTAINS.get(room_id))
+        D.window(cv, x, y, w, h, room_id, sd + x, CURTAINS.get(room_id))
         lights.append(("window", x, y, w, h, ln, slant))
     elif k == "tall_window":
         x, w = d[1] * 2, d[2] * 2
-        v = d[3] if len(d) > 3 else "valley"
-        M.tall_window(cv, x, 24, w, wh - 56, v, 0, sd + x)
+        M.tall_window(cv, x, 24, w, wh - 56, room_id, 0, sd + x)
         lights.append(("glass", x, w))
     elif k == "frame":
-        D.frame(cv, d[1] * 2, d[2] * 2, d[3] * 2, d[4] * 2, d[5], sd + d[1])
+        shot = None
+        if d[5] in ("painting", "photo"):
+            hung = [e for e in deco_all if e[0] == "frame" and e[5] in ("painting", "photo")]
+            shot = pictures.ROOMS[room_id][hung.index(d)]
+        D.frame(cv, d[1] * 2, d[2] * 2, d[3] * 2, d[4] * 2, d[5], sd + d[1], shot)
     elif k == "stained":
         D.stained(cv, d[1] * 2, d[2] * 2, d[3] * 2, d[4] * 2, sd + d[1])
     elif k == "lancet":

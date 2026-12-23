@@ -235,7 +235,7 @@ func _input(event: InputEvent) -> void:
 ## across the rope's line. One art pixel to the game pixel throughout.
 func _paint(route: RouteData, who: Texture2D) -> void:
 	var profile := ClimbProfiles.get_profile(route.id)
-	_pal = ClimbSky.palette(GameClock.minutes / 60.0)
+	_pal = MiniArt.palette(GameClock.minutes / 60.0)
 	var seed_value := hash(route.id)
 	_sky_tex = MiniArt.texture(MiniArt.sky(_pal))
 	_layers.clear()
@@ -243,15 +243,14 @@ func _paint(route: RouteData, who: Texture2D) -> void:
 		_layers.append(MiniArt.texture(layer))
 	_clouds.clear()
 	for i in 3:
-		_clouds.append(MiniArt.texture(MiniArt.cloud(_pal, seed_value + i)))
-	# the climbing screen's own wall gives the shape of the face
+		_clouds.append(MiniArt.texture(VistaArt.cloud(_pal, seed_value + i)))
+	# the face is the climbing screen's own wall
 	var state := ClimbState.new(route, 0, absi(seed_value))
 	var rock: String = profile.get("rock", "apron")
-	var shape: Image = ClimbRock.paint(state, rock, _pal, seed_value + 31).image
+	var face: Image = ClimbWall.paint(state, rock, _pal, seed_value + 31).image
 	_anchor_y = L.wall_px(state.top_row, state.top_row, 0).y + 7.0
 	_ground_y = L.wall_px(state.top_row, 0, 0).y + 7.0
 	var colors := ClimbRock.colors(rock, _pal)
-	var face := _paint_face(shape, colors, seed_value + 31)
 	var im := Image.create_empty(maxi(face.get_width(), 960), face.get_height(), false, Image.FORMAT_RGBA8)
 	_paint_valley(im, int(_ground_y * 2.0), seed_value)
 	im.blend_rect(face, Rect2i(Vector2i.ZERO, face.get_size()), Vector2i.ZERO)
@@ -265,77 +264,6 @@ func _paint(route: RouteData, who: Texture2D) -> void:
 	them["id"] = "lowered"
 	_people.add("them", them)
 	_kit = Gear.carried_all()
-
-
-static func _noise(size: Vector2i, seed_value: int, freq: float) -> PackedByteArray:
-	var n := FastNoiseLite.new()
-	n.seed = seed_value
-	n.frequency = freq
-	return n.get_image(size.x, size.y, false, false, false).get_data()
-
-
-## The granite, inside [param shape]'s outline (the menu grid's): flat planes
-## lit and shaded, water streaks, grain, cracks and ledges.
-func _paint_face(shape: Image, c: Dictionary, seed_value: int) -> Image:
-	var size := shape.get_size() * 2
-	var im := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
-	var plane := _noise(size, seed_value, 0.011)
-	var streak := _noise(Vector2i(size.x, size.y / 9 + 1), seed_value + 1, 0.045)
-	var mottle := _noise(size, seed_value + 2, 0.07)
-	var tones: Array[Color] = []
-	for i in 17:
-		tones.append(ClimbRock.tone(c, i * 0.25))
-	for y in size.y:
-		for x in size.x:
-			# a ragged edge one pixel fine, not the outline's 2 px steps
-			var sx := clampi((x + int(mottle[y * size.x + x] > 128)) / 2, 0, shape.get_width() - 1)
-			if shape.get_pixel(sx, y / 2).a < 0.5:
-				continue
-			var at := y * size.x + x
-			# planes: flat steps of tone, a lit lip where one breaks into the next
-			var p: int = (plane[at] + (mottle[at] - 128) / 6) / 22
-			var v := 2.0 + float(p % 3 - 1) * 0.35
-			if y > 2 and (plane[at - size.x * 2] + (mottle[at - size.x * 2] - 128) / 6) / 22 < p:
-				v += 0.75
-			var w: int = streak[(y / 9) * size.x + x]
-			if w < 84:
-				v -= 0.6 if w < 64 or (x + y) % 2 == 0 else 0.0
-			var g := P.noise(x, y, seed_value)
-			if g > 0.93:
-				v += 0.5
-			elif g < 0.07:
-				v -= 0.55
-			im.set_pixel(x, y, tones[clampi(int(roundf(v * 4.0)), 0, 16)])
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_value
-	# cracks, wandering up the face, a lit edge on their right
-	for i in 16:
-		var x := rng.randi_range(16, size.x - 24)
-		var y := rng.randi_range(0, size.y - 1)
-		for k in rng.randi_range(40, 190):
-			if rng.randf() < 0.28:
-				x += rng.randi_range(-1, 1)
-			if y - k < 0 or x < 1 or x >= size.x - 3 or im.get_pixel(x, y - k).a < 0.5:
-				break
-			im.set_pixel(x, y - k, c.seam)
-			if (k / 23) % 3 == 0:
-				im.set_pixel(x + 1, y - k, c.seam)
-			im.set_pixel(x + 2, y - k, tones[14])
-	# little ledges: a lit top and the shadow under it
-	for i in size.y / 14:
-		var x := rng.randi_range(0, size.x - 40)
-		var y := rng.randi_range(8, size.y - 12)
-		var wide := rng.randi_range(9, 34)
-		for k in wide:
-			if im.get_pixel(x + k, y).a < 0.5:
-				continue
-			var dip := int(sin(float(k) / wide * PI) * 2.0)
-			im.set_pixel(x + k, y - dip, tones[15])
-			im.set_pixel(x + k, y - dip + 1, tones[12])
-			for d in range(2, 4 + dip):
-				if y - dip + d < size.y:
-					im.set_pixel(x + k, y - dip + d, tones[2 if d == 2 else 5])
-	return im
 
 
 ## A bulge of rock across the rope's line, [param tall] px high from [param

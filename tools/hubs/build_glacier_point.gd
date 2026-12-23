@@ -23,13 +23,13 @@ extends AhwahneeStyle
 ## southwest to Sentinel Dome, with the fallen Jeffrey pine on its summit.
 ## Coming in, the road passes the Sentinel Dome trailhead, then Washburn
 ## Point on the east rim. To the north and east the map falls away to a
-## painting of the view (glacier_vista_art.gd): Half Dome across the canyon,
-## Yosemite Falls on the north wall, and from Washburn Point, Liberty Cap and
-## Vernal, Nevada and Illilouette falls. The forest is red fir and Jeffrey pine, with lodgepole and
-## silver snags, and manzanita and huckleberry oak on the rocky rims.
+## painting of the view (tools/vistas/overlooks.py): Half Dome across the
+## canyon, Yosemite Falls on the north wall, and from Washburn Point, Liberty
+## Cap and Vernal and Nevada falls. The forest is red fir and Jeffrey pine,
+## with lodgepole and silver snags, and manzanita and huckleberry oak on the
+## rocky rims.
 
 const GlacierArt = preload("res://tools/hubs/glacier_art.gd")
-const GlacierVistaArt = preload("res://tools/hubs/glacier_vista_art.gd")
 
 const W := 112
 const H := 76
@@ -222,24 +222,19 @@ func _build_region() -> void:
 
 
 ## The view over the edge: the drop, with the painting of the view
-## (glacier_vista_art.gd) showing through it. The camera's top-left at the
-## tip of the point frames Half Dome on the right; walking to Washburn Point
-## slides the painting along to Liberty Cap and the falls.
+## (tools/vistas/overlooks.py) showing through it. The camera's top-left at
+## the tip of the point frames Half Dome on the right; walking to Washburn
+## Point slides the painting along to Liberty Cap and the falls.
 const VISTA_ANCHOR := Vector2(1584, 0)
-const VISTA_OFFSET := Vector2(400, 0)
-const VISTA_PARALLAX := Vector2(0.25, 0.05)
+const VISTA_OFFSET := Vector2(672, 0)
+const VISTA_PARALLAX := Vector2(0.4, 0.05)
 
 
 func _place_view() -> void:
 	var im := GlacierArt.new().view_below(drop, W, H)
 	im.save_png(ProjectSettings.globalize_path(G + "view_below.png"))
-	var vista := GlacierVistaArt.new()
-	vista.vista().save_png(ProjectSettings.globalize_path(G + "vista.png"))
 	import_assets()
-	var falls := []
-	for f: Array in GlacierVistaArt.VISTA_FALLS:
-		falls.append([f[0] * 2.0, f[1] * 2.0, f[2] * 2.0])
-	_vista(_backdrop("view_below", Vector2.ZERO, -8, G), G + "vista.png", VISTA_ANCHOR, VISTA_OFFSET, VISTA_PARALLAX, falls)
+	_vista(_backdrop("view_below", Vector2.ZERO, -8, G), G + "vista.png", VISTA_ANCHOR, VISTA_OFFSET, VISTA_PARALLAX)
 
 
 ## A run of parapet and pipe railing along every edge of the overlook (and of

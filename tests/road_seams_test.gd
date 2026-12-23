@@ -7,6 +7,10 @@ extends Node
 ## against two). For every seam, along the middle of the band and near both
 ## of its edges, the double yellow line and the edges of the asphalt in one
 ## picture must lie within SLACK px of the same in the other.
+## Trails and creeks meet there too, where road_seams.json has the two maps
+## agree: both must say the same spot, and both pictures must show the tread or
+## the water at it (a trail used to jog sideways by its own width, and a creek
+## to stop at the edge).
 ## Fix with tools/art32/ground32/road_seams.py (and a repaint); see the note
 ## in tools/art32/ground32/roads.py.
 
@@ -22,7 +26,16 @@ const ROAD_COLORS := [Color8(0x1d, 0x1e, 0x23), Color8(0x25, 0x27, 0x2c), Color8
 	Color8(0x6b, 0x6c, 0x6d), Color8(0xd8, 0xa6, 0x3b), Color8(0xad, 0x7a, 0x22), Color8(0xe4, 0xdd, 0xcc),
 	Color8(0xbd, 0xb8, 0xae)]
 
+## What the trails and creeks are painted in (ramps.py), and where the maps
+## agreed to paint them: map -> [{side, at, to}], "at" in px along the edge.
+const WAYS := "res://tools/art32/ground32/road_seams.json"
+const WAY_COLORS := {
+	"trails": ["5b3f2f", "76543c", "8f6c47", "a68656", "bd9d69", "d2b280", "e4c699", "f1d7b1"],
+	"creeks": ["14394a", "184654", "1d535d", "236166", "2b706f", "377f78", "478e81", "5a9c8a", "70aa93", "88b89d", "a3c8aa"],
+}
+
 var failures := 0
+var _ways := {}
 var _regions := {}
 var _images := {}
 
@@ -36,6 +49,8 @@ func check(cond: bool, what: String) -> void:
 func _ready() -> void:
 	var seams := 0
 	var roads := 0
+	var ways := 0
+	_ways = JSON.parse_string(FileAccess.get_file_as_string(WAYS))
 	for file in DirAccess.get_files_at("res://scenes/regions/"):
 		if not file.ends_with(".tscn"):
 			continue
@@ -53,9 +68,11 @@ func _ready() -> void:
 				continue
 			seams += 1
 			roads += _check_seam(region, other, seam, e.name)
+			ways += _check_ways(region, other, seam)
 	check(seams >= 40, "every seam was looked at (%d)" % seams)
 	check(roads >= 15, "the roads crossing seams were found (%d)" % roads)
-	print("PASS  %d seams, %d road crossings" % [seams, roads] if failures == 0 else "%d failure(s)" % failures)
+	check(ways >= 40, "the trails and creeks crossing seams were found (%d)" % ways)
+	print("PASS  %d seams, %d road crossings, %d trail and creek crossings" % [seams, roads, ways] if failures == 0 else "%d failure(s)" % failures)
 	get_tree().quit(failures)
 
 
@@ -87,6 +104,50 @@ func _check_seam(a: Region, b: Region, seam: Seam, exit_name: String) -> int:
 				check(_near(p, mine[k], SLACK[k]), "%s -> %s (%s): %s at %d px along the edge, %d px in, has none in %s's picture (nearest %s)" % [
 					a.region_id, b.region_id, exit_name, what, int(p), int(depth), a.region_id, _nearest(p, mine[k])])
 	return found
+
+
+## The trails and creeks crossing one seam: both maps name the same spot and
+## both pictures show the way there. Returns how many cross.
+func _check_ways(a: Region, b: Region, seam: Seam) -> int:
+	var axis := 1 if seam.side.x != 0 else 0
+	var found := 0
+	for kind: String in WAY_COLORS:
+		var theirs := _agreed(kind, b.region_id, a.region_id, -Vector2i(seam.side))
+		for way: Dictionary in _agreed(kind, a.region_id, b.region_id, Vector2i(seam.side)):
+			found += 1
+			var here := "%s -> %s: %s at %d px along the edge" % [a.region_id, b.region_id, kind.trim_suffix("s"), int(way.at)]
+			var mates := theirs.map(func(w: Dictionary) -> float: return float(w.at) + seam.offset[axis])
+			check(_near(way.at, mates, 2.0), "%s: the other map has it %s" % [here, _nearest(way.at, mates)])
+			check(_way_shows(a, kind, way) >= 0.8, "%s isn't painted in %s's picture" % [here, a.region_id])
+		for way: Dictionary in theirs:
+			check(_way_shows(b, kind, way) >= 0.8, "%s -> %s: %s at %d px along the edge isn't painted in %s's picture" % [
+				b.region_id, a.region_id, kind.trim_suffix("s"), int(way.at), b.region_id])
+	return found
+
+
+## The crossings [param id]'s map has agreed with [param other]'s on one side.
+func _agreed(kind: String, id: String, other: String, side: Vector2i) -> Array:
+	return (_ways[kind].get(id, []) as Array).filter(func(w: Dictionary) -> bool:
+		return w.to == other and Vector2i(int(w.side[0]), int(w.side[1])) == side)
+
+
+## How much of a small patch of [param r]'s picture, in the middle of the band
+## where the maps overlap, is the way's own colours (0..1).
+func _way_shows(r: Region, kind: String, way: Dictionary) -> float:
+	var img := _image(r)
+	var size := Vector2(img.get_size())
+	var axis := 1 if int(way.side[0]) != 0 else 0
+	var scale: float = size[axis] / r.get_bounds().size[axis]
+	var line: float = Seam.OVERLAP / 2.0 * scale
+	if int(way.side[1 - axis]) > 0:
+		line = size[1 - axis] - line
+	var shown := 0
+	var looked := 0
+	for along in range(-4, 5):
+		for across in range(-6, 7, 2):
+			looked += 1
+			shown += int(_pixel(img, size, axis, float(way.at) * scale + along, line + across).to_html(false) in WAY_COLORS[kind])
+	return float(shown) / looked
 
 
 func _nearest(p: float, others: Array) -> String:

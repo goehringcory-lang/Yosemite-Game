@@ -1,7 +1,7 @@
 shader_type canvas_item;
 // A cliff wall painting (a region's "...Wall" sprite, drawn over the top of
 // its map) while a seam with the next area is open across it: it thins out
-// over the seam's band by the same blotchy dither as the painted ground
+// over the seam's band in the same torn patches as the painted ground
 // there (seasonal_ground.gdshader's seam_keeps), so the next map's ground
 // shows through where this map's ground gives way, and the wall's top meets
 // the next area in a ragged blend rather than along a ruled line. Otherwise

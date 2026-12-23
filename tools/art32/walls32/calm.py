@@ -88,9 +88,10 @@ def _fill(a: np.ndarray, ok: np.ndarray) -> np.ndarray:
     return a[tuple(i)]
 
 
-def relief(v, tall: float, keep: np.ndarray) -> dict:
+def relief(v, tall: float, keep: np.ndarray, norm: dict | None = None) -> dict:
     """The light on the rock, from the real surface as the picture shows it
-    ([tall] times taller than life, so its faces are that much steeper)."""
+    ([tall] times taller than life, so its faces are that much steeper).
+    [norm]: another picture's own "norm", to be lit as that one is."""
     ok = v.hit & keep
     nx, ny, nz = (_fill(a, ok) for a in (v.nx, v.ny, v.nz))
     ny = ny / max(1.0, tall)
@@ -107,16 +108,18 @@ def relief(v, tall: float, keep: np.ndarray) -> dict:
     # sheltered ground: farther off than what stands round it
     d0 = ndi.gaussian_filter(dist, 1.0)
     dd = ndi.gaussian_filter(dist, 14.0) - d0
-    scale = np.percentile(np.abs(dd[keep]), 85) + 1e-3
-    hollow = np.clip(-dd / scale, -1, 1)
     dn = ndi.gaussian_filter(dist, 4.0) - d0
-    nsc = np.percentile(np.abs(dn[keep]), 90) + 1e-3
-    seam = np.clip(-dn / nsc, 0, 2)
-    proud = np.clip(dn / nsc, 0, 2)
-    lo, hi = np.percentile(lam[keep], (4, 96))
+    if norm is None:
+        lo, hi = np.percentile(lam[keep], (4, 96))
+        norm = {"hollow": np.percentile(np.abs(dd[keep]), 85) + 1e-3, "seam": np.percentile(np.abs(dn[keep]), 90) + 1e-3,
+                "dark": lo, "light": hi}
+    hollow = np.clip(-dd / norm["hollow"], -1, 1)
+    seam = np.clip(-dn / norm["seam"], 0, 2)
+    proud = np.clip(dn / norm["seam"], 0, 2)
+    lo, hi = norm["dark"], norm["light"]
     t = np.clip((lam - lo) / (hi - lo + 1e-6), 0, 1)
     tone = 0.10 + 0.80 * t ** 0.9 - 0.10 * np.clip(hollow, 0, 1)
-    return {"tone": tone, "lam": t, "seam": seam, "proud": proud, "ok": ok, "dist": dist, "hollow": hollow}
+    return {"tone": tone, "lam": t, "seam": seam, "proud": proud, "ok": ok, "dist": dist, "hollow": hollow, "norm": norm}
 
 
 def rock(lit: dict, keep: np.ndarray, kind: str, seed: int, speck: int = 26) -> Canvas:

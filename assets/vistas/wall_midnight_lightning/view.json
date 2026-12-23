@@ -1,0 +1,29 @@
+{
+	"title": "Beside the Columbia Boulder",
+	"az0": 74.0,
+	"az1": 170.0,
+	"hpx": 10.0,
+	"vpx": 15.0,
+	"top": 31.7,
+	"bottom": -45.0,
+	"knee": -40.0,
+	"squeeze": 0.5,
+	"size": [
+		960,
+		1113
+	],
+	"horizon_row": 475.5,
+	"eye": {
+		"lon": -119.604,
+		"lat": 37.7418,
+		"elevation_m": 1231
+	},
+	"top_land": false,
+	"anchors": {},
+	"climb_m": 8.0,
+	"level": [
+		260,
+		256
+	],
+	"lit_near": true
+}

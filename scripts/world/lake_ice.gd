@@ -64,39 +64,15 @@ func refresh() -> void:
 				hole.melt_if_gone()
 
 
-## How iced over [param region]'s lakes are today (0 to 1). A region with a
-## running river keeps its water open, as the water shader draws it, but for
-## a lake lying still in it (RiverFlow.still_zones: McGee Lake, the Lyell
-## Fork's upper lake), which freezes like any other (see [method is_lake]).
+## How iced over [param region]'s lakes are today (0 to 1). Rivers and creeks
+## stay open, as the water shader draws them (see [method is_lake]).
 static func cover(region: Region) -> float:
 	if region == null or region.indoors:
 		return 0.0
 	var ground := WaterSurface._find_ground(region)
 	if ground == null:
 		return 0.0
-	if _runs(region) and RiverFlow.still_zones(region.region_id).is_empty():
-		return 0.0
 	return Seasons.ice_cover(-1, -1, region.region_id, region.hub_id)
-
-
-## True when [param region]'s ground draws a running river (its "flow").
-static func _runs(region: Region) -> bool:
-	var ground := WaterSurface._find_ground(region)
-	var grade := ground.material as ShaderMaterial if ground else null
-	var flow: Variant = grade.get_shader_parameter("flow") if grade else null
-	return flow is Vector2 and flow != Vector2.ZERO
-
-
-## True if [param at] (region pixels) is in water that can freeze: anywhere
-## in a region whose water lies still, only the still lakes in one whose
-## river runs.
-static func _still_at(region: Region, at: Vector2) -> bool:
-	if region == null or not _runs(region):
-		return true
-	for zone in RiverFlow.still_zones(region.region_id):
-		if zone.has_point(at):
-			return true
-	return false
 
 
 ## True when you can walk on [param region]'s lakes today.
@@ -104,17 +80,12 @@ static func solid(region: Region) -> bool:
 	return cover(region) >= SOLID
 
 
-## True if [param ground] has Lake terrain at [param at] (global) that can
-## freeze: in a region whose river runs, only a still lake (see [method cover]).
+## True if [param ground] has Lake terrain at [param at] (global), which can
+## freeze: a river's or a creek's never does.
 static func is_lake(ground: TileMapLayer, at: Vector2) -> bool:
 	var cell := ground.local_to_map(ground.to_local(at))
-	if ground.get_cell_source_id(cell) != ForageSpawner.SOURCE_TERRAIN \
-			or ground.get_cell_atlas_coords(cell).y != TERRAIN.LAKE:
-		return false
-	var region: Node = ground.get_parent()
-	while region != null and not region is Region:
-		region = region.get_parent()
-	return region == null or _still_at(region as Region, (region as Region).to_local(at))
+	return ground.get_cell_source_id(cell) == ForageSpawner.SOURCE_TERRAIN \
+			and ground.get_cell_atlas_coords(cell).y == TERRAIN.LAKE
 
 
 ## Lifts or restores the shore tiles of [param r]'s lakes for today's ice.
@@ -158,7 +129,7 @@ static func _shore(r: Region, layer: TileMapLayer, ground: TileMapLayer) -> Arra
 			continue
 		if ground.get_cell_atlas_coords(cell).y != TERRAIN.LAKE:
 			continue
-		if layer.get_cell_source_id(cell) >= 0 and _still_at(r, r.to_local(ground.to_global(ground.map_to_local(cell)))):
+		if layer.get_cell_source_id(cell) >= 0:
 			out.append(cell)
 	r.set_meta("ice_shore", out)
 	return out

@@ -9,6 +9,7 @@ import os
 import re
 
 import materials as M
+import pictures
 from kit import ROOT, Canvas, hash2, lerp, math, np, radial, text, text_width
 
 
@@ -144,17 +145,17 @@ def lobby() -> Canvas:
         M.stained(cv, x, 34, 48, 68, sd + x)
         cv.rect(x - 8, 108, 64, 4, "G4")
         cv.hline(x - 8, 108, 64, "G5")
-    _painting(cv, 192, 40, 84, 54, sd)
-    _valley_map(cv, 690, 42, 66, 48)
+    _painting(cv, 200, 40, 80, 52, "ahwahnee_lobby")
+    _valley_map(cv, 760, 42, 66, 48)
     M.wall_sign(cv, 480, 30, "THE AHWAHNEE")
     M.arch(cv, 480, wh, "open", sd)
-    for sx in (238, 722):
+    for sx in (268, 692):
         M.sconce(cv, sx, 48)
     M.rug(cv, 336, 256, 288, 160, M.RUG_RED, ["B0", "O2", "T3"], sd)
     doors = [{"side": "left", "row": 11}, {"side": "right", "row": 11}, {"side": "front"}]
     surround(cv, wh, doors, ["B0", "R", "O2"], sd)
     d = vignette(H, W, wh)
-    for sx in (238, 722):
+    for sx in (268, 692):
         M.sconce_glow(d, sx, 48)
     for x in (296, 616):
         d += 0.8 * radial(H, W, x + 24, 70, 50, 50)
@@ -180,12 +181,12 @@ def great_lounge() -> Canvas:
         cv.vline(cx - 89, 24, wh - 24, "K0")
         cv.vline(cx + 88, 24, wh - 24, "K0")
     # timber piers between the windows
-    wins = [(280, "valley"), (400, "dome"), (540, "valley"), (788, "dome"), (928, "valley"), (1048, "meadow")]
-    for x, _v in wins:
+    wins = (280, 400, 540, 788, 928, 1048)
+    for x in wins:
         for px in (x - 12, x + 92):
             M.timber(cv, px - 6, 24, 12, wh - 46, sd + px)
-    for x, v in wins:
-        M.tall_window(cv, x, 34, 80, wh - 62, v, 40, sd + x)
+    for x in wins:
+        M.tall_window(cv, x, 34, 80, wh - 62, "ahwahnee_great_lounge", 40, sd + x)
     M.arch(cv, 704, wh, "stone", sd)
     for sx in (250, 640, 768, 1158):
         M.sconce(cv, sx, 74)
@@ -195,7 +196,7 @@ def great_lounge() -> Canvas:
     doors = [{"side": "left", "row": 14}]
     surround(cv, wh, doors, ["B0", "R", "O2"], sd)
     d = vignette(H, W, wh, 0.8)
-    for x, _v in wins:
+    for x in wins:
         M.window_shaft(d, x + 4, 72, wh, 170, 1.0, 0.45)
         d += 0.5 * radial(H, W, x + 40, 120, 60, 90)
     for sx in (250, 640, 768, 1158):
@@ -213,9 +214,9 @@ def solarium() -> Canvas:
     M.board_formed(cv, 0, 0, W, wh, sd)
     M.beam_ceiling(cv, 18)
     skirting(cv, wh, sd, 16)
-    wins = [(64, "meadow"), (236, "dome"), (604, "valley"), (776, "meadow")]
-    for x, _v in wins:
-        M.tall_window(cv, x, 28, 120, wh - 52, _v, 34, sd + x)
+    wins = (64, 236, 604, 776)
+    for x in wins:
+        M.tall_window(cv, x, 28, 120, wh - 52, "ahwahnee_solarium", 34, sd + x)
     # the middle pier: granite, with a round stained-glass light
     sub = Canvas(196, wh - 34)
     M.granite(sub, 0, 0, 196, wh - 34, sd, course=14, light=0.2)
@@ -233,7 +234,7 @@ def solarium() -> Canvas:
     M.rug(cv, 320, 340, 320, 100, M.RUG_GREEN, ["B0", "O2", "T3"], sd)
     surround(cv, wh, [{"side": "front"}], ["P0", "P2", "O2"], sd)
     d = vignette(H, W, wh, 0.6)
-    for x, _v in wins:
+    for x in wins:
         M.window_shaft(d, x + 6, 112, wh, 240, 1.15, 0.5)
         d += 0.4 * radial(H, W, x + 60, 110, 80, 90)
     d += 0.6 * radial(H, W, 480, 84, 46, 46)
@@ -247,9 +248,9 @@ def dining_room() -> Canvas:
     cv = Canvas(W, H)
     M.boards_floor(cv, 0, wh, W, H - wh, M.PINE_FLOOR, sd)
     M.board_formed(cv, 0, 0, W, wh, sd)
-    wins = [(116, "valley"), (316, "dome"), (516, "valley"), (936, "valley"), (1136, "dome"), (1336, "forest")]
-    for x, v in wins:
-        M.tall_window(cv, x, 40, 88, wh - 66, v, 42, sd + x)
+    wins = (116, 316, 516, 936, 1136, 1336)
+    for x in wins:
+        M.tall_window(cv, x, 40, 88, wh - 66, "ahwahnee_dining_room", 42, sd + x)
     # sugar pine trusses: knee braces from each pier up to the beam
     M.beam_ceiling(cv, 26)
     for px in (260, 460, 660, 880, 1080, 1280):
@@ -266,7 +267,7 @@ def dining_room() -> Canvas:
     doors = [{"side": "right", "row": 14}]
     surround(cv, wh, doors, ["B0", "R", "O2"], sd)
     d = vignette(H, W, wh, 0.8)
-    for x, _v in wins:
+    for x in wins:
         M.window_shaft(d, x + 4, 80, wh, 190, 0.9, 0.45)
         d += 0.4 * radial(H, W, x + 44, 130, 60, 90)
     for sx in (712, 828):
@@ -311,14 +312,14 @@ def guest_room() -> Canvas:
     M.wainscot(cv, 0, 118, W, 32, sd)
     skirting(cv, wh, sd, 10)
     # the window onto Half Dome, with drapes
-    M.tall_window(cv, 600, 30, 160, 102, "dome", 0, sd)
+    M.tall_window(cv, 600, 30, 160, 102, "ahwahnee_guest_room", 0, sd)
     for side in (0, 1):
         _drape(cv, 584 if side == 0 else 742, 22, 34, 118, side)
     cv.rect(578, 18, 204, 6, "B1")
     cv.hline(578, 18, 204, "B3")
     for k in (578, 780):
         cv.ellipse(k, 21, 4, 4, "O2")
-    _painting(cv, 170, 34, 100, 66, sd + 3)
+    _painting(cv, 170, 34, 100, 66, "ahwahnee_guest_room")
     for sx in (300, 480):
         M.sconce(cv, sx, 56)
     M.rug(cv, 240, 300, 240, 120, M.RUG_RED, ["B0", "O2", "T3"], sd)
@@ -345,31 +346,15 @@ ROOMS = {
 
 # ---------------------------------------------------------------- wall pieces
 
-def _painting(cv: Canvas, cx: int, y: int, w: int, h: int, sd: int) -> None:
-    """A gilt-framed oil of the Valley: El Capitan, a fall and the meadow."""
+def _painting(cv: Canvas, cx: int, y: int, w: int, h: int, room_id: str) -> None:
+    """A gilt-framed oil of the park, the room's own (pictures.py)."""
     x = cx - w // 2
     cv.rect(x - 5, y - 5, w + 10, h + 10, "O1")
     cv.frame(x - 5, y - 5, w + 10, h + 10, "O0")
     cv.hline(x - 4, y - 4, w + 8, "O3")
     cv.vline(x - 4, y - 4, h + 8, "O2")
     cv.frame(x - 1, y - 1, w + 2, h + 2, "B0")
-    for yy in range(h):
-        v = yy / h
-        for xx in range(w):
-            u = xx / w
-            ridge = 0.25 + 0.5 * (u - 0.2) ** 2 if u < 0.55 else 0.33 + 0.12 * math.sin(u * 9)
-            if v < ridge:
-                c = ["A3", "T3", "W4", "W4"][min(3, int(v * 9 + 0.4))]
-            elif v < 0.74:
-                c = ["G5", "G4", "G4", "G3"][min(3, int((v - ridge) * 7 + (1.5 if u > 0.55 else 0) + 0.3))]
-            elif v < 0.84:
-                c = "P1" if hash2(xx // 4, 0, 3) > 0.4 else "P2"
-            else:
-                c = "M1" if v < 0.93 else "O2"
-            cv.px(x + xx, y + yy, c)
-    fx = x + int(w * 0.68)
-    cv.vline(fx, y + int(h * 0.36), int(h * 0.38), "N")
-    cv.vline(fx + 1, y + int(h * 0.36), int(h * 0.38), "W4")
+    pictures.hang(cv, x, y, w, h, pictures.ROOMS[room_id][0])
     cv.rect(x + w + 5, y - 3, 2, h + 9, "B0")
     cv.rect(x - 3, y + h + 5, w + 10, 2, "B0")
 

@@ -26,8 +26,6 @@ mine=(
 )
 mapfile -t fresh < <(find assets -name '*.png' -newer "$stamp")
 "$PYTHON" tools/art32/upgrade.py --fresh "${mine[@]}"
-# The peaks are repainted as lit massifs (the GDScript ones are stand-ins).
-"$PYTHON" tools/art32/walls32/high_peaks.py
 for scene in scenes/regions/lyell_canyon.tscn scenes/regions/donohue_pass.tscn; do
 	"$PYTHON" tools/art32/migrate_built.py "$scene" --fresh "${mine[@]}"
 done
@@ -44,6 +42,10 @@ for id in lyell_canyon donohue_pass; do
 	"$GODOT" --headless --path . res://tools/art32/ground32/dump.tscn -- "$tmp/dump_$id" "$id"
 	"$PYTHON" tools/art32/ground32/paint.py "$tmp/dump_$id" "$id"
 done
+
+# The peaks are painted from their real shapes (the GDScript ones are stand-ins).
+"$PYTHON" tools/art32/walls32/massif.py "$tmp/dump_donohue_pass" mount_lyell mount_maclure donohue_peak
+"$PYTHON" tools/art32/walls32/massif.py "$tmp/dump_lyell_canyon" amelia_earhart_peak kuna_crest lyell_mammoth_peak potter_point
 
 # Dress wild ground clutter.
 "$GODOT" --headless --path . res://tools/hubs/dress_wilds.tscn -- lyell_canyon donohue_pass

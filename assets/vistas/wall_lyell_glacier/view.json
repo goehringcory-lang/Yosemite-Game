@@ -1,0 +1,29 @@
+{
+	"title": "Beside the Lyell Glacier",
+	"az0": -63.0,
+	"az1": 33.0,
+	"hpx": 10.0,
+	"vpx": 15.0,
+	"top": 3.0,
+	"bottom": -75.0,
+	"knee": -40.0,
+	"squeeze": 0.5,
+	"size": [
+		960,
+		908
+	],
+	"horizon_row": 45.0,
+	"eye": {
+		"lon": -119.269,
+		"lat": 37.7475,
+		"elevation_m": 3891
+	},
+	"top_land": false,
+	"anchors": {},
+	"climb_m": 305.0,
+	"level": [
+		120,
+		80
+	],
+	"lit_near": true
+}

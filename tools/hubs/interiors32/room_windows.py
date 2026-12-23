@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Writes where every room's windows and their painted daylight are, and its
-painted wall lamps (sconces, which RoomWindows lights after dark), for
-RoomWindows (scripts/world/room_windows.gd), into data/park/room_windows.json.
+"""Writes where every room's windows and their painted daylight are, what
+each window looks out on, and the room's painted wall lamps (sconces, which
+RoomWindows lights after dark), for RoomWindows
+(scripts/world/room_windows.gd), into data/park/room_windows.json.
 
 The room pictures are painted with the noon light baked in: daylight through
-each window falls as a bright shaft across the floor (materials.window_shaft)
-and the glass shows the view by day. RoomWindows turns that light with the
-clock: it takes the shafts away at night, warms and stretches them at either
-end of the day, and darkens the glass to dusk and stars. It needs to know
+each window falls as a bright shaft across the floor (materials.window_shaft).
+RoomWindows turns that light with the clock: it takes the shafts away at
+night, warms and stretches them at either end of the day, and shows the view
+beyond the glass (pictures.outlook) as it is at that hour. It needs to know
 where the painters put them, so this runs the painters (park_rooms.py and the
 Ahwahnee's rooms.py) without saving anything and notes each window and shaft
 they paint, in the picture's pixels:
@@ -29,6 +30,7 @@ sys.path.insert(0, HERE)
 import decor as D  # noqa: E402
 import materials as M  # noqa: E402
 import park_rooms as PR  # noqa: E402
+import pictures  # noqa: E402
 import rooms as AR  # noqa: E402
 from kit import ROOT  # noqa: E402
 
@@ -47,13 +49,18 @@ def _record() -> None:
             "strength": round(float(strength), 3), "slant": round(float(slant), 3)})
         return shaft(delta, x, w, y_floor, length, strength, slant)
 
-    def window(cv, x, y, w, h, *args, **kw):
-        _found["panes"].append({"x": int(x), "y": int(y), "w": int(w), "h": int(h), "kind": "sash"})
-        return sash(cv, x, y, w, h, *args, **kw)
+    def pane(cv, x, y, w, h, room_id, kind):
+        name, sx, sy = pictures.outlook(room_id, x, w, h, cv.w)
+        _found["panes"].append({"x": int(x), "y": int(y), "w": int(w), "h": int(h), "kind": kind,
+            "view": "window_" + name, "at": [int(sx), int(sy)]})
 
-    def tall_window(cv, x, y, w, h, view, transom, *args, **kw):
-        _found["panes"].append({"x": int(x), "y": int(y + transom), "w": int(w), "h": int(h - transom), "kind": "tall"})
-        return tall(cv, x, y, w, h, view, transom, *args, **kw)
+    def window(cv, x, y, w, h, room_id, *args, **kw):
+        pane(cv, x, y, w, h, room_id, "sash")
+        return sash(cv, x, y, w, h, room_id, *args, **kw)
+
+    def tall_window(cv, x, y, w, h, room_id, transom, *args, **kw):
+        pane(cv, x, y + transom, w, h - transom, room_id, "tall")
+        return tall(cv, x, y, w, h, room_id, transom, *args, **kw)
 
     def lancet_window(cv, x, y, w, h, *args, **kw):
         _found["panes"].append({"x": int(x), "y": int(y), "w": int(w), "h": int(h), "kind": "stained"})

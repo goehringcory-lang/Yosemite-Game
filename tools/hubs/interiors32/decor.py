@@ -8,22 +8,20 @@ Positions are in 32px pixels."""
 from __future__ import annotations
 
 import materials as M
+import pictures
 import walls as WL
 from kit import C, Canvas, down, hash2, math, np, radial, text, text_width, up
 
 
 # ---------------------------------------------------------------- windows
 
-def window(cv: Canvas, x: int, y: int, w: int, h: int, view: str, seed: int, curtains=None) -> None:
-    """A sash window onto the place outside: the view through four-light
-    sashes, a deep timber frame and a sill, with tie-back curtains when the
-    room is a parlor."""
+def window(cv: Canvas, x: int, y: int, w: int, h: int, room_id: str, seed: int, curtains=None) -> None:
+    """A sash window onto the place outside: the room's view
+    (pictures.OUTLOOKS) through four-light sashes, a deep timber frame and a
+    sill, with tie-back curtains when the room is a parlor."""
     M.timber(cv, x - 6, y - 6, w + 12, h + 12, seed)
     cv.rect(x - 2, y - 2, w + 4, h + 4, "B0")
-    for yy in range(h):
-        v = yy / h
-        for xx in range(w):
-            cv.px(x + xx, y + yy, M.view_color(x + xx, v * 0.8 + 0.12, view, x + xx, y + yy, x + w / 2, max(w, 60)))
+    pictures.look_out(cv, x, y, w, h, room_id)
     gy, gx = np.mgrid[0:h, 0:w].astype(np.float32)
     band = (gx + gy * 0.7) % (w * 1.5 + 8)
     cv.tone(np.where((band > w * 0.2) & (band < w * 0.36), 0.7, 0.0), x=x, y=y)
@@ -118,10 +116,11 @@ def stained(cv: Canvas, x: int, y: int, w: int, h: int, seed: int) -> None:
 
 # ---------------------------------------------------------------- frames
 
-def frame(cv: Canvas, x: int, y: int, w: int, h: int, kind: str, seed: int) -> None:
-    """A framed thing on the wall, by kind: an oil painting in gilt, a
-    black-and-white photograph matted in a dark frame, a map, a portrait, a
-    chalkboard menu, a notice, a wanted bill or a printed poster."""
+def frame(cv: Canvas, x: int, y: int, w: int, h: int, kind: str, seed: int, shot=None) -> None:
+    """A framed thing on the wall, by kind: an oil painting in gilt or a
+    black-and-white photograph matted in a dark frame (shot says of what,
+    pictures.py), a map, a portrait, a chalkboard menu, a notice, a wanted
+    bill or a printed poster."""
     gilt = kind in ("painting", "portrait")
     if gilt:
         cv.rect(x - 6, y - 6, w + 12, h + 12, "O1")
@@ -145,13 +144,13 @@ def frame(cv: Canvas, x: int, y: int, w: int, h: int, kind: str, seed: int) -> N
         cv.hline(x - 4, y - 4, w + 8, "B3")
         cv.vline(x - 4, y - 4, h + 8, "B2")
     if kind == "painting":
-        _landscape(cv, x, y, w, h, seed, mono=False)
+        pictures.hang(cv, x, y, w, h, shot)
     elif kind == "photo":
         # a cream mat round a silver print
         cv.rect(x, y, w, h, "G5")
         cv.hline(x, y, w, "G4")
         m = 4 if w > 50 else 3
-        _landscape(cv, x + m, y + m, w - 2 * m, h - 2 * m, seed, mono=True)
+        pictures.hang(cv, x + m, y + m, w - 2 * m, h - 2 * m, shot, mono=True)
         cv.frame(x + m - 1, y + m - 1, w - 2 * m + 2, h - 2 * m + 2, "G3")
     elif kind == "portrait":
         cv.ramp_fill(x, y, w, h, ["B0", "B1", "B2"], np.clip(1 - np.mgrid[0:h, 0:w][0] / h * 0.8, 0, 1))
@@ -190,43 +189,6 @@ def frame(cv: Canvas, x: int, y: int, w: int, h: int, kind: str, seed: int) -> N
     d[-4:, 4:] = -0.8
     d[4:, -4:] = -0.8
     cv.tone(d, x=x - 6 + 4 if gilt else x - 5 + 4, y=y - 6 + 4 if gilt else y - 5 + 4)
-
-
-def _landscape(cv: Canvas, x: int, y: int, w: int, h: int, seed: int, mono: bool) -> None:
-    """A small picture of the Valley: a granite wall or dome against the sky,
-    a fall, forest and meadow, in color or in silver."""
-    kind = int(hash2(seed, 1, 9) * 3)
-    for yy in range(h):
-        v = yy / h
-        for xx in range(w):
-            u = xx / w
-            if kind == 0:
-                ridge = 0.22 + 0.5 * (u - 0.25) ** 2 if u < 0.6 else 0.36 + 0.1 * math.sin(u * 8 + seed)
-            elif kind == 1:
-                dome = 1 - ((u - 0.62) / 0.28) ** 2
-                ridge = 0.62 - max(0.0, dome) * 0.42 if u > 0.34 or dome > 0 else 0.6
-                if u < 0.4:
-                    ridge = min(ridge, 0.45 + 0.1 * math.sin(u * 11))
-            else:
-                ridge = 0.3 + 0.12 * math.sin(u * 5 + seed * 0.3) + 0.05 * math.sin(u * 17)
-            b = 0.4
-            if v < ridge:
-                c = ["W5", "W4", "W4", "A3"][min(3, int(v * 6 + b))] if not mono else ["N", "G5", "G5", "G4"][min(3, int(v * 6 + b))]
-            elif v < 0.74:
-                k = min(3, int((v - ridge) * 8 + (0.8 if u > 0.6 else 0) + b * 0.7))
-                c = (["G5", "G4", "G3", "G3"] if not mono else ["G5", "G4", "G3", "G2"])[k]
-            elif v < 0.86:
-                c = ("P1" if hash2(xx // 4, 0, seed + 3) > 0.4 else "P2") if not mono else ("G1" if hash2(xx // 4, 0, seed + 3) > 0.4 else "G2")
-            else:
-                c = ("M1" if v < 0.93 else "O2") if not mono else ("G3" if v < 0.93 else "G2")
-            cv.px(x + xx, y + yy, c)
-    if hash2(seed, 2, 9) > 0.35 and w > 20:
-        fx = x + int(w * (0.3 if kind != 1 else 0.2))
-        top = y + int(h * 0.34)
-        cv.vline(fx, top, int(h * 0.42), "N")
-        cv.vline(fx + 1, top + 2, int(h * 0.4), "G5" if mono else "W4")
-    if mono:
-        cv.tone(np.full((h, w), 0.0, np.float32), x=x, y=y)
 
 
 def _map(cv: Canvas, x: int, y: int, w: int, h: int, seed: int) -> None:

@@ -75,7 +75,8 @@ const DRESSING_PARTS := ["wild", "flora", "scenery", "seasons", "falls"]
 
 ## Adds one piece of an outdoor region's own dressing: its ground clutter
 ## ("wild"), understory ("flora"), or the nodes that turn it and its
-## falls with the seasons ("seasons", "falls"). Region does it all at once when it's ready, unless
+## falls with the seasons ("seasons", with the ground past its edges for them
+## to turn too, and "falls"). Region does it all at once when it's ready, unless
 ## it has the "dress_later" meta, set by whoever sets it up a piece at a
 ## time, in [constant DRESSING_PARTS] order.
 func dress(part: String) -> void:
@@ -89,6 +90,9 @@ func dress(part: String) -> void:
 		"scenery":
 			_add_scenery()
 		"seasons":
+			var art := get_node_or_null("GroundArt") as Sprite2D
+			if art and not has_node("GroundApron"):
+				add_child(GroundApron.new(art))
 			add_child(SeasonalDressing.new())
 		"falls":
 			add_child(SeasonalFalls.new())

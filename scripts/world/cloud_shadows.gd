@@ -36,7 +36,7 @@ var _cuts := {}
 func _ready() -> void:
 	z_index = 15
 	z_as_relative = false
-	# read between the cells: the show shader cuts the steps at full size
+	# read between the cells: the shade's edge is soft
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_mat = ShaderMaterial.new()
 	_mat.shader = SHADER

@@ -417,7 +417,8 @@ func _check_overlook_curtain() -> void:
 	if woods._curtains.size() == 1:
 		var curtain: Array = woods._curtains[0]
 		check(curtain[2] == [1.0, 0.0, 0.0, 0.0], "from its top, the only edge facing the woods (%s)" % [curtain[2]])
-		check((curtain[0] as Node2D).material.get_shader_parameter("thin").y == Seam.OVERLAP,
+		check((curtain[0] as Node2D).material.get_shader_parameter("other_count") == 1
+				and (curtain[0] as Node2D).material.get_shader_parameter("other")[0] == Vector4(east.position.x, east.position.y, east.end.x, east.end.y),
 				"thinning out over Bridalveil's ground at its east edge")
 		check((curtain[4] as Array).size() > 10, "with trees standing on it (%d)" % (curtain[4] as Array).size())
 	check(woods._rims.is_empty(), "and no rim along a far view's top")

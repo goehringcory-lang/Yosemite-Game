@@ -16,6 +16,7 @@ float fw_hash(vec2 p) {
 
 // Smooth value noise, 0..1.
 float fw_noise(vec2 p) {
+	p += 0.0005; // off the cells' edges (see vnoise in seasonal_ground)
 	vec2 i = floor(p);
 	vec2 f = p - i;
 	f = f * f * (3.0 - 2.0 * f);

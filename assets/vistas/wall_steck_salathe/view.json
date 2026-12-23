@@ -1,0 +1,29 @@
+{
+	"title": "Beside Sentinel Rock",
+	"az0": 279.0,
+	"az1": 375.0,
+	"hpx": 10.0,
+	"vpx": 15.0,
+	"top": 7.7,
+	"bottom": -75.0,
+	"knee": -40.0,
+	"squeeze": 0.5,
+	"size": [
+		960,
+		978
+	],
+	"horizon_row": 115.5,
+	"eye": {
+		"lon": -119.5941,
+		"lat": 37.7302,
+		"elevation_m": 2186
+	},
+	"top_land": false,
+	"anchors": {},
+	"climb_m": 488.0,
+	"level": [
+		152,
+		98
+	],
+	"lit_near": true
+}

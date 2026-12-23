@@ -401,10 +401,10 @@ func test_room_windows() -> void:
 	var t := Sun.times()
 	var clear := {"clouds": 0.0, "rain": 0.0, "snow": 0.0}
 	var noon := RoomWindows.light_at(12.0, clear)
-	check(noon.noon > 0.95 and noon.sky_mix < 0.05 and noon.moon == 0.0, "at noon the room is as painted")
+	check(noon.noon > 0.95 and noon.moon == 0.0, "at noon the room is as painted")
 	var night := RoomWindows.light_at(23.0, clear)
 	check(night.noon < 0.01 and night.golden < 0.01, "no sun on the floor at night")
-	check(night.sky_mix > 0.95 and night.night > 0.9, "the glass shows the night sky")
+	check(night.night > 0.9 and night.stained.v < noon.stained.v * 0.6, "stained glass goes dark")
 	check(night.moon > 0.5, "a full moon shines in on a clear night")
 	check(RoomWindows.light_at(23.0, {"clouds": 1.0, "rain": 0.8, "snow": 0.0}).moon == 0.0, "...but not through rain")
 	var evening := RoomWindows.light_at(t.y - 0.4, clear)
@@ -419,6 +419,16 @@ func test_room_windows() -> void:
 	var windows := world.region.get_node_or_null("RoomWindows") as RoomWindows
 	check(windows != null and windows.spec.panes.size() == 2, "the store's two windows follow the clock")
 	check(windows != null and windows.z_index > (world.region.get_node("Room") as Sprite2D).z_index, "...drawn over the room's picture")
+	var views: Array[VistaPicture] = windows._views if windows else [] as Array[VistaPicture]
+	check(views.size() == 2 and views.all(func(v: VistaPicture) -> bool: return v.view_id == "window_curry"), "...and look out on the real view")
+	if views.size() == 2:
+		var pane: Dictionary = windows.spec.panes[0]
+		check(views[0].position == Vector2(pane.x, pane.y) and views[0].size == Vector2(pane.w, pane.h), "...which fills the glass")
+		var before: Vector2 = (views[0].material as ShaderMaterial).get_shader_parameter("origin")
+		world.player.global_position.x += 200.0
+		await _frames(2)
+		var after: Vector2 = (views[0].material as ShaderMaterial).get_shader_parameter("origin")
+		check(after.x > before.x and after.x - before.x <= RoomWindows.SWAY * 2.0 and after == after.round(), "...and slides behind the sashes as you walk (%s to %s)" % [before, after])
 	await world.go_to_region("curry_village", "store_door")
 	await _frames(3)
 	check(world.region.get_node_or_null("RoomWindows") == null, "no room windows outdoors")

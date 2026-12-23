@@ -1299,7 +1299,7 @@ offset = Vector2(0, -18)
 flip_h = true
 
 [node name="PlantWhitethorn224" type="Sprite2D" parent="."]
-position = Vector2(449, 871)
+position = Vector2(449, 859)
 texture = ExtResource("plant_whitethorn")
 offset = Vector2(0, -16)
 flip_h = true
