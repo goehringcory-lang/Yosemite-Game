@@ -15,7 +15,8 @@ flat tone with the texture in small hand-shaped motifs rather than noise:
   the foothills; red fir duff, cones and granite grit at Glacier Point;
   chaparral soil with manzanita leaves; grass leaning over every edge.
 - Asphalt roads with a double yellow line, worn white fog lines and gravel
-  shoulders; lots striped round the cars parked in them, with oil stains;
+  shoulders, run on over the water at a bridge between two low granite
+  parapets; lots striped round the cars parked in them, with oil stains;
   concrete walks with saw-cut joints and granite curbs; cut stone on the
   Ahwahnee's terraces and a cobble curb round its entrance circle.
 - The Merced deepening from a cobbled bed in the shallows to blue-green pools,
@@ -88,6 +89,11 @@ BEACH = 24
 ROAD_END_REACH = 2.6
 # The share of the trail's half width that is its worn rim.
 EDGE_SHARE = TR.EDGE / TR.HALF
+# The parapets of a road's bridge: how thick, the tone of each row from the
+# lit top down to the foot of its face, and how far they run on past the water.
+PARAPET = 8
+PARAPET_TONES = np.array([2.0, 6.0, 7.0, 6.0, 5.0, 3.0, 2.0, 1.0], np.float32)
+ABUTMENT = 12.0
 
 # Per-area settings: what the forest kind is in that place, and the shapes
 # the 16px builders drew over the tile ground.
@@ -565,7 +571,7 @@ class Painter:
         # a pull-out is a bay with broad, easy corners, not a card laid down
         self.bays = self._bays()
         road_m = self._road_layout()
-        self.trails += self._road_end_links()
+        self.trails += self._road_end_links() + self._between_decks(ford)
         self.ford_lines = self._ford_lines()
         for p0, p1 in self.ford_lines:
             n = max(int(np.hypot(*(p1 - p0))), 2)
@@ -576,7 +582,17 @@ class Painter:
         K = np.where(trail_m, TRAIL, K)
         crossed = self._walks_across()
         g = np.where(crossed, PAVED, g)
-        pave_tiles = np.isin(g, PAVE_SET) & ~ford & ~self.deck_wet
+        # A bridge a road runs over is the road itself, carried on over the
+        # water between two parapets (see _road_bridge): not a slab the shape
+        # of its tiles, which sat square across a road on a slant.
+        self.road_spans = self._road_spans(ford)
+        carried = np.zeros(g.shape, bool)
+        leaning = np.zeros(g.shape, bool)
+        for span in self.road_spans:
+            for t in span["tiles"]:
+                carried[t] = True
+                leaning[t] = span["leans"]
+        pave_tiles = np.isin(g, PAVE_SET) & ~ford & ~self.deck_wet & ~carried
         pave_m, self.pave_b = self._smooth_mask(pave_tiles, 12)
         # A walk or plaza the builders laid on a slant runs in steps of a
         # tile: the wider blur draws the slant, and the middle of every tile
@@ -602,7 +618,7 @@ class Painter:
         # The water runs on under every bridge: the fords and short plank
         # decks show it, and beside a big deck the river comes up to the
         # planks at its full width rather than rounding off short of them.
-        spanned = self._spanned()
+        spanned = self._spanned() | leaning
         under = ford | self.deck_wet | spanned
         wet_tiles = np.isin(g, WATER_SET) | under
         wet_kind = self._fill_nearest(wet_tiles & ~under, g, 8)
@@ -635,9 +651,12 @@ class Painter:
             wet_m = wet_m | mouth
         if bank_sand.any():
             K = np.where(self._bars(bank_sand, wet_m) & np.isin(K, soft + (GRANITE,)), SAND, K)
-        bridge_m, _ = self._smooth_mask((g == BRIDGE) & ~ford & ~self.deck_wet, 6)
+        bridge_m, _ = self._smooth_mask((g == BRIDGE) & ~ford & ~self.deck_wet & ~carried, 6)
         K = np.where(bridge_m, BRIDGE, K)
         K = np.where(road_m & F.upsample(spanned & (g == ROAD), T).astype(bool), ROAD, K)
+        # (its edges too, where the asphalt is a little wider than its tiles)
+        for span in self.road_spans:
+            K = np.where(RD.stamp_road((H, W), span["road"], T, self._span_reach(span)), ROAD, K)
         self.K = K
         # Depth inside the water: 0 at the shore, 1 in the middle of a wide
         # channel (which carries on under a bridge).
@@ -738,6 +757,36 @@ class Painter:
                 link = TR.Trail(RD._resample(np.vstack([start, e, to]), 1.0))
                 link.ends = ["join", "join"]
                 out.append(link)
+        return out
+
+    def _between_decks(self, ford: np.ndarray) -> list:
+        """The trail over a gravel bar from one footbridge to the next: a tile
+        or two, too short for the tracer, which left the two decks standing
+        with grass between them."""
+        T, g = self.T, self.grid
+        deck_of = {t: n for n, tiles in enumerate(RD._components((g == BRIDGE) & ~ford)) for t in tiles}
+        walked = np.zeros(g.shape, bool)
+        for t in self.trails:
+            at = (t.pts / T).astype(int)
+            on = (at >= 0).all(axis=1) & (at[:, 0] < self.tw) & (at[:, 1] < self.th)
+            walked[at[on, 1], at[on, 0]] = True
+        out = []
+        for bar in RD._components(g == TRAIL):
+            if len(bar) > 4 or any(walked[t] for t in bar):
+                continue
+            heads = {}  # each deck's tiles in the row (or column) facing the bar
+            for y, x in bar:
+                for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                    n = deck_of.get((y + dy, x + dx))
+                    if n is None or n in heads:
+                        continue
+                    heads[n] = [t for t, m in deck_of.items() if m == n and (t[0] == y + dy if dy else t[1] == x + dx)]
+            if len(heads) != 2:
+                continue
+            a, b = [(np.mean(h, axis=0)[::-1] + 0.5) * T for h in heads.values()]
+            link = TR.Trail(RD._resample(np.vstack([a, b]), 1.0), min(len(h) for h in heads.values()) > 1)
+            link.ends = ["join", "join"]
+            out.append(link)
         return out
 
     def _loose_steps(self, tiles: np.ndarray) -> np.ndarray:
@@ -1403,8 +1452,9 @@ class Painter:
         edge, broken where a driveway, lot or bridge opens off the road."""
         H, W, T = self.H, self.W, self.T
         Kr = self.K == ROAD
-        deck = (self.K == BRIDGE) & (M == MAT["asphalt"])
+        deck = ((self.K == BRIDGE) | self.deck_px) & (M == MAT["asphalt"])
         yel = C["yellow"]
+        self.road_paint = np.zeros((H, W), bool)
         for r in self.roads:
             s = RD.arc_length(r.pts)
             cut = []
@@ -1432,6 +1482,7 @@ class Painter:
             inner[96:-96, 96:-96] = True
             over[line & inner & (self.Nm < 0.12) & (self.Ns > 0.65)] = C["yellow_dk"]
             over_m |= line
+            self.road_paint |= line
         # Fog lines: a worn white line just inside each edge of the traced road.
         cl = self.road_clean.astype(np.float32)
         k2 = F.box_blur(cl, 4) > 0.999
@@ -1451,6 +1502,7 @@ class Painter:
         faded = (wear < WORN_OFF + 0.09) | (self.Ns < 0.1)
         over[fog] = np.where(faded[fog][:, None], C["white_dk"], C["white"])
         over_m |= fog
+        self.road_paint |= fog
 
     def _car_rows(self, cars: list[dict]) -> list[list[dict]]:
         """The cars that stand side by side: in one lot, their feet within half
@@ -1592,6 +1644,35 @@ class Painter:
             beside_road = np.isin(g[max(y0 - 1, 0):y1 + 1, max(x0 - 1, 0):x1 + 1], (ROAD,)).any()
             out.append((y0, y1, x0, x1, vertical, bool(ends), beside_road))
         return out
+
+    def _road_spans(self, ford: np.ndarray) -> list[dict]:
+        """The bridges a traced road runs over: that road, the stretch of its
+        line inside the bridge (pixels along it), the bridge's tiles, and
+        whether the road leans, crossing the tiles on a slant."""
+        T = self.T
+        out = []
+        for y0, y1, x0, x1, vertical, road, _beside in self._bridge_spans():
+            if not road or ford[y0, x0] or self._under_sprite(y0, y1, x0, x1):
+                continue
+            best = None
+            for r in self.roads:
+                x, y = r.pts.T
+                on = (x >= x0 * T) & (x < x1 * T) & (y >= y0 * T) & (y < y1 * T)
+                if on.sum() >= T // 2 and (best is None or on.sum() > best[1].sum()):
+                    best = (r, on)
+            if best is None:
+                continue
+            r, on = best
+            s = RD.arc_length(r.pts)[on]
+            across = r.pts[on][:, 0 if vertical else 1]
+            out.append({"road": r, "from": float(s[0]), "to": float(s[-1]),
+                        "tiles": self._span_tiles[(y0, x0)], "leans": float(np.ptp(across)) > T / 4})
+        return out
+
+    def _span_reach(self, span: dict) -> np.ndarray:
+        """Which points of the road are on a bridge of _road_spans() or near it."""
+        s = RD.arc_length(span["road"].pts)
+        return (s >= span["from"] - 4 * self.T) & (s <= span["to"] + 4 * self.T)
 
     def _spanned(self) -> np.ndarray:
         """The bridge and road tiles with water on both sides of them, across
@@ -1793,8 +1874,8 @@ class Painter:
         """Stepping stones where a trail fords a creek: flat granite slabs a
         stride apart along the tread, lit on top, a dark wet foot in the water
         and a fleck of foam upstream. (And the shore's foam, laid on after the
-        decks, taken back off them.)"""
-        over_m[self.deck_px] = False
+        decks, taken back off them, all but a road's painted lines.)"""
+        over_m[self.deck_px & ~self.road_paint] = False
         if not self.ford_t.any():
             return
         T = self.T
@@ -1864,13 +1945,19 @@ class Painter:
 
     def _bridges(self, tone, M, over, over_m) -> None:
         """Bridges with no sprite of their own: a plank footbridge with rails,
-        or, where a road crosses, an asphalt deck between concrete parapets.
-        Each casts a shadow on the water beside it."""
+        or, where a road crosses, the road between two parapets. Each casts a
+        shadow on the water beside it."""
         T = self.T
         H, W = self.H, self.W
         self.deck_px = np.zeros((H, W), bool)
+        carried = set()
+        for span in self.road_spans:
+            self._road_bridge(span, tone, M)
+            carried.update(span["tiles"])
         for y0, y1, x0, x1, vertical, road, beside_road in self._bridge_spans():
             if self.ford_t[y0, x0] or self._under_sprite(y0, y1, x0, x1):
+                continue
+            if self._span_tiles[(y0, x0)][0] in carried:
                 continue
             if not road and beside_road:
                 # A parapet beside a road bridge: a granite wall, lit on top.
@@ -1901,7 +1988,7 @@ class Painter:
             width = (px1 - px0) if vertical else (py1 - py0)
             sub_t = tone[py0:py1, px0:px1]
             sub_m = M[py0:py1, px0:px1]
-            if road:
+            if road:  # (no road was traced over it)
                 sub_m[:] = MAT["asphalt"]
                 sub_t[:] = 3.0 + (self.R[py0:py1, px0:px1] > 0.965)
                 rail = (across < 6) | (across >= width - 6)
@@ -1932,6 +2019,47 @@ class Painter:
             tone[sy0:sy1, sx0:sx1][sh] -= 2.0
             over_m[py0:py1, px0:px1] = False
             self.deck_px[py0:py1, px0:px1] = True
+
+    def _road_bridge(self, span: dict, tone, M) -> None:
+        """A road's bridge: the road runs on over the water, and a low granite
+        parapet follows each edge of it from bank to bank, lit on top, with
+        its face in shade."""
+        H, W, T = self.H, self.W, self.T
+        r = span["road"]
+        near = self._span_reach(span)
+        pts, at, half = r.pts[near], RD.arc_length(r.pts)[near], RD.radii(r, T)[near]
+        pad = int(half.max()) + 2 * PARAPET + 2
+        x0, y0 = np.maximum(np.floor(pts.min(axis=0)).astype(int) - pad, 0)
+        x1, y1 = np.minimum(np.ceil(pts.max(axis=0)).astype(int) + pad, (W, H))
+        yy, xx = np.mgrid[y0:y1, x0:x1]
+        i = np.empty(yy.shape, np.int32)
+        d = np.empty(yy.shape, np.float32)
+        for row in range(yy.shape[0]):  # the point of the line nearest each pixel
+            gap = np.hypot(xx[row][:, None] + 0.5 - pts[:, 0], yy[row][:, None] + 0.5 - pts[:, 1])
+            i[row] = gap.argmin(axis=1)
+            d[row] = gap.min(axis=1)
+        out = d - half[i]  # how far outside the asphalt
+        along = at[i]
+        run = np.gradient(pts, axis=0)[i]
+        level = np.abs(run[..., 0]) >= np.abs(run[..., 1])
+        # below the road, or on its right where it runs north and south
+        fore = np.where(level, yy + 0.5 > pts[i][..., 1], xx + 0.5 > pts[i][..., 0])
+        wet = np.isin(self.K[y0:y1, x0:x1], WATER_SET) & (out >= 0) & (out < PARAPET + 2)
+        wet &= (along > at[0] + 1.0) & (along < at[-1] - 1.0)
+        lo, hi = span["from"], span["to"]
+        if wet.any():
+            lo, hi = along[wet].min() - ABUTMENT, along[wet].max() + ABUTMENT
+        on = (along >= lo) & (along <= hi)
+        wall = on & (out >= 0) & (out < PARAPET)
+        course = np.where(fore, np.floor(out), PARAPET - 1 - np.floor(out)).astype(np.int32)
+        sub_t, sub_m = tone[y0:y1, x0:x1], M[y0:y1, x0:x1]
+        sub_m[wall] = MAT["concrete"]
+        sub_t[wall] = np.take(PARAPET_TONES, np.clip(course, 0, PARAPET - 1))[wall]
+        joint = ((along - lo).astype(np.int32) % 24 == 0) | (along - lo < 1.0) | (hi - along < 1.0)
+        sub_t[wall & joint] = 1.0
+        shade = on & fore & (out >= PARAPET) & (out < 2 * PARAPET) & np.isin(sub_m, (MAT["water"], MAT["lake"]))
+        sub_t[shade] -= 2.0
+        self.deck_px[y0:y1, x0:x1] |= on & (out < PARAPET)
 
     # ------------------------------------------------------------ the Ahwahnee
 

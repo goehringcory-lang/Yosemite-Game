@@ -66,9 +66,9 @@ uniform float cloud_amount : hint_range(0.0, 1.0) = 0.0;
 // Moonlight on the ripples (0 new moon or cloud, 1 a clear full moon).
 uniform float moon : hint_range(0.0, 1.0) = 0.0;
 // How much of a still lake is frozen (Seasons.ice_cover): 0 open water, 1
-// ice from shore to shore. It forms from the banks inward, frosted white in
-// patches and dark clear ice between, cracked, with the lying snow (snow)
-// drifted over it. Frozen water shows no ripples, glints, foam or rain rings.
+// ice from shore to shore. It forms from the banks inward. The painted ground
+// draws it (see lake_ice.gdshaderinc), and nothing here is drawn over it:
+// no ripples, glints, foam or rain rings.
 uniform float ice : hint_range(0.0, 1.0) = 0.0;
 // Running water (scripts/world/water_flow.gd): one texel per 32 px ground
 // cell, RG the way downstream (0.5 + 0.5 * dir), B how fast (river 0.5,
@@ -119,11 +119,10 @@ float caustic_web(vec2 p, float t) {
 	return pow(clamp(ridge, 0.0, 1.0), 4.0);
 }
 
-// Painted water: cyan-blue, or the Merced's teal (as in seasonal_ground).
-float waterness(vec3 c) {
-	float w = clamp((c.b - c.g) * 10.0, 0.0, 1.0) * step(c.r, c.g);
-	return max(w, clamp((c.b / max(c.g, 0.001) - 0.8) * 8.0, 0.0, 1.0) * step(c.r + 0.06, c.g) * step(c.r + 0.04, c.b));
-}
+// The painted water: waterness, water_rich.
+#include "res://assets/shaders/painted_water.gdshaderinc"
+
+#include "res://assets/shaders/lake_ice.gdshaderinc"
 
 // Painted white water: the pale mint, grey-blue and white of a stream's
 // rapids and foam (not grass, sand or granite, which are warmer or greener).
@@ -209,20 +208,6 @@ float tongues(vec2 p, vec2 dir) {
 	return vnoise(q / vec2(13.0, 3.4)) * 0.62 + vnoise(q / vec2(8.0, 1.7) + 61.0) * 0.38;
 }
 
-// Snow blown over a frozen lake at [ap]: long, low drifts lying across it.
-float ice_drift(vec2 ap) {
-	vec2 q = ap * vec2(0.55, 1.2);
-	return vnoise(q / 24.0 + 91.0) * 0.74 + vnoise(q / 8.0 + 5.0) * 0.26;
-}
-
-// A crack in the ice at [p] (noise cells of [size] art pixels): the line, a
-// pixel wide, where the noise crosses its middle.
-bool ice_crack(vec2 p, float size) {
-	float h = 0.5 / size;
-	bool here = vnoise(p) > 0.5;
-	return here != (vnoise(p + vec2(h, 0.0)) > 0.5) || here != (vnoise(p + vec2(0.0, h)) > 0.5);
-}
-
 vec4 ground_at(vec2 wp) {
 	vec2 uv = (wp - ground_origin) / ground_size;
 	if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return vec4(0.0);
@@ -279,21 +264,34 @@ vec3 graded(vec3 c) {
 	return mix(rgb, vec3(dot(rgb, vec3(0.299, 0.587, 0.114))), season_desaturate);
 }
 
+// What water painted [g] looks like out in the open today: made richer and
+// stepped as the ground draws it, with the season's grade over it.
+vec3 drawn_water(vec3 g) {
+	vec3 c = water_rich(g);
+	float lum = dot(c, vec3(0.299, 0.587, 0.114));
+	float grass = clamp((c.g - max(c.r, c.b)) * 10.0, 0.0, 1.0);
+	float dry = 1.0 - waterness(c);
+	c = mix(c, season_tint * (0.35 + lum * 1.05), season_amount * (0.3 + 0.7 * grass) * dry);
+	return mix(c, vec3(dot(c, vec3(0.299, 0.587, 0.114))), season_desaturate * (0.3 + 0.7 * dry));
+}
+
+// Whether [seen] is the open water [base] in some light or other: the shade
+// of a tree, a lamp, the pale shallows by the shore. A close match: what
+// stands in front of a lake is often nearly its colour (the shaded side of a
+// fir, blue jeans), and used to have waves and sparkles running over it.
+bool seen_water(vec3 seen, vec3 base) {
+	float ls = dot(seen, vec3(0.299, 0.587, 0.114));
+	float lb = dot(base, vec3(0.299, 0.587, 0.114));
+	float ratio = ls / max(lb, 0.03);
+	return ratio > 0.36 && ratio < 2.4 && distance(seen / max(ls, 0.03), base / max(lb, 0.03)) < 0.4;
+}
+
 // How far [seen] is from the bare ground [base] once the light on it is
 // allowed for: the shade of the player or a tree, a lamp or headlamp's pool,
 // the sun on High graphics all change how bright the ground is and warm or
 // cool it a little, but leave grass green and sand tan. So the colour is
 // compared without its brightness, and the brightness only counts when it
 // is far off (deep shadow, a lit window). 0 is the ground as painted.
-// Whether [seen] is [base] in another light: the same colour, brighter or
-// darker (within reason).
-bool same_hue(vec3 seen, vec3 base) {
-	float ls = dot(seen, vec3(0.299, 0.587, 0.114));
-	float lb = dot(base, vec3(0.299, 0.587, 0.114));
-	float ratio = ls / max(lb, 0.03);
-	return ratio > 0.45 && ratio < 2.4 && distance(seen / max(ls, 0.03), base / max(lb, 0.03)) < 0.6;
-}
-
 float ground_away(vec3 seen, vec3 base) {
 	float exact = distance(seen, base);
 	float ls = dot(seen, vec3(0.299, 0.587, 0.114));
@@ -361,13 +359,15 @@ void fragment() {
 			// waterfall's ribbon, its mist, snow or a pale shirt are not it)
 			here = untint(screen_at(wp));
 			white = foam_seen(here, graded(g.rgb)) || foam_seen(here, g.rgb);
-		} else if (g.a > 0.5 && waterness(g.rgb) > 0.5) {
+		} else if (g.a > 0.5 && waterness(g.rgb) > 0.5 && !(ice > 0.0
+				&& ice_lies(ap, ice, has_flow ? texture(flow_tex, (wp - ground_origin) / flow_size).a : 0.0, ice_shore(ground_tex, guv, inv_ground)) >= 0.0)) {
+			// (where the lake is frozen, the ground has drawn the ice)
 			here = untint(screen_at(wp));
 			// water lit or shaded by something nearby (the player's headlamp,
 			// a campfire, a shadow) still counts as long as it is still the
 			// water's colour: left out, the light's pool around a person in
 			// the water showed as a box of flat painted water.
-			open = distance(here, g.rgb) < 0.2 || (waterness(here) > 0.5 && same_hue(here, g.rgb));
+			open = seen_water(here, drawn_water(g.rgb));
 		}
 	}
 	// The heaviest water (Terrain.FALLS): the river's great slides and the
@@ -615,48 +615,6 @@ void fragment() {
 				vec3 sc = h > 0.985 ? vec3(1.0, 0.86, 0.7) : vec3(0.85, 0.92, 1.0);
 				// bright enough to read through the night tint
 				c = mix(c, sc / max(tint, vec3(0.15)), stars * tw * 0.85);
-			}
-		}
-		// Ice over the lake (not a running river): the water drawn above
-		// goes under it where it has frozen. Broad plates in flat tones, a
-		// few long cracks across them, and the snow lying on it in the same
-		// smooth drifts as on the ground. Still, so nothing here moves with
-		// the clock but the sparkle of sun on frost.
-		if (ice > 0.0 && run < 0.9) {
-			float shore = found ? 1.0 - smoothstep(0.0, reach, d) : 0.0;
-			float n = vnoise(ap / 27.0 + 4.0) * 0.72 + vnoise(ap / 9.0 + 19.0) * 0.28;
-			float score = n * 0.72 + shore * 0.28;
-			// (the current keeps a creek's mouth open, on a worn edge)
-			score -= 1.4 * smoothstep(0.3, 0.6, run + (n - 0.5) * 0.5);
-			// closed from shore to shore by the time it bears you
-			// (LakeIce.SOLID)
-			float thr = mix(1.0, -0.02, clamp(ice / 0.8, 0.0, 1.0));
-			if (score >= thr) {
-				// dark, clear ice, paler where frost has bloomed on it
-				float bloom = vnoise(ap / 23.0 + 31.0) * 0.74 + vnoise(ap / 7.5 + 2.0) * 0.26;
-				bool frosted = bloom > 0.53;
-				vec3 ice_c = frosted ? vec3(0.74, 0.86, 0.92) : (bloom > 0.47 ? vec3(0.60, 0.77, 0.86) : (bloom > 0.3 ? vec3(0.44, 0.64, 0.76) : vec3(0.36, 0.56, 0.70)));
-				ice_c = mix(ice_c, here, 0.1);
-				ice_c = mix(ice_c, sky * 0.95, sky_amount * 0.5);
-				if (ice_crack(ap / 34.0 + 53.0, 34.0) || ice_crack(ap / 19.0 + 71.0, 19.0) && bloom < 0.42) {
-					ice_c = frosted ? vec3(0.52, 0.70, 0.82) : vec3(0.82, 0.92, 0.97);
-				}
-				// a bright lip where the ice ends in open water
-				if (score - thr < 0.02) ice_c = vec3(0.93, 0.97, 1.0);
-				if (snow > 0.0) {
-					float bar = 0.84 - snow * 0.46;
-					float lie = ice_drift(ap) + shore * 0.12;
-					if (lie > bar) {
-						float lower = ice_drift(ap + vec2(0.0, 1.0)) + shore * 0.12;
-						ice_c = lower <= bar ? vec3(0.62, 0.74, 0.86) : (lie - bar < 0.018 ? vec3(0.78, 0.85, 0.94) : vec3(0.95, 0.97, 1.0));
-					} else if (ice_drift(ap - vec2(0.0, 1.0)) + shore * 0.12 > bar) {
-						ice_c *= vec3(0.78, 0.83, 0.9);
-					}
-				}
-				// the sun glitters on frost
-				float spark = step(0.996, hash2(ap + floor(TIME * 0.7))) * (frosted ? 1.0 : 0.0) * clear * daylight;
-				ice_c += sun * spark * 0.5;
-				c = ice_c;
 			}
 		}
 		// A shelf of ice out from the bank, snow on its landward side, and a

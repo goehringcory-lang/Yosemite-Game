@@ -144,12 +144,16 @@ float hue_of(vec3 c) {
 	return fract(h / 6.0);
 }
 
-// Is it water (1) or not (0)? Cyan and blue, and the Merced's teal, blue
-// nearly as strong as green and both well above red.
-float waterness(vec3 c) {
-	float w = clamp((c.b - c.g) * 10.0, 0.0, 1.0) * step(c.r, c.g);
-	return max(w, clamp((c.b / max(c.g, 0.001) - 0.8) * 8.0, 0.0, 1.0) * step(c.r + 0.06, c.g) * step(c.r + 0.04, c.b));
-}
+// Is it water? How is it drawn? (waterness, water_rich)
+#include "res://assets/shaders/painted_water.gdshaderinc"
+
+#include "res://assets/shaders/lake_ice.gdshaderinc"
+// How much of the area's lakes is frozen over (Seasons.ice_cover), and the
+// flow map (WaterFlow) that tells a stream, which never freezes, from them.
+uniform float ice : hint_range(0.0, 1.0) = 0.0;
+uniform bool has_flow = false;
+uniform sampler2D flow_tex : filter_linear, repeat_disable;
+uniform vec2 flow_size = vec2(1.0);
 
 // A wildflower dot's colour: vivid, and neither green, water nor the
 // browns of paths and bark.
@@ -230,9 +234,6 @@ vec3 reflected_wall(vec3 water, vec2 p, vec4 bounds, float t) {
 	c.r = min(c.r, c.g - 0.08);
 	return c;
 }
-const float WA_STEPS = 13.0;
-const float WA_RICH = 1.8;
-const float WA_LIFT = 1.08;
 
 bool wa_land(sampler2D tex, vec2 ap, vec2 tp) {
 	vec2 uv = (ap * 2.0 + 0.5) * tp;
@@ -262,11 +263,7 @@ vec3 water_art_color(sampler2D tex, vec2 uv, vec2 tp, vec3 here, float t) {
 	}
 	vec3 g = sum / n;
 	float l = dot(g, vec3(0.299, 0.587, 0.114));
-	// grey teals gain the most; water already painted vivid only a little
-	float mx = max(g.r, max(g.g, g.b));
-	float sat = (mx - min(g.r, min(g.g, g.b))) / max(mx, 0.001);
-	vec3 c = clamp(mix(vec3(l), g, mix(WA_RICH, 1.2, smoothstep(0.55, 0.8, sat))), 0.0, 1.0);
-	c *= (floor(l * WA_STEPS + 0.5) / WA_STEPS) / max(l, 0.02) * WA_LIFT;
+	vec3 c = water_rich(g);
 	// a bank right above: its lip's shadow
 	if (wa_land(tex, ap - vec2(0.0, 1.0), tp)) {
 		return c * vec3(0.56, 0.62, 0.7);
@@ -470,7 +467,15 @@ void fragment() {
 			}
 		}
 	}
-	if (water_art && waterness(c.rgb) > 0.5) {
+	bool on_water = waterness(c.rgb) > 0.5;
+	// the lake's ice: under 0 is open water
+	float frozen = -1.0;
+	float bank = 0.0;
+	if (ice > 0.0 && on_water) {
+		bank = ice_shore(TEXTURE, UV, TEXTURE_PIXEL_SIZE);
+		frozen = ice_lies(floor(world_px) * 0.5, ice, has_flow ? texture(flow_tex, UV / TEXTURE_PIXEL_SIZE / flow_size).a : 0.0, bank);
+	}
+	if (water_art && on_water && frozen < 0.0) {
 		c.rgb = water_art_color(TEXTURE, UV, TEXTURE_PIXEL_SIZE, c.rgb, TIME);
 		if (basin.z > 0.0) {
 			vec2 point = floor(UV / TEXTURE_PIXEL_SIZE) + 0.5;
@@ -490,7 +495,8 @@ void fragment() {
 	float k = tint_amount * (0.3 + 0.7 * grass) * (1.0 - water);
 	rgb = mix(rgb, tint * (0.35 + lum * 1.05), k);
 	rgb = mix(rgb, vec3(dot(rgb, vec3(0.299, 0.587, 0.114))), desaturate * (1.0 - water * 0.7));
-	if (gust_grass > 0.0 && wind_strength > 0.0 && grass > 0.5) {
+	// (green shallows are not grass: streaked, the lake's ice left them bare)
+	if (gust_grass > 0.0 && wind_strength > 0.0 && grass > 0.5 && !on_water) {
 		// in whole art pixels of the world, so the band is the same one on
 		// both sides of a seam; the blades that turn are short streaks lying
 		// along the wind, more of them the harder it blows
@@ -673,7 +679,7 @@ void fragment() {
 			}
 		}
 	}
-	if (water_shimmer > 0.0 && water > 0.5 && sun_light.r > 0.0) {
+	if (water_shimmer > 0.0 && water > 0.5 && sun_light.r > 0.0 && frozen < 0.0) {
 		// Crossing ripples focus the light into thin, wandering lines on
 		// the pale stones. In the dark channel only surface reflections show.
 		vec2 ap = floor(world_px) * 0.5;
@@ -700,6 +706,12 @@ void fragment() {
 		if (flower > 0.5 && hash(px + vec2(17.0, 5.0)) < flower_fill.a) {
 			rgb = flower_fill.rgb * (0.9 + 0.2 * hash(px));
 		}
+	}
+	if (frozen >= 0.0) {
+		vec2 ap = floor(world_px) * 0.5;
+		rgb = ice_look(ap, frozen, bank, snow_px);
+		// the sun glitters on the frost
+		rgb += sun_light * 0.4 * step(0.9965, ice_hash(ap + floor(TIME * 0.7)));
 	}
 	rgb *= mix(vec3(0.2, 0.27, 0.3), vec3(1.0), under_trees);
 	lit_sun_gain = lit_sun(NORMAL_MAP);

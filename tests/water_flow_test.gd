@@ -77,6 +77,15 @@ func _test_directions() -> void:
 	# a region's own way wins
 	dirs = WaterFlow.directions(river, Vector2(1, 0))
 	check((dirs[Vector2i(6, 0)] as Vector2).x > 0.9, "a region can say which way is downstream")
+	# a lone creek cell out in a lake is lake: it left a hole in the ice
+	var pond := {}
+	for x in range(1, 4):
+		for y in range(1, 4):
+			pond[Vector2i(x, y)] = true
+	pond.erase(Vector2i(2, 2))
+	check(WaterFlow._stray(Vector2i(2, 2), {Vector2i(2, 2): Terrain.CREEK}, pond), "a creek cell alone in a lake is the lake's")
+	check(not WaterFlow._stray(Vector2i(2, 2), {Vector2i(2, 2): Terrain.CREEK, Vector2i(3, 3): Terrain.CREEK}, pond), "but a creek running into it is a creek")
+	check(not WaterFlow._stray(Vector2i(2, 2), {Vector2i(2, 2): Terrain.CREEK}, {}), "and so is a spring with no lake about it")
 	var rects := WaterFlow.rects(river)
 	check(rects.size() == 2 and rects[0].size == Vector2(12 * 32, 32), "running cells join into rows of ground pixels")
 	check(WaterFlow.rects(river, [Rect2(0, 0, 12 * 32, 32)]).size() == 1, "cells the painted water already covers are left out")

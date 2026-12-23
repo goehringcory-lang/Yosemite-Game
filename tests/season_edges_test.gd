@@ -93,6 +93,10 @@ func _ready() -> void:
 		var mat: ShaderMaterial = surface.material if surface else null
 		var ice: Variant = mat.get_shader_parameter("ice") if mat else null
 		check(ice != null and float(ice) >= LakeIce.SOLID, "%s's lake is drawn iced (%s)" % [id, ice])
+		# by the ground, under whoever walks out on it; and it knows the creek
+		var art := (region.get_node("GroundArt") as Sprite2D).material as ShaderMaterial
+		check(is_equal_approx(float(art.get_shader_parameter("ice")), float(ice)), "...on the painted ground, as the water's surface has it")
+		check(art.get_shader_parameter("has_flow") == true and art.get_shader_parameter("flow_tex") == mat.get_shader_parameter("flow_tex"), "...with the creek kept open")
 		# the shader keeps ice off the cells the flow map says run
 		var flow: Image = (surface._flow.tex as Texture2D).get_image() if surface and surface._flow else null
 		check(flow != null, "%s's creek runs under it" % id)

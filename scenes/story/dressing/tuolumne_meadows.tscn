@@ -858,7 +858,7 @@ position = Vector2(0, -3)
 shape = SubResource("sap_shape")
 
 [node name="TreeLodgepoleSapling67" type="StaticBody2D" parent="."]
-position = Vector2(3692, 796)
+position = Vector2(3768, 800)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="TreeLodgepoleSapling67"]

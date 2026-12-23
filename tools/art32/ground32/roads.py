@@ -388,12 +388,15 @@ def radii(r: Road, T: int) -> np.ndarray:
     return rad
 
 
-def stamp_road(shape, r: Road, T: int) -> np.ndarray:
-    """The asphalt of a road: disks along its line, as wide as radii() says."""
+def stamp_road(shape, r: Road, T: int, part: np.ndarray | None = None) -> np.ndarray:
+    """The asphalt of a road (or of the [param part] of its points): disks
+    along its line, as wide as radii() says."""
     rad = radii(r, T)
     out = np.zeros(shape, bool)
     q = np.round(rad * 2.0) / 2.0  # stamp each half-pixel width once
-    for v in np.unique(q):
+    if part is not None:
+        q = np.where(part, q, -1.0)
+    for v in np.unique(q[q >= 0.0]):
         out |= stamp_disks(shape, r.pts[q == v], float(v))
     return out
 

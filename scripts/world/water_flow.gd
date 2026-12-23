@@ -54,6 +54,16 @@ const DOWNSTREAM := {
 }
 
 
+## [method build], kept with the region: the water's surface reads it, and in
+## winter the painted ground too (a lake's ice stops where a stream runs).
+static func of(region: Region) -> Variant:
+	if not region.has_meta("flow_map"):
+		var made: Variant = build(region)
+		region.set_meta("flow_map", made if made != null else {})
+	var kept: Dictionary = region.get_meta("flow_map")
+	return null if kept.is_empty() else kept
+
+
 ## The flow map for [param region], or null if nothing in it runs (or it
 ## has no terrain to tell). Returns {"tex": ImageTexture, "cells": the
 ## running cells (Vector2i keys), banks beside them included}.
@@ -75,6 +85,11 @@ static func build(region: Region) -> Variant:
 		if kind in RUNNING and cell.x >= 0 and cell.y >= 0:
 			running[cell] = kind
 			size = Vector2i(maxi(size.x, cell.x + 1), maxi(size.y, cell.y + 1))
+	# a lone creek cell out in a lake is the lake's (it left a hole in its ice)
+	for cell: Vector2i in running.keys():
+		if _stray(cell, running, lakes):
+			running.erase(cell)
+			lakes[cell] = true
 	if running.is_empty():
 		return null
 	var lean: Vector2 = region.get_meta("water_flow", Vector2.ZERO)
@@ -116,6 +131,18 @@ static func build(region: Region) -> Variant:
 		img.set_pixel(n.x, n.y, Color(0.5 + 0.5 * dir.x, 0.5 + 0.5 * dir.y, float(e[1]) / int(e[2]), 0.8))
 		running[n] = Terrain.RIVER
 	return {"tex": ImageTexture.create_from_image(img), "cells": running}
+
+
+## Whether [param cell] runs with no running water beside it, in a lake.
+static func _stray(cell: Vector2i, running: Dictionary, lakes: Dictionary) -> bool:
+	var still := 0
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			var n := cell + Vector2i(dx, dy)
+			if n != cell and running.has(n):
+				return false
+			still += 1 if lakes.has(n) else 0
+	return still >= 4
 
 
 ## Which way the water runs in each running cell (unit vectors). Each body

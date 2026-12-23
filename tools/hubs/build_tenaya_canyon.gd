@@ -105,11 +105,14 @@ func _tenaya_canyon() -> void:
 	_path(north, 2, Terrain.TRAIL, 0.3)
 	_path(island, 2, Terrain.TRAIL, 0.15)
 	_path(south, 2, Terrain.TRAIL, 0.3)
-	# The creek again over the trail where it crosses, then the bridges.
+	# The creek again over the trail where it crosses, then the bridges: one
+	# out to the gravel bar in the middle, one on to the south bank.
 	_path(creek, 2, Terrain.CREEK, 0.8)
 	_path(side, 2, Terrain.CREEK, 0.8)
-	_bridge(37, 19, 23, 2)
-	_bridge(36, 24, 28, 2)
+	fill(36, 22, 38, 23, Terrain.SAND)
+	fill(37, 22, 37, 23, Terrain.TRAIL)
+	_bridge(37, 20, 21, 2)
+	_bridge(36, 24, 26, 2)
 	# Past the bridges, a last stretch of gravel bank to the end of the trail,
 	# and past the cairn only the creek bank on into the boulders: Crow's Camp
 	# is a secret, so no trail and no "path" in the exit's label (that would

@@ -60,7 +60,7 @@ var _last_snow := -1.0
 var _last_ice := -1.0
 var _last_ice_key := -1
 var _last_run_key := -1
-## Which way the region's streams run (WaterFlow.build), or null.
+## Which way the region's streams run (WaterFlow.of), or null.
 var _flow: Variant = null
 
 ## The surface drawing now, for [method ripple].
@@ -191,8 +191,9 @@ func _process(_delta: float) -> void:
 	if s_snow != _last_snow:
 		_last_snow = s_snow
 		_mat.set_shader_parameter("snow", s_snow)
-	# the lake's ice, from the date and how high it lies; running water never
-	# freezes over (the shader keeps it open wherever the flow map runs)
+	# the lake's ice, from the date and how high it lies: the painted ground
+	# draws it (SeasonalDressing), and the surface leaves it alone. Running
+	# water never freezes over (both keep it open where the flow map runs)
 	var ice_key := hash([GameClock.season, GameClock.day, _region.get_instance_id()])
 	if ice_key != _last_ice_key:
 		_last_ice_key = ice_key
@@ -276,7 +277,7 @@ static func rise_rate(hour: float, season: int, rain: float) -> float:
 ## Reads which way the region's streams run (WaterFlow) and adds their
 ## white water to the parts of the view drawn.
 func _set_flow(region: Region) -> void:
-	_flow = WaterFlow.build(region)
+	_flow = WaterFlow.of(region)
 	_mat.set_shader_parameter("has_flow", _flow != null)
 	if _flow == null:
 		return

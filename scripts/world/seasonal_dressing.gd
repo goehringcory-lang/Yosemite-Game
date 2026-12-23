@@ -269,7 +269,29 @@ func apply() -> void:
 	_season = clampi(GameClock.season, 0, 3)
 	_wet_wait = 0.0
 	_cap_state = -1
+	_lay_ice()
 	_dress(_snow_here())
+
+
+## Freezes the area's lakes on its painted ground, as far as they have by
+## today (Seasons.ice_cover; see lake_ice.gdshaderinc).
+func _lay_ice() -> void:
+	var region := get_parent() as Region
+	if region == null or region.indoors:
+		return
+	var ice := Seasons.ice_cover(-1, -1, region.region_id, region.hub_id)
+	for ground in _grounds:
+		if not ground is Sprite2D:
+			continue
+		var mat := ground.material as ShaderMaterial
+		mat.set_shader_parameter("ice", ice)
+		if ice <= 0.0:
+			continue
+		var flow: Variant = WaterFlow.of(region)
+		mat.set_shader_parameter("has_flow", flow != null)
+		if flow != null:
+			mat.set_shader_parameter("flow_tex", flow.tex)
+			mat.set_shader_parameter("flow_size", Vector2(flow.tex.get_size()) * WaterFlow.CELL)
 
 
 ## This area's own snow now (up high it lies deeper and longer), so an
