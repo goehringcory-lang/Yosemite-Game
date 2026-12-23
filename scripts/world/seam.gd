@@ -434,7 +434,7 @@ func _hide_hung(r: Region, other: Rect2) -> void:
 
 ## The cliff wall paintings of [param r] (Sprite2Ds named "...Wall", drawn
 ## over the top of its map) that reach into the seam's band thin out over it
-## by the same dither as r's ground (see seam_wall.gdshader), so where the
+## in the same torn patches as r's ground (see seam_wall.gdshader), so where the
 ## ground gives way to the next map's the wall does too, instead of its top
 ## lying over the next area along a ruled line (Merced Lake's wall at the
 ## foot of the Fletcher Creek trail). Put back as they were in close().

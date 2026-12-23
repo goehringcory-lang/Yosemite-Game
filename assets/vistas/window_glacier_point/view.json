@@ -1,0 +1,26 @@
+{
+	"title": "Glacier Point",
+	"az0": 361.0,
+	"az1": 511.0,
+	"hpx": 2.4,
+	"vpx": 3.0,
+	"top": 17.2,
+	"bottom": -13.8,
+	"knee": -14.0,
+	"squeeze": 0.5,
+	"size": [
+		360,
+		93
+	],
+	"horizon_row": 51.6,
+	"eye": {
+		"lon": -119.5732,
+		"lat": 37.7306,
+		"elevation_m": 2190
+	},
+	"top_land": false,
+	"anchors": {},
+	"lit_near": true,
+	"cloud_scale": 0.4,
+	"from": "glacier_point"
+}

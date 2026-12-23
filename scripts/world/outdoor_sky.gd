@@ -29,14 +29,24 @@ const SKY_ART := {
 ## The overlooks' far views (vista.gdshader draws their sky itself) -> the same.
 const VISTA_ART := {
 	"res://assets/ui/title_background.png": 440.0,
-	"res://assets/sprites/glacier/vista.png": 112.0,
-	"res://assets/sprites/clouds_rest/vista.png": 540.0,
-	"res://assets/sprites/glacier/dewey_vista.png": 190.0,
+	"res://assets/sprites/glacier/vista.png": 128.0,
+	"res://assets/sprites/clouds_rest/vista.png": 594.0,
+	"res://assets/sprites/glacier/dewey_vista.png": 160.0,
+	"res://assets/sprites/half_dome/vista.png": 243.0,
+	"res://assets/sprites/valley/tunnel_vista.png": 262.0,
 }
 ## How fast the clouds cross the sky, in world pixels a second.
 const WIND := Vector2(3.0, 0.0)
 
+## How dark the shade is on the far views, against the sky that lights it.
+const SHADE := 0.74
+## How much snow (Seasons.snow_cover) whitens a slope seen from miles off.
+const SNOW_SHOWS := 0.35
+const CLOUDS := preload("res://assets/vistas/clouds.webp")
+
 static var _rows := {}
+static var _snow_date := Vector3i(-1, 0, 0)
+static var _snow_line := 1.1
 
 var _tint: CanvasModulate
 var _drift := Vector2.ZERO
@@ -80,11 +90,14 @@ func _process(delta: float) -> void:
 	if sun and sun.enabled:
 		lift = SunLight.NOON.lerp(SunLight.GOLDEN, golden) * sun.energy
 	var t := _tint.color
-	RenderingServer.global_shader_parameter_set("sky_undo", Vector3(
-			1.0 / maxf(t.r * (1.0 + lift.r), 0.05), 1.0 / maxf(t.g * (1.0 + lift.g), 0.05), 1.0 / maxf(t.b * (1.0 + lift.b), 0.05)))
+	var undo := Color(1.0 / maxf(t.r * (1.0 + lift.r), 0.05), 1.0 / maxf(t.g * (1.0 + lift.g), 0.05), 1.0 / maxf(t.b * (1.0 + lift.b), 0.05))
+	RenderingServer.global_shader_parameter_set("sky_undo", Vector3(undo.r, undo.g, undo.b))
 	RenderingServer.global_shader_parameter_set("sky_look", Vector4(
 			stars_now(), WaterSurface.cloud_cover(Weather.today(), region), overcast, _time))
 	RenderingServer.global_shader_parameter_set("sky_drift", _drift)
+	RenderingServer.global_shader_parameter_set("sky_suns", suns_now())
+	var shade := shade_now(pal.mid, undo)
+	RenderingServer.global_shader_parameter_set("sky_shade", Vector4(shade.r, shade.g, shade.b, snow_line()))
 
 
 ## The sky's colours, top to horizon, at [param hour] on the sun's own day
@@ -104,6 +117,43 @@ static func colours(hour: float) -> Dictionary:
 ## moon.
 static func stars_now() -> float:
 	return smoothstep(0.35, 0.95, Sun.night()) * (1.0 - 0.45 * Sun.moon())
+
+
+## How the sun shines on the far views now from the dawn, morning, afternoon and
+## dusk sides their light was painted for (VistaPicture's table, on the sun's own
+## day); the sum is how strongly. The moon shines from the afternoon's side.
+static func suns_now() -> Vector4:
+	var from: Vector4 = VistaPicture.light(Sun.gradient_progress() * 24.0).w
+	var strong := from.x + from.y + from.z + from.w
+	if strong > 1.0:
+		from /= strong
+	return from * lerpf(1.0, 0.25 + 0.75 * Sun.moon(), Sun.night()) * (1.0 - 0.85 * overcast_now())
+
+
+## The colour of land in the shade beside sunlit land: lit by the sky alone, so
+## it takes the sky's own colour ([param sky], as it should show; [param undo]
+## takes the day's tint back out), blue at noon and violet as the sun goes.
+static func shade_now(sky: Color, undo: Color) -> Color:
+	var shade := Color(sky.r * undo.r, sky.g * undo.g, sky.b * undo.b) * SHADE
+	shade = shade.lerp(Color(0.6, 0.66, 0.8), Sun.night())
+	return Color(clampf(shade.r, 0.2, 0.9), clampf(shade.g, 0.2, 0.9), clampf(shade.b, 0.2, 0.95))
+
+
+## How far down snow lies over the far views today, on their own scale (0 the
+## Valley floor, 1 about 12,600 feet; tools/vistas/bake.py's snow_value): the
+## same snow as on the ground at each height.
+static func snow_line() -> float:
+	var date := Vector3i(GameClock.year, GameClock.season, GameClock.day)
+	if date != _snow_date:
+		_snow_date = date
+		_snow_line = 1.1
+		for ft in range(12500, Climate.MOUNTAIN_FT - 1, -500):
+			if Climate.mountain_snow(date.x, date.y, date.z, ft) < SNOW_SHOWS:
+				break
+			_snow_line = (ft * 0.3048 - 1150.0) / 2700.0
+		if Seasons.snow_cover(date.x, date.y, date.z, "yosemite_valley") >= SNOW_SHOWS:
+			_snow_line = -0.1
+	return _snow_line
 
 
 ## How far a storm's cloud has closed the sky over (0..1).
@@ -130,6 +180,7 @@ static func attach_sprite(art: Sprite2D) -> void:
 		var painting := mat.get_shader_parameter("painting") as Texture2D
 		if painting:
 			mat.set_shader_parameter("sky_rows", VISTA_ART.get(painting.resource_path, 0.0))
+			mat.set_shader_parameter("cloud_strip", CLOUDS)
 		# draws nothing: it only keeps the clouds' shadows off the view
 		var pane := Pane.new(art.texture.get_height())
 		pane.drop = true

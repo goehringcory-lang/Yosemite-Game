@@ -49,6 +49,8 @@ uniform float fall_need = 0.3;
 uniform vec3 meadow_tint = vec3(1.0);
 uniform float haze_km = 30.0;
 uniform float cover = 0.45;
+// a small view out of a window draws the clouds nearer (tools/vistas/windows.py)
+uniform float cloud_scale = 1.0;
 uniform float storm = 0.0;
 uniform float photo = 0.0;  // 1 an old black and white print
 uniform float still = 0.0;  // 1 freezes everything that moves (for stills)
@@ -66,6 +68,14 @@ float hash(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
 	p += dot(p, p + 45.32);
 	return fract(p.x * p.y);
+}
+
+// one number for each cell of the sky, never the same run of stars twice
+// (hash comes round again every 50 cells, which shows in a clear dark sky)
+float scatter(ivec2 p) {
+	uint h = uint(p.x) * 374761393u + uint(p.y) * 668265263u;
+	h = (h ^ (h >> 13u)) * 1274126177u;
+	return float((h ^ (h >> 16u)) & 0xFFFFFFu) / 16777216.0;
 }
 
 float vnoise(vec2 p) {
@@ -109,7 +119,7 @@ vec3 sky_colour(float az, float deg, float t, ivec2 cell) {
 		// stars, thick along the Milky Way; they twinkle
 		float offset = (deg - 24.0 - (mod(az, 360.0) - 190.0) * 0.42) / 9.0;
 		float band = exp(-offset * offset);
-		float s = hash(vec2(cell));
+		float s = scatter(cell);
 		float need = 0.9972 - band * 0.006 - alpine * (0.001 + band * 0.004);
 		if (s > need && deg > 0.5) {
 			float tw = 0.7 + 0.3 * sin(t * (1.5 + s * 40.0) + s * 300.0);
@@ -128,10 +138,10 @@ vec3 sky_colour(float az, float deg, float t, ivec2 cell) {
 	}
 	// the clouds: the strip runs all the way round, its foot at the level line
 	vec2 csize = vec2(textureSize(cloud_tex, 0));
-	float cy = csize.y - 1.0 - (deg + 1.5) * 18.0;
+	float cy = csize.y - 1.0 - (deg * cloud_scale + 1.5) * 18.0;
 	if (cy >= 0.0 && cy < csize.y) {
 		float drift = t * 0.12;
-		vec3 c = texture(cloud_tex, vec2(fract((az + drift) / 360.0), (floor(cy) + 0.5) / csize.y)).rgb;
+		vec3 c = texture(cloud_tex, vec2(fract((az * cloud_scale + drift) / 360.0), (floor(cy) + 0.5) / csize.y)).rgb;
 		float a = c.b * step(c.g, max(cover, storm)) * clamp(deg / 6.0, 0.25, 1.0);
 		vec3 lit = clamp(sun_col * 0.8 + amb_col * 0.5, 0.0, 1.3);
 		vec3 dark = amb_col + sky_low * 0.32;
@@ -179,7 +189,18 @@ void fragment() {
 		if (mat == 2) {
 			alb *= meadow_tint;
 		}
-		float snow = clamp((aux.b - snow_line) / 0.06, 0.0, 1.0) * (leafy ? snow_on_trees : 1.0) * (mat == 3 ? 0.0 : 1.0);
+		// (on the woods it lies along the boughs that catch the light, and the
+		// green shows dark between them)
+		float bough = snow_on_trees * mix(0.2, 1.4, smoothstep(0.165, 0.235, dot(alb, LUM)));
+		float snow = clamp((aux.b - snow_line) / 0.06, 0.0, 1.0) * (leafy ? bough : 1.0) * (mat == 3 ? 0.0 : 1.0);
+		if (mat == 0) {
+			// rock too steep to hold it stays bare, and on the slabs it hangs on
+			// in ragged tongues; the granite between is winter's, wet and grey
+			float cling = vnoise(vec2(cell) / vec2(5.0, 16.0)) * 0.6 + vnoise(vec2(cell) / vec2(2.0, 5.0)) * 0.4;
+			snow *= step(0.02 + cling * 0.15, aux.b);
+			float wintry = 1.0 - smoothstep(0.0, 0.5, snow_line);
+			alb = mix(alb, vec3(dot(alb, LUM)) * vec3(0.98, 1.0, 1.06), 0.4 * wintry) * (1.0 - 0.07 * wintry);
+		}
 		// Granite joints follow the panorama's texels through a pan.
 		// Lichen-dark runnels and a narrow polished shoulder on the
 		// sunward lip. Distant ridges keep their clean silhouettes.
@@ -190,14 +211,17 @@ void fragment() {
 			float vein = vnoise(seam);
 			float joint = smoothstep(0.66, 0.82, vein);
 			float shoulder = smoothstep(0.55, 0.67, vein) * (1.0 - joint);
-			float close = 1.0 - smoothstep(2800.0, 12500.0, d);
+			// (not on the level rock at your feet)
+			float close = (1.0 - smoothstep(2800.0, 12500.0, d)) * smoothstep(60.0, 260.0, d);
 			float grain = hash(stone) - 0.5;
 			alb *= 1.0 + close * (grain * 0.09 - joint * (0.18 + storm * 0.12));
 			alb += vec3(0.11, 0.093, 0.072) * shoulder * close * dot(sun4, sun_w) * (1.0 - storm);
 			snow *= 1.0 - joint * 0.32;
 		}
-		alb = mix(alb, vec3(0.93, 0.95, 1.0), snow);
 		float direct = dot(sun4, sun_w);
+		float all_sun = sun_w.x + sun_w.y + sun_w.z + sun_w.w;
+		// (the snow keeps its shape in full sun: a little greyer where it turns away)
+		alb = mix(alb, vec3(0.93, 0.95, 1.0) * (1.0 - 0.2 * (1.0 - clamp(direct / max(all_sun, 0.01), 0.0, 1.0))), snow);
 		// the overlook itself stands in shade, a dark frame round the bright distance
 		float frame = mix(1.0, clamp((d - 140.0) / 420.0, 0.0, 1.0), near_shade);
 		direct *= 0.3 + 0.7 * frame;
@@ -212,7 +236,6 @@ void fragment() {
 		direct = clamp(floor(direct * 5.0 + 0.5 + dith * 0.3) / 5.0, 0.0, 1.0);
 		float skyl = floor(aux.r * 6.0 + 0.5 + dith * 0.3) / 6.0;
 		vec3 sky_light = (0.12 + 0.88 * skyl) * amb_col;
-		float all_sun = sun_w.x + sun_w.y + sun_w.z + sun_w.w;
 		vec3 bounce = sun_col * (0.07 * (1.0 - direct) * all_sun * (1.0 - storm));
 		col = alb * (sun_col * direct * (leafy ? 1.15 : 1.45) + sky_light * (1.05 - 0.5 * direct) + bounce);
 		vec3 white = clamp(amb_col * 1.25 + sun_col * (0.35 + 0.65 * direct) * 0.8, 0.0, 1.2);

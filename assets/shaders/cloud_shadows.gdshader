@@ -1,9 +1,9 @@
 shader_type canvas_item;
 // Soft shadows of clouds drifting over the ground (see scripts/world/cloud_shadows.gd).
-// The shade comes in a few flat steps (a soft ramp from rim to core, never a
-// per-pixel dither). The noise is smooth and broad, so it is sampled once per
-// 2x2 world pixels; cloud_shadows_show reads between those samples and cuts the
-// steps at every world pixel, so the edges are as fine as the art.
+// A cloud's shadow is as wide as a meadow and its edge is a wide, soft one
+// (the sun isn't a point, and the cloud is a mile up). The noise is smooth
+// and broad, so it is sampled once per 2x2 world pixels, and
+// cloud_shadows_show reads between those samples.
 //
 // This works out the shade's depth once per 2x2 cell, into a small picture
 // (one texel a cell, the depth in red) that CloudShadows renders off screen
@@ -13,7 +13,7 @@ shader_type canvas_item;
 uniform vec2 drift = vec2(0.0);
 // 0 clear sky .. 1 overcast
 uniform float coverage : hint_range(0.0, 1.0) = 0.4;
-uniform float scale = 210.0;
+uniform float scale = 400.0;
 
 // world pixels of the first cell's corner (even numbers)
 uniform vec2 origin = vec2(0.0);
@@ -47,13 +47,10 @@ void fragment() {
 	vec2 p = (px + drift) / scale;
 	// stretched along the wind, like real cumulus shadows
 	p.y *= 1.4;
-	float n = vnoise(p) * 0.62 + vnoise(p * 2.3 + 7.1) * 0.28 + vnoise(p * 5.1 + 3.7) * 0.1;
+	float n = vnoise(p) * 0.66 + vnoise(p * 2.3 + 7.1) * 0.26 + vnoise(p * 5.1 + 3.7) * 0.08;
 	// The noise sits around 0.5, so the edge is set to shade about half of
 	// the ground at half cover, and leave sunlit gaps between the clouds.
 	float edge = 0.66 - 0.24 * coverage;
-	float d = smoothstep(edge - 0.14, edge + 0.18, n);
-	// four flat steps of shade, from a faint rim to the core, with hard pixel
-	// edges (dithering would put a checkerboard over people and signs)
-	// the smooth depth: cloud_shadows_show cuts it into its steps at full size
+	float d = smoothstep(edge - 0.1, edge + 0.16, n);
 	COLOR = vec4(d, 0.0, 0.0, 1.0);
 }

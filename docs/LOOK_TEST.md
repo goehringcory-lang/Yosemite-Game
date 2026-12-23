@@ -42,7 +42,7 @@ Weak spots in C as it stands:
 
 | Stage | What | Who does it | Rough size |
 |---|---|---|---|
-| 1. Palette | Make `vivid.py`'s rule the palette. Rerun `palette.py` (the swatches and `palette_snap.gdshader`), `ground32/ramps.py`, the river shader's `RW*` constants, `walls32/ramps.py`, the trees32 and props32 finishes, `facades32.py --all`, the icons, `snap_colors.py` on the code colours, and the people through `PersonPass`/`Palette32`. | Generators, automatic | 1–2 days of reruns and eyeballing |
+| 1. Palette | Make `vivid.py`'s rule the palette. Rerun `palette.py` (the swatches), `ground32/ramps.py`, the water's colours in the ground shader (`water_art_color`), `walls32/ramps.py`, the trees32 and props32 finishes, `facades32.py --all`, the icons, `snap_colors.py` on the code colours, and the people through `PersonPass`/`Palette32`. | Generators, automatic | 1–2 days of reruns and eyeballing |
 | 2. Quiet ground | Put `quiet_ground.py`'s steps into `ground32/finish.py`, then repaint all 68 grounds and their normals. Tuolumne and Tenaya need `tuolumne_ground.gd` adjusted by hand. | Generators, mostly automatic | 1–2 days, plus a look at every area |
 | 3. Plants, trees and props | The de-dither and shortening passes run in `trees32`, `plants32` (131 plant pictures) and `props32`. Then refit any plant whose height changes (`fit_resized.py`). | Generators | About 1 day |
 | 4. People | Teach `FigurePainter`/`PersonPass` (`tools/npcgen`) to draw native 32px figures in `people32.py`'s style. That covers the roughly **100 cast and visitor sheets**, **62 camp-life and trail people**, and the **character creator's parts** (12 parts in `PlayerLook.PARTS`, 27 wardrobe pieces), all drawn as code, not by hand. The acted columns (sit, wave, chop, stir, coil, haul) need new poses. The **99 portraits** can stay or follow later. | New drawing code plus review | The biggest stage: about 1–2 weeks |
@@ -64,4 +64,4 @@ LOOK=C SHOT_SCENE=leidig SHOT_DIR=/tmp/look xvfb-run -a -s "-screen 0 1920x1080x
 python3 tools/look_test/compose.py /tmp/look docs     # the comparison pictures
 ```
 
-`look_shot.gd` swaps textures with `RenderingServer.texture_replace` and the river shader's code with `Shader.code` for that run only. With `LOOK` unset it takes the game as it is.
+`look_shot.gd` swaps textures with `RenderingServer.texture_replace` for that run only. (The river's colours were a shader's own when the test was made, and were swapped too; the water is all one drawing now, in the ground shader.) With `LOOK` unset it takes the game as it is.

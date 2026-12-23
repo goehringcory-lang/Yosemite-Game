@@ -3,7 +3,7 @@ extends CanvasLayer
 ## A pickup volleyball game at the Merced Lake High Sierra Camp, seen from
 ## the side: the court in the camp yard (decomposed granite raked smooth,
 ## the lines a laid rope, a patched net strung between peeled lodgepole
-## posts), the pines and the Clark Range behind, you and a guest on the left
+## posts), the pines and the wall across the lake behind, you and a guest on the left
 ## against two of the camp crew on the right. The cook heckles from the
 ## cookhouse door. The rules are in VolleyballRally; this draws them and
 ## turns keys into moves and swings.
@@ -21,13 +21,6 @@ const P := preload("res://scripts/climb/art/climb_paint.gd")
 const SCREEN := Vector2(480, 270)
 ## The rally's sand line drawn this far down the screen (into the ground band).
 const DROP := 18.0
-## What you see over the camp: the Clark Range to the south and the peaks up
-## the Merced toward its sources.
-const VIEW := [
-	{"k": "mt_clark", "x": 330, "s": 1.0, "l": 1},
-	{"k": "mt_florence", "x": 110, "s": 0.85, "l": 2},
-	{"k": "sierra_crest", "x": 260, "s": 1.0, "l": 2},
-]
 const OUTLINE := Color("15141c")
 const POST := Color("c9a878")
 const POST_DARK := Color("8a6a44")
@@ -93,6 +86,8 @@ func setup(crew_people: Array, side_line := {}, seed := -1) -> void:
 func _ready() -> void:
 	layer = 20
 	UiScale.layer(self)
+	# the granite wall across Merced Lake
+	add_child(MiniArt.far_view("game_merced_lake", 164.0, GameClock.minutes / 60.0))
 	_canvas = Control.new()
 	UiScale.fit(_canvas)
 	UiText.keep_plain(_canvas)
@@ -100,14 +95,6 @@ func _ready() -> void:
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.draw.connect(_draw_screen)
 	add_child(_canvas)
-	var snap := ColorRect.new()
-	UiScale.fit(snap)
-	UiText.keep_plain(snap)
-	snap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	snap.material = ShaderMaterial.new()
-	snap.material.shader = load("res://assets/shaders/palette_snap.gdshader")
-	add_child(snap)
-	# words and cards go over the snap, so their letters stay clean
 	_hud = Control.new()
 	UiScale.fit(_hud)
 	UiText.keep_plain(_hud)
@@ -142,8 +129,8 @@ func new_game() -> void:
 
 
 func _paint() -> void:
-	_pal = ClimbSky.palette(GameClock.minutes / 60.0)
-	var im: Image = ART.backdrop(_pal, 21, false, VIEW)
+	_pal = MiniArt.palette(GameClock.minutes / 60.0)
+	var im: Image = ART.clearing(_pal, 21)
 	_paint_court(im)
 	_back_tex = MiniArt.texture(im)
 

@@ -7,10 +7,9 @@ shader_type canvas_item;
 // that grow together as it deepens, leaving the ploughed asphalt and the
 // open water dark.
 //
-// A region whose river should run (Region metadata "water_flow", in texture
-// pixels a second) also gets a living river, drawn over its painted water by
-// river_flow.gdshaderinc: depth from the banks, the cobble bed in the
-// shallows, current lines drifting downstream, riffles, and wet banks.
+// The painted water is redrawn here in clean steps of depth (water_art_color),
+// the same in every area, so a river keeps its colour from one map to the
+// next. What moves on it (currents, reflections, ice) is water_surface's.
 
 // With a normal map (tools/normals), real lights shade the painted ground's
 // relief too (see lit.gdshaderinc). Without one the normal is flat and the
@@ -19,8 +18,6 @@ shader_type canvas_item;
 // Gusts cross the grass: a band of blades catching the light, moving with
 // the wind (scripts/world/wind.gd). gust_grass is how bright (0 none).
 #include "res://assets/shaders/wind.gdshaderinc"
-// A river that runs (only where flow is set): see the include.
-#include "res://assets/shaders/river_flow.gdshaderinc"
 
 uniform float gust_grass : hint_range(0.0, 1.0) = 1.0;
 // where in the world this pixel of ground lies
@@ -43,13 +40,14 @@ uniform float dry_amount : hint_range(0.0, 1.0) = 0.0;
 uniform int dry_kind = 0;
 // A seam with the next area (see scripts/world/seam.gd): the two maps overlap
 // in a band along the edge, and there each pixel of ground belongs to one map
-// or the other, by a blotchy dither that gives this map less of the band the
-// nearer its own edge, so the two grounds blend instead of meeting on a line.
+// or the other, in torn patches (torn()) that give this map less of the band
+// the nearer its own edge, so the two grounds mingle instead of meeting on a
+// line.
 // seam_band: x the coordinate across the edge (texture pixels) of this map's
 // own edge, y of the band's inner side; seam_axis 0 for an east or west edge
 // (x across), 1 for north or south. seam_span: where along the edge the other
-// map has ground. seam_origin: one spot both maps agree on, so their dithers
-// line up; seam_flip: one map takes the dither as it is, the other inverted.
+// map has ground. seam_origin: one spot both maps agree on, so their patches
+// line up; seam_flip: one map takes them as they are, the other inverted.
 uniform bool seam_on = false;
 uniform vec2 seam_band = vec2(0.0);
 uniform int seam_axis = 0;
@@ -76,6 +74,16 @@ uniform vec4 snow_edge[8];
 uniform int snow_edge_axis[8];
 uniform float snow_edge_other[8];
 uniform vec2 snow_origin = vec2(0.0);
+// The ground carried on past the map's edges under the woods there (see
+// scripts/world/ground_apron.gd), when apron_reach is over 0: only what lies
+// off the map, as far as that many pixels, and only where this map's edge is
+// the nearest (apron_other: the other maps' left, top, right and bottom).
+uniform float apron_reach = 0.0;
+// (the open part of its top, right, bottom and left edge, from and to along
+// it; none where they are the same)
+uniform vec2 apron_open[4];
+uniform int apron_count = 0;
+uniform vec4 apron_other[8];
 // how far in from the edge (world pixels) the snow eases
 const float SNOW_EDGE_REACH = 720.0;
 // Hot, dry afternoons. Zero outside summer and on Low graphics.
@@ -93,8 +101,6 @@ const vec3 SNOW = vec3(0.95, 0.97, 1.0);
 const vec3 SNOW_SHADE = vec3(0.76, 0.83, 0.93);
 // Refracted light on the painted bed (0 leaves the water still).
 uniform float water_shimmer : hint_range(0.0, 1.0) = 0.0;
-uniform vec2 flow = vec2(0.0);
-
 
 // dark, grey paving: asphalt (Tuolumne's sun-faded Tioga Road is paler: grey up to 0.42)
 float paved(vec3 c) {
@@ -138,13 +144,20 @@ float hue_of(vec3 c) {
 	return fract(h / 6.0);
 }
 
+// Is it water (1) or not (0)? Cyan and blue, and the Merced's teal, blue
+// nearly as strong as green and both well above red.
+float waterness(vec3 c) {
+	float w = clamp((c.b - c.g) * 10.0, 0.0, 1.0) * step(c.r, c.g);
+	return max(w, clamp((c.b / max(c.g, 0.001) - 0.8) * 8.0, 0.0, 1.0) * step(c.r + 0.06, c.g) * step(c.r + 0.04, c.b));
+}
+
 // A wildflower dot's colour: vivid, and neither green, water nor the
 // browns of paths and bark.
 float flowery(vec3 c) {
 	float mx = max(c.r, max(c.g, c.b));
 	float sat = (mx - min(c.r, min(c.g, c.b))) / max(mx, 0.001);
 	float grass = clamp((c.g - max(c.r, c.b)) * 10.0, 0.0, 1.0);
-	float water = clamp((c.b - c.g) * 10.0, 0.0, 1.0) * step(c.r, c.g);
+	float water = waterness(c);
 	return step(0.4, sat) * step(0.035, abs(hue_of(c) - 0.09)) * step(0.5, 1.0 - grass) * (1.0 - water);
 }
 
@@ -156,20 +169,17 @@ float vnoise(vec2 p) {
 	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
-// how deep the snow drifts lie at an art pixel (see the snow in fragment)
+// how deep the snow drifts lie at an art pixel (see the snow in fragment):
+// broad, smooth banks a few strides across, lying wider than they are tall
+// (small, quick noise here tore the thin snow of early summer into scraps)
 float drift(vec2 px) {
-	return vnoise(px / 14.0) * 0.68 + vnoise(px / 5.0) * 0.32;
+	vec2 q = px * vec2(0.84, 1.2);
+	return vnoise(q / 29.0) * 0.72 + vnoise(q / 10.5 + 17.0) * 0.28;
 }
 
-float waterness(vec3 c) {
-	float w = clamp((c.b - c.g) * 10.0, 0.0, 1.0) * step(c.r, c.g);
-	return max(w, clamp((c.b / max(c.g, 0.001) - 0.8) * 8.0, 0.0, 1.0) * step(c.r + 0.06, c.g) * step(c.r + 0.04, c.b));
-}
-
-// Painted lakes, ponds and creeks, drawn the way hand-made pixel water is
-// (rivers that run, the "flow" regions above, draw their own). The water is
-// painted as a fine checker of two close colours with soft ramps toward the
-// shore, which reads grey and fuzzy; here, per art pixel:
+// Painted rivers, lakes, ponds and creeks, drawn the way hand-made pixel water
+// is. The water was painted as a fine checker of two close colours with soft
+// ramps toward the shore, which reads grey and fuzzy; here, per art pixel:
 // - the checker is averaged out (a 1-2-1 weighting each way takes it out
 //   exactly), the colour made richer, and its brightness laid out in a few
 //   clean steps, so the depth shows in crisp bands from the shore out;
@@ -186,27 +196,39 @@ uniform vec4 basin = vec4(0.0);
 uniform vec4 second_basin = vec4(0.0);
 
 // Reflections live in ground coordinates, even with the cliff offscreen.
-// Gusts break up the image in short horizontal bands. Rain roughens it
-// further. The surface pass still owns nearby sprites, ice and fish rings.
+// The mirrored cliff lies in the water in a few flat tones, cut into level
+// bands that slide a pixel or a few to either side, further the nearer they
+// lie to you. Gusts break it up more, and rain roughens it further. The
+// surface pass still owns nearby sprites, ice and fish rings.
 vec3 reflected_wall(vec3 water, vec2 p, vec4 bounds, float t) {
 	vec2 uv = (p - bounds.xy) / bounds.zw;
 	if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) {
 		return water;
 	}
 	vec2 edge = min(uv, 1.0 - uv);
-	float fade = smoothstep(0.0, 0.13, min(edge.x, edge.y));
+	float fade = smoothstep(0.0, 0.16, min(edge.x, edge.y));
 	float chop = clamp(wind_strength * 0.5 + rain, 0.0, 1.0);
-	float bend = sin(p.y * 0.34 + sin(p.x * 0.025 + t) - t * 1.8);
-	float ripple = sin(p.y * 0.12 + p.x * 0.012 - t * 0.8);
-	vec2 wobble = vec2(bend * 0.009, ripple * 0.016 + bend * 0.006) * (0.5 + chop * 2.0);
-	// A reflected art pixel spans several texels of the source. Filter
-	// across the ripple to keep distant branches from sparkling.
-	vec2 at = vec2(uv.x, 1.0 - uv.y) + wobble;
-	vec2 span = vec2(1.5 / bounds.z, 0.0);
-	vec4 wall = texture(lake_wall, at) * 0.5;
-	wall += (texture(lake_wall, at - span) + texture(lake_wall, at + span)) * 0.25;
+	float swell = sin(p.y * 0.047 + p.x * 0.006 - t * 0.6);
+	float row = sin(p.y * 0.21 + swell * 2.2 + sin(p.x * 0.011 + t * 0.25) * 1.6 - t * 0.9);
+	// (in whole pixels, so a slope mirrored in it steps like drawn water)
+	float push = floor(row * (0.8 + uv.y * 2.4 + chop * 3.0) + 0.5);
+	vec2 at = vec2(uv.x + push / bounds.z, 1.0 - uv.y + swell * 1.5 / bounds.w);
+	// Small things (a branch, a crack in the rock) blur away: water keeps
+	// only the big shapes, drawn out downward.
+	vec2 sx = vec2(3.0 / bounds.z, 0.0);
+	vec2 sy = vec2(0.0, 5.0 / bounds.w);
+	vec4 wall = texture(lake_wall, at) * 0.28;
+	wall += (texture(lake_wall, at - sx) + texture(lake_wall, at + sx)) * 0.18;
+	wall += (texture(lake_wall, at - sy) + texture(lake_wall, at + sy)) * 0.18;
+	float l = dot(wall.rgb, vec3(0.299, 0.587, 0.114));
+	wall.rgb *= floor(l * 7.0 + 0.5) / 7.0 / max(l, 0.05);
 	vec3 image_color = water * 0.35 + wall.rgb * vec3(0.36, 0.64, 0.78);
-	return mix(water, image_color, wall.a * fade * (0.55 - 0.30 * chop) * (1.0 - rain * 0.65));
+	vec3 c = mix(water, image_color, wall.a * fade * (0.55 - 0.30 * chop) * (1.0 - rain * 0.65));
+	// however green the wood it mirrors, it is water, and has to read as
+	// water to the surface drawn over it (waterness)
+	c.b = max(c.b, c.g);
+	c.r = min(c.r, c.g - 0.08);
+	return c;
 }
 const float WA_STEPS = 13.0;
 const float WA_RICH = 1.8;
@@ -319,6 +341,14 @@ float snow_here(vec2 wpx) {
 	return mix(s, toward / pull, min(pull, 1.0));
 }
 
+// 0..1: where one ground gives way to another across a band, in patches with
+// torn edges, each a few dozen pixels, so grass and sand meet as they do
+// anywhere else on a map (single pixels of one on the other read as static).
+float torn(vec2 ap) {
+	float n = vnoise(ap / 11.0) * 0.6 + vnoise(ap / 4.0 + 31.0) * 0.28 + vnoise(ap / 1.7 + 7.0) * 0.12;
+	return clamp((n - 0.5) * 1.9 + 0.5, 0.0, 0.999);
+}
+
 // Does this map keep this pixel of a seam's band (see the uniforms)?
 bool seam_keeps(vec2 tpx) {
 	float across = seam_axis == 0 ? tpx.x : tpx.y;
@@ -327,8 +357,7 @@ bool seam_keeps(vec2 tpx) {
 	float f = (across - seam_band.x) / (seam_band.y - seam_band.x);
 	if (f >= 1.0) return true;
 	if (f < 0.0) return false;
-	vec2 ap = floor(tpx - seam_origin) * 0.5;
-	float t = clamp(vnoise(ap / 5.0) * 0.65 + hash(ap) * 0.35, 0.0, 0.999);
+	float t = torn(floor(tpx - seam_origin) * 0.5);
 	return (seam_flip ? 1.0 - t : t) < f;
 }
 
@@ -342,11 +371,45 @@ bool edges_keep(vec2 tpx) {
 		float f = (across - e.x) / (e.y - e.x);
 		if (f >= 1.0) continue;
 		if (f < 0.0) return false;
-		vec2 ap = floor(tpx) * 0.5;
-		float t = clamp(vnoise(ap / 5.0) * 0.65 + hash(ap) * 0.35, 0.0, 0.999);
-		if (t >= f) return false;
+		if (torn(floor(tpx) * 0.5) >= f) return false;
 	}
 	return true;
+}
+
+// How far past a box (left, top, right, bottom) a point lies.
+float past_box(vec2 p, vec4 box) {
+	return length(max(max(box.xy - p, p - box.zw), vec2(0.0)));
+}
+
+// The light left on the ground past the edge under the trees there (the same
+// fall-off as SeamBackdrop._shade gives them), or -1 where it has given way
+// to the woods' own floor. How far past the edge is measured from the parts
+// of it that are open.
+float apron_light(vec2 tpx, vec2 size) {
+	if (past_box(tpx, vec4(0.0, 0.0, size)) <= 0.0) {
+		return -1.0;
+	}
+	float off = 1e6;
+	for (int i = 0; i < 4; i++) {
+		vec2 span = apron_open[i];
+		if (span.y > span.x) {
+			vec4 edge = i == 0 ? vec4(span.x, 0.0, span.y, 0.0) : i == 1 ? vec4(size.x, span.x, size.x, span.y)
+					: i == 2 ? vec4(span.x, size.y, span.y, size.y) : vec4(0.0, span.x, 0.0, span.y);
+			off = min(off, past_box(tpx, edge));
+		}
+	}
+	vec2 ap = floor(tpx) * 0.5;
+	float ragged = vnoise(ap / 17.0) * 0.6 + vnoise(ap / 6.0) * 0.4;
+	if (off > apron_reach * (0.45 + 0.55 * ragged)) {
+		return -1.0;
+	}
+	for (int i = 0; i < apron_count; i++) {
+		if (past_box(tpx, apron_other[i]) + (ragged - 0.5) * 40.0 < off) {
+			return -1.0;
+		}
+	}
+	float t = clamp((off - 10.0) / (apron_reach * 0.72) + (ragged - 0.5) * 0.24, 0.0, 1.0);
+	return 1.0 - floor(t * 7.0 + 0.5) / 7.0;
 }
 
 void vertex() {
@@ -355,6 +418,13 @@ void vertex() {
 }
 
 void fragment() {
+	float under_trees = 1.0;
+	if (apron_reach > 0.0) {
+		under_trees = apron_light(UV / TEXTURE_PIXEL_SIZE, 1.0 / TEXTURE_PIXEL_SIZE);
+		if (under_trees < 0.0) {
+			discard;
+		}
+	}
 	if (seam_on && !seam_keeps(UV / TEXTURE_PIXEL_SIZE)) {
 		discard;
 	}
@@ -400,14 +470,7 @@ void fragment() {
 			}
 		}
 	}
-	if (flow != vec2(0.0)) {
-		// the river runs: depth, current, riffles and wet banks (river_flow.gdshaderinc)
-		if (waterness(c.rgb) > 0.5) {
-			c.rgb = river_water(TEXTURE, UV, TEXTURE_PIXEL_SIZE, flow, TIME);
-		} else {
-			c.rgb = river_bank(TEXTURE, UV, TEXTURE_PIXEL_SIZE, c.rgb, TIME);
-		}
-	} else if (water_art && waterness(c.rgb) > 0.5) {
+	if (water_art && waterness(c.rgb) > 0.5) {
 		c.rgb = water_art_color(TEXTURE, UV, TEXTURE_PIXEL_SIZE, c.rgb, TIME);
 		if (basin.z > 0.0) {
 			vec2 point = floor(UV / TEXTURE_PIXEL_SIZE) + 0.5;
@@ -419,9 +482,7 @@ void fragment() {
 	}
 	float lum = dot(c.rgb, vec3(0.299, 0.587, 0.114));
 	float grass = clamp((c.g - max(c.r, c.b)) * 10.0, 0.0, 1.0);
-	float water = clamp((c.b - c.g) * 10.0, 0.0, 1.0) * step(c.r, c.g); // cyan-blue only, not purple or pink
-	// the Merced's teal: blue nearly as strong as green, both well above red
-	water = max(water, clamp((c.b / max(c.g, 0.001) - 0.8) * 8.0, 0.0, 1.0) * step(c.r + 0.06, c.g) * step(c.r + 0.04, c.b));
+	float water = waterness(c.rgb);
 	vec3 rgb = c.rgb;
 	float mx = max(c.r, max(c.g, c.b));
 	float sat = (mx - min(c.r, min(c.g, c.b))) / max(mx, 0.001);
@@ -485,19 +546,22 @@ void fragment() {
 		}
 		// A ploughed road is bare while the snow is thin (the late patches of
 		// a high-country summer used to lie on the Tioga Road and its
-		// bridges); drifts creep back onto it only once the snow is deep.
-		float ploughed = asphalt * mix(1.0, 0.85, smoothstep(0.55, 0.9, snow_px));
+		// bridges); a drift or two creeps back onto it once the snow is deep.
+		float ploughed = asphalt * mix(1.0, 0.94, smoothstep(0.55, 0.9, snow_px));
 		// (the same on grass and bare ground: weighed per pixel, the tufts
 		// of a meadow freckled every drift's edge)
 		float lie = snow_px * (1.0 - water) * (1.0 - ploughed);
-		if (trail_tread(c.rgb)) {
-			// A trail through the snow is a trodden track: packed snow in a
-			// blue-grey trough, the tread showing through where it's worn
-			// bare, never buried in drifts, so the way stays plain to follow.
-			float worn = vnoise(px / 5.0);
-			float packed = step(0.08, snow_px) * step(worn, 0.3 + 0.5 * snow_px);
+		bool tread = trail_tread(c.rgb);
+		if (tread) {
+			// A trail through the snow is a trodden track, never buried, so
+			// the way stays plain to follow: open and damp between the late
+			// drifts, then a blue-grey trough of packed snow, first in
+			// stretches and in deep snow from end to end.
+			float deep = smoothstep(0.42, 0.72, snow_px);
+			float worn = vnoise(px / 17.0) * 0.75 + vnoise(px / 5.0) * 0.25;
+			float packed = step(worn, deep * 1.16 - 0.08);
 			vec3 trough = mix(SNOW_SHADE * 0.82, SNOW_SHADE * 0.9, step(0.6, lum));
-			rgb = mix(rgb, trough, packed * 0.9);
+			rgb = mix(rgb * mix(1.0, 0.92, smoothstep(0.0, 0.3, snow_px)), trough, packed * 0.9);
 			snowed = packed > 0.5;
 			lie = 0.0;
 		}
@@ -513,18 +577,29 @@ void fragment() {
 		// Drifts as clean shapes in whole art pixels (no per-pixel grain), so
 		// they read like the rest of the ground's chunky edges.
 		float d = drift(px);
-		// about a fifth of the ground at 0.2, half at 0.5, nearly all at 1
-		float level = 0.78 - 0.62 * lie;
+		// about a fifth of the ground at 0.2, half at 0.5, and in the depth of
+		// winter all of it, with no specks of bare ground left poking through
+		float level = 0.78 - 0.62 * lie - 0.24 * smoothstep(0.7, 0.92, lie);
 		float edge = d - level;
 		if (lie > 0.0 && edge > 0.0) {
-			// a drift's lower lip in shade (the light comes from above), a
-			// blue rim round the rest of its edge, softer hollows in deep
-			// snow, and the odd glint
-			bool lip = drift(px + vec2(0.0, 1.0)) <= level;
-			vec3 s = lip ? SNOW_SHADE * 0.88 : (edge < 0.04 ? SNOW_SHADE : mix(SNOW, SNOW_SHADE, floor(clamp(0.62 - d, 0.0, 0.6) * 5.0) / 3.0 * 0.45));
-			if (hash(px + 17.0) > 0.992) s = vec3(1.0);
+			// a bank of snow has a thickness: its lower lip stands in shade,
+			// darkest at the foot (the light comes from above), a blue rim
+			// runs round the rest of it, and the top lies in broad, faint
+			// steps; and the odd glint
+			vec3 s;
+			if (drift(px + vec2(0.0, 0.5)) <= level) {
+				s = SNOW_SHADE * 0.72;
+			} else if (drift(px + vec2(0.0, 1.5)) <= level) {
+				s = SNOW_SHADE * 0.9;
+			} else {
+				s = edge < 0.012 ? SNOW_SHADE : mix(SNOW, SNOW_SHADE, floor(clamp(0.62 - d, 0.0, 0.6) * 5.0) / 3.0 * 0.4);
+			}
+			if (hash(px + 17.0) > 0.994) s = vec3(1.0);
 			rgb = s * (0.96 + lum * 0.04);
 			snowed = true;
+		} else if (lie > 0.0 && drift(px - vec2(0.0, 1.0)) > level) {
+			// and it throws a thin shadow on the ground below it
+			rgb *= vec3(0.72, 0.76, 0.86);
 		}
 	}
 	// soaked ground (not on a snowy day; and drying toward the snow eased in
@@ -626,6 +701,7 @@ void fragment() {
 			rgb = flower_fill.rgb * (0.9 + 0.2 * hash(px));
 		}
 	}
+	rgb *= mix(vec3(0.2, 0.27, 0.3), vec3(1.0), under_trees);
 	lit_sun_gain = lit_sun(NORMAL_MAP);
 	COLOR = vec4(rgb * lit_sun_gain, c.a);
 }

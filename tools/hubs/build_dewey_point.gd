@@ -3,15 +3,15 @@ extends "res://tools/hubs/build_glacier_point.gd"
 ## edge past Stanford Point, Crocker Point and Dewey Point, with El Capitan
 ## straight across the Valley, in Glacier Point's look (its rim trees, smooth
 ## granite and red fir duff, and a painted view over the drop,
-## dewey_vista_art.gd). Run tools/hubs/rebuild_glacier_road.sh, which runs
-## this:
+## tools/vistas/overlooks.py). Run tools/hubs/rebuild_glacier_road.sh, which
+## runs this:
 ##
 ##   godot --headless --path . res://tools/hubs/build_dewey_point.tscn
 ##
 ## and moves the scene and the art onto the game's 32px grid. It writes
 ## scenes/regions/dewey_point.tscn, assets/sprites/glacier/dewey_point_view.png
-## (the drop), assets/sprites/glacier/dewey_vista.png (the painting) and the
-## painted ground assets/sprites/ahwahnee/ground_dewey_point.png.
+## (the drop) and the painted ground
+## assets/sprites/ahwahnee/ground_dewey_point.png.
 ##
 ## West to east along the rim, the trail climbing as it goes: Stanford Point
 ## (6,659 ft), Crocker Point (7,090 ft) and Dewey Point (7,385 ft), which juts
@@ -52,12 +52,12 @@ const SPURS := [
 	[Vector2(80, 17), Vector2(80, 10), Vector2(80, 6)], # Dewey Point
 ]
 
-## The view: painting pixel 0 at the screen's left with the camera at the
-## west edge. It is two miles off, so walking the rim barely moves it: just
-## enough to bring El Capitan's prow round by Dewey Point.
-const DVISTA_ANCHOR := Vector2(0, 0)
-const DVISTA_OFFSET := Vector2(0, 0)
-const DVISTA_PARALLAX := Vector2(0.009, 0.05)
+## The view: El Capitan's prow in the middle of the screen from Dewey Point,
+## Half Dome up the Valley on the right; walking west along the rim brings the
+## Valley's west end round.
+const DVISTA_ANCHOR := Vector2(2096, 0)
+const DVISTA_OFFSET := Vector2(460, 0)
+const DVISTA_PARALLAX := Vector2(0.2, 0.05)
 
 
 func _ready() -> void:
@@ -159,13 +159,8 @@ func _build_dewey_point() -> void:
 func _place_dewey_view() -> void:
 	var im := GlacierArt.new().view_below(drop, DW, DH)
 	im.save_png(ProjectSettings.globalize_path(G + "dewey_point_view.png"))
-	var art = load("res://tools/hubs/dewey_vista_art.gd").new()
-	(art.vista() as Image).save_png(ProjectSettings.globalize_path(G + "dewey_vista.png"))
 	import_assets()
-	var falls := []
-	for f: Array in art.falls():
-		falls.append([f[0] * 2.0, f[1] * 2.0, f[2] * 2.0])
-	_vista(_backdrop("dewey_point_view", Vector2.ZERO, -8, G), G + "dewey_vista.png", DVISTA_ANCHOR, DVISTA_OFFSET, DVISTA_PARALLAX, falls)
+	_vista(_backdrop("dewey_point_view", Vector2.ZERO, -8, G), G + "dewey_vista.png", DVISTA_ANCHOR, DVISTA_OFFSET, DVISTA_PARALLAX)
 
 
 func _place_dewey_points() -> void:

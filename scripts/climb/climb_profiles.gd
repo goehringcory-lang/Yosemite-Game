@@ -3,7 +3,7 @@ extends RefCounted
 ## What each real route looks and plays like on the climbing screen: where it
 ## is, what you see from it, what the rock is, and what every pitch asks of
 ## you. The rules read the pitch specs (climb_state.gd); the painters read the
-## rest (climb_rock.gd, climb_landscape.gd, climb_props.gd, climb_sprites.gd).
+## rest (climb_wall.gd, climb_landscape.gd, climb_props.gd, climb_sprites.gd).
 ##
 ## Facts are kept to what is well documented. Anything a guidebook disagrees
 ## about is left out of the blurbs; pitch names are the route's real features

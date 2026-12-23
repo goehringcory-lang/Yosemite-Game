@@ -46,6 +46,8 @@ const KEYS := [
 const SNOW_LINE := [0.56, 0.86, 0.93, -0.1]
 const FALL_NEED := [0.0, 0.3, 0.74, 0.35]
 const SNOW_ON_TREES := [0.15, 0.15, 0.15, 0.55]
+## How far you see before the air takes half the colour (km): winter's is the clearest.
+const HAZE_KM := [32.0, 30.0, 28.0, 50.0]
 const MEADOW_TINT := [Vector3(0.82, 1.06, 0.86), Vector3(1, 1, 1), Vector3(1.18, 0.98, 0.72), Vector3(1.0, 0.96, 0.82)]
 
 ## The view's own facts (view.json): the projection, and "anchors", where
@@ -156,6 +158,7 @@ func show_view(id: String) -> bool:
 	# an overlook keeps them dark, a frame round the distance
 	var shaded := 0.65 if id.begins_with("story_") else 1.0
 	mat.set_shader_parameter("near_shade", 0.0 if meta.get("lit_near", false) else shaded)
+	mat.set_shader_parameter("cloud_scale", float(meta.get("cloud_scale", 1.0)))
 	material = mat
 	set_camera(Vector2.ZERO, 1.0)
 	return true
@@ -213,7 +216,21 @@ func set_light(hour: float, season := 1, weather: Dictionary = {}) -> void:
 	var storm: float = clampf(maxf(weather.get("rain", 0.0), weather.get("snow", 0.0)), 0.0, 1.0)
 	mat.set_shader_parameter("storm", storm)
 	mat.set_shader_parameter("cover", clampf(0.12 + float(weather.get("clouds", 0.3)) * 0.9, 0.0, 1.0))
-	mat.set_shader_parameter("haze_km", 30.0)
+	mat.set_shader_parameter("haze_km", HAZE_KM[season])
+
+
+## Lays the snow by how deep it lies today (Seasons.snow_now, 0..1) in place
+## of the season's usual. Call it after [method set_light].
+func set_snow(depth: float) -> void:
+	var mat := material as ShaderMaterial
+	if mat == null:
+		return
+	var bare: float = mat.get_shader_parameter("snow_line")
+	if bare < 0.0:
+		bare = SNOW_LINE[GameClock.Season.FALL]
+	var lying := smoothstep(0.0, 0.35, depth)
+	mat.set_shader_parameter("snow_line", lerpf(bare, SNOW_LINE[GameClock.Season.WINTER], lying))
+	mat.set_shader_parameter("snow_on_trees", lerpf(0.15, SNOW_ON_TREES[GameClock.Season.WINTER], lying))
 
 
 ## The light at [param hour]: {w: Vector4, sun, amb, haze, top, mid, low:

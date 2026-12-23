@@ -1,0 +1,26 @@
+{
+	"title": "From El Portal",
+	"az0": 20.0,
+	"az1": 120.0,
+	"hpx": 3.0,
+	"vpx": 3.6,
+	"top": 34.5556,
+	"bottom": 0.1111,
+	"knee": -14.0,
+	"squeeze": 0.5,
+	"size": [
+		300,
+		124
+	],
+	"horizon_row": 124.4,
+	"eye": {
+		"lon": -119.78299,
+		"lat": 37.67434,
+		"elevation_m": 587
+	},
+	"top_land": false,
+	"anchors": {},
+	"lit_near": true,
+	"cloud_scale": 0.4,
+	"from": "story_el_portal"
+}

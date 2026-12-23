@@ -197,7 +197,7 @@ func _place_trailheads() -> void:
 	_lit("CampusHall", CF, "campus_hall", 76, 15, "NatureBridge Crane Flat Campus",
 		"School groups stay here for a week of field science in the forest. The buildings began as a camp for crews fighting white pine blister rust on the sugar pines.")
 	_lit("CampusCabin", CF, "campus_cabin", 82, 18, "Campus Cabin", "Bunks for the students and their teachers.")
-	_lit("MercedGroveToilet", CF, "vault_toilet", 14.5, 44, "Vault Toilet", "A vault toilet at the trailhead.")
+	_lit("MercedGroveToilet", CF, "vault_toilet", 15, 44, "Vault Toilet", "A vault toilet at the trailhead.")
 	_info_sign("MercedGroveSign", foot(7.5, 46.5), "Merced Grove",
 		"The smallest and quietest of Yosemite's three groves: about twenty sequoias, a mile and a half down the old Coulterville Road. The walk back up is the hard part.")
 

@@ -17,6 +17,7 @@ assets/vistas/<id>/ is the picture in flat light plus what the game's shader
   python3 tools/vistas/bake.py all            every view
   python3 tools/vistas/bake.py story          the story's pictures
   python3 tools/vistas/bake.py topout         the views from the top of each climb
+  python3 tools/vistas/bake.py game           what stands behind the mini-games
   python3 tools/vistas/bake.py glacier_point  one
   python3 tools/vistas/bake.py glacier_point --preview 9 18.5   also /tmp previews
 """
@@ -41,8 +42,8 @@ import look  # noqa: E402
 import paint  # noqa: E402
 import scene as S  # noqa: E402
 
-HPX, VPX = 12.0, 18.0  # texels per degree: the walls stand 1.5 times tall
-DEPTH_FAR = 120000.0
+HPX, VPX = 12.0, 18.0  # texels per degree: the walls stand 1.5 times tall (a view can set its own)
+DEPTH_FAR = look.DEPTH_FAR
 
 # where the viewers stand, from the USGS place names (GNIS), where the game's data
 # gives no place or one a little off (lat, lon)
@@ -101,6 +102,15 @@ TOPOUT = {
 	"topout_lyell_glacier": dict(title="The top of Mount Lyell", lonlat=(-119.2719, 37.7394), az=(-100, 100), seek=0, summit=80, find=["mt_dana", "mt_maclure", "cathedral_peak"]),
 	"topout_separate_reality": dict(title="Above Separate Reality", lonlat=(-119.6730, 37.7219), az=(65, 200), seek=60, find=["el_capitan", "half_dome", "bridalveil_fall"]),
 	"topout_swan_slab": dict(title="The top of Swan Slab", lonlat=(-119.6030, 37.7425), az=(95, 260), seek=30, find=["sentinel_rock", "cathedral_rocks", "half_dome"]),
+}
+
+# What stands behind the mini-games (MiniArt.far_view): one screen of the view
+# from where the game is played, 960 texels across. Whatever is closer than
+# `near` metres is left out, because the screens paint their own woods.
+GAMES = {
+	"game_badger": dict(title="From the Eagle chair at Badger Pass", lonlat=(-119.6591, 37.6536), az=(28, 88), hpx=16.0, vpx=28.0, top=17.0, bottom=-12.0, seek=0, near=700.0, find=["mt_clark", "half_dome"]),
+	"game_merced_lake": dict(title="From the flat at Merced Lake", lonlat=(-119.4066, 37.7402), az=(150, 257), hpx=9.0, vpx=11.0, top=36.0, bottom=-9.0, seek=0, near=260.0, find=[]),
+	"game_glen_aulin": dict(title="From the corral at Glen Aulin", lonlat=(-119.4207, 37.9103), az=(283, 363), hpx=12.0, vpx=12.0, top=36.0, bottom=-9.0, seek=0, near=160.0, find=[]),
 }
 
 # the real places the views name, from the USGS place names (GNIS): (lat, lon, kind)
@@ -168,11 +178,11 @@ def snow_value(sc, Z, n_broad, slope, mat):
 	return np.clip(v, 0.0, 1.0).astype(np.float32)
 
 
-def bake(ex, ey, proj, eye_h=3.0, near=30.0, terrain=None, log=print):
+def bake(ex, ey, proj, eye_h=3.0, near=30.0, terrain=None, clear=220.0, log=print):
 	t0 = time.time()
 	sc = S.build((ex, ey), proj, eye_h=eye_h, near=near, terrain=terrain, log=log)
 	alb = paint.ground_albedo(sc)
-	tree_id, tree_part, info = paint.trees(sc, log=log)
+	tree_id, tree_part, info = paint.trees(sc, clear=clear, log=log)
 	alb, n_fine, n_broad, X, Y, Z, depth, mat = paint.apply_trees(sc, alb, tree_id, tree_part, info)
 	tree_d = np.where(tree_id >= 0, depth, np.inf).astype(np.float32)
 	fall, perm, mist = paint.falls(sc, tree_d, log=log)
@@ -370,12 +380,13 @@ def summit_rock(b):
 	b["sun"] = sun.astype(np.float32)
 
 
-def export(vid, view, previews=(), log=print):
+def export(vid, view, previews=(), log=print, out=None):
+	"""Bakes a view and writes it to assets/vistas/<vid>/, or to the folder out."""
 	tune = TUNE.get(vid, {})
 	if vid.startswith("topout_"):
 		# standing on the top: eye at head height, the rock from a few steps out
 		tune = dict(dict(near=5.0, eye_h=1.7), **tune)
-	tune = dict(tune, **{k: v for k, v in view.items() if k in ("top", "bottom", "seek", "near", "eye_h", "summit")})
+	tune = dict(tune, **{k: v for k, v in view.items() if k in ("top", "bottom", "seek", "near", "eye_h", "summit", "hpx", "vpx")})
 	if vid in EYES:
 		lat, lon = EYES[vid]
 	else:
@@ -415,13 +426,13 @@ def export(vid, view, previews=(), log=print):
 	if vid.startswith("topout_"):
 		# not straight down the wall: out over the country
 		bottom = max(bottom, -36.0)
-	P = cast.Proj(az0=az0, az1=az1, hpx=HPX, vpx=VPX, top=top, bottom=bottom)
+	P = cast.Proj(az0=az0, az1=az1, hpx=tune.get("hpx", HPX), vpx=tune.get("vpx", VPX), top=top, bottom=bottom)
 	log("%s: %d x %d, %.0f to %.0f degrees up" % (vid, P.width, P.height, bottom, top))
 	sc, b = bake(ex, ey, P, eye_h=eye_h, near=near, terrain=T, log=log)
 	anc = anchors(view, b, P, T, sc.eye, log)
 	if vid.startswith("topout_"):
 		summit_rock(b)
-	out = os.path.join(ROOT, "assets", "vistas", vid)
+	out = out or os.path.join(ROOT, "assets", "vistas", vid)
 	os.makedirs(out, exist_ok=True)
 	land = b["land"]
 	_save(os.path.join(out, "albedo.webp"), np.dstack([_steps(b["albedo"], 32), land.astype(np.float32)]))
@@ -433,13 +444,13 @@ def export(vid, view, previews=(), log=print):
 		(b["material"].astype(np.float32) + 1.0) * 32.0 / 255.0]))
 	_save(os.path.join(out, "water.webp"), np.dstack([_steps(b["fall"], 8), _steps(b["perm"], 16), _steps(b["mist"], 8)]))
 	lon2, lat2 = geo.lonlat(ex, ey)
-	meta = {"title": view["title"], "az0": az0, "az1": az1, "hpx": HPX, "vpx": VPX, "top": top, "bottom": bottom, "knee": P.knee,
+	meta = {"title": view["title"], "az0": az0, "az1": az1, "hpx": P.hpx, "vpx": P.vpx, "top": top, "bottom": bottom, "knee": P.knee,
 		"squeeze": P.squeeze, "size": [P.width, P.height], "horizon_row": round(float(P.row(0.0)), 2),
 		"eye": {"lon": round(lon2, 5), "lat": round(lat2, 5), "elevation_m": round(ez)},
 		# land running off the top edge: the game won't tip the view past it
 		"top_land": bool(land[0].mean() > 0.01), "anchors": anc}
-	if vid.startswith("topout_"):
-		# you stand on the top in the sun, not back from a railing in shade
+	if vid.startswith(("topout_", "game_")):
+		# you stand out in the sun, not back from a railing in shade
 		meta["lit_near"] = True
 		b["lit_near"] = True
 	with open(os.path.join(out, "view.json"), "w") as f:
@@ -469,10 +480,10 @@ if __name__ == "__main__":
 		args = [a for a in sys.argv[1:k] if not a.startswith("--")]
 	vpath = os.path.join(HERE, "cache", "views.json")
 	views = json.load(open(vpath)) if os.path.exists(vpath) else {}
-	for sid, st in list(STORY.items()) + list(TOPOUT.items()):
+	for sid, st in list(STORY.items()) + list(TOPOUT.items()) + list(GAMES.items()):
 		views[sid] = dict(st, **{"from": st["az"][0], "to": st["az"][1],
 			"targets": [{"id": t, "bearing": 0.0, "mi": 0.0, "floor": False, "fall": False} for t in st["find"]]})
-	if args in (["story"], ["topout"]):
+	if args in (["story"], ["topout"], ["game"]):
 		ids = [i for i in views if i.startswith(args[0] + "_")]
 	else:
 		ids = list(views) if args == ["all"] else args

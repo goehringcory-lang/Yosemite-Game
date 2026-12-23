@@ -5,10 +5,10 @@ shader_type canvas_item;
 // tools/normals reads it from the sprites, so brighter stone stands a little
 // proud and cracks and edges catch the light.
 //
-// The wall is painted in its granite's own ramp (ClimbRock.ramp), which the
-// palette snap lets through untouched. So the sun here doesn't brighten a
-// stone pixel freely: it moves it up or down that ramp, dithered in the
-// wall's own pixels, and the face stays on its tones as the light swings.
+// The wall is painted in its granite's own ramp (ClimbRock.ramp). The sun here
+// doesn't brighten a stone pixel freely: it moves it up or down that ramp,
+// dithered in the wall's own pixels, and the face stays on its tones as the
+// light swings.
 
 #include "res://assets/shaders/lit.gdshaderinc"
 

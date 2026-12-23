@@ -325,8 +325,20 @@ def anchor_end(r: Road, k: int, anchors: list, W: float, H: float, T: int) -> No
         return
     a, shift = best
     r.end_width[k] = max(r.width, int(a["width"]))
+    r.pts = bend_to(r.pts, k, a, shift, side, W, H, T, STRAIGHT, 4.0)
+
+
+def bend_to(pts: np.ndarray, k: int, a: dict, shift: float, side: tuple, W: float, H: float, T: int,
+            straight: float, ease: float) -> np.ndarray:
+    """A line whose end [param k] runs off the map at [param side], bent to
+    the seam crossing [param a] ([param shift] px along the edge from where
+    the line crosses it now): straight on the agreed line for the last
+    [param straight] tiles, joined to the rest by a curve at least
+    [param ease] tiles long. Shared by roads, trails and creeks."""
+    pts = pts if k else pts[::-1]
+    ax = 1 if side[0] != 0 else 0
     # The agreed line: through the crossing in the middle of the overlap band
-    # (MID art px inside the edge), heading the way both maps' roads head
+    # (MID art px inside the edge), heading the way both maps' lines head
     # there (or square to the edge where they disagree).
     out = np.array(a.get("dir", side), np.float32)
     out = out / max(float(np.hypot(*out)), 1e-6)
@@ -335,9 +347,9 @@ def anchor_end(r: Road, k: int, anchors: list, W: float, H: float, T: int) -> No
     mid[ax] = a["at"]
     mid[1 - ax] = edge - side[1 - ax] * MID
     end = mid + out * (MID / max(abs(float(out[1 - ax])), 0.2))
-    stub0 = end - out * STRAIGHT * T
+    stub0 = end - out * straight * T
     # how far back the bend starts: long enough that the turn stays gentle
-    L = STRAIGHT * T + max(4.0 * T, 5.0 * abs(shift))
+    L = straight * T + max(ease * T, 5.0 * abs(shift))
     s = arc_length(pts)
     i0 = max(int(np.searchsorted(s, s[-1] - L)), 1)
     p0 = pts[i0]
@@ -350,9 +362,9 @@ def anchor_end(r: Road, k: int, anchors: list, W: float, H: float, T: int) -> No
     h01 = -2 * u ** 3 + 3 * u ** 2
     h11 = u ** 3 - u ** 2
     curve = h00 * p0 + h10 * (t0 * chord) + h01 * stub0 + h11 * (out * chord)
-    stub = stub0[None, :] + out[None, :] * np.arange(1.0, STRAIGHT * T + 0.5)[:, None]
+    stub = stub0[None, :] + out[None, :] * np.arange(1.0, straight * T + 0.5)[:, None]
     pts = np.vstack([pts[:i0], curve, stub])
-    r.pts = pts if k else pts[::-1]
+    return pts if k else pts[::-1]
 
 
 # A road widening to meet a wider one at a seam does it over this many

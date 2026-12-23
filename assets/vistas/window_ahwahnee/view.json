@@ -1,0 +1,26 @@
+{
+	"title": "From Ahwahnee Meadow",
+	"az0": 25.0,
+	"az1": 125.0,
+	"hpx": 2.4,
+	"vpx": 3.0,
+	"top": 40.0,
+	"bottom": -5.0,
+	"knee": -14.0,
+	"squeeze": 0.5,
+	"size": [
+		240,
+		135
+	],
+	"horizon_row": 120.0,
+	"eye": {
+		"lon": -119.5802,
+		"lat": 37.7466,
+		"elevation_m": 1213
+	},
+	"top_land": false,
+	"anchors": {},
+	"lit_near": true,
+	"cloud_scale": 0.4,
+	"from": "story_ahwahnee"
+}

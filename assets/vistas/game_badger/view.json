@@ -1,0 +1,39 @@
+{
+	"title": "From the Eagle chair at Badger Pass",
+	"az0": 28,
+	"az1": 88,
+	"hpx": 16.0,
+	"vpx": 28.0,
+	"top": 17.0,
+	"bottom": -12.0,
+	"knee": -14.0,
+	"squeeze": 0.5,
+	"size": [
+		960,
+		812
+	],
+	"horizon_row": 476.0,
+	"eye": {
+		"lon": -119.6591,
+		"lat": 37.6536,
+		"elevation_m": 2381
+	},
+	"top_land": false,
+	"anchors": {
+		"mt_clark": [
+			805.0,
+			393.0,
+			20902,
+			78.4,
+			0
+		],
+		"half_dome": [
+			337.0,
+			445.0,
+			15105,
+			48.9,
+			0
+		]
+	},
+	"lit_near": true
+}

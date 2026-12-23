@@ -115,6 +115,9 @@ func _shoot(name: String) -> void:
 		"lift", "top", "ski", "tumble":
 			GameClock.minutes = 11 * 60
 			GameClock.season = GameClock.Season.WINTER
+			# a day with a view
+			while Weather.today().get("snow", 0.0) > 0.0 or Weather.today().get("clouds", 0.0) > 0.4:
+				GameClock.day += 1
 			var game: Node = load("res://scripts/ski/ski_minigame.gd").new()
 			game.setup(5)
 			add_child(game)

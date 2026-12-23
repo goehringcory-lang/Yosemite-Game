@@ -1,0 +1,26 @@
+{
+	"title": "Pothole Dome",
+	"az0": 54.0,
+	"az1": 226.9167,
+	"hpx": 2.4,
+	"vpx": 3.0,
+	"top": 18.0,
+	"bottom": -7.0,
+	"knee": -14.0,
+	"squeeze": 0.5,
+	"size": [
+		415,
+		75
+	],
+	"horizon_row": 54.0,
+	"eye": {
+		"lon": -119.3935,
+		"lat": 37.8804,
+		"elevation_m": 2683
+	},
+	"top_land": false,
+	"anchors": {},
+	"lit_near": true,
+	"cloud_scale": 0.4,
+	"from": "vista_pothole_dome"
+}

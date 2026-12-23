@@ -388,37 +388,52 @@ func test_rainbow_and_water() -> void:
 		check(shader.shader.code.contains("void light()"), "and no lamp or sun is added to it a second time")
 
 
-## Tuolumne's river runs (assets/shaders/river_flow.gdshaderinc): its ground
-## knows the flow, the forks and pond that run otherwise, and where the banks
-## lie; the Valley's ground has none of it.
+## Tuolumne's river runs (WaterFlow): west through the meadow, quicker where
+## the forks tumble in to meet, while the pond in the corner lies still.
 func test_running_river() -> void:
 	set_date(SUMMER, 10, 12)
 	world._enter_region("tuolumne_meadows", "meadow")
-	await get_tree().process_frame
-	var ground := WaterSurface._find_ground(world.region)
-	var mat := (ground.material as ShaderMaterial) if ground else null
-	check(mat != null and mat.get_shader_parameter("flow") != Vector2.ZERO, "the Tuolumne runs")
-	if mat == null:
-		return
-	var zones: PackedVector4Array = mat.get_shader_parameter("flow_zone")
-	var dirs: PackedVector4Array = mat.get_shader_parameter("flow_zone_dir")
-	var box: Vector4 = mat.get_shader_parameter("river_box")
-	check(zones.size() == 4 and dirs.size() == 4 and zones[0].z > 0.0, "its forks and pond have their own flow")
-	var still := false
-	var rough := false
-	for i in zones.size():
-		if zones[i].z > 0.0 and dirs[i] == Vector4.ZERO:
-			still = true
-		if dirs[i].z > 0.0:
-			rough = true
-	check(still and rough, "a still pond, and white water where the forks meet")
-	check(box.z > 0.0 and box.w > 0.0, "and it knows where the banks lie")
-	check(mat.shader.code.contains("river_flow.gdshaderinc"), "the ground draws the river")
+	for i in 5:
+		await get_tree().process_frame
+	var surface: WaterSurface
 	for node in world.get_children():
 		if node is WaterSurface:
-			await get_tree().process_frame
-			check(bool((node as WaterSurface).material.get_shader_parameter("river_runs")), "and the water's surface knows it runs, so it still mirrors the banks")
-
+			surface = node
+	check(surface != null and surface._flow != null, "the Tuolumne runs")
+	if surface == null or surface._flow == null:
+		return
+	check(bool((surface.material as ShaderMaterial).get_shader_parameter("has_flow")), "and the water's surface knows it")
+	var terrain := preload("res://scripts/world/terrain.gd")
+	var flow: Image = (surface._flow.tex as Texture2D).get_image()
+	var ground: TileMapLayer = world.region.get_ground()
+	var river := 0
+	var west := 0
+	var still := 0
+	var moving := 0
+	for cell in ground.get_used_cells():
+		if ground.get_cell_source_id(cell) != ForageSpawner.SOURCE_TERRAIN:
+			continue
+		var kind := ground.get_cell_atlas_coords(cell).y
+		var on := cell.x >= 0 and cell.y >= 0 and cell.x < flow.get_width() and cell.y < flow.get_height()
+		var way := flow.get_pixelv(cell) if on else Color(0.5, 0.5, 0.0, 0.0)
+		if kind == terrain.RIVER:
+			river += 1
+			west += int(way.a > 0.9 and way.r < 0.5)
+		elif kind == terrain.LAKE:
+			still += int(way.a < 0.1)
+			moving += int(way.a >= 0.1)
+	check(river > 200 and west > river * 0.8, "it runs west through the meadow (%d of %d cells)" % [west, river])
+	check(still > 10 and moving == 0, "its pond lies still (%d cells, %d moving)" % [still, moving])
+	var forks := 0
+	var quick := 0
+	for stretch: Rect2i in WaterFlow.QUICK["tuolumne_meadows"]:
+		for y in range(stretch.position.y, stretch.end.y):
+			for x in range(stretch.position.x, stretch.end.x):
+				var cell := Vector2i(x, y)
+				if ground.get_cell_source_id(cell) == ForageSpawner.SOURCE_TERRAIN and ground.get_cell_atlas_coords(cell).y == terrain.RIVER:
+					forks += 1
+					quick += int(flow.get_pixelv(cell).b >= 0.79)
+	check(forks > 20 and quick == forks, "and white water where the forks meet (%d of %d cells)" % [quick, forks])
 
 
 ## Mountain lakes freeze over (Seasons.ice_cover): open in summer, locked

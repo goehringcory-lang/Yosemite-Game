@@ -40,6 +40,7 @@ func _ready() -> void:
 	var wide: float = font.get_string_size(long_name, HORIZONTAL_ALIGNMENT_LEFT, -1, card._title_size).x
 	check(card._title_size < 16, "a long name steps the size down (%d)" % card._title_size)
 	check(wide <= 480.0, "and stays within 480 px (%d px)" % wide)
+	check(Rect2(Vector2.ZERO, UiScale.SCREEN).encloses(card._shade.get_rect()), "with the shade behind it on the screen too (%s)" % card._shade.get_rect())
 	card.queue_free()
 
 	var hud: Node = load("res://scenes/ui/hud.tscn").instantiate()

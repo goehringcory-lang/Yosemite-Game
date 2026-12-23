@@ -1952,7 +1952,7 @@ position = Vector2(0, -25.84)
 shape = SubResource("RectangleShape2D_77fxo")
 
 [node name="MercedGroveToilet" type="StaticBody2D" parent="Entities" unique_id=207451589]
-position = Vector2(492, 1416)
+position = Vector2(508, 1416)
 collision_mask = 0
 script = ExtResource("5_05aqv")
 title = "Vault Toilet"
@@ -8343,7 +8343,7 @@ script = ExtResource("63_rcgu7")
 
 [node name="MercedGroveToiletGlow" type="Sprite2D" parent="." unique_id=346139124]
 z_index = 4
-position = Vector2(468, 1360)
+position = Vector2(484, 1360)
 texture = ExtResource("65_tvd8w")
 centered = false
 script = ExtResource("63_rcgu7")

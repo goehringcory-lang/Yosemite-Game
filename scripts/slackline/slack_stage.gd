@@ -3,9 +3,9 @@ extends TextureRect
 ## The slackline's world: the far country, the ground running away under the
 ## line, the trees, boulders and tents each at their own distance, and layers
 ## for what the screen draws itself (the line, the walker, the weather). It is
-## all painted into one picture of 960 x 540, the game's own pixels, and
-## matched to the game's palette there, so nothing in it is ever finer or
-## coarser than a pixel and the cards over it stay clean.
+## all painted into one picture of 960 x 540, the game's own pixels, so
+## nothing in it is ever finer or coarser than a pixel and the cards over it
+## stay clean.
 ##
 ## SlacklineMinigame makes one, moves [member view] along, and connects to
 ## [signal people], [signal walker] and [signal air] to draw on it.
@@ -13,7 +13,6 @@ extends TextureRect
 const SCENERY := preload("res://scripts/slackline/slackline_scenery.gd")
 const GROUND := preload("res://assets/shaders/slack_ground.gdshader")
 const TRUNK := preload("res://assets/shaders/slack_trunk.gdshader")
-const SNAP := preload("res://assets/shaders/palette_snap.gdshader")
 const SPRITE_SHADER := "shader_type canvas_item;
 uniform vec4 air : source_color;
 varying flat float haze;
@@ -175,13 +174,6 @@ func _ready() -> void:
 	_people = _layer(func() -> void: people.emit(_people))
 	_walker = _layer(func() -> void: walker.emit(_walker))
 	_air = _layer(func() -> void: air.emit(_air))
-	var snap := ColorRect.new()
-	snap.size = SIZE
-	snap.material = ShaderMaterial.new()
-	snap.material.shader = SNAP
-	snap.material.set_shader_parameter("pixel_size", 1.0)
-	_root.add_child(snap)
-	snap.name = "Snap"
 	_sprite_mat = ShaderMaterial.new()
 	_sprite_mat.shader = Shader.new()
 	_sprite_mat.shader.code = SPRITE_SHADER
@@ -211,7 +203,7 @@ func paint(pal: Dictionary, prof: Dictionary, light_now: SlacklineLight, snow: f
 	scene = SCENERY.build(pal, prof, 4, snow)
 	_clouds.clear()
 	for i in 3:
-		_clouds.append(MiniArt.texture(MiniArt.cloud(pal, 40 + i)))
+		_clouds.append(MiniArt.texture(VistaArt.cloud(pal, 40 + i)))
 	var g: ShaderMaterial = _ground.material
 	var cols := PackedColorArray(SCENERY.floor_colors(_terrain, pal, _season, snow))
 	g.set_shader_parameter("cols", cols)
@@ -220,12 +212,6 @@ func paint(pal: Dictionary, prof: Dictionary, light_now: SlacklineLight, snow: f
 	g.set_shader_parameter("rough", 0.0 if kind == "granite" or snow > 0.3 else 1.0)
 	g.set_shader_parameter("sky_col", pal.low)
 	_sprite_mat.set_shader_parameter("air", air_color())
-	var keep := PackedVector3Array()
-	for c in ClimbSky.band_colors(pal):
-		keep.append(Vector3(c.r, c.g, c.b))
-	var snap: ShaderMaterial = (_root.get_node("Snap") as ColorRect).material
-	snap.set_shader_parameter("keep", keep)
-	snap.set_shader_parameter("keep_count", keep.size())
 
 
 ## Sets out what stands along [param line]: [param kind] is the far tree

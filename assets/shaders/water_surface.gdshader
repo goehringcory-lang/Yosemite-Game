@@ -48,13 +48,6 @@ uniform vec3 season_tint : source_color = vec3(1.0);
 uniform float season_amount : hint_range(0.0, 1.0) = 0.0;
 uniform float season_desaturate : hint_range(0.0, 1.0) = 0.0;
 uniform float snow : hint_range(0.0, 1.0) = 0.0;
-// The ground draws a running river over its painted water (its "flow").
-uniform bool river_runs = false;
-// Where that region's water lies still instead (a lake the river runs into
-// and out of; RiverFlow zones with no flow), in ground pixels: those freeze
-// and take the lake's ripples like any lake.
-uniform vec4 still_zone[4];
-uniform int still_count = 0;
 // On High graphics: adds shallow underwater caustics, lapping shoreline foam,
 // and richer golden-hour sun-path glints.
 uniform bool high_quality = false;
@@ -79,8 +72,7 @@ uniform float moon : hint_range(0.0, 1.0) = 0.0;
 uniform float ice : hint_range(0.0, 1.0) = 0.0;
 // Running water (scripts/world/water_flow.gd): one texel per 32 px ground
 // cell, RG the way downstream (0.5 + 0.5 * dir), B how fast (river 0.5,
-// creek 0.8, falls 1), A where it runs. Off where the ground draws its own
-// running river (river_runs) or nothing in the region runs.
+// creek 0.8, falls 1), A where it runs. Off where nothing in the region runs.
 uniform sampler2D flow_tex : filter_linear, repeat_disable;
 uniform bool has_flow = false;
 // The flow map's size in ground pixels (32 per texel).
@@ -217,6 +209,20 @@ float tongues(vec2 p, vec2 dir) {
 	return vnoise(q / vec2(13.0, 3.4)) * 0.62 + vnoise(q / vec2(8.0, 1.7) + 61.0) * 0.38;
 }
 
+// Snow blown over a frozen lake at [ap]: long, low drifts lying across it.
+float ice_drift(vec2 ap) {
+	vec2 q = ap * vec2(0.55, 1.2);
+	return vnoise(q / 24.0 + 91.0) * 0.74 + vnoise(q / 8.0 + 5.0) * 0.26;
+}
+
+// A crack in the ice at [p] (noise cells of [size] art pixels): the line, a
+// pixel wide, where the noise crosses its middle.
+bool ice_crack(vec2 p, float size) {
+	float h = 0.5 / size;
+	bool here = vnoise(p) > 0.5;
+	return here != (vnoise(p + vec2(h, 0.0)) > 0.5) || here != (vnoise(p + vec2(0.0, h)) > 0.5);
+}
+
 vec4 ground_at(vec2 wp) {
 	vec2 uv = (wp - ground_origin) / ground_size;
 	if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return vec4(0.0);
@@ -348,16 +354,6 @@ void fragment() {
 	vec3 here = vec3(0.0);
 	vec4 flow = flow_at(wp);
 	float run = flow.a;
-	// a running river's region, but here a lake lying still (still_zone)
-	bool still = false;
-	for (int i = 0; i < still_count; i++) {
-		vec4 z = still_zone[i];
-		vec2 gp = wp - ground_origin;
-		if (gp.x >= z.x && gp.y >= z.y && gp.x < z.x + z.z && gp.y < z.y + z.w) {
-			still = true;
-		}
-	}
-	bool runs_here = river_runs && !still;
 	if (guv.x >= 0.0 && guv.y >= 0.0 && guv.x <= 1.0 && guv.y <= 1.0) {
 		vec4 g = texture(ground_tex, guv);
 		if (run > 0.5 && g.a > 0.5 && snow < 0.3 && waterness(g.rgb) <= 0.5 && stream_cell(wp) && is_foam(g.rgb)) {
@@ -367,13 +363,11 @@ void fragment() {
 			white = foam_seen(here, graded(g.rgb)) || foam_seen(here, g.rgb);
 		} else if (g.a > 0.5 && waterness(g.rgb) > 0.5) {
 			here = untint(screen_at(wp));
-			// a running river (river_flow.gdshaderinc) redraws its painted water in
-			// other blues, so there any water still showing counts. Elsewhere
 			// water lit or shaded by something nearby (the player's headlamp,
 			// a campfire, a shadow) still counts as long as it is still the
 			// water's colour: left out, the light's pool around a person in
 			// the water showed as a box of flat painted water.
-			open = distance(here, g.rgb) < 0.2 || (waterness(here) > 0.5 && (river_runs || same_hue(here, g.rgb)));
+			open = distance(here, g.rgb) < 0.2 || (waterness(here) > 0.5 && same_hue(here, g.rgb));
 		}
 	}
 	// The heaviest water (Terrain.FALLS): the river's great slides and the
@@ -432,8 +426,10 @@ void fragment() {
 		float crest = smoothstep(0.76, 0.99, wave) * smoothstep(0.32, 0.91, cross_wave);
 		// a stream's surface is the current's, not a lake's long swell
 		crest *= 1.0 - 0.75 * run;
-		// how far below the bank this is: walk up the painted water
+		// how far below the bank this is, in art pixels (d) and to the very
+		// pixel (px_down): walk up the painted water
 		float d = 0.0;
+		float px_down = 0.0;
 		bool found = false;
 		float step_y = 2.0 * inv_ground.y;
 		vec2 walk_uv = guv;
@@ -450,6 +446,9 @@ void fragment() {
 			}
 			if (!still_water) {
 				d = float(i);
+				// the walk strides two pixels: is the one it skipped bank too?
+				vec4 under = texture(ground_tex, walk_uv + vec2(0.0, inv_ground.y));
+				px_down = float(i) * 2.0 - (under.a > 0.5 && waterness(under.rgb) > 0.5 ? 0.0 : 1.0);
 				found = true;
 				break;
 			}
@@ -473,33 +472,26 @@ void fragment() {
 		}
 		if (found) {
 			// the reflection: the bank's own pixels mirrored about the waterline,
-			// pulled side to side by the ripples (more the further out)
+			// row for row (mirrored two rows at a time, every pair came out
+			// the wrong way round and a reflection read as a comb), pulled side
+			// to side by the ripples (more the further out)
 			float sway = floor(wave * (0.6 + d * 0.06) * 2.0 + 0.5) * 0.5;
-			vec2 bank = wp - vec2(0.0, d * 2.0);
-			vec2 src = bank - vec2(-sway * 2.0, (d - 1.0) * 2.0);
+			vec2 src = wp - vec2(-sway * 2.0, px_down * 2.0 - 1.0);
 			vec3 r = untint(screen_at(src));
 			float fade = 1.0 - smoothstep(reach * 0.45, reach, d);
 			float a = strength * fade * mix(0.55, 1.0, clear) * (1.0 - crest * 0.65) * (1.0 - 0.4 * run);
 			// reflections are darker than what they mirror and take the water's colour
 			vec3 refl = mix(r * vec3(0.74, 0.8, 0.84), c, 0.16);
 			c = mix(c, refl, a * standing(src, r));
-			// a pale line of light where the water meets the bank (a
-			// running river; elsewhere the ground draws the bank's dark lip,
-			// seasonal_ground.gdshader's water_art_color)
-			if (d < 1.5 && runs_here) {
-				c = mix(c, vec3(0.85, 0.95, 0.95), 0.25 * clear * a);
-			}
 		}
 		// A few crests in each patch face the sun. Build up a streak of
 		// colour and a short bright tip as the light travels over them.
 		float patch = sin(ap.x * 0.033 + ap.y * 0.059 - t * 0.33 + bend);
 		float sheen = crest * smoothstep(0.12, 0.96, patch);
-		// A running river (river_flow.gdshaderinc) already draws its own
-		// current lines, glints, light on the bed and lapping at the bars:
-		// the lake's long wave fronts, its caustic web and its foam line laid
-		// over those read as a second, sideways set of ripples and pale
-		// rings on the stream, so there they are left out or turned down.
-		float lake = runs_here ? 0.0 : 1.0 - run;
+		// The lake's long wave fronts, caustic web and foam line laid over a
+		// current read as a second, sideways set of ripples on the stream, so
+		// there they are left out or turned down.
+		float lake = 1.0 - run;
 		// The current: long lanes of light and shade carried downstream,
 		// a step lighter or darker than the water, quick in a creek and
 		// slow in the river, with short white dashes where it riffles.
@@ -533,7 +525,9 @@ void fragment() {
 			float beat = t * (0.45 + 0.35 * h) + h * 9.0;
 			float cyc = floor(beat);
 			float ph = beat - cyc;
-			if (hash2(cell + cyc * 1.71) < 0.32 && ph < 0.5) {
+			// (most where a breath of wind ruffles the lake, few between)
+			float ruffled = smoothstep(0.35, 0.7, vnoise(ap / 64.0 + vec2(t * 0.03, 3.0)));
+			if (hash2(cell + cyc * 1.71) < 0.05 + 0.22 * ruffled && ph < 0.5) {
 				vec2 spot = cell * vec2(17.0, 11.0) + floor(vec2(2.0 + hash2(cell + cyc + 4.1) * 13.0, 2.0 + hash2(cell + cyc + 8.3) * 7.0));
 				vec2 o = abs(ap - spot);
 				// 0 a dot, 1 a dash, 2 a star at the peak
@@ -624,43 +618,50 @@ void fragment() {
 			}
 		}
 		// Ice over the lake (not a running river): the water drawn above
-		// goes under it where it has frozen. Still, so nothing here moves
-		// with the clock but the sparkle of sun on frost.
-		if (ice > 0.0 && !runs_here && run < 0.5) {
+		// goes under it where it has frozen. Broad plates in flat tones, a
+		// few long cracks across them, and the snow lying on it in the same
+		// smooth drifts as on the ground. Still, so nothing here moves with
+		// the clock but the sparkle of sun on frost.
+		if (ice > 0.0 && run < 0.9) {
 			float shore = found ? 1.0 - smoothstep(0.0, reach, d) : 0.0;
-			float n = vnoise(ap / 13.0 + 4.0) * 0.55 + vnoise(ap / 4.5 + 19.0) * 0.3 + vnoise(ap / 1.8 + 8.0) * 0.15;
+			float n = vnoise(ap / 27.0 + 4.0) * 0.72 + vnoise(ap / 9.0 + 19.0) * 0.28;
 			float score = n * 0.72 + shore * 0.28;
-			float thr = mix(1.0, -0.02, ice);
+			// (the current keeps a creek's mouth open, on a worn edge)
+			score -= 1.4 * smoothstep(0.3, 0.6, run + (n - 0.5) * 0.5);
+			// closed from shore to shore by the time it bears you
+			// (LakeIce.SOLID)
+			float thr = mix(1.0, -0.02, clamp(ice / 0.8, 0.0, 1.0));
 			if (score >= thr) {
-				float rim = 1.0 - step(0.045, score - thr);
-				float frost = smoothstep(0.38, 0.72, vnoise(ap / 8.0 + 31.0) * 0.7 + vnoise(ap / 2.6 + 2.0) * 0.3);
-				vec3 clear_ice = mix(here * 0.8, vec3(0.5, 0.69, 0.79), 0.7);
-				vec3 frost_ice = vec3(0.80, 0.89, 0.93);
-				vec3 ice_c = mix(clear_ice, frost_ice, frost);
+				// dark, clear ice, paler where frost has bloomed on it
+				float bloom = vnoise(ap / 23.0 + 31.0) * 0.74 + vnoise(ap / 7.5 + 2.0) * 0.26;
+				bool frosted = bloom > 0.53;
+				vec3 ice_c = frosted ? vec3(0.74, 0.86, 0.92) : (bloom > 0.47 ? vec3(0.60, 0.77, 0.86) : (bloom > 0.3 ? vec3(0.44, 0.64, 0.76) : vec3(0.36, 0.56, 0.70)));
+				ice_c = mix(ice_c, here, 0.1);
 				ice_c = mix(ice_c, sky * 0.95, sky_amount * 0.5);
-				// cracks: thin ridges where two noise fields cross
-				float crack = 1.0 - smoothstep(0.0, 0.02, abs(vnoise(ap / 6.5 + 53.0) - 0.5));
-				crack = max(crack, 1.0 - smoothstep(0.0, 0.016, abs(vnoise(ap / 15.0 + 71.0) - 0.5)));
-				ice_c = mix(ice_c, mix(vec3(0.22, 0.38, 0.5), vec3(0.93, 0.97, 1.0), frost), step(0.5, crack) * 0.55);
-				ice_c = mix(ice_c, vec3(0.93, 0.97, 1.0), rim * 0.6);
-				// snow lying on the ice, thicker toward the shore, in
-				// wind-drawn streaks
+				if (ice_crack(ap / 34.0 + 53.0, 34.0) || ice_crack(ap / 19.0 + 71.0, 19.0) && bloom < 0.42) {
+					ice_c = frosted ? vec3(0.52, 0.70, 0.82) : vec3(0.82, 0.92, 0.97);
+				}
+				// a bright lip where the ice ends in open water
+				if (score - thr < 0.02) ice_c = vec3(0.93, 0.97, 1.0);
 				if (snow > 0.0) {
-					float drift = vnoise(vec2(ap.x / 22.0, ap.y / 6.0) + 91.0) * 0.55 + vnoise(ap / 2.4 + 5.0) * 0.45;
-					drift += shore * 0.12;
-					float lie = step(1.0 - snow * 0.55, drift);
-					vec3 snow_c = mix(vec3(0.95, 0.97, 1.0), vec3(0.78, 0.85, 0.94), step(0.5, vnoise(ap / 3.1 + 14.0)) * 0.7);
-					ice_c = mix(ice_c, snow_c, lie);
+					float bar = 0.84 - snow * 0.46;
+					float lie = ice_drift(ap) + shore * 0.12;
+					if (lie > bar) {
+						float lower = ice_drift(ap + vec2(0.0, 1.0)) + shore * 0.12;
+						ice_c = lower <= bar ? vec3(0.62, 0.74, 0.86) : (lie - bar < 0.018 ? vec3(0.78, 0.85, 0.94) : vec3(0.95, 0.97, 1.0));
+					} else if (ice_drift(ap - vec2(0.0, 1.0)) + shore * 0.12 > bar) {
+						ice_c *= vec3(0.78, 0.83, 0.9);
+					}
 				}
 				// the sun glitters on frost
-				float spark = step(0.992, hash2(ap + floor(TIME * 0.7))) * frost * clear * daylight;
+				float spark = step(0.996, hash2(ap + floor(TIME * 0.7))) * (frosted ? 1.0 : 0.0) * clear * daylight;
 				ice_c += sun * spark * 0.5;
 				c = ice_c;
 			}
 		}
 		// A shelf of ice out from the bank, snow on its landward side, and a
 		// bright broken lip where the open water has undercut it.
-		if (bank_ice > 0.0 && (ice <= 0.0 || runs_here || run > 0.5)) {
+		if (bank_ice > 0.0 && (ice <= 0.0 || run > 0.5)) {
 			float shelf = bank_near(wp, run > 0.5);
 			float reach_out = shelf - 1.0 + bank_ice * (0.35 + 1.0 * vnoise(ap / 9.0 + 12.0));
 			if (shelf > 0.0 && reach_out > 0.0) {

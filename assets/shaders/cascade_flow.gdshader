@@ -22,7 +22,7 @@ void vertex() {
 	tint = COLOR;
 }
 
-// The river's own colours (river_flow.gdshaderinc paints it either side), from
+// The river's own colours (as the water's surface draws it either side), from
 // deep green water to foam.
 vec3 ramp(float v) {
 	return v < 0.2 ? vec3(0.05, 0.42, 0.53)

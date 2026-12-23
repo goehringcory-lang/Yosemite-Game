@@ -38,6 +38,7 @@
 [ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="37_xhw5g"]
 [ext_resource type="Shader" path="res://assets/shaders/vista.gdshader" id="38_nr82f"]
 [ext_resource type="Texture2D" path="res://assets/sprites/glacier/dewey_vista.png" id="39_4b78f"]
+[ext_resource type="Texture2D" path="res://assets/sprites/glacier/dewey_vista_sun.png" id="sun_dewey"]
 [ext_resource type="Texture2D" path="res://assets/sprites/glacier/dewey_point_view.png" id="40_nq8y0"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_jeffrey_a.png" id="flora_tree_jeffrey_a"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_jeffrey_b.png" id="flora_tree_jeffrey_b"]
@@ -859,13 +860,15 @@ size = Vector2(24, 96)
 shader = ExtResource("38_nr82f")
 shader_parameter/painting = ExtResource("39_4b78f")
 shader_parameter/screen_size = null
-shader_parameter/anchor = Vector2(0, 0)
-shader_parameter/offset = Vector2(0, 0)
-shader_parameter/parallax = Vector2(0.009, 0.05)
+shader_parameter/anchor = Vector2(2096, 0)
+shader_parameter/offset = Vector2(460, 0)
+shader_parameter/parallax = Vector2(0.2, 0.05)
 shader_parameter/marker = null
-shader_parameter/falls = PackedVector4Array(211.20001, 110.4, 213.6, 235.20001, 703.2, 139.20001, 704.4, 180, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-shader_parameter/fall_widths = PackedVector2Array(0.96000004, 2.4, 0.6, 1.08, 0, 0, 0, 0, 0, 0, 0, 0)
-shader_parameter/fall_count = 2
+shader_parameter/falls = PackedVector4Array(665, 184, 677, 314, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/fall_widths = PackedVector2Array(1, 1.5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/fall_count = 1
+shader_parameter/sun_map = ExtResource("sun_dewey")
+shader_parameter/has_sun = true
 
 [node name="DeweyPoint" type="Node2D" unique_id=675527087]
 y_sort_enabled = true

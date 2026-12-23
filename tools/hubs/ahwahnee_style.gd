@@ -147,17 +147,36 @@ func _backdrop(sprite_name: String, at_pos: Vector2, z := -8, dir := S) -> Sprit
 	return sprite
 
 
+## The waterfalls in the far views, [top, foot, half widths] each, as
+## tools/vistas/overlooks.py prints them when it paints the views from the
+## park's real terrain (no builder paints one).
+const FAR_FALLS := {
+	"res://assets/sprites/glacier/vista.png": [
+		[Vector2(148.5, 165), Vector2(134, 241), Vector2(1.5, 2)], # Yosemite Falls
+		[Vector2(1632, 278), Vector2(1634, 341), Vector2(1.5, 2)], # Vernal Fall
+		[Vector2(1662, 204), Vector2(1640, 236), Vector2(1.5, 2)], # Nevada Fall
+	],
+	"res://assets/sprites/glacier/dewey_vista.png": [[Vector2(665, 184), Vector2(677, 314), Vector2(1, 1.5)]], # Ribbon Fall
+	"res://assets/sprites/valley/tunnel_vista.png": [[Vector2(751, 300), Vector2(747, 376), Vector2(1.5, 3.5)]], # Bridalveil Fall
+}
+
+
 ## Shows a painting of the far view through an overlook's drop (drawn by
-## GlacierArt.view_below), with the vista shader.
+## GlacierArt.view_below), with the vista shader, lit by the painting's sun
+## map if it has one beside it ("_sun").
 ## The rest are the shader's settings, in the game's 32px pixels (the scene
 ## migration leaves shader settings as they are): [param anchor] is the
 ## camera's top-left at the overlook, where the screen's top-left shows the
-## painting's pixel [param offset]; [param falls] holds [top, bottom,
-## half widths] of each waterfall in the painting, for the shimmer.
-func _vista(sprite: Sprite2D, painting_path: String, anchor: Vector2, offset: Vector2, parallax: Vector2, falls: Array) -> void:
+## painting's pixel [param offset]; [param falls] holds [top, foot,
+## half widths] of each waterfall in the painting ([constant FAR_FALLS]).
+func _vista(sprite: Sprite2D, painting_path: String, anchor: Vector2, offset: Vector2, parallax: Vector2, falls: Array = FAR_FALLS.get(painting_path, [])) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://assets/shaders/vista.gdshader")
 	mat.set_shader_parameter("painting", load(painting_path))
+	var sun_map := painting_path.replace(".png", "_sun.png")
+	if ResourceLoader.exists(sun_map):
+		mat.set_shader_parameter("sun_map", load(sun_map))
+		mat.set_shader_parameter("has_sun", true)
 	mat.set_shader_parameter("anchor", anchor)
 	mat.set_shader_parameter("offset", offset)
 	mat.set_shader_parameter("parallax", parallax)

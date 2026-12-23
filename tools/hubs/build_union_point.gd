@@ -141,19 +141,14 @@ func _build_union_point() -> void:
 
 
 ## The drop shows the left of Glacier Point's painting (Yosemite Falls, the
-## Village and the Merced), held still across the screen (no sideways
-## parallax), lined up with Glacier Point's at the shared edge: Glacier
-## Point's painting starts at its pixel 4 at its own west edge.
+## Village and the Merced), nearly still across the screen, lined up with
+## Glacier Point's at the shared edge.
 func _place_union_view() -> void:
 	var im := GlacierArt.new().view_below(drop, UW, UH)
 	im.save_png(ProjectSettings.globalize_path(G + "union_point_view.png"))
 	import_assets()
-	# Glacier Point's falls: the painting was repainted at 32px since
-	# VISTA_FALLS (16px) was measured.
-	var falls := GlacierVistaArt.scene_falls()
-	# The camera's top-left when the camera's at the east edge, on the rim.
-	var anchor := Vector2((UW * T) - 480.0, -ROW_SHIFT * T)
-	_vista(_backdrop("union_point_view", Vector2.ZERO, -8, G), G + "vista.png", anchor, Vector2(4, 0), Vector2(0.0, 0.05), falls)
+	# the camera's top-left at the east edge's overlook of Union Point
+	_vista(_backdrop("union_point_view", Vector2.ZERO, -8, G), G + "vista.png", Vector2(1120, 288), Vector2(30, 0), Vector2(0.05, 0.05))
 
 
 ## Railing round the tip of Union Point, like Glacier Point's.

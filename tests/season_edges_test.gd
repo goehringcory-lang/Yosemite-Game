@@ -3,11 +3,13 @@ extends Node
 ## - snow lying in a high area eases into a lower one laid beside it instead
 ##   of ending on a straight line down the edge (Fletcher Creek / Vogelsang),
 ##   and the wet ground of a rainy day fades out toward that snow;
-## - the lakes lying still in a region whose creek runs (McGee Lake, the
-##   Lyell Fork's upper lake) freeze like any lake, and only they do;
+## - the lakes in a region whose creek runs (McGee Lake, the Lyell Fork's
+##   upper lake) freeze like any lake, and the running water beside them never;
 ## - a room's windows show the snow lying outside.
 ## Run: godot --headless --path . res://tests/season_edges_test.tscn
 ## Exit code is the number of failed checks. Uses its own save file.
+
+const TERRAIN := preload("res://scripts/world/terrain.gd")
 
 var failures := 0
 
@@ -16,6 +18,15 @@ func check(cond: bool, what: String) -> void:
 	print(("PASS  " if cond else "FAIL  ") + what)
 	if not cond:
 		failures += 1
+
+
+## The cells of [param ground] on the map whose terrain is one of [param kinds].
+func _cells(ground: TileMapLayer, kinds: Array) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for cell in ground.get_used_cells():
+		if cell.x >= 0 and cell.y >= 0 and ground.get_cell_source_id(cell) == ForageSpawner.SOURCE_TERRAIN and ground.get_cell_atlas_coords(cell).y in kinds:
+			out.append(cell)
+	return out
 
 
 func _ready() -> void:
@@ -55,7 +66,7 @@ func _ready() -> void:
 		var up_others: PackedFloat32Array = up_mat.get_shader_parameter("snow_edge_other")
 		check(int(up_mat.get_shader_parameter("snow_edge_count")) >= 1 and Array(up_others).has(low), "and Vogelsang's toward Fletcher Creek's")
 
-	# Still lakes in a running creek's region freeze
+	# Lakes in a region whose creek runs freeze
 	GameClock.season = GameClock.Season.WINTER
 	GameClock.day = 40
 	for id in ["mcgee_lake", "donohue_pass"]:
@@ -63,8 +74,14 @@ func _ready() -> void:
 		for i in 8:
 			await get_tree().process_frame
 		var region: Region = world.region
+		var ground := region.get_ground()
+		var lake := _cells(ground, [TERRAIN.LAKE])
+		var creek := _cells(ground, WaterFlow.RUNNING)
 		# out by the lake, so its water is in view and drawn
-		world.player.global_position = region.to_global(RiverFlow.still_zones(id)[0].get_center())
+		var middle := Vector2.ZERO
+		for cell in lake:
+			middle += ground.to_global(ground.map_to_local(cell)) / lake.size()
+		world.player.global_position = middle
 		world._camera().reset_smoothing()
 		for i in 8:
 			await get_tree().process_frame
@@ -74,24 +91,18 @@ func _ready() -> void:
 			if c is WaterSurface:
 				surface = c
 		var mat: ShaderMaterial = surface.material if surface else null
-		var runs: Variant = mat.get_shader_parameter("river_runs") if mat else null
-		var still: Variant = mat.get_shader_parameter("still_count") if mat else null
 		var ice: Variant = mat.get_shader_parameter("ice") if mat else null
-		check(runs == true and still == 1 and ice != null and float(ice) >= LakeIce.SOLID,
-			"%s's water draws its creek running and its lake iced (%s %s %s)" % [id, runs, still, ice])
-		var zone: Rect2 = RiverFlow.still_zones(id)[0]
-		var ground := region.get_ground()
-		var lake_cells := 0
-		var creek_cells := 0
-		for cell in ground.get_used_cells():
-			if ground.get_cell_source_id(cell) != ForageSpawner.SOURCE_TERRAIN or ground.get_cell_atlas_coords(cell).y != preload("res://scripts/world/terrain.gd").LAKE:
-				continue
-			var at := ground.to_global(ground.map_to_local(cell))
-			if zone.has_point(region.to_local(at)):
-				lake_cells += int(LakeIce.is_lake(ground, at))
-			else:
-				creek_cells += int(LakeIce.is_lake(ground, at))
-		check(lake_cells > 20 and creek_cells == 0, "%s: the lake can be walked on (%d cells), the running water can't (%d)" % [id, lake_cells, creek_cells])
+		check(ice != null and float(ice) >= LakeIce.SOLID, "%s's lake is drawn iced (%s)" % [id, ice])
+		# the shader keeps ice off the cells the flow map says run
+		var flow: Image = (surface._flow.tex as Texture2D).get_image() if surface and surface._flow else null
+		check(flow != null, "%s's creek runs under it" % id)
+		if flow:
+			var runs := func(cell: Vector2i) -> bool:
+				return cell.x >= 0 and cell.y >= 0 and cell.x < flow.get_width() and cell.y < flow.get_height() and flow.get_pixelv(cell).a > 0.1
+			check(not lake.any(runs) and creek.all(runs), "%s: only the lake lies still (%d lake cells, %d creek)" % [id, lake.size(), creek.size()])
+		var walk := func(cell: Vector2i) -> bool: return LakeIce.is_lake(ground, ground.to_global(ground.map_to_local(cell)))
+		check(lake.size() > 20 and lake.all(walk) and not creek.any(walk),
+			"%s: the lake can be walked on (%d cells), the running water can't (%d)" % [id, lake.size(), creek.size()])
 
 	# Snow in a room's windows, on a winter day with snow on the Valley floor
 	for day in range(1, GameClock.DAYS_PER_SEASON + 1):
@@ -108,10 +119,14 @@ func _ready() -> void:
 				windows = c
 	check(windows != null, "the Geology Hut has windows")
 	if windows:
-		var panes: Array = windows._panes
+		var views: Array[VistaPicture] = windows._views
 		var snow := Seasons.snow_now()
-		check(snow > 0.2 and not panes.is_empty() and is_equal_approx(float((panes[0].material as ShaderMaterial).get_shader_parameter("snow")), snappedf(snow, 0.02)),
-			"its glass shows the winter snow outside (%.2f)" % snow)
+		var line := func() -> float: return (views[0].material as ShaderMaterial).get_shader_parameter("snow_line")
+		check(snow > 0.2 and not views.is_empty() and line.call() < 0.5, "its windows show the winter snow outside (%.2f)" % snow)
+		if not views.is_empty():
+			views[0].set_light(12.0, GameClock.Season.WINTER)
+			views[0].set_snow(0.0)
+			check(line.call() > 0.9, "...and none before the first snow")
 	SaveManager.delete_save()
 	print("\n%s: %d failure(s)" % ["OK" if failures == 0 else "FAILED", failures])
 	get_tree().quit(failures)

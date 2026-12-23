@@ -1,0 +1,26 @@
+{
+	"title": "Among the big trees",
+	"az0": 0.0,
+	"az1": 106.6667,
+	"hpx": 2.4,
+	"vpx": 3.0,
+	"top": 20.0,
+	"bottom": -6.6667,
+	"knee": -14.0,
+	"squeeze": 0.5,
+	"size": [
+		256,
+		80
+	],
+	"horizon_row": 60.0,
+	"eye": {
+		"lon": -119.6014,
+		"lat": 37.5145,
+		"elevation_m": 1700
+	},
+	"top_land": true,
+	"anchors": {},
+	"lit_near": true,
+	"cloud_scale": 0.4,
+	"from": ""
+}

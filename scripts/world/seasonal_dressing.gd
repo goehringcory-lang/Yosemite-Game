@@ -55,10 +55,6 @@ const TURN_DAYS := 7.0
 ## How a sprite's drawings change (see [method kind_of]).
 enum Kind { OTHER, EVERGREEN, DECIDUOUS, FLOWER }
 
-## Regions that don't get the shimmer on their water (Tuolumne's river runs by
-## its own "water_flow" instead; see the shader).
-const STILL_WATER := ["tuolumne_meadows"]
-
 ## Project the area's own cliff painting upside down into each basin.
 ## Ground pixels, from the far shore to the near shore. The water mask
 ## clips these rectangles and leaves trails, islands and dry sand alone.
@@ -68,6 +64,7 @@ const BASINS := {
 	"merced_lake": [Vector4(0, 780, 1690, 620)],
 	"cathedral_lakes": [Vector4(440, 640, 940, 550), Vector4(1590, 1260, 850, 540)],
 	"ostrander_lake": [Vector4(530, 420, 1200, 610)],
+	"may_lake": [Vector4(320, 430, 1536, 420)],
 }
 
 ## Sprites with no place in a season: they are hidden, not swapped.
@@ -183,29 +180,26 @@ func _ready() -> void:
 		if ground:
 			ground.material = ShaderMaterial.new()
 			(ground.material as ShaderMaterial).shader = GROUND_SHADER
-			# a region whose painted river runs (see the shader)
-			(ground.material as ShaderMaterial).set_shader_parameter("flow", region.get_meta("water_flow", Vector2.ZERO))
 			if region is Region:
 				var id := (region as Region).region_id
 				var mat := ground.material as ShaderMaterial
-				RiverFlow.apply(mat, id)
 				if LitSprites.active() and BASINS.has(id):
 					var basins: Array = BASINS[id]
 					mat.set_shader_parameter("lake_wall", load("res://assets/sprites/valley/%s_wall.png" % id))
 					mat.set_shader_parameter("basin", basins[0])
 					if basins.size() > 1:
 						mat.set_shader_parameter("second_basin", basins[1])
-			# and the rest shimmer (STILL_WATER keeps theirs as painted)
-			var still: bool = region is Region and (region as Region).region_id in STILL_WATER
-			(ground.material as ShaderMaterial).set_shader_parameter("water_shimmer", 0.0 if still else 1.0)
+			(ground.material as ShaderMaterial).set_shader_parameter("water_shimmer", 1.0)
 			_grounds.append(ground)
 	# The needles and slabs lying on the ground (tools/hubs/dress_wilds.gd)
-	# turn with it: each sprite uses its parent's material.
-	var detail := region.get_node_or_null("Entities/WildDressing/GroundDetail") as CanvasItem
-	if detail:
-		detail.material = ShaderMaterial.new()
-		(detail.material as ShaderMaterial).shader = GROUND_SHADER
-		_grounds.append(detail)
+	# turn with it: each sprite uses its parent's material. So does the ground
+	# past the map's edges (GroundApron).
+	for path: String in ["Entities/WildDressing/GroundDetail", "GroundApron"]:
+		var more := region.get_node_or_null(path) as CanvasItem
+		if more:
+			more.material = ShaderMaterial.new()
+			(more.material as ShaderMaterial).shader = GROUND_SHADER
+			_grounds.append(more)
 	apply()
 
 

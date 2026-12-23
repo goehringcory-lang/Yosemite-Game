@@ -11,8 +11,9 @@ steady width round that line, so a stair becomes one clean slanting path
 that runs on through its junctions, off the map's edge where it leaves,
 into the road or walk it meets, and tapers out where it stops.
 
-Wide trail ground (a trailhead's apron, three tiles or more across) keeps
-the rounded tile mask.
+Trail ground three tiles across is a lane, painted as broad as it is. Only a
+yard (four tiles or more both ways) keeps the shape of its tiles, its corners
+rounded well off and its edge worn uneven.
 
 Pure numpy; coordinates are in art pixels (x, y), ``T`` art pixels to a tile.
 """
@@ -27,6 +28,7 @@ Q = 4  # thinning grid: pixels per tile
 HALF = 11.2  # half the tread's width, in pixels (a tile is 32)
 EDGE = 3.2  # the worn, darker rim inside the tread's edge
 TAPER = 44.0  # a trail that stops narrows over this many pixels
+BROAD = 0.62  # half a lane's width, as a share of its ground's half width
 
 
 class Trail:
@@ -41,14 +43,28 @@ class Trail:
         self.half = HALF * (1.55 if wide else 1.0)
 
 
-def trace(trail: np.ndarray, anchors: np.ndarray, T: int) -> list[Trail]:
+def _corners_joined(tiles: np.ndarray) -> np.ndarray:
+    """A tile mask at Q pixels a tile, with a bridge over each corner where
+    two tiles only touch there, and nothing else closed up."""
+    m = F.upsample(tiles.astype(np.uint8), Q).astype(bool)
+    nw, ne, sw, se = tiles[:-1, :-1], tiles[:-1, 1:], tiles[1:, :-1], tiles[1:, 1:]
+    for ty, tx in zip(*np.nonzero((nw & se & ~ne & ~sw) | (ne & sw & ~nw & ~se))):
+        y, x = (ty + 1) * Q, (tx + 1) * Q
+        m[y - 1:y + 1, x - 1:x + 1] = True
+    return m
+
+
+def trace(trail: np.ndarray, anchors: np.ndarray, T: int, tight: bool = False) -> list[Trail]:
     """The trails in a tile mask of trail tiles. [param anchors]: tiles of
-    other ways (roads, walks, bridges, camps) a trail can run into."""
+    other ways (roads, walks, bridges, camps) a trail can run into.
+    [param tight]: two lines of tiles with one tile between them stay two."""
     th, tw = trail.shape
     pad = 3 * Q
-    m = F.upsample(trail.astype(np.uint8), Q).astype(bool)
-    mp = np.pad(m, pad, mode="edge")
-    mp = F.blur(mp.astype(np.float32), Q) > 0.42
+    if tight:
+        mp = F.blur(np.pad(_corners_joined(trail), pad, mode="edge").astype(np.float32), 1) > 0.42
+    else:
+        m = F.upsample(trail.astype(np.uint8), Q).astype(bool)
+        mp = F.blur(np.pad(m, pad, mode="edge").astype(np.float32), Q) > 0.42
     sk = RD.thin(mp)[pad:-pad, pad:-pad]
     depth = RD.erosion_depth(F.upsample(trail.astype(np.uint8), Q).astype(bool))
     H, W = sk.shape
@@ -112,7 +128,11 @@ def trace(trail: np.ndarray, anchors: np.ndarray, T: int) -> list[Trail]:
         pts = (yx[:, ::-1] + 0.5) * (T / Q)
         pts = RD._resample(pts, 1.0)
         dep = np.array([depth[p] for p in path], np.float32)
-        tr = Trail(RD._smooth(pts, int(T * 2.5)) if len(pts) >= 5 else pts, float(np.median(dep)) >= 0.75 * Q)
+        deep = float(np.median(dep))
+        tr = Trail(RD._smooth(pts, int(T * 2.5)) if len(pts) >= 5 else pts, deep >= 0.75 * Q)
+        if deep >= 1.25 * Q:
+            # three tiles wide and more: a lane, as broad as its ground
+            tr.half = min(BROAD * deep / Q * T, 1.5 * T)
         for k, (x, p) in enumerate(((a, path[0]), (b, path[-1]))):
             if x is not None:
                 tr.ends[k] = "join"
@@ -124,6 +144,8 @@ def trace(trail: np.ndarray, anchors: np.ndarray, T: int) -> list[Trail]:
                 continue
             if _runs_into(tr, k, anchor_px, T):
                 tr.ends[k] = "join"
+            elif _runs_off(tr, k, anchor_px.shape, T):
+                tr.ends[k] = "edge"
             else:
                 # thinning eats into a stopping end: give it back
                 _extend(tr, k, T * 0.5)
@@ -145,6 +167,61 @@ def _extend(tr: Trail, k: int, length: float) -> None:
     end = tr.pts[-1] if k else tr.pts[0]
     ext = end[None, :] + d[None, :] * np.arange(1, int(length) + 1)[:, None]
     tr.pts = np.vstack([tr.pts, ext]) if k else np.vstack([ext[::-1], tr.pts])
+
+
+def _runs_off(tr: Trail, k: int, shape, T: int) -> bool:
+    """A trail whose tiles stop a step short of the map's edge, heading for
+    it, runs on over it (the next map's trail starts there)."""
+    H, W = shape
+    d = _end_dir(tr, k)
+    end = tr.pts[-1] if k else tr.pts[0]
+    for gap, out in ((end[0], -d[0]), (W - end[0], d[0]), (end[1], -d[1]), (H - end[1], d[1])):
+        if gap < 2.6 * T and out > 0.7:
+            _extend(tr, k, T * 4)
+            return True
+    return False
+
+
+def edge_crossing(tr: Trail, k: int, W: int, H: int):
+    """(side, how far along it) where end [param k] of a line runs off the
+    map: the edge it leaves by, and where it crosses the middle of the band
+    the next map overlaps (None if it never gets on the map)."""
+    q = tr.pts if k else tr.pts[::-1]
+    inside = (q[:, 0] >= 0) & (q[:, 0] < W) & (q[:, 1] >= 0) & (q[:, 1] < H)
+    if not inside.any():
+        return None
+    last = int(np.nonzero(inside)[0][-1])
+    side = RD._side_of(q[last], W, H)
+    ax = 1 if side[0] != 0 else 0
+    edge = 0.0 if side[1 - ax] < 0 else (W if ax == 1 else H)
+    deep = np.nonzero(np.abs(q[:last + 1, 1 - ax] - edge) >= RD.MID)[0]
+    return side, float(q[int(deep[-1]) if len(deep) else last][ax])
+
+
+# A trail or creek is on the line its next map's shares, square to the edge,
+# for this many tiles before a seam (the two maps' pictures blend over two),
+# and swings onto it over at least this many more.
+STRAIGHT = 2.5
+EASE = 3.5
+REACH = 96.0  # crossings further apart than this aren't the same trail
+
+
+def meet_seams(lines: list[Trail], anchors: list, W: int, H: int, T: int) -> None:
+    """Bends each trail (or creek) that runs off the map to the crossing
+    agreed with the next map (road_seams.json), so it goes on there without a
+    jog. [param anchors]: this map's crossings."""
+    for tr in lines:
+        for k in (0, 1):
+            here = edge_crossing(tr, k, W, H) if tr.ends[k] == "edge" else None
+            if here is None:
+                continue
+            side, at = here
+            near = [a for a in anchors if tuple(a["side"]) == side and abs(a["at"] - at) <= REACH]
+            if not near:
+                continue
+            a = min(near, key=lambda c: abs(c["at"] - at))
+            tr.pts = RD.bend_to(tr.pts, k, a, a["at"] - at, side, W, H, T, STRAIGHT, EASE)
+            _extend(tr, k, T * 2)
 
 
 def _runs_into(tr: Trail, k: int, anchor_px: np.ndarray, T: int) -> bool:
@@ -187,29 +264,32 @@ def paint_mask(trails: list[Trail], tiles: np.ndarray, T: int, shape, wobble: np
         ix = np.clip(pts[:, 0].astype(int), 0, W - 1)
         iy = np.clip(pts[:, 1].astype(int), 0, H - 1)
         half = half * (0.9 + 0.2 * wobble[iy, ix])
-        _stamp(across, pts, half)
+        _stamp(across, pts, half, HALF if tr.half > HALF * 1.2 else 0.0)
     tread = across <= 1.0
-    # Wide trail ground (aprons three tiles across) keeps its rounded tiles.
+    # A yard keeps its tiles: those with trail all round them, two by two.
     P = np.pad(tiles, 1)
     full = tiles.copy()
     for dy in (0, 1, 2):
         for dx in (0, 1, 2):
             full &= P[dy:dy + tiles.shape[0], dx:dx + tiles.shape[1]]
-    if full.any():
-        grow = full.copy()
-        P = np.pad(full, 1)
-        for dy in (0, 1, 2):
-            for dx in (0, 1, 2):
-                grow |= P[dy:dy + tiles.shape[0], dx:dx + tiles.shape[1]]
-        wide = F.blur(F.upsample((grow & tiles).astype(np.float32), T), 12) > 0.5
+    square = full[:-1, :-1] & full[1:, :-1] & full[:-1, 1:] & full[1:, 1:]
+    if square.any():
+        grow = np.zeros_like(tiles)
+        for ty, tx in zip(*np.nonzero(square)):
+            grow[max(ty - 1, 0):ty + 3, max(tx - 1, 0):tx + 3] = True
+        ground = F.upsample((grow & tiles).astype(np.float32), T)
+        worn = F.fbm(H, W, 46, 977, 2)
+        wide = F.blur(ground, 22) > 0.5 + (worn - 0.5) * 0.6
         across = np.where(wide & ~tread, 0.5, across)
         tread |= wide
     return tread, np.clip(across, 0.0, 1.0)
 
 
-def _stamp(across: np.ndarray, pts: np.ndarray, half: np.ndarray) -> None:
+def _stamp(across: np.ndarray, pts: np.ndarray, half: np.ndarray, unit: float = 0.0) -> None:
     """For each pixel within [param half] of the line, the least share of
-    the way out to the edge, across every point of the line."""
+    the way out to the edge, across every point of the line. With [param unit],
+    the last [param unit] pixels before the edge run from 0 to 1 instead, so
+    a broad lane's worn rim is no wider than a footpath's."""
     H, W = across.shape
     r = int(np.ceil(half.max())) + 1
     oy, ox = np.mgrid[-r:r + 1, -r:r + 1]
@@ -226,5 +306,7 @@ def _stamp(across: np.ndarray, pts: np.ndarray, half: np.ndarray) -> None:
         xs = (q[idx, 0][:, None] + ox[None, :])
         d = np.hypot(xs + 0.5 - px[:, 0:1], ys + 0.5 - px[:, 1:2]) / hh[:, None]
         ok = (ys >= 0) & (ys < H) & (xs >= 0) & (xs < W) & (d <= 1.0)
+        if unit > 0.0:
+            d = np.maximum(1.0 - (1.0 - d) * hh[:, None] / unit, 0.0)
         ys, xs, d = ys[ok], xs[ok], d[ok].astype(np.float32)
         np.minimum.at(across, (ys, xs), d)

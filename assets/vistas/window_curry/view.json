@@ -1,0 +1,26 @@
+{
+	"title": "From Stoneman Meadow",
+	"az0": 130.0,
+	"az1": 240.0,
+	"hpx": 2.4,
+	"vpx": 3.0,
+	"top": 49.0,
+	"bottom": -1.0,
+	"knee": -14.0,
+	"squeeze": 0.5,
+	"size": [
+		264,
+		150
+	],
+	"horizon_row": 147.0,
+	"eye": {
+		"lon": -119.5707,
+		"lat": 37.7405,
+		"elevation_m": 1215
+	},
+	"top_land": false,
+	"anchors": {},
+	"lit_near": true,
+	"cloud_scale": 0.4,
+	"from": "story_curry"
+}

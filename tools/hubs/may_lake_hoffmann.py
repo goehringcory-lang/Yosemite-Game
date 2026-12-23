@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Paints Mount Hoffmann as it rises over May Lake from the High Sierra Camp
-on the east shore, and its reflection in the lake.
+on the east shore, and cuts out the part of it the lake mirrors.
 
 What the photographs show: a great pale massif, very light grey-white granite
 with darker water streaks, rising straight out of the far shore. Its summit
@@ -11,12 +11,12 @@ chutes where snow lies into July, with talus aprons at its foot and a dark
 band of mountain hemlock and whitebark along the water. At sunrise it glows
 pink and lies upside down in the still lake.
 
-Two pictures, both read by scenes/world/may_lake_hoffmann.tscn:
+Two pictures:
 
-  assets/sprites/may_lake/backdrop/hoffmann.png           the mountain and the sky
-                                                    above May Lake's map
-  assets/sprites/may_lake/backdrop/hoffmann_reflection.png  the mirror image, cut to
-                                                    the lake's water
+  assets/sprites/may_lake/backdrop/hoffmann.png  the mountain and the sky above
+      May Lake's map (scenes/world/may_lake_hoffmann.tscn)
+  assets/sprites/valley/may_lake_wall.png  just the mountain, which the lake
+      mirrors (the ground shader's reflected_wall: SeasonalDressing.BASINS)
 
 The sprite hangs from y = -TOP_PX (region pixels) and reaches down over the
 cliff rows tools/hubs/build_may_lake.gd laid along the top of the map
@@ -28,7 +28,6 @@ size from the USGS's lidar heights.
 from __future__ import annotations
 
 import json
-import math
 import os
 
 import sys
@@ -46,13 +45,11 @@ from tuolumne_skyline import _conifer  # noqa: E402
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 OUT = os.path.join(ROOT, "assets", "sprites", "may_lake", "backdrop")
+WALL = os.path.join(ROOT, "assets", "sprites", "valley", "may_lake_wall.png")
 SCENE = os.path.join(ROOT, "scenes", "world", "may_lake_hoffmann.tscn")
 SHAPE = os.path.join(ROOT, "tools", "hubs", "may_lake_shape.json")
-GROUND = os.path.join(ROOT, "assets", "sprites", "ahwahnee", "ground_may_lake.png")
-# the reflection fades out over this many pixels from the shore
-EDGE_FADE = 8
-# the far shore is smoothed over this many columns each side
-SHORE_SMOOTH = 20
+# the part of the picture May Lake mirrors: the massif, its sky and its foot
+MIRRORED = (100, 0, 2100, 430)
 
 TOP_PX = 180  # region pixels the picture reaches above the map
 # Tenaya Lake's map lies above this one from column 99 (the seam): the sky
@@ -122,7 +119,7 @@ def _fbm(x, y, sd, octaves=4):
     return v / tot
 
 
-def paint() -> tuple[Image.Image, np.ndarray]:
+def paint() -> Image.Image:
     """The sky and the mountain at full size, the mountain from the USGS's
     lidar heights as May Lake sees it (tools/art32/walls32/massif.py)."""
     shape = json.load(open(SHAPE))
@@ -182,116 +179,12 @@ def paint() -> tuple[Image.Image, np.ndarray]:
     solid = out[..., 3] > 0
     rgb[solid] = out[..., :3][solid]
     alpha[solid] = 255
-    a = np.dstack([rgb, alpha])
-    return Image.fromarray(a, "RGBA"), a
-
-
-def water_mask() -> np.ndarray:
-    """The lake as painted on May Lake's ground (the same test as
-    tools/perf/water_cells.py), at the art's 16px scale, kept to the water
-    the builder's lake tiles cover (not the pond in the meadow)."""
-    shape = json.load(open(SHAPE))
-    tile = shape["tile"]
-    w, h = shape["w"], shape["h"]
-    lake = np.array([[c == "1" for c in row] for row in shape["lake"]], bool)
-    tiles = lake.repeat(tile, 0).repeat(tile, 1)[:h * tile, :w * tile]
-    # a tile's worth of slack round the tiles: the painted shore wanders
-    near = tiles.copy()
-    for _ in range(tile):
-        grown = near.copy()
-        grown[1:] |= near[:-1]
-        grown[:-1] |= near[1:]
-        grown[:, 1:] |= near[:, :-1]
-        grown[:, :-1] |= near[:, 1:]
-        near = grown
-    im = np.asarray(Image.open(GROUND).convert("RGBA"), dtype=np.float32) / 255.0
-    r, g, b, a = im[..., 0], im[..., 1], im[..., 2], im[..., 3]
-    w1 = np.clip((b - g) * 10.0, 0.0, 1.0) * (g >= r)
-    ratio = b / np.maximum(g, 0.001)
-    w2 = np.clip((ratio - 0.8) * 8.0, 0.0, 1.0) * (g >= r + 0.06) * (b >= r + 0.04)
-    wet = (a > 0.5) & (np.maximum(w1, w2) > 0.5)
-    H, W = min(wet.shape[0], near.shape[0]), min(wet.shape[1], near.shape[1])
-    return wet[:H, :W] & near[:H, :W]
-
-
-def _inland(mask: np.ndarray, steps: int) -> np.ndarray:
-    """How many pixels (up to [param steps]) each water pixel lies from the shore."""
-    depth = np.zeros(mask.shape, np.int32)
-    cur = mask.copy()
-    for i in range(steps):
-        depth += cur
-        shrunk = cur.copy()
-        shrunk[1:] &= cur[:-1]
-        shrunk[:-1] &= cur[1:]
-        shrunk[:, 1:] &= cur[:, :-1]
-        shrunk[:, :-1] &= cur[:, 1:]
-        cur = shrunk
-    return depth
-
-
-def reflection(art: np.ndarray) -> Image.Image:
-    """Hoffmann upside down in the lake: the picture flipped about the far
-    shore, squashed (the lake is seen from above, not level), darker and
-    bluer, broken by ripple lines, and cut to the water as painted, its edge
-    fading out a few pixels from the shore (cut to the lake's tiles, it had
-    stepped, hard-edged blocks)."""
-    mask = water_mask()
-    H, W = mask.shape
-    edge = _inland(mask, EDGE_FADE)
-    out = np.zeros((H, W, 4), np.uint8)
-    src = art
-    # each water column's far shore: the first water row from the top,
-    # smoothed along the shore so the mirror doesn't jump column to column
-    raw = np.full(W, -1)
-    for x in range(W):
-        rows = np.nonzero(mask[:, x])[0]
-        if rows.size:
-            raw[x] = rows[0]
-    shore = raw.copy()
-    for x in range(W):
-        if raw[x] < 0:
-            continue
-        near = raw[max(0, x - SHORE_SMOOTH):x + SHORE_SMOOTH + 1]
-        shore[x] = int(np.median(near[near >= 0]))
-    # mirrored about the mountain's foot in each column
-    base = np.zeros(W, int)
-    for x in range(min(W, src.shape[1])):
-        rows = np.nonzero(src[:, x, 3])[0]
-        base[x] = rows.max() if rows.size else 0
-    squash = 0.42
-    water = np.array((0x2A, 0x5A, 0x78), np.float64)
-    for x in range(min(W, src.shape[1])):
-        if shore[x] < 0:
-            continue
-        for y in range(raw[x], H):
-            if not mask[y, x]:
-                continue
-            # mirrored about the shore line: distance below the shore maps to
-            # height above the mountain's foot
-            dist = max(0, y - shore[x]) / squash
-            sy = int(base[x] - dist)
-            # ripples: every few rows the image slips sideways
-            sx = x + int(round(math.sin(y * 0.9) * (1 + dist / 400.0) * 1.5))
-            if sy < 0 or sy >= src.shape[0] or sx < 0 or sx >= src.shape[1] or src[sy, sx, 3] == 0:
-                continue
-            c = src[sy, sx, :3].astype(np.float64)
-            c = c * 0.62 + water * 0.38
-            fade = max(0.0, 1.0 - dist / 1040.0)
-            a = 150 * fade * edge[y, x] / EDGE_FADE
-            if (y // 2 + (x // 14)) % 5 == 0:
-                a *= 0.45  # a ripple line
-            out[y, x, :3] = c.astype(np.uint8)
-            out[y, x, 3] = int(a)
-    ys, xs = np.nonzero(out[..., 3])
-    x0, y0, x1, y1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
-    out = out[y0:y1, x0:x1]
-    return Image.fromarray(out, "RGBA"), (int(x0), int(y0))
+    return Image.fromarray(np.dstack([rgb, alpha]), "RGBA")
 
 
 SCENE_TEXT = """[gd_scene format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/may_lake/backdrop/hoffmann.png" id="1_hoff"]
-[ext_resource type="Texture2D" path="res://assets/sprites/may_lake/backdrop/hoffmann_reflection.png" id="2_refl"]
 [ext_resource type="Shader" path="res://assets/shaders/backdrop_unlit.gdshader" id="3_unlit"]
 [ext_resource type="Script" path="res://scripts/world/landmark_view.gd" id="4_view"]
 
@@ -307,13 +200,6 @@ texture = ExtResource("1_hoff")
 centered = false
 material = SubResource("ShaderMaterial_unlit")
 
-[node name="HoffmannReflection" type="Sprite2D" parent="." groups=["hung_painting"]]
-z_index = -8
-position = Vector2({rx}, {ry})
-texture = ExtResource("2_refl")
-centered = false
-material = SubResource("ShaderMaterial_unlit")
-
 [node name="HoffmannView" type="Node2D" parent="."]
 script = ExtResource("4_view")
 area = Rect2(0, 120, 3000, 1100)
@@ -325,15 +211,13 @@ landmark = "mount_hoffmann"
 
 def main() -> None:
     os.makedirs(OUT, exist_ok=True)
-    im, art = paint()
+    im = paint()
     path = os.path.join(OUT, "hoffmann.png")
     im.save(path, optimize=True)
     print("painted", os.path.relpath(path, ROOT), im.size)
-    ref, at = reflection(art)
-    path = os.path.join(OUT, "hoffmann_reflection.png")
-    ref.save(path, optimize=True)
-    print("painted", os.path.relpath(path, ROOT), ref.size, "at", at)
-    open(SCENE, "w").write(SCENE_TEXT.format(top=TOP_PX, rx=at[0], ry=at[1], view_top=TOP_PX + 10))
+    im.crop(MIRRORED).save(WALL, optimize=True)
+    print("painted", os.path.relpath(WALL, ROOT))
+    open(SCENE, "w").write(SCENE_TEXT.format(top=TOP_PX, view_top=TOP_PX + 10))
     print("wrote", os.path.relpath(SCENE, ROOT))
 
 

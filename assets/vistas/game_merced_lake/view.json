@@ -1,0 +1,24 @@
+{
+	"title": "From the flat at Merced Lake",
+	"az0": 150,
+	"az1": 257,
+	"hpx": 9.0,
+	"vpx": 11.0,
+	"top": 36.0,
+	"bottom": -9.0,
+	"knee": -14.0,
+	"squeeze": 0.5,
+	"size": [
+		963,
+		495
+	],
+	"horizon_row": 396.0,
+	"eye": {
+		"lon": -119.4066,
+		"lat": 37.7402,
+		"elevation_m": 2206
+	},
+	"top_land": false,
+	"anchors": {},
+	"lit_near": true
+}

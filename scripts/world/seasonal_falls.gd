@@ -62,6 +62,14 @@ const NAMED_KINDS := {
 	"hetch_hetchy": {"Tueeulala": "tueeulala"},
 }
 
+## The falls in an overlook's far view, in the order its material has them
+## (vista.gdshader's falls), by the painting.
+const VISTA_KINDS := {
+	"res://assets/sprites/glacier/vista.png": ["yosemite", "steady", "steady"], # Yosemite, Vernal, Nevada
+	"res://assets/sprites/glacier/dewey_vista.png": ["ephemeral"], # Ribbon Fall
+	"res://assets/sprites/valley/tunnel_vista.png": ["steady"], # Bridalveil Fall
+}
+
 ## Speed in art pixels per second and how readily the falling sheets
 ## twist in a crosswind. Bridalveil fans out and Wapama holds together.
 const CURTAINS := {
@@ -91,6 +99,8 @@ var _mist_alpha: Array[float] = []
 var _spray: Array[AmbientFx] = []
 ## The droplets and rainbow beside each spray (FallSpray).
 var _bows: Array[FallSpray] = []
+## The overlooks' far views (their materials) -> their falls' kinds.
+var _vistas := {}
 var _date_key := -1
 var _region_id := ""
 var _dry_area := {}
@@ -132,6 +142,11 @@ func _ready() -> void:
 				return Rect2(size.x * (1.0 - MIST_GROW.x) * 0.5, size.y * (1.0 - MIST_GROW.y), size.x * MIST_GROW.x, size.y * MIST_GROW.y))
 			_mists.append(sprite)
 			_mist_alpha.append(sprite.modulate.a)
+	for node in region.find_children("*", "Sprite2D", true, false):
+		var view := (node as Sprite2D).material as ShaderMaterial
+		var painting := view.get_shader_parameter("painting") as Texture2D if view else null
+		if painting and VISTA_KINDS.has(painting.resource_path):
+			_vistas[view] = VISTA_KINDS[painting.resource_path]
 	for node in region.find_children("*", "CPUParticles2D", true, false):
 		if node is AmbientFx and (node as AmbientFx).effect == "mist":
 			_spray.append(node)
@@ -233,6 +248,10 @@ func apply() -> void:
 				# Heard in proportion to the water coming down.
 				(child as SoundEmitter).flow_kind = spray_kind
 				(child as SoundEmitter)._refresh_level()
+	for view: ShaderMaterial in _vistas:
+		var flows: Array = _vistas[view].map(func(k: String) -> float: return Seasons.waterfall_flow(k))
+		flows.resize(6)
+		view.set_shader_parameter("fall_flow", PackedFloat32Array(flows.map(func(f: Variant) -> float: return f if f else 0.0)))
 	for bow in _bows:
 		bow.flow = Seasons.waterfall_flow(bow.kind)
 		bow.visible = bow.flow > 0.0

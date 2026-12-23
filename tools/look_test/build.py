@@ -15,7 +15,6 @@ differ only in what each adds. See docs/LOOK_TEST.md.
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import sys
 from multiprocessing import Pool
@@ -32,8 +31,6 @@ import vivid  # noqa: E402
 
 # Pictures that are not colour (normal maps) or that the game reads as data.
 SKIP_DIRS = ("assets/normals/", "assets/map/relief", "assets/audio/")
-SHADERS = ("assets/shaders/seasonal_ground.gdshader", "assets/shaders/water_surface.gdshader")
-RIVER_INC = "assets/shaders/river_flow.gdshaderinc"
 
 
 def _all_pngs() -> list[str]:
@@ -89,28 +86,6 @@ def process(args: tuple[str, str]) -> str | None:
     return rel
 
 
-def write_shaders(cand: str) -> None:
-    """The river's painted colours are constants in its shader: give them the
-    rule too. The patched shader text replaces the cached Shader's code for the
-    run (look_shot.gd), with the river include written inline."""
-    import re
-    inc = open(os.path.join(ROOT, RIVER_INC)).read()
-
-    def repl(m: re.Match) -> str:
-        r, g, b = (float(m.group(i)) for i in (2, 3, 4))
-        rgb = np.array([[round(r * 255), round(g * 255), round(b * 255)]], dtype=np.uint8)
-        o = vivid.vivid_rgb8(rgb)[0] / 255.0
-        return "%svec3(%.3f, %.3f, %.3f);" % (m.group(1), o[0], o[1], o[2])
-    inc = re.sub(r"(const vec3 RW\d = )vec3\(([\d.]+), ([\d.]+), ([\d.]+)\);", repl, inc)
-    for rel in SHADERS:
-        code = open(os.path.join(ROOT, rel)).read()
-        code = code.replace('#include "res://%s"' % RIVER_INC, inc)
-        dst = os.path.join(OUT, cand, rel)
-        os.makedirs(os.path.dirname(dst), exist_ok=True)
-        with open(dst, "w") as f:
-            f.write(code)
-
-
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("candidate", choices=["A", "B", "C"])
@@ -122,7 +97,6 @@ def main() -> None:
     files = a.only if a.only else _all_pngs()
     with Pool(a.jobs) as pool:
         done = [r for r in pool.imap_unordered(process, [(f, a.candidate) for f in files], chunksize=8) if r]
-    write_shaders(a.candidate)
     if a.candidate == "C":
         import people32
         import hud

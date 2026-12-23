@@ -8,7 +8,8 @@ extends RefCounted
 ##
 ## - [method texture] hands a picture painted at full size to code that lays
 ##   it out on the menu grid;
-## - [method sky], [method skyline] and [method woods] paint a backdrop, and
+## - [method far_view] is the real park behind a game, painted from its terrain;
+##   [method sky] and [method skyline] paint a backdrop where there's none, and
 ##   [method stamp] puts the park's own sprites (trees, rocks, tents) on it;
 ## - [method panel], [method bar] and [method box] draw cream-paper cards and
 ##   gauges with one-pixel lines (half a menu unit).
@@ -18,6 +19,10 @@ const P := preload("res://scripts/climb/art/climb_paint.gd")
 const FULL := Vector2i(960, 540)
 ## One game pixel, in menu units.
 const PX := 0.5
+## How many flat steps the sky takes down to the horizon, and how far down the
+## picture that is.
+const SKY_STEPS := 26
+const SKY_FOOT := 0.72
 const SPRITES := "res://assets/sprites/"
 
 static var _sprites := {}
@@ -160,105 +165,120 @@ static func far_pine(im: Image, x: int, y: int, h: int, rng: RandomNumberGenerat
 
 # ------------------------------------------------------------------- the sky
 
-## The sky at full size: ClimbSky's flat bands with one-pixel dithered seams,
-## the stars, and the sun or moon.
+## The light of [param hour] (ClimbSky.palette) under today's weather: a storm
+## greys the sky and takes the warmth, and some of the brightness, off
+## everything that stands under it.
+static func palette(hour: float) -> Dictionary:
+	var pal := ClimbSky.palette(hour)
+	var today := Weather.today()
+	var gloom := clampf(maxf(today.get("rain", 0.0), today.get("snow", 0.0)), 0.0, 1.0)
+	if gloom > 0.0:
+		pal.lum = float(pal.lum) * (1.0 - 0.14 * gloom)
+		pal.tint = (pal.tint as Color).lerp(Color("c4cddc"), 0.7 * gloom)
+		pal.glow = float(pal.glow) * (1.0 - gloom)
+		for key: String in ["top", "mid", "low"]:
+			var c: Color = pal[key]
+			var grey := c.get_luminance()
+			pal[key] = c.lerp(Color(grey * 0.92, grey * 0.98, grey * 1.08), 0.75 * gloom)
+	return pal
+
+
+## The view from where a mini-game is played, painted from the park's real
+## terrain (tools/vistas/bake.py, the "game" views) and lit for [param hour],
+## the season and today's weather. [param level] is the menu row its level line
+## stands on. Add it under the screen's own canvas, whose picture leaves the sky
+## clear ([method SlacklineArt.clearing]).
+static func far_view(id: String, level: float, hour: float, season := -1) -> VistaPicture:
+	var pic := VistaPicture.new()
+	pic.name = "FarView"
+	UiScale.fit(pic)
+	pic.size = Vector2(FULL) * PX
+	if pic.show_view(id):
+		pic.set_light(hour, GameClock.season if season < 0 else season, Weather.today())
+		pic.set_camera(Vector2(0.0, roundf((level - VistaPicture.horizon_of(pic.meta)) * 2.0) * PX), 1.0)
+	return pic
+
+
+## The sky at full size: flat steps from a deep top to the horizon, the stars,
+## and the sun in a soft glow of its own light, or the moon.
 static func sky(pal: Dictionary, size := FULL) -> Image:
 	var im := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
-	var strip := Image.create_empty(4, size.y, false, Image.FORMAT_RGBA8)
-	var colors := ClimbSky.band_colors(pal)
-	var bands := colors.size() - 1
+	var warm: Color = (pal.low as Color).lerp(pal.sun, 0.3)
+	var horizon := size.y * SKY_FOOT
 	for y in size.y:
-		var t := y / float(size.y - 1)
-		for x in 4:
-			var q: float = t * bands + (P.BAYER[y % 4][x] / 16.0 - 0.5) * 0.7
-			strip.set_pixel(x, y, colors[clampi(int(floorf(q)), 0, bands)])
-	for x in range(0, size.x, 4):
-		im.blit_rect(strip, Rect2i(0, 0, 4, size.y), Vector2i(x, 0))
+		var step := floorf(clampf(y / horizon, 0.0, 1.0) * (SKY_STEPS - 1) + 0.5) / (SKY_STEPS - 1)
+		im.fill_rect(Rect2i(0, y, size.x, 1), VistaArt._sky_col(pal, step, warm))
 	NightSky.paint(im, ClimbSky.stars(pal), 400)
 	var k := size.x / 960.0
 	if pal.night:
-		_disc(im, Vector2(820, 92) * k, 14.0, Color("d6f1ee"), Color("bdb8ae"))
+		var moon := Vector2i(Vector2(820, 92) * k)
+		_glow(im, moon, 70, Color("d6f1ee"), 0.16)
+		VistaArt._disc(im, moon, 14, Color("eef6f2"), Color("bdc4c4"))
+		# its seas
+		for o: Vector3i in [Vector3i(-4, -4, 3), Vector3i(3, -6, 2), Vector3i(-6, 3, 2), Vector3i(4, 4, 3), Vector3i(0, 1, 1)]:
+			VistaArt._ell(im, moon.x + o.x, moon.y + o.y, o.z, o.z - 1, Color("c2cccc"))
 	else:
 		var day := clampf((float(pal.hour) - 5.5) / 15.0, 0.0, 1.0)
-		var sun := Vector2(lerpf(880.0, 660.0, day), 300.0 - sin(day * PI) * 240.0) * k
-		var glow: Color = pal.sun
-		for r: Array in [[52.0, 0.12], [34.0, 0.16], [22.0, 0.22]]:
-			for y in range(int(-r[0]), int(r[0]) + 1):
-				for x in range(int(-r[0]), int(r[0]) + 1):
-					var p := Vector2i(sun) + Vector2i(x, y)
-					if x * x + y * y <= r[0] * r[0] and Rect2i(Vector2i.ZERO, size).has_point(p):
-						im.set_pixelv(p, im.get_pixelv(p).lerp(glow, r[1]))
-		_disc(im, sun, 12.0, pal.sun, (pal.sun as Color).darkened(0.08))
+		var sun := Vector2i(Vector2(lerpf(880.0, 660.0, day), 300.0 - sin(day * PI) * 240.0) * k)
+		_glow(im, sun, 150, (pal.sun as Color).lerp(Color.WHITE, 0.3), 0.55)
+		VistaArt._ell(im, sun.x, sun.y, 12, 12, Color.WHITE.lerp(pal.sun, 0.4))
 	return im
 
 
-static func _disc(im: Image, c: Vector2, r: float, col: Color, shade: Color) -> void:
-	for y in range(int(-r), int(r) + 1):
-		for x in range(int(-r), int(r) + 1):
-			var p := Vector2i(c) + Vector2i(x, y)
-			if x * x + y * y <= r * r and Rect2i(Vector2i.ZERO, im.get_size()).has_point(p):
-				im.set_pixelv(p, shade if x + y > r / 2.0 else col)
-
-
-## A small puffy cloud, three tones with a flat shaded underside.
-static func cloud(pal: Dictionary, seed_value: int) -> Image:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_value
-	var w := rng.randi_range(96, 160)
-	var im := Image.create_empty(w, 44, false, Image.FORMAT_RGBA8)
-	var base := ClimbProps._lit(Color("f4f8fc"), pal)
-	var shade := base.lerp(pal.mid, 0.45)
-	var puffs: Array[Vector3] = []
-	for i in 9:
-		var x := rng.randf_range(18.0, w - 18.0)
-		var r := rng.randf_range(8.0, 15.0) * (1.0 - absf(x / w - 0.5) * 0.7)
-		puffs.append(Vector3(x, 36.0 - r * 0.8, r))
-	for p in puffs:
-		P.ellipse(im, p.x, p.y + 2.0, p.z + 1.0, p.z + 1.0, shade)
-	for p in puffs:
-		P.ellipse(im, p.x, p.y, p.z, p.z, base.lerp(shade, 0.25))
-		P.ellipse(im, p.x - 2.0, p.y - 2.0, p.z * 0.72, p.z * 0.72, base)
-	im.fill_rect(Rect2i(0, 36, w, 8), Color(0, 0, 0, 0))
-	for x in w:
-		for y in [34, 35]:
-			if im.get_pixel(x, y).a > 0.5:
-				im.set_pixel(x, y, shade)
-	return im
+## A soft round glow of [param col] on the sky, [param r] px out, [param a]
+## strong at the middle.
+static func _glow(im: Image, at: Vector2i, r: int, col: Color, a: float) -> void:
+	for y in range(maxi(at.y - r, 0), mini(at.y + r, im.get_height())):
+		for x in range(maxi(at.x - r, 0), mini(at.x + r, im.get_width())):
+			var d := 1.0 - Vector2(x - at.x, y - at.y).length() / r
+			if d > 0.0:
+				im.set_pixel(x, y, im.get_pixel(x, y).lerp(col, a * d * d * d))
 
 
 # ------------------------------------------------------------- playing fields
 
 ## A raked yard of decomposed granite on [param im] (960 x 540) from row
 ## [param top] down, [param far] its (left, right) ends at the top and [param
-## near] at the bottom, all in game pixels, with ragged dithered sides.
+## near] at the bottom, all in game pixels. Seen low from the side: the rake's
+## lines draw together toward the far edge, and the grass comes in raggedly
+## along the sides.
 static func yard(im: Image, pal: Dictionary, top: int, far: Vector2i, near: Vector2i, seed_value: int) -> void:
-	var sand := ClimbProps._lit(Color("c9b48a"), pal)
-	var sand_dk := ClimbProps._lit(Color("a8946a"), pal)
-	var sand_lt := ClimbProps._lit(Color("d9c8a0"), pal)
+	var sand := ClimbProps._lit(Color("cdb88c"), pal)
+	var sand_dk := ClimbProps._lit(Color("bfa87a"), pal)
+	var sand_lt := ClimbProps._lit(Color("dac9a0"), pal)
+	var groove := ClimbProps._lit(Color("b39b6c"), pal)
 	var h := im.get_height()
 	for y in range(top, h):
 		var t := float(y - top) / (h - top)
-		var x0 := int(lerpf(far.x, near.x, t))
-		var x1 := int(lerpf(far.y, near.y, t))
-		for x in range(x0, x1):
-			var edge := mini(x - x0, x1 - x)
-			if edge < 10 and not P.dither(x, y, edge / 10.0):
-				continue
-			var n := P.smooth_noise(x * 0.04, y * 0.09, 5) + (P.noise(x, y, 4) - 0.5) * 0.22
-			# the rake's lines, broken here and there
-			var rake := (y + int(P.smooth_noise(x * 0.02, 0.0, 8) * 6.0)) % 11 == 0 and P.noise(x / 9, y, 3) > 0.45
-			im.set_pixel(x, y, sand_dk if n < 0.3 or rake else (sand_lt if n > 0.74 else sand))
+		# how far back this row lies: 1 at the near edge, more toward the far one
+		var back := 1.0 / (0.3 + t * 0.7)
+		var ragged := P.smooth_noise(y * 0.09, 0.0, seed_value) * 16.0 + P.noise(y / 3, 1, seed_value) * 5.0
+		var x0 := int(lerpf(far.x, near.x, t) + ragged)
+		var x1 := int(lerpf(far.y, near.y, t) - P.smooth_noise(y * 0.08, 5.0, seed_value) * 16.0 - P.noise(y / 3, 2, seed_value) * 5.0)
+		for x in range(maxi(x0, 0), mini(x1, im.get_width())):
+			var u := (x - 480.0) * back
+			var v := back * 150.0
+			var n := P.smooth_noise(u * 0.011, v * 0.05, 5)
+			im.set_pixel(x, y, sand_dk if n < 0.3 else (sand_lt if n > 0.72 else sand))
+	# the rake's lines, a tine apart, broken where feet have crossed them
+	for k in 26:
+		var back := 1.0 / (0.3 + 0.7 * pow((k + 0.5) / 26.0, 1.5))
+		var y := top + int((1.0 / back - 0.3) / 0.7 * (h - top))
+		var t := float(y - top) / (h - top)
+		for x in range(maxi(int(lerpf(far.x, near.x, t)) + 24, 0), mini(int(lerpf(far.y, near.y, t)) - 24, im.get_width())):
+			if P.smooth_noise((x - 480.0) * back * 0.02, k * 1.7, 8) > 0.56:
+				im.set_pixel(x, clampi(y + int(P.smooth_noise(x * 0.01, k, 12) * 3.0), 0, h - 1), groove)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
-	for i in 700:
-		var t := rng.randf()
-		var y := top + int(t * (h - top - 3))
-		var x := rng.randi_range(int(lerpf(far.x, near.x, t)) + 6, int(lerpf(far.y, near.y, t)) - 8)
-		if i % 9 == 0:
-			P.ellipse(im, x, y + 1, 3.2, 2.0, sand_dk.darkened(0.25))
-			P.rect(im, x - 1, y - 1, 3, 1, sand_lt)
+	for i in 240:
+		var t := pow(rng.randf(), 0.7)
+		var y := top + 3 + int(t * (h - top - 8))
+		var x := rng.randi_range(int(lerpf(far.x, near.x, t)) + 22, int(lerpf(far.y, near.y, t)) - 24)
+		if i % 6 == 0:
+			P.ellipse(im, x, y + 1, 1.4 + t * 1.8, 0.9 + t * 1.1, groove.darkened(0.22))
+			P.rect(im, x - 1, y, 2 + int(t), 1, sand_lt)
 		else:
-			P.rect(im, x, y, 1 + i % 2, 1, sand_dk.darkened(0.15) if i % 3 != 0 else sand_lt)
+			P.rect(im, x, y, 1 + int(t + 0.5), 1, groove)
 
 
 ## A laid rope from [param a] to [param b] (game pixels): three px thick, its

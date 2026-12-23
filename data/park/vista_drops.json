@@ -1,13 +1,13 @@
 {
-	"_note": "Written by tools/seams/vista_drops.tscn: drops = the far view's marker box per overlook drop texture [x0, y0, x1, y1] (texture px); drawn = how far down each map-top cliff painting has anything drawn (px); tops = where one clear at the top starts (px).",
+	"_note": "Written by tools/seams/vista_drops.tscn: drops = the far view's marker box per overlook drop texture [x0, y0, x1, y1] (texture px); drawn = how far down each map-top cliff painting has anything drawn (px); tops = where one clear at the top starts (px); ends = as drawn, by its left and right ends alone (the marker's, for an overlook's); sides = where the marker reaches a drop texture's top, right, bottom and left edge (from and to along each).",
 	"drawn": {
-		"res://assets/sprites/ahwahnee/royal_arches_wall.png": 444,
-		"res://assets/sprites/buildings/village_wall.png": 264,
+		"res://assets/sprites/ahwahnee/royal_arches_wall.png": 425,
+		"res://assets/sprites/buildings/village_wall.png": 262,
 		"res://assets/sprites/cave/cave_room.png": 544,
-		"res://assets/sprites/clouds_rest/clouds_rest_view.png": 1990,
+		"res://assets/sprites/clouds_rest/clouds_rest_view.png": 1991,
 		"res://assets/sprites/curry/interiors/shop_room.png": 544,
 		"res://assets/sprites/curry/interiors/store_room.png": 544,
-		"res://assets/sprites/glacier/dewey_point_view.png": 614,
+		"res://assets/sprites/glacier/dewey_point_view.png": 615,
 		"res://assets/sprites/glacier/illilouette_view.png": 1920,
 		"res://assets/sprites/glacier/union_point_view.png": 1094,
 		"res://assets/sprites/glacier/view_below.png": 2432,
@@ -52,44 +52,44 @@
 		"res://assets/sprites/interiors/yosemite_museum.png": 544,
 		"res://assets/sprites/interiors/yosemite_view_lodge.png": 544,
 		"res://assets/sprites/north_rim/eagle_peak_drop.png": 1792,
-		"res://assets/sprites/north_rim/falls_trail_walls.png": 1924,
+		"res://assets/sprites/north_rim/falls_trail_walls.png": 1926,
 		"res://assets/sprites/north_rim/north_dome_drop.png": 2048,
 		"res://assets/sprites/north_rim/yosemite_point_drop.png": 1792,
-		"res://assets/sprites/valley/cathedral_lakes_wall.png": 344,
-		"res://assets/sprites/valley/crows_camp_wall.png": 252,
-		"res://assets/sprites/valley/el_capitan_wall.png": 464,
-		"res://assets/sprites/valley/el_portal_wall.png": 260,
-		"res://assets/sprites/valley/glen_aulin_wall.png": 312,
-		"res://assets/sprites/valley/grand_canyon_tuolumne_wall.png": 408,
+		"res://assets/sprites/valley/cathedral_lakes_wall.png": 264,
+		"res://assets/sprites/valley/crows_camp_wall.png": 240,
+		"res://assets/sprites/valley/el_capitan_wall.png": 454,
+		"res://assets/sprites/valley/el_portal_wall.png": 242,
+		"res://assets/sprites/valley/glen_aulin_wall.png": 216,
+		"res://assets/sprites/valley/grand_canyon_tuolumne_wall.png": 315,
 		"res://assets/sprites/valley/hetch_hetchy_below.png": 1792,
-		"res://assets/sprites/valley/hetch_hetchy_wall.png": 696,
-		"res://assets/sprites/valley/little_yosemite_wall.png": 344,
-		"res://assets/sprites/valley/merced_canyon_wall.png": 376,
-		"res://assets/sprites/valley/merced_lake_wall.png": 600,
-		"res://assets/sprites/valley/mirror_lake_wall.png": 372,
-		"res://assets/sprites/valley/ostrander_lake_wall.png": 408,
-		"res://assets/sprites/valley/pate_valley_wall.png": 344,
-		"res://assets/sprites/valley/royal_arches_wall.png": 254,
-		"res://assets/sprites/valley/taft_point_wall.png": 628,
-		"res://assets/sprites/valley/tenaya_wall.png": 280,
-		"res://assets/sprites/valley/three_brothers_wall.png": 250,
+		"res://assets/sprites/valley/hetch_hetchy_wall.png": 617,
+		"res://assets/sprites/valley/little_yosemite_wall.png": 240,
+		"res://assets/sprites/valley/merced_canyon_wall.png": 276,
+		"res://assets/sprites/valley/merced_lake_wall.png": 511,
+		"res://assets/sprites/valley/mirror_lake_wall.png": 367,
+		"res://assets/sprites/valley/ostrander_lake_wall.png": 306,
+		"res://assets/sprites/valley/pate_valley_wall.png": 235,
+		"res://assets/sprites/valley/royal_arches_wall.png": 235,
+		"res://assets/sprites/valley/taft_point_wall.png": 447,
+		"res://assets/sprites/valley/tenaya_wall.png": 201,
+		"res://assets/sprites/valley/three_brothers_wall.png": 242,
 		"res://assets/sprites/valley/tunnel_view_below.png": 646
 	},
 	"drops": {
 		"res://assets/sprites/clouds_rest/clouds_rest_view.png": [
 			0,
 			0,
-			1662,
-			1984
+			1653,
+			1978
 		],
 		"res://assets/sprites/glacier/dewey_point_view.png": [
 			0,
 			0,
 			3520,
-			608
+			603
 		],
 		"res://assets/sprites/glacier/illilouette_view.png": [
-			706,
+			712,
 			0,
 			2880,
 			1920
@@ -98,7 +98,7 @@
 			0,
 			0,
 			3200,
-			1088
+			1075
 		],
 		"res://assets/sprites/glacier/view_below.png": [
 			0,
@@ -108,21 +108,443 @@
 		],
 		"res://assets/sprites/valley/hetch_hetchy_below.png": [
 			0,
-			962,
-			578,
+			998,
+			567,
 			1792
 		],
 		"res://assets/sprites/valley/tunnel_view_below.png": [
 			0,
 			0,
 			2048,
-			632
+			620
+		]
+	},
+	"ends": {
+		"res://assets/sprites/ahwahnee/royal_arches_wall.png": [
+			424,
+			425
+		],
+		"res://assets/sprites/buildings/village_wall.png": [
+			169,
+			187
+		],
+		"res://assets/sprites/cave/cave_room.png": [
+			544,
+			544
+		],
+		"res://assets/sprites/clouds_rest/clouds_rest_view.png": [
+			1974,
+			0
+		],
+		"res://assets/sprites/curry/interiors/shop_room.png": [
+			544,
+			544
+		],
+		"res://assets/sprites/curry/interiors/store_room.png": [
+			544,
+			544
+		],
+		"res://assets/sprites/glacier/dewey_point_view.png": [
+			435,
+			599
+		],
+		"res://assets/sprites/glacier/illilouette_view.png": [
+			0,
+			1920
+		],
+		"res://assets/sprites/glacier/union_point_view.png": [
+			141,
+			1075
+		],
+		"res://assets/sprites/glacier/view_below.png": [
+			505,
+			2432
+		],
+		"res://assets/sprites/interiors/ahwahnee_dining_room.png": [
+			640,
+			640
+		],
+		"res://assets/sprites/interiors/ahwahnee_great_lounge.png": [
+			640,
+			640
+		],
+		"res://assets/sprites/interiors/ahwahnee_guest_room.png": [
+			544,
+			544
+		],
+		"res://assets/sprites/interiors/ahwahnee_lobby.png": [
+			544,
+			544
+		],
+		"res://assets/sprites/interiors/ahwahnee_mural_room.png": [
+			544,
+			544
+		],
+		"res://assets/sprites/interiors/ahwahnee_solarium.png": [
+			544,
+			544
+		],
+		"res://assets/sprites/interiors/artist_studio.png": [
+			416,
+			416
+		],
+		"res://assets/sprites/interiors/bests_studio.png": [
+			544,
+			544
+		],
+		"res://assets/sprites/interiors/blacksmith_shop.png": [
+			448,
+			448
+		],
+		"res://assets/sprites/interiors/clark_cottage.png": [
+			480,
+			480
+		],
+		"res://assets/sprites/interiors/curry_pavilion.png": [
+			576,
+			576
+		],
+		"res://assets/sprites/interiors/curry_registration.png": [
+			544,
+			544
+		],
+		"res://assets/sprites/interiors/degnans.png": [
+			544,
+			544
+		],
+		"res://assets/sprites/interiors/el_portal_market.png": [
+			544,
+			544
+		],
+		"res://assets/sprites/interiors/el_portal_post_office.png": [
+			448,
+			448
+		],
+		"res://assets/sprites/interiors/geology_hut.png": [
+			448,
+			448
+		],
+		"res://assets/sprites/interiors/glacier_snack_stand.png": [
+			544,
+			544
+		],
+		"res://assets/sprites/interiors/grove_museum.png": [
+			448,
+			448
+		],
+		"res://assets/sprites/interiors/hill_studio.png": [
+			480,
+			480
+		],
+		"res://assets/sprites/interiors/hodgdon_cabin.png": [
+			416,
+			416
+		],
+		"res://assets/sprites/interiors/leconte_lodge.png": [
+			480,
+			480
+		],
+		"res://assets/sprites/interiors/mccauley_cabin.png": [
+			416,
+			416
+		],
+		"res://assets/sprites/interiors/parsons_lodge.png": [
+			480,
+			480
+		],
+		"res://assets/sprites/interiors/tuolumne_lodge.png": [
+			544,
+			544
+		],
+		"res://assets/sprites/interiors/tuolumne_store.png": [
+			544,
+			544
+		],
+		"res://assets/sprites/interiors/tuolumne_visitor_center.png": [
+			544,
+			544
+		],
+		"res://assets/sprites/interiors/valley_lodge_lobby.png": [
+			544,
+			544
+		],
+		"res://assets/sprites/interiors/valley_post_office.png": [
+			544,
+			544
+		],
+		"res://assets/sprites/interiors/village_store_inside.png": [
+			576,
+			576
+		],
+		"res://assets/sprites/interiors/washburn_cottage.png": [
+			480,
+			480
+		],
+		"res://assets/sprites/interiors/wawona_hotel_dining.png": [
+			544,
+			544
+		],
+		"res://assets/sprites/interiors/wawona_hotel_lobby.png": [
+			544,
+			544
+		],
+		"res://assets/sprites/interiors/wawona_jail.png": [
+			384,
+			384
+		],
+		"res://assets/sprites/interiors/wawona_store.png": [
+			544,
+			544
+		],
+		"res://assets/sprites/interiors/welcome_center.png": [
+			544,
+			544
+		],
+		"res://assets/sprites/interiors/wells_fargo.png": [
+			416,
+			416
+		],
+		"res://assets/sprites/interiors/wilderness_center.png": [
+			544,
+			544
+		],
+		"res://assets/sprites/interiors/yosemite_chapel.png": [
+			576,
+			576
+		],
+		"res://assets/sprites/interiors/yosemite_museum.png": [
+			544,
+			544
+		],
+		"res://assets/sprites/interiors/yosemite_view_lodge.png": [
+			544,
+			544
+		],
+		"res://assets/sprites/north_rim/eagle_peak_drop.png": [
+			1792,
+			1792
+		],
+		"res://assets/sprites/north_rim/falls_trail_walls.png": [
+			1864,
+			1926
+		],
+		"res://assets/sprites/north_rim/north_dome_drop.png": [
+			2048,
+			2048
+		],
+		"res://assets/sprites/north_rim/yosemite_point_drop.png": [
+			1792,
+			1792
+		],
+		"res://assets/sprites/valley/cathedral_lakes_wall.png": [
+			188,
+			261
+		],
+		"res://assets/sprites/valley/crows_camp_wall.png": [
+			231,
+			212
+		],
+		"res://assets/sprites/valley/el_capitan_wall.png": [
+			358,
+			350
+		],
+		"res://assets/sprites/valley/el_portal_wall.png": [
+			242,
+			231
+		],
+		"res://assets/sprites/valley/glen_aulin_wall.png": [
+			135,
+			200
+		],
+		"res://assets/sprites/valley/grand_canyon_tuolumne_wall.png": [
+			295,
+			156
+		],
+		"res://assets/sprites/valley/hetch_hetchy_below.png": [
+			1792,
+			0
+		],
+		"res://assets/sprites/valley/hetch_hetchy_wall.png": [
+			227,
+			223
+		],
+		"res://assets/sprites/valley/little_yosemite_wall.png": [
+			219,
+			231
+		],
+		"res://assets/sprites/valley/merced_canyon_wall.png": [
+			251,
+			271
+		],
+		"res://assets/sprites/valley/merced_lake_wall.png": [
+			475,
+			123
+		],
+		"res://assets/sprites/valley/mirror_lake_wall.png": [
+			357,
+			350
+		],
+		"res://assets/sprites/valley/ostrander_lake_wall.png": [
+			295,
+			306
+		],
+		"res://assets/sprites/valley/pate_valley_wall.png": [
+			219,
+			209
+		],
+		"res://assets/sprites/valley/royal_arches_wall.png": [
+			219,
+			227
+		],
+		"res://assets/sprites/valley/taft_point_wall.png": [
+			187,
+			185
+		],
+		"res://assets/sprites/valley/tenaya_wall.png": [
+			200,
+			174
+		],
+		"res://assets/sprites/valley/three_brothers_wall.png": [
+			221,
+			204
+		],
+		"res://assets/sprites/valley/tunnel_view_below.png": [
+			597,
+			620
+		]
+	},
+	"sides": {
+		"res://assets/sprites/clouds_rest/clouds_rest_view.png": [
+			[
+				0,
+				1333
+			],
+			[
+				0,
+				0
+			],
+			[
+				0,
+				0
+			],
+			[
+				0,
+				1972
+			]
+		],
+		"res://assets/sprites/glacier/dewey_point_view.png": [
+			[
+				0,
+				3520
+			],
+			[
+				0,
+				599
+			],
+			[
+				0,
+				0
+			],
+			[
+				0,
+				434
+			]
+		],
+		"res://assets/sprites/glacier/illilouette_view.png": [
+			[
+				712,
+				2880
+			],
+			[
+				0,
+				1920
+			],
+			[
+				2742,
+				2880
+			],
+			[
+				0,
+				0
+			]
+		],
+		"res://assets/sprites/glacier/union_point_view.png": [
+			[
+				0,
+				3200
+			],
+			[
+				0,
+				1075
+			],
+			[
+				0,
+				0
+			],
+			[
+				0,
+				114
+			]
+		],
+		"res://assets/sprites/glacier/view_below.png": [
+			[
+				0,
+				3584
+			],
+			[
+				0,
+				2432
+			],
+			[
+				3321,
+				3584
+			],
+			[
+				0,
+				504
+			]
+		],
+		"res://assets/sprites/valley/hetch_hetchy_below.png": [
+			[
+				0,
+				0
+			],
+			[
+				0,
+				0
+			],
+			[
+				0,
+				563
+			],
+			[
+				1028,
+				1792
+			]
+		],
+		"res://assets/sprites/valley/tunnel_view_below.png": [
+			[
+				0,
+				2048
+			],
+			[
+				0,
+				596
+			],
+			[
+				0,
+				0
+			],
+			[
+				0,
+				595
+			]
 		]
 	},
 	"tops": {
-		"res://assets/sprites/north_rim/eagle_peak_drop.png": 1376,
-		"res://assets/sprites/north_rim/north_dome_drop.png": 1406,
-		"res://assets/sprites/north_rim/yosemite_point_drop.png": 1372,
-		"res://assets/sprites/valley/hetch_hetchy_below.png": 956
+		"res://assets/sprites/north_rim/eagle_peak_drop.png": 1375,
+		"res://assets/sprites/north_rim/north_dome_drop.png": 1405,
+		"res://assets/sprites/north_rim/yosemite_point_drop.png": 1371,
+		"res://assets/sprites/valley/hetch_hetchy_below.png": 955
 	}
 }

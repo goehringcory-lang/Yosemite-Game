@@ -14,43 +14,73 @@
   ],
   "panes": [
    {
+    "at": [
+     25,
+     14
+    ],
     "h": 116,
     "kind": "tall",
+    "view": "window_ahwahnee",
     "w": 88,
     "x": 116,
     "y": 82
    },
    {
+    "at": [
+     42,
+     14
+    ],
     "h": 116,
     "kind": "tall",
+    "view": "window_ahwahnee",
     "w": 88,
     "x": 316,
     "y": 82
    },
    {
+    "at": [
+     59,
+     14
+    ],
     "h": 116,
     "kind": "tall",
+    "view": "window_ahwahnee",
     "w": 88,
     "x": 516,
     "y": 82
    },
    {
+    "at": [
+     94,
+     14
+    ],
     "h": 116,
     "kind": "tall",
+    "view": "window_ahwahnee",
     "w": 88,
     "x": 936,
     "y": 82
    },
    {
+    "at": [
+     110,
+     14
+    ],
     "h": 116,
     "kind": "tall",
+    "view": "window_ahwahnee",
     "w": 88,
     "x": 1136,
     "y": 82
    },
    {
+    "at": [
+     127,
+     14
+    ],
     "h": 116,
     "kind": "tall",
+    "view": "window_ahwahnee",
     "w": 88,
     "x": 1336,
     "y": 82
@@ -132,43 +162,73 @@
   ],
   "panes": [
    {
+    "at": [
+     43,
+     10
+    ],
     "h": 122,
     "kind": "tall",
+    "view": "window_ahwahnee",
     "w": 80,
     "x": 280,
     "y": 74
    },
    {
+    "at": [
+     54,
+     10
+    ],
     "h": 122,
     "kind": "tall",
+    "view": "window_ahwahnee",
     "w": 80,
     "x": 400,
     "y": 74
    },
    {
+    "at": [
+     68,
+     10
+    ],
     "h": 122,
     "kind": "tall",
+    "view": "window_ahwahnee",
     "w": 80,
     "x": 540,
     "y": 74
    },
    {
+    "at": [
+     92,
+     10
+    ],
     "h": 122,
     "kind": "tall",
+    "view": "window_ahwahnee",
     "w": 80,
     "x": 788,
     "y": 74
    },
    {
+    "at": [
+     106,
+     10
+    ],
     "h": 122,
     "kind": "tall",
+    "view": "window_ahwahnee",
     "w": 80,
     "x": 928,
     "y": 74
    },
    {
+    "at": [
+     117,
+     10
+    ],
     "h": 122,
     "kind": "tall",
+    "view": "window_ahwahnee",
     "w": 80,
     "x": 1048,
     "y": 74
@@ -240,8 +300,13 @@
   ],
   "panes": [
    {
+    "at": [
+     63,
+     28
+    ],
     "h": 102,
     "kind": "tall",
+    "view": "window_ahwahnee",
     "w": 160,
     "x": 600,
     "y": 30
@@ -262,12 +327,12 @@
   "lamps": [
    {
     "kind": "sconce",
-    "x": 238,
+    "x": 268,
     "y": 53
    },
    {
     "kind": "sconce",
-    "x": 722,
+    "x": 692,
     "y": 53
    }
   ],
@@ -294,29 +359,49 @@
  "ahwahnee_solarium": {
   "panes": [
    {
+    "at": [
+     24,
+     25
+    ],
     "h": 106,
     "kind": "tall",
+    "view": "window_ahwahnee",
     "w": 120,
     "x": 64,
     "y": 62
    },
    {
+    "at": [
+     42,
+     25
+    ],
     "h": 106,
     "kind": "tall",
+    "view": "window_ahwahnee",
     "w": 120,
     "x": 236,
     "y": 62
    },
    {
+    "at": [
+     78,
+     25
+    ],
     "h": 106,
     "kind": "tall",
+    "view": "window_ahwahnee",
     "w": 120,
     "x": 604,
     "y": 62
    },
    {
+    "at": [
+     96,
+     25
+    ],
     "h": 106,
     "kind": "tall",
+    "view": "window_ahwahnee",
     "w": 120,
     "x": 776,
     "y": 62
@@ -360,8 +445,13 @@
  "artist_studio": {
   "panes": [
    {
+    "at": [
+     109,
+     22
+    ],
     "h": 80,
     "kind": "sash",
+    "view": "window_wawona",
     "w": 128,
     "x": 280,
     "y": 20
@@ -381,8 +471,13 @@
  "bests_studio": {
   "panes": [
    {
+    "at": [
+     161,
+     10
+    ],
     "h": 52,
     "kind": "sash",
+    "view": "window_village",
     "w": 120,
     "x": 420,
     "y": 32
@@ -402,8 +497,13 @@
  "blacksmith_shop": {
   "panes": [
    {
+    "at": [
+     182,
+     38
+    ],
     "h": 56,
     "kind": "sash",
+    "view": "window_wawona",
     "w": 64,
     "x": 592,
     "y": 24
@@ -423,8 +523,13 @@
  "clark_cottage": {
   "panes": [
    {
+    "at": [
+     123,
+     18
+    ],
     "h": 88,
     "kind": "sash",
+    "view": "window_wawona",
     "w": 100,
     "x": 360,
     "y": 28
@@ -481,15 +586,25 @@
  "curry_registration": {
   "panes": [
    {
+    "at": [
+     76,
+     10
+    ],
     "h": 52,
     "kind": "sash",
+    "view": "window_curry",
     "w": 68,
     "x": 80,
     "y": 20
    },
    {
+    "at": [
+     170,
+     10
+    ],
     "h": 52,
     "kind": "sash",
+    "view": "window_curry",
     "w": 68,
     "x": 812,
     "y": 20
@@ -539,15 +654,25 @@
   ],
   "panes": [
    {
+    "at": [
+     77,
+     8
+    ],
     "h": 56,
     "kind": "sash",
+    "view": "window_curry",
     "w": 72,
     "x": 88,
     "y": 20
    },
    {
+    "at": [
+     165,
+     8
+    ],
     "h": 56,
     "kind": "sash",
+    "view": "window_curry",
     "w": 72,
     "x": 800,
     "y": 20
@@ -591,15 +716,25 @@
  "geology_hut": {
   "panes": [
    {
+    "at": [
+     27,
+     16
+    ],
     "h": 68,
     "kind": "sash",
+    "view": "window_glacier_point",
     "w": 272,
     "x": 48,
     "y": 24
    },
    {
+    "at": [
+     59,
+     16
+    ],
     "h": 68,
     "kind": "sash",
+    "view": "window_glacier_point",
     "w": 272,
     "x": 432,
     "y": 24
@@ -627,15 +762,25 @@
  "glacier_snack_stand": {
   "panes": [
    {
+    "at": [
+     70,
+     20
+    ],
     "h": 60,
     "kind": "sash",
+    "view": "window_glacier_point",
     "w": 120,
     "x": 64,
     "y": 20
    },
    {
+    "at": [
+     170,
+     20
+    ],
     "h": 60,
     "kind": "sash",
+    "view": "window_glacier_point",
     "w": 120,
     "x": 776,
     "y": 20
@@ -663,8 +808,13 @@
  "grove_museum": {
   "panes": [
    {
+    "at": [
+     64,
+     19
+    ],
     "h": 60,
     "kind": "sash",
+    "view": "window_grove",
     "w": 128,
     "x": 320,
     "y": 36
@@ -684,8 +834,13 @@
  "hodgdon_cabin": {
   "panes": [
    {
+    "at": [
+     188,
+     44
+    ],
     "h": 48,
     "kind": "sash",
+    "view": "window_wawona",
     "w": 48,
     "x": 520,
     "y": 28
@@ -705,15 +860,25 @@
  "leconte_lodge": {
   "panes": [
    {
+    "at": [
+     93,
+     46
+    ],
     "h": 72,
     "kind": "sash",
+    "view": "window_ahwahnee",
     "w": 60,
     "x": 72,
     "y": 32
    },
    {
+    "at": [
+     157,
+     46
+    ],
     "h": 72,
     "kind": "sash",
+    "view": "window_ahwahnee",
     "w": 60,
     "x": 700,
     "y": 32
@@ -741,8 +906,13 @@
  "mccauley_cabin": {
   "panes": [
    {
+    "at": [
+     270,
+     18
+    ],
     "h": 48,
     "kind": "sash",
+    "view": "window_tuolumne",
     "w": 60,
     "x": 280,
     "y": 28
@@ -762,15 +932,25 @@
  "parsons_lodge": {
   "panes": [
    {
+    "at": [
+     130,
+     2
+    ],
     "h": 72,
     "kind": "sash",
+    "view": "window_tuolumne",
     "w": 60,
     "x": 80,
     "y": 32
    },
    {
+    "at": [
+     300,
+     2
+    ],
     "h": 72,
     "kind": "sash",
+    "view": "window_tuolumne",
     "w": 60,
     "x": 756,
     "y": 32
@@ -798,8 +978,13 @@
  "tuolumne_visitor_center": {
   "panes": [
    {
+    "at": [
+     222,
+     12
+    ],
     "h": 60,
     "kind": "sash",
+    "view": "window_tuolumne",
     "w": 160,
     "x": 400,
     "y": 36
@@ -831,8 +1016,13 @@
   ],
   "panes": [
    {
+    "at": [
+     100,
+     10
+    ],
     "h": 104,
     "kind": "tall",
+    "view": "window_village",
     "w": 200,
     "x": 600,
     "y": 24
@@ -896,15 +1086,25 @@
   ],
   "panes": [
    {
+    "at": [
+     45,
+     14
+    ],
     "h": 92,
     "kind": "sash",
+    "view": "window_wawona",
     "w": 80,
     "x": 120,
     "y": 28
    },
    {
+    "at": [
+     160,
+     14
+    ],
     "h": 92,
     "kind": "sash",
+    "view": "window_wawona",
     "w": 80,
     "x": 680,
     "y": 28
@@ -944,29 +1144,49 @@
   ],
   "panes": [
    {
+    "at": [
+     34,
+     8
+    ],
     "h": 100,
     "kind": "sash",
+    "view": "window_wawona",
     "w": 80,
     "x": 80,
     "y": 24
    },
    {
+    "at": [
+     70,
+     8
+    ],
     "h": 100,
     "kind": "sash",
+    "view": "window_wawona",
     "w": 80,
     "x": 280,
     "y": 24
    },
    {
+    "at": [
+     138,
+     8
+    ],
     "h": 100,
     "kind": "sash",
+    "view": "window_wawona",
     "w": 80,
     "x": 660,
     "y": 24
    },
    {
+    "at": [
+     174,
+     8
+    ],
     "h": 100,
     "kind": "sash",
+    "view": "window_wawona",
     "w": 80,
     "x": 860,
     "y": 24
@@ -1022,15 +1242,25 @@
   ],
   "panes": [
    {
+    "at": [
+     82,
+     20
+    ],
     "h": 88,
     "kind": "sash",
+    "view": "window_wawona",
     "w": 60,
     "x": 320,
     "y": 24
    },
    {
+    "at": [
+     149,
+     20
+    ],
     "h": 88,
     "kind": "sash",
+    "view": "window_wawona",
     "w": 60,
     "x": 660,
     "y": 24
@@ -1070,15 +1300,25 @@
   ],
   "panes": [
    {
+    "at": [
+     91,
+     8
+    ],
     "h": 56,
     "kind": "sash",
+    "view": "window_village",
     "w": 64,
     "x": 80,
     "y": 24
    },
    {
+    "at": [
+     217,
+     8
+    ],
     "h": 56,
     "kind": "sash",
+    "view": "window_village",
     "w": 64,
     "x": 816,
     "y": 24
@@ -1211,8 +1451,13 @@
  "yosemite_view_lodge": {
   "panes": [
    {
+    "at": [
+     30,
+     12
+    ],
     "h": 104,
     "kind": "tall",
+    "view": "window_el_portal",
     "w": 240,
     "x": 360,
     "y": 24

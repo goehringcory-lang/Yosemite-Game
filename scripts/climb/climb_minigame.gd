@@ -2288,8 +2288,6 @@ func _summit_zoom() -> float:
 func _update_summit_view() -> void:
 	var open := _summit_open() if _summit_age >= 0.0 else 0.0
 	_summit_pic.visible = open > 0.0
-	# The view is painted, not code-drawn: the palette snap would only
-	# band it. The words and the cards in front are on the palette already.
 	if open <= 0.0:
 		return
 	var meta := _summit_pic.meta

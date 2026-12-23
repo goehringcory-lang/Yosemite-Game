@@ -89,11 +89,11 @@ var _stamped := false
 var _fx := ClimbFx.new()
 var _rng := RandomNumberGenerator.new()
 var _pal: Dictionary
-var _sky_tex: Texture2D
+var _far: VistaPicture
 var _hill_tex: Texture2D
 ## The park's own pictures and painted skiers, made once (see _plant, _sheet).
 var _art := {}
-## Cards and words sit above the palette snap, so they stay crisp.
+## The cards and words, over the picture.
 var _hud: Control
 var _start_minutes := 0
 var _spray := 0.0
@@ -111,19 +111,15 @@ func _ready() -> void:
 	layer = 20
 	UiScale.layer(self)
 	add_to_group("climb_screen") # Sound treats it like the climbing screen
+	# Half Dome, Mount Starr King and the Clark Range, from the chair
+	_far = MiniArt.far_view("game_badger", 132.0, GameClock.minutes / 60.0, GameClock.Season.WINTER)
+	add_child(_far)
 	_canvas = Control.new()
 	UiScale.fit(_canvas)
 	UiText.keep_plain(_canvas)
 	_canvas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_canvas.draw.connect(_draw_screen)
 	add_child(_canvas)
-	var snap := ColorRect.new()
-	UiScale.fit(snap)
-	UiText.keep_plain(snap)
-	snap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	snap.material = ShaderMaterial.new()
-	snap.material.shader = load("res://assets/shaders/palette_snap.gdshader")
-	add_child(snap)
 	_hud = Control.new()
 	UiScale.fit(_hud)
 	UiText.keep_plain(_hud)
@@ -136,8 +132,7 @@ func _ready() -> void:
 	else:
 		_rng.randomize()
 	_start_minutes = GameClock.minutes
-	_pal = ClimbSky.palette(GameClock.minutes / 60.0)
-	_sky_tex = MiniArt.texture(_paint_distance())
+	_pal = MiniArt.palette(GameClock.minutes / 60.0)
 	_hill_tex = MiniArt.texture(_paint_slope())
 	_chosen = _first_choice()
 	state = SkiState.new(_seed, SkiState.RUNS[_chosen].id)
@@ -213,6 +208,8 @@ var _turned := 0
 
 func _set_phase(phase: Phase) -> void:
 	_phase = phase
+	# (the run is seen from above, with no view in it)
+	_far.visible = phase in [Phase.LIFT, Phase.TOP]
 	# the card only over the run itself
 	if Lessons.current() == "skiing":
 		Lessons.wait(phase != Phase.SKI)
@@ -482,56 +479,47 @@ func _draw_hud() -> void:
 
 # ------------------------------------------------------------- the painting
 
-## The sky for the hour, the Clark Range white on top and the red fir forest
-## between here and there, at full size.
-func _paint_distance() -> Image:
-	var im := MiniArt.sky(_pal)
-	var air := (_pal.low as Color).lerp(_pal.mid, 0.45)
-	var rock := ClimbProps._lit(Color("6a6f8a"), _pal).lerp(air, 0.45)
-	var rock_dk := rock.darkened(0.14)
-	var white := ClimbProps._lit(Color("d6f1ee"), _pal).lerp(air, 0.2)
-	for x in 960:
-		var i := x / 40.0
-		var top := 240.0 - absf(sin(i * 1.7)) * 52.0 - absf(sin(i * 0.6)) * 28.0 + (ClimbPaint.smooth_noise(x * 0.06, 0.0, 3) - 0.5) * 14.0
-		var cap := 18.0 + ClimbPaint.smooth_noise(x * 0.11, 2.0, 7) * 26.0
-		for y in range(int(top), 340):
-			var d := y - top
-			var face := ClimbPaint.smooth_noise((x + y * 0.7) * 0.05, y * 0.015, 11)
-			var c := rock_dk if face < 0.42 else rock
-			if d < cap and (d < cap * 0.5 or ClimbPaint.dither(x, y, 1.0 - d / cap)) and face > 0.3:
-				c = white
-			im.set_pixel(x, y, c)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 41
-	for row in 3:
-		var base := 306 + row * 22
-		var x := rng.randi_range(-10, 10)
-		while x < 970:
-			MiniArt.far_pine(im, x, base + rng.randi_range(-6, 8), rng.randi_range(34, 60) + row * 6, rng, _pal, 0.45 - row * 0.12, true)
-			x += rng.randi_range(12, 26)
-		ClimbPaint.rect(im, 0, base, 960, 540 - base, ClimbProps._lit(Color("1f3a2c"), _pal).lerp(air, 0.45 - row * 0.12))
-	return im
+## Snow in the light of [member _pal]: white in the sun and blue in the shade,
+## not the cream the hour's warm light makes of rock.
+func _lit_snow(col: Color) -> Color:
+	var tint: Color = _pal.tint
+	var lum := clampf(float(_pal.lum), 0.4, 1.0)
+	var t := col.lerp(Color(col.r * tint.r, col.g * tint.g, col.b * tint.b), 0.3)
+	return Color(t.r * lum, t.g * lum, minf(t.b * lum * 1.02, 1.0))
 
 
-## The snow slope under the chair, rising to the right (menu y = 250 - 0.42x).
+## The snow slope under the chair, rising to the right (menu y = 250 - 0.42x):
+## wind-packed swells, lit along their tops, with the firs' blue shade
+## lying down the hill.
 func _paint_slope() -> Image:
 	var im := Image.create_empty(960, 540, false, Image.FORMAT_RGBA8)
-	var snow := ClimbProps._lit(SNOW, _pal)
-	var shade := ClimbProps._lit(SNOW_SHADE, _pal)
-	var deep := ClimbProps._lit(Color("a9bccd"), _pal)
+	var bright := _lit_snow(Color("fbfdff"))
+	var snow := _lit_snow(Color("eaf2fb"))
+	var shade := _lit_snow(Color("d3e1f2"))
+	var deep := _lit_snow(Color("b4c8e2"))
 	for x in 960:
 		var top := 500.0 - x * 0.42 + sin(x / 38.0) * 5.0 + (ClimbPaint.smooth_noise(x * 0.04, 0.0, 9) - 0.5) * 10.0
 		for y in range(maxi(int(top), 0), 540):
 			var d := y - top
-			var n := ClimbPaint.smooth_noise((x * 0.9 + y * 0.4) * 0.018, (y + x * 0.42) * 0.07, 21)
+			# along the slope, and down into it
+			var u := x * 0.92 - y * 0.39
+			var v := d + sin(u * 0.021 + 1.7) * 9.0
+			var n := ClimbPaint.smooth_noise(u * 0.011, v * 0.042, 21)
 			var c := snow
-			if d < 1.5:
-				c = deep
-			elif n < 0.36 or (n < 0.42 and ClimbPaint.dither(x, y, 0.5)):
+			if d < 2.0:
+				c = bright
+			elif n < 0.33:
 				c = shade
-			elif ClimbPaint.noise(x, y, 17) > 0.996:
-				c = deep
+			elif n > 0.66:
+				c = bright
 			im.set_pixel(x, y, c)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 17
+	for i in 150:
+		var x := rng.randi_range(0, 956)
+		var y := rng.randi_range(int(506.0 - x * 0.42) + 10, 560)
+		if y < 539:
+			im.fill_rect(Rect2i(x, y, 1 + i % 3, 1), deep)
 	return im
 
 
@@ -562,11 +550,10 @@ func _stand(ci: CanvasItem, tex: Texture2D, at: Vector2, tint := Color.WHITE) ->
 
 # ------------------------------------------------ the ride up (from the side)
 
-## The Eagle chair from the side: the sky for the hour, the far ridge, the
-## hill rising to the right under its firs, the cable and the chairs, and you
-## on one of them.
+## The Eagle chair from the side: the hill rising to the right under its firs,
+## the cable and the chairs, and you on one of them (the view out over the
+## park is [member _far], behind).
 func _draw_lift(ci: CanvasItem) -> void:
-	ci.draw_texture_rect(_sky_tex, Rect2(Vector2.ZERO, SCREEN), false)
 	var slide := _lift_t * 120.0
 	ci.draw_texture_rect(_hill_tex, Rect2(Vector2(0, roundf(slide) * 0.5), SCREEN), false)
 	# firs on the hill, scrolling down past as you rise

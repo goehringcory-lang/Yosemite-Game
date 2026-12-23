@@ -21,7 +21,10 @@ flat tone with the texture in small hand-shaped motifs rather than noise:
 - The Merced deepening from a cobbled bed in the shallows to blue-green pools,
   with current streaks, sun glints and a broken foam line, wet dark banks,
   and sand bars with ripples and pebbles; Mirror Lake still and green.
-- Granite slabs peeling in sheets with cracks and lichen; talus as lit blocks.
+- Creeks and trails traced as lines (creeks.py, trails.py), unbroken from one
+  edge of the map to the other.
+- Granite slabs peeling in sheets with cracks and lichen, Half Dome shaped as
+  the dome it is (dome.py); talus as lit blocks.
 - No tile steps: grass, duff, sand and walkable rock are rounded off before
   their borders are warped, grass thins out in tufts over the ground beyond
   it, and lake and river shores wander a few pixels (see _shore_mask).
@@ -51,12 +54,14 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, ".."))
 
+import creeks as CR  # noqa: E402
 import field as F  # noqa: E402
 import finish as FIN  # noqa: E402
 import granite  # noqa: E402
 import talus  # noqa: E402
 import roads as RD  # noqa: E402
 import shadows  # noqa: E402
+import dome  # noqa: E402
 import trails as TR  # noqa: E402
 from ramps import COLORS, RAMPS  # noqa: E402
 
@@ -71,7 +76,16 @@ PAVE_SET = (PARKING, PAVED, BUILT, BRIDGE)
 # Seam crossings each map's roads are bent to meet (see roads.anchor_end):
 # {region: [{"side": [sx, sy], "at": game px along the edge, "width": tiles}]}.
 _SEAMS_PATH = os.path.join(HERE, "road_seams.json")
-ROAD_SEAMS = json.load(open(_SEAMS_PATH)).get("regions", {}) if os.path.exists(_SEAMS_PATH) else {}
+_SEAMS = json.load(open(_SEAMS_PATH)) if os.path.exists(_SEAMS_PATH) else {}
+ROAD_SEAMS = _SEAMS.get("regions", {})
+# and the same for trails and creeks (see trails.meet_seams)
+TRAIL_SEAMS = _SEAMS.get("trails", {})
+CREEK_SEAMS = _SEAMS.get("creeks", {})
+# A piece of sand of this many tiles is a beach; a smaller one by a river is
+# part of a sand bar.
+BEACH = 24
+# How far (in tiles) from the end of the pavement a trail is joined on to it.
+ROAD_END_REACH = 2.6
 # The share of the trail's half width that is its worn rim.
 EDGE_SHARE = TR.EDGE / TR.HALF
 
@@ -83,9 +97,8 @@ REGIONS: dict[str, dict] = {
     "hetch_hetchy": {"forest": "oakwood"},
     "curry_village": {"lawn": (26, 28, 53, 23)},
     "the_ahwahnee": {"hotel": True, "flagstone": True},
-    # The back of Half Dome: steep rock round the summit and the saddle, and
-    # the drop off the northwest face beyond the top two rows.
-    "half_dome": {"steep": True, "drop": 2},
+    # One great rock, from the forest to the summit (dome.py).
+    "half_dome": {"dome": True},
     # The roof of the range east of the Tuolumne: red-brown and slate-dark
     # metamorphic rock (Dana, Gibbs, the Gaylor ridge), not granite.
     "gaylor_lakes": {"fell": "hornfels"},
@@ -228,6 +241,26 @@ FOAM = [S([".f.", "fff"], {"f": "foam"}), S(["ff", "f."], {"f": "foam_lo"}), S([
 WORN_OFF = 0.2
 
 
+def _spread(tiles: np.ndarray, r: int) -> np.ndarray:
+    """A tile mask grown by [param r] tiles every way."""
+    for _ in range(r):
+        P = np.pad(tiles, 1)
+        tiles = np.zeros_like(tiles)
+        for dy in (0, 1, 2):
+            for dx in (0, 1, 2):
+                tiles |= P[dy:dy + tiles.shape[0], dx:dx + tiles.shape[1]]
+    return tiles
+
+
+def _stepped(tiles: np.ndarray) -> np.ndarray:
+    """The tiles near a step or an elbow in the outline of a tile mask: an
+    inside corner with an outside corner no more than two tiles from it."""
+    P = np.pad(tiles.astype(np.int32), 1)
+    four = P[:-1, :-1] + P[:-1, 1:] + P[1:, :-1] + P[1:, 1:]
+    step = (four == 3) & _spread(four == 1, 2)
+    return _spread(step[:-1, :-1] | step[:-1, 1:] | step[1:, :-1] | step[1:, 1:], 2)
+
+
 def _line_dist(shape, pts: np.ndarray, reach: float) -> np.ndarray:
     """Each pixel's distance to the line through [param pts], up to [param
     reach] (more than that reads as reach + 1)."""
@@ -287,8 +320,11 @@ class Painter:
         if self.id in NO_APRON:
             built = self.grid == BUILT
             self.grid = np.where(built, self._fill_nearest(~built, self.grid, 8), self.grid)
-        # where roads cross the seams to the next maps (road_seams.py)
+        # where roads, trails and creeks cross the seams to the next maps
+        # (road_seams.py)
         self.road_anchors = [dict(a) for a in ROAD_SEAMS.get(self.id, [])]
+        self.trail_anchors = [dict(a) for a in TRAIL_SEAMS.get(self.id, [])]
+        self.creek_anchors = [dict(a) for a in CREEK_SEAMS.get(self.id, [])]
 
     # ------------------------------------------------------------ layout
 
@@ -346,9 +382,102 @@ class Painter:
         m = bw > cut
         # Never pinched shut: the middle of every wet tile run stays water,
         # and nothing far from the water turns wet.
-        core = F.box_blur(up, 8) > 0.999
+        core = F.blur((F.box_blur(up, 8) > 0.999).astype(np.float32), 5) > 0.5
         m = (m | core) & (b > 0.06)
+        # no nicks or square corners left where the one took over from the other
+        m = F.blur(m.astype(np.float32), 4) > 0.5
         return m, bw
+
+    def _bank_sand(self) -> np.ndarray:
+        """The scraps of sand the builders strewed along the rivers and creeks,
+        a tile or a few at a time (a real beach, a piece of BEACH tiles or
+        more, keeps its shape)."""
+        g = self.grid
+        out = np.zeros(g.shape, bool)
+        near = _spread(np.isin(g, (RIVER, CREEK)), 2)
+        for piece in RD._components(g == SAND):
+            if len(piece) < BEACH:
+                for c in piece:
+                    out[c] = near[c]
+        return out
+
+    def _bars(self, bank_sand: np.ndarray, wet: np.ndarray) -> np.ndarray:
+        """Where that sand lies: along each sandy reach one long low bar that
+        hugs the water, swells on the inside of the bends and narrows away at
+        its ends. (Each tile rounded off on its own made a row of pointed
+        teeth down both banks.)"""
+        T = self.T
+        rivers = np.isin(self.grid, (RIVER, CREEK))
+        bank = _spread(rivers, 1) & ~rivers
+        here = F.blur(F.upsample(bank_sand.astype(np.float32), T), 80)
+        most = F.blur(F.upsample(bank.astype(np.float32), T), 80)
+        sandy = np.clip(here / np.maximum(most, 0.04), 0.0, 1.0)
+        swell = np.clip((sandy - 0.1) * 1.5 + (self.Nl - 0.5) * 2.2, 0.0, 1.0)
+        swell = swell * swell * (3.0 - 2.0 * swell) * np.clip(sandy * 12.0, 0.0, 1.0)
+        near = F.blur(wet.astype(np.float32), 40)
+        return near > 0.5 - swell * 0.47 + (self.Ns - 0.5) * 0.03
+
+    def trail_lines(self, ford: np.ndarray) -> list:
+        """The map's trails as lines (see trails.py), each bent to meet the
+        next map's where it crosses a seam. [param ford]: tiles where a trail
+        fords a creek (see _find_fords)."""
+        g = self.grid
+        anchors = np.isin(g, (ROAD, PARKING, BRIDGE, PAVED, CAMP, BUILT))
+        lines = TR.trace((g == TRAIL) & ~ford, anchors | ford, self.T)
+        TR.meet_seams(lines, self.trail_anchors, self.W, self.H, self.T)
+        return lines
+
+    def creek_lines(self, creek: np.ndarray, broad: np.ndarray) -> list:
+        """The same for the creeks in a mask of creek tiles, which run into
+        the rivers and lakes of [param broad] and under the roads and walks."""
+        ways = np.isin(self.grid, (ROAD, PARKING, PAVED, BUILT, BRIDGE, TRAIL))
+        lines = CR.trace(creek, broad | ways & ~creek, self.T)
+        TR.meet_seams(lines, self.creek_anchors, self.W, self.H, self.T)
+        return lines + self._culverts(lines)
+
+    def _culverts(self, creeks: list) -> list:
+        """The stretches of creek that run on under a trail. A lane's tread is
+        narrower than its tiles, so a creek that comes to one is carried on
+        beneath it (the tread is painted over it): to the creek on the far
+        side where there is one within reach, else to the middle of the lane.
+        Without this the water stopped in a round pool a stride short."""
+        T = self.T
+
+        def on_trail(p) -> bool:
+            x, y = (p / T).astype(int)
+            return 0 <= x < self.tw and 0 <= y < self.th and self.grid[y, x] == TRAIL
+
+        ends = []
+        for i, c in enumerate(creeks):
+            for k in (0, 1):
+                if c.ends[k] != "join":
+                    continue
+                e = c.pts[-1] if k else c.pts[0]
+                d = TR._end_dir(c, k)
+                if any(on_trail(e + d * step) for step in range(0, T, 8)):
+                    ends.append((i, k, e, d))
+        out = []
+        met = set()
+        pairs = sorted((float(np.hypot(*(a[2] - b[2]))), n, m)
+                       for n, a in enumerate(ends) for m, b in enumerate(ends) if n < m and a[0] != b[0])
+        for gap, n, m in pairs:
+            a, b = ends[n][2], ends[m][2]
+            if gap > 5.0 * T or n in met or m in met or gap < 1.0:
+                continue
+            between = [on_trail(a + (b - a) * u) for u in np.linspace(0.1, 0.9, 9)]
+            if sum(between) < 4:
+                continue
+            met |= {n, m}
+            out.append(TR.Trail(a[None, :] + (b - a)[None, :] * np.linspace(0.0, 1.0, max(int(gap), 2))[:, None]))
+        for n, (_i, _k, e, d) in enumerate(ends):
+            run = 0
+            while run < 4 * T and on_trail(e + d * run):
+                run += 4
+            if n not in met and run >= 8:
+                out.append(TR.Trail(e[None, :] + d[None, :] * np.arange(0.0, run * 0.5)[:, None]))
+        for c in out:
+            c.ends = ["join", "join"]
+        return out
 
     def layout(self) -> None:
         H, W, T = self.H, self.W, self.T
@@ -359,7 +488,6 @@ class Painter:
         self.Ns = F.value_noise(H, W, 6, s + 3)
         self.Np = F.fbm(H, W, 110, s + 4, 3)
         self.R = F.hash2(*np.mgrid[0:H, 0:W][::-1], s + 5)
-        self.B = F.bayer(H, W)
         lawn = self.cfg.get("lawn")
         if lawn:
             x0, y0, lw, lh = lawn
@@ -367,7 +495,9 @@ class Painter:
             sub[sub == MEADOW] = LAWN
 
         hard = np.isin(g, WATER_SET + PAVE_SET + (ROAD, TRAIL))
-        natural = self._fill_nearest(~hard, g, 8)
+        # sand strewn along a river's bank is laid later, as bars (_bars)
+        bank_sand = self._bank_sand()
+        natural = self._fill_nearest(~hard & ~bank_sand, g, 8)
         natural[natural < 0] = FOREST
         soft = (MEADOW, WET_MEADOW, SUBALPINE, FOREST, FIR, SAND, FOOTHILL, SCRUB, CAMP)
         loose = soft + (GRANITE,)
@@ -429,8 +559,11 @@ class Painter:
         # A ford (see _find_fords): the trail runs up to it from each side,
         # the creek runs on through it, and stepping stones cross it.
         ford = self._find_fords()
-        anchors = np.isin(g, (ROAD, PARKING, BRIDGE, PAVED, CAMP, BUILT))
-        self.trails = TR.trace(g == TRAIL, anchors, T)
+        self.trails = self.trail_lines(ford)
+        # a pull-out is a bay with broad, easy corners, not a card laid down
+        self.bays = self._bays()
+        road_m = self._road_layout()
+        self.trails += self._road_end_links()
         self.ford_lines = self._ford_lines()
         for p0, p1 in self.ford_lines:
             n = max(int(np.hypot(*(p1 - p0))), 2)
@@ -439,25 +572,79 @@ class Painter:
             self.trails.append(link)
         trail_m, self.trail_x = TR.paint_mask(self.trails, g == TRAIL, T, (H, W), self.Nl)
         K = np.where(trail_m, TRAIL, K)
+        crossed = self._walks_across()
+        g = np.where(crossed, PAVED, g)
         pave_tiles = np.isin(g, PAVE_SET) & ~ford & ~self.deck_wet
         pave_m, self.pave_b = self._smooth_mask(pave_tiles, 12)
+        # A walk or plaza the builders laid on a slant runs in steps of a
+        # tile: the wider blur draws the slant, and the middle of every tile
+        # stays paved so a narrow walk keeps its width.
+        slant = F.blur(F.upsample(pave_tiles.astype(np.float32), T), 24) > 0.5
+        core = F.box_blur(F.upsample(pave_tiles.astype(np.float32), T), 8) > 0.999
+        edge = np.isin(self.grid, (BRIDGE, ROAD))
+        square = F.blur(F.upsample(edge.astype(np.float32), T), 16) > 0.02
+        # (only where it does run in steps: a walk that simply stops has a
+        # square end with its corners eased, not a round one like a pill)
+        square |= ~(F.blur(F.upsample(_stepped(pave_tiles).astype(np.float32), T), 10) > 0.5)
+        pave_m = np.where(square, pave_m, slant | core)
+        if self.bays.any():
+            pave_m = (pave_m & ~F.upsample(self.bays, T).astype(bool)) | self._smooth_mask(self.bays, 22)[0]
         pave_kind = self._fill_nearest(pave_tiles, g, 3)
         K = np.where(pave_m, F.upsample(np.maximum(pave_kind, 0), T), K)
-        K = np.where(self._road_layout(), ROAD, K)
-        under = ford | self.deck_wet
+        K = np.where(road_m, ROAD, K)
+        if self.bays.any():
+            # and no wedge of dirt left between its round corner and the road
+            near = F.blur(F.upsample(self.bays, T).astype(np.float32), 14) > 0.02
+            tar = F.blur(np.isin(K, (ROAD, PARKING)).astype(np.float32), 14) > 0.5
+            K = np.where(near & tar & ~np.isin(K, WATER_SET + PAVE_SET), ROAD, K)
+        # The water runs on under every bridge: the fords and short plank
+        # decks show it, and beside a big deck the river comes up to the
+        # planks at its full width rather than rounding off short of them.
+        spanned = self._spanned()
+        under = ford | self.deck_wet | spanned
         wet_tiles = np.isin(g, WATER_SET) | under
-        wet_m, self.wet_b = self._shore_mask(wet_tiles)
-        wet_kind = self._fill_nearest(wet_tiles & ~under, g, 3)
+        wet_kind = self._fill_nearest(wet_tiles & ~under, g, 8)
         wet_kind = np.where(under & (wet_kind < 0), CREEK, wet_kind)
-        K = np.where(wet_m, F.upsample(np.maximum(wet_kind, 0), T), K)
+        # Rivers and lakes keep to the tiles nobody can walk on; a creek, which
+        # anyone can wade, is a ribbon laid along the middle of its tiles.
+        creek_t = wet_tiles & (wet_kind == CREEK)
+        broad_t = wet_tiles & ~creek_t
+        broad_m, _ = self._shore_mask(broad_t)
+        # the shore wanders, but never up onto the road at the end of a bridge
+        broad_m &= ~(road_m & F.upsample(g == ROAD, T).astype(bool))
+        K = np.where(broad_m, F.upsample(np.maximum(wet_kind, 0), T), K)
+        wet_m = broad_m
+        self.creek_in = np.zeros((H, W), np.float32)
+        if creek_t.any():
+            self.creeks = self.creek_lines(creek_t, broad_t)
+            quick = 0.65 * F.value_noise(H, W, 22, s + 46) + 0.35 * F.value_noise(H, W, 8, s + 47)
+            creek_m, self.creek_in = CR.water(self.creeks, creek_t, T, (H, W), self.Nm, quick)
+            # it runs under a road or a walk, and up to a trail's tread
+            # (but over the tread at a ford, which is stones there)
+            dry = np.isin(K, (ROAD, TRAIL) + PAVE_SET + WATER_SET)
+            at_ford = (K == TRAIL) & (F.blur(F.upsample(ford.astype(np.float32), T), 22) > 0.03)
+            creek_m &= ~dry | at_ford | (F.upsample(creek_t, T).astype(bool) & (K != ROAD))
+            K = np.where(creek_m, CREEK, K)
+            wet_m = wet_m | creek_m
+            # rounds where a creek comes into a river or a lake
+            mouth = (F.blur(wet_m.astype(np.float32), 7) > 0.5) & ~wet_m & (F.blur(broad_m.astype(np.float32), 7) > 0.05)
+            mouth &= ~np.isin(K, (ROAD, TRAIL) + PAVE_SET)
+            K = np.where(mouth, CREEK, K)
+            wet_m = wet_m | mouth
+        if bank_sand.any():
+            K = np.where(self._bars(bank_sand, wet_m) & np.isin(K, soft + (GRANITE,)), SAND, K)
         bridge_m, _ = self._smooth_mask((g == BRIDGE) & ~ford & ~self.deck_wet, 6)
         K = np.where(bridge_m, BRIDGE, K)
+        K = np.where(road_m & F.upsample(spanned & (g == ROAD), T).astype(bool), ROAD, K)
         self.K = K
-        # Depth inside the water: 0 at the shore, 1 in the middle of a wide channel.
-        wm = np.isin(K, WATER_SET).astype(np.float32)
+        # Depth inside the water: 0 at the shore, 1 in the middle of a wide
+        # channel (which carries on under a bridge).
+        wm = (np.isin(K, WATER_SET) | wet_m & np.isin(K, (BRIDGE, ROAD))).astype(np.float32)
         d1 = F.blur(wm, 14)
         d2 = F.blur(wm, 52)
         self.depth = np.clip((d1 - 0.5) * 2.0 * 0.3 + (d2 - 0.5) * 2.0 * 0.85, 0.0, 1.0) * wm
+        # a creek is ankle to knee deep down its middle, pools a little deeper
+        self.depth = np.maximum(self.depth, np.sqrt(self.creek_in) * (0.34 + self.Nm * 0.36) * (K == CREEK))
         self.wet_near = F.blur(wm, 4)
         # Flow runs along the channel: horizontal unless its banks run up and down.
         gy, gx = np.gradient(d2)
@@ -482,7 +669,16 @@ class Painter:
         right = P[2:-2, 3:w + 3] | P[2:-2, 4:w + 4]
         across = (up & down) | (left & right)
         carriage |= across & np.isin(g, (PAVED, BUILT, TRAIL))
-        lots = np.isin(g, (PARKING, PAVED, BUILT))
+        # nor does the corner of a step where its tiles only touch corner to
+        # corner (the trail fixer fills those with trail)
+        near = [P[2 + dy:h + 2 + dy, 2 + dx:w + 2 + dx] for dy, dx in ((-1, 0), (0, 1), (1, 0), (0, -1))]
+        turn = np.zeros_like(carriage)
+        for i in range(4):
+            turn |= near[i] & near[(i + 1) % 4]
+        carriage |= turn & (g == TRAIL) & (sum(n.astype(np.int32) for n in near) == 2) & self._loose_steps(carriage)
+        through = self._through_lots(carriage)
+        carriage |= through
+        lots = np.isin(g, (PARKING, PAVED, BUILT)) & ~through
         lot_px = F.upsample(lots, T).astype(bool)
         # Traced twice: the second time without the driveways and pull-outs
         # the first found, which pull the line off the road's middle.
@@ -504,13 +700,153 @@ class Painter:
         apron = F.upsample(apron_t, T).astype(bool)
         union = (clean & ~lot_px) | apron
         # rounds in the corners, and no sliver of ground left between a road
-        # and the lot it runs along
-        road = union | ((F.blur((union | lot_px).astype(np.float32), 12) > 0.5) & ~lot_px)
+        # and the lot it runs along (only beside a road: the corners of a
+        # plaza with no road near them are the plaza's own)
+        beside = F.blur(union.astype(np.float32), 12) > 0.12
+        bay = F.upsample(self.bays, T).astype(np.float32)
+        square = lot_px & (bay < 0.5)
+        road = union | ((F.blur((union | square).astype(np.float32), 12) > 0.5) & ~lot_px & beside)
+        if self.bays.any():
+            # a pull-out opens onto its road along its whole length (its own
+            # corners are rounded in layout())
+            mouth = (F.blur(union.astype(np.float32), 22) > 0.1) & (F.blur(bay, 22) > 0.1)
+            road |= mouth & (F.blur(np.maximum(union, bay).astype(np.float32), 22) > 0.42) & ~lot_px
         self.road_clean = clean
         # asphalt beyond the traced roads' edges, where fog lines stop
         beyond = road & ~(F.box_blur(clean.astype(np.float32), 2) > 0)
         self.road_beyond = F.box_blur(beyond.astype(np.float32), 2) > 0.999
         return road
+
+    def _road_end_links(self) -> list:
+        """Where the pavement stops with a trail passing or ending close by,
+        the short stretch of trail between the two."""
+        out = []
+        for r in self.roads:
+            for k in (0, 1):
+                if r.ends[k] != "dead" or not self.trails:
+                    continue
+                pts = r.pts if k else r.pts[::-1]
+                e = pts[-1]
+                near = min((t.pts for t in self.trails if len(t.pts)), key=lambda p: np.hypot(*(p - e).T).min())
+                gap = np.hypot(*(near - e).T)
+                if gap.min() > ROAD_END_REACH * self.T:
+                    continue
+                to = near[int(np.argmin(gap))]
+                start = pts[max(len(pts) - self.T, 0)]
+                link = TR.Trail(RD._resample(np.vstack([start, e, to]), 1.0))
+                link.ends = ["join", "join"]
+                out.append(link)
+        return out
+
+    def _loose_steps(self, tiles: np.ndarray) -> np.ndarray:
+        """The two empty corners of every place where two of [param tiles]
+        touch corner to corner and nowhere else."""
+        out = np.zeros(tiles.shape, bool)
+        nw, ne, sw, se = tiles[:-1, :-1], tiles[:-1, 1:], tiles[1:, :-1], tiles[1:, 1:]
+        falls, rises = nw & se & ~ne & ~sw, ne & sw & ~nw & ~se
+        out[:-1, 1:] |= falls
+        out[1:, :-1] |= falls
+        out[:-1, :-1] |= rises
+        out[1:, 1:] |= rises
+        return out
+
+    def _walks_across(self) -> np.ndarray:
+        """The trail tiles where a dirt lane crosses a paved walk: a walk no
+        wider than five tiles that stops at the lane and starts again beyond
+        it, in line with itself, is one walk laid across the lane."""
+        out = np.zeros(self.grid.shape, bool)
+        for g, o in ((self.grid, out), (self.grid.T, out.T)):
+            h, w = g.shape
+            paved = g == PAVED
+
+            def run(y, x):
+                a = b = x
+                while a > 0 and paved[y, a - 1]:
+                    a -= 1
+                while b < w - 1 and paved[y, b + 1]:
+                    b += 1
+                return a, b
+
+            for x in range(w):
+                ys = np.nonzero(paved[:, x])[0]
+                for y0, y1 in zip(ys[:-1], ys[1:]):
+                    if not 1 < y1 - y0 <= 7 or not (g[y0 + 1:y1, x] == TRAIL).all():
+                        continue
+                    a, b = run(y0, x)
+                    if b - a < 5 and run(y1, x) == (a, b):
+                        o[y0 + 1:y1, x] = True
+        return out
+
+    def _bays(self) -> np.ndarray:
+        """The parking tiles of the roadside pull-outs: small lots that lie
+        against a road."""
+        g = self.grid
+        out = np.zeros(g.shape, bool)
+        P = np.pad(g == ROAD, 1)
+        by_road = P[:-2, 1:-1] | P[2:, 1:-1] | P[1:-1, :-2] | P[1:-1, 2:]
+        for lot in RD._components(g == PARKING):
+            if len(lot) <= 24 and any(by_road[c] for c in lot):
+                for c in lot:
+                    out[c] = True
+        return out
+
+    def _drives(self) -> np.ndarray:
+        """The road tiles of the short drives between a lot and the road it
+        opens off: no wider than four tiles, no longer than three."""
+        out = np.zeros(self.grid.shape, bool)
+        for g, o in ((self.grid, out), (self.grid.T, out.T)):
+            for step in (-1, 1):
+                for y, x in zip(*np.nonzero(g == PARKING)):
+                    y += step
+                    way = []
+                    while 0 <= y < g.shape[0] and g[y, x] == ROAD and len(way) < 4:
+                        a = b = x
+                        while a > 0 and g[y, a - 1] == ROAD:
+                            a -= 1
+                        while b < g.shape[1] - 1 and g[y, b + 1] == ROAD:
+                            b += 1
+                        if b - a >= 4:
+                            break
+                        way.append(y)
+                        y += step
+                    if len(way) < 4:
+                        for t in way:
+                            o[t, x] = True
+        return out
+
+    def _through_lots(self, carriage: np.ndarray) -> np.ndarray:
+        """The tiles of a small lot that a road runs through: where a road
+        comes to a pull-out on one side and leaves it on another, it carries
+        on between the two, and what's left of the lot is a bay beside it."""
+        g = self.grid
+        out = np.zeros(g.shape, bool)
+        for lot in RD._components(g == PARKING):
+            if len(lot) > 24:
+                continue
+            # the road tiles that touch it, in groups
+            near = np.zeros(g.shape, bool)
+            for y, x in lot:
+                for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                    a, b = y + dy, x + dx
+                    if 0 <= a < self.th and 0 <= b < self.tw and carriage[a, b]:
+                        near[a, b] = True
+            gates = RD._components(near)
+            if len(gates) != 2:
+                continue
+            a, b = (np.mean(np.array(c, np.float32), axis=0) for c in gates)
+            # The longer one lies along the road the other runs into: head
+            # for the tile of it nearest the shorter.
+            if max(len(c) for c in gates) > 3:
+                long, short = (gates[0], b) if len(gates[0]) > len(gates[1]) else (gates[1], a)
+                a = short
+                b = np.array(min(long, key=lambda c: np.hypot(c[0] - short[0], c[1] - short[1])), np.float32)
+            n = int(np.hypot(*(b - a)) * 4) + 1
+            for t in np.linspace(0.0, 1.0, n):
+                p = a + (b - a) * t
+                for y, x in lot:
+                    if np.hypot(y - p[0], x - p[1]) < 1.15:
+                        out[y, x] = True
+        return out
 
     # ------------------------------------------------------------ materials
 
@@ -527,6 +863,8 @@ class Painter:
         if forest == "forest":
             # Duff under the crowns, grass in the openings between them.
             self.green = isf & (P * 0.95 + (1.0 - self.canopy) * 0.32 + (self.Nm - 0.5) * 0.25 > 0.7)
+            # in clearings and stands, not crumbs of one in the other
+            self.green = isf & (F.blur(self.green.astype(np.float32), 11) > 0.5 + (self.Ns - 0.5) * 0.12)
         elif forest == "orchard":
             self.green = isf & (P > 0.28)
         else:
@@ -539,13 +877,17 @@ class Painter:
         M[K == WET_MEADOW] = MAT["sedge"]
         M[K == FOOTHILL] = MAT["straw"]
         M[(K == FOOTHILL) & (P < 0.22)] = MAT["soil"]
-        M[K == SCRUB] = MAT["soil"]
-        M[(K == SCRUB) & (P > 0.62)] = MAT["straw"]
+        # chaparral: red foothill soil down low, pale granite grit up on the rims
+        low = forest in ("oakwood", "orchard")
+        M[K == SCRUB] = MAT["soil"] if low else MAT["grit"]
+        M[(K == SCRUB) & (P > 0.62)] = MAT["straw"] if low else MAT["sand"]
         M[K == FIR] = MAT["firduff"]
         # openings of granite sand in the fir forest, with thin grey needles
-        # round each one so the duff thins out into it
-        M[(K == FIR) & (P > 0.63)] = MAT["needles"]
-        M[(K == FIR) & (P > 0.68)] = MAT["sand"]
+        # round each one so the duff thins out into it (on the smooth field:
+        # frayed, the narrow ring broke up into grey specks)
+        opening = self.Np * 0.88 + self.Nm * 0.12
+        M[(K == FIR) & (opening > 0.648)] = MAT["needles"]
+        M[(K == FIR) & (opening > 0.68)] = MAT["sand"]
         M[np.isin(K, (GRANITE, CLIFF, TALUS, SCREE, ALPINE, SNOW))] = MAT["granite"]
         M[np.isin(K, (SUBALPINE, SAND))] = MAT["sand"]
         if self.high:
@@ -556,7 +898,7 @@ class Painter:
             stands = F.blur(self.canopy, 36)
             litter = stands * 1.3 + (self.Nl - 0.5) * 0.9 + (self.Nm - 0.5) * 0.35 + (self.Ns - 0.5) * 0.08
             self.litter = np.clip((litter - 0.1) / 0.5, 0.0, 1.0)
-            M[sub & (litter > 0.62) & (self.R > 0.15)] = MAT["needles"]
+            M[sub & (litter > 0.62)] = MAT["needles"]
             # small, solid pockets (no ring round a stand), fewer far from water
             wet_pull = F.blur(np.isin(K, WATER_SET + (WET_MEADOW, MEADOW)).astype(np.float32), 80)
             turf = (self.Nm - 0.5) * 0.9 + (self.Nl - 0.5) * 0.5 + (self.Ns - 0.5) * 0.06 + wet_pull * 0.5 - F.blur(self.canopy, 12) * 0.5
@@ -587,8 +929,8 @@ class Painter:
 
     def macro(self, base: float, steps=(0.42, 0.64), lo: float = 0.0) -> np.ndarray:
         """Flat tone clusters: base, base + 1, base + 2 where the large and
-        medium fields run high (and base - 1 below [param lo]), with ragged edges."""
-        f = 0.55 * self.Nl + 0.45 * self.Nm + (self.Ns - 0.5) * 0.12
+        medium fields run high (and base - 1 below [param lo])."""
+        f = 0.55 * self.Nl + 0.45 * self.Nm + (self.Ns - 0.5) * 0.06
         t = np.full(f.shape, base, np.float32)
         for th in steps:
             t += (f > th)
@@ -731,7 +1073,7 @@ class Painter:
         dots(36, 0.1, 53, st, PEBBLE)
 
         # ---- chaparral and bare foothill soil
-        so = m("soil")
+        so = m("soil") | m("grit")
         tone[so] = self.macro(3.0, (0.56,))[so]
         scatter(9, 0.25, 61, so, FINE)
         dots(7, np.where(K == SCRUB, thick * 0.6, thick * 0.15).astype(np.float32), 62, so, MANZ)
@@ -742,7 +1084,7 @@ class Painter:
         # Red fir duff: a deep brown mat, a step lighter in the sun flecks
         # between the crowns, littered with big cones, shed limbs and the
         # chartreuse wolf lichen that falls off them.
-        tone[fd] = (self.macro(3.0, (0.56,), 0.2) + (self.canopy < 0.25) * 1.0)[fd]
+        tone[fd] = (self.macro(3.0, (), 0.24) + (self.canopy < 0.25) * 1.0)[fd]
         scatter(7, clumped(0.08, 0.65), 71, fd, NEEDLES)
         dots(34, 0.3, 72, fd, FIR_CONE)
         dots(18, 0.1, 73, fd, PEBBLE[:2])
@@ -799,8 +1141,9 @@ class Painter:
         gr = m("granite")
         fell = self.fell
         slab = (gr & np.isin(K, (GRANITE, CLIFF, SNOW)) | self.knob) & ~fell
-        walls = (K == CLIFF) if (self.high or self.cfg.get("steep")) else None
-        granite.slab(self, tone, slab, over, over_m, RAMP, C, walls)
+        one_rock = bool(self.cfg.get("dome"))
+        walls = (K == CLIFF) if (self.high or one_rock) else None
+        granite.slab(self, tone, slab, over, over_m, RAMP, C, walls, dome.relief(self.H, self.W) if one_rock else None)
         if fell.any():
             granite.fellfield(self, tone, fell, over, over_m, RAMP, C, dots, CUSHION)
         # A slab stands a little proud of the sand and turf round it: a lit
@@ -812,7 +1155,7 @@ class Painter:
         tone[rim & (sgx + sgy > 0.015)] = 8.0
         tone[rim & (sgx + sgy < -0.015)] = 3.0
         tone[soft & (sb > 0.04) & (sgx + sgy < -0.01)] -= 1.0
-        if self.high and not self.cfg.get("steep"):
+        if self.high and not one_rock:
             # The walls above the walking ground: a shade darker than the
             # slabs underfoot, streaked down the fall line where water runs.
             cl = slab & (K == CLIFF)
@@ -820,24 +1163,15 @@ class Painter:
             tone[cl & far] -= 1.0
             col = F.hash2((xx + (self.Ns * 3).astype(np.int64)) // 4, yy // 140 + 0 * xx, s + 181)
             tone[cl & far & (col > 0.93) & (self.Nm > 0.5)] -= 1.0
-        if self.cfg.get("steep"):
-            # Steep granite (the cliff tiles) falls away from the rock you can
-            # walk on: a shade darker, with dark water streaks down the fall
-            # line, and a shadowed band below the edge of the walkable rock.
+        if one_rock:
             cl = slab & (K == CLIFF)
-            tone[cl] -= 1.5
-            col = F.hash2((xx + (self.Ns * 4).astype(np.int64)) // 6, yy // 120 + 0 * xx, s + 181)
-            tone[cl & (col > 0.88) & (self.Nm > 0.42)] -= 1.5
-            walk = F.blur((K == GRANITE).astype(np.float32), 10)
-            tone[cl & (walk > 0.04)] -= 1.0
-            drop = int(self.cfg.get("drop", 0)) * self.T
-            if drop:
-                # Over the lip: nothing but haze, and the Valley far below.
-                d = (yy < drop + (self.Nm - 0.5) * 20) & (K == CLIFF)
-                t = np.clip((yy / max(drop, 1)) + 0.0 * xx, 0.0, 1.0)
-                haze = np.array([118, 140, 170], np.float32) * (1.0 - t[..., None]) + np.array([66, 80, 108], np.float32) * t[..., None]
-                over[d] = haze[d].astype(np.uint8)
-                over_m |= d
+            shade, above, below = dome.sheets(self.H, self.W, s + 180)
+            tone[cl] += shade[cl]
+            tone[cl] -= dome.streaks(self.H, self.W, s + 181)[cl]
+            # each plate thins to a lit edge, and throws its shadow on the next
+            tone[cl & (above < 2.0)] += 1.0
+            tone[cl & (below < 9.0 + (self.Nm - 0.5) * 8.0)] -= 1.0
+            tone[cl & (below < 1.6)] = 2.0
         tal = gr & np.isin(K, (TALUS, SCREE))
         if tal.any():
             talus.talus(tone, tal, s + 120)
@@ -845,11 +1179,14 @@ class Painter:
 
         # ---- asphalt: roads and lots
         asp = m("asphalt")
-        tone[asp] = 3.0 + ((self.Nl[asp] > 0.62) & (K[asp] == ROAD)) + (K[asp] == PARKING)
+        # (a drive into a lot is the lot's own asphalt, not a dark square of road)
+        lot = (K == PARKING) | (K == ROAD) & F.upsample(self._drives(), self.T).astype(bool)
+        tone[asp] = 3.0 + ((self.Nl[asp] > 0.62) & ~lot[asp]) + lot[asp]
         # aggregate: single stones catching the light, and the pits between
         tone[asp & (R > 0.965)] += 1.0
         tone[asp & (R < 0.018)] -= 1.0
-        # Patched repairs: crisp darker rectangles of fresher asphalt.
+        # Patched repairs: crisp darker rectangles of fresher asphalt, now and
+        # then along a road (in a lot they looked like holes between the cars).
         cy_, cx_ = yy // 80, xx // 80
         hp = F.hash2(cx_ + 0 * yy, cy_ + 0 * xx, s + 132)
         px0 = (F.hash2(cx_ + 0 * yy, cy_ + 0 * xx, s + 133) * 40).astype(np.int32)
@@ -858,13 +1195,13 @@ class Painter:
         ph_ = 12 + (F.hash2(cx_ + 0 * yy, cy_ + 0 * xx, s + 136) * 20).astype(np.int32)
         lx_ = xx % 80 - px0
         ly_ = yy % 80 - py0
-        patch = (hp < 0.13) & (lx_ >= 0) & (lx_ < pw_) & (ly_ >= 0) & (ly_ < ph_)
+        patch = (hp < 0.05) & (K == ROAD) & (lx_ >= 0) & (lx_ < pw_) & (ly_ >= 0) & (ly_ < ph_)
         tone[asp & patch] -= 1.0
         # a short crack sealed with tar here and there
         tone[asp & self._cracks(96, 0.12, s + 137)] -= 1.0
         # The edges are sun-faded where no tires run.
         inner = F.box_blur((K == ROAD).astype(np.float32), 10) > 0.999
-        tone[asp & ~inner & (K == ROAD)] += 1.0
+        tone[asp & ~inner & (K == ROAD) & ~lot] += 1.0
 
         # ---- concrete walks and plazas, or the Ahwahnee's cut stone
         co = m("concrete")
@@ -897,17 +1234,22 @@ class Painter:
         lk = m("lake")
         D = self.depth
         creek = wa & (K == CREEK)
-        wt = 9.4 - D * 6.4 + (self.Nl - 0.5) * 0.8
+        # Deep water settles: the depth's contours wander less the deeper
+        # they lie, so the middle of a lake or a big river is one calm colour
+        # (the noise used to break it into a map of islands), and in the
+        # middle of a broad lake the bottom drops away once more.
+        settle = 1.0 - np.clip((D - 0.62) / 0.3, 0.0, 1.0)
+        wt = 9.5 - D * 6.4 + (self.Nl - 0.5) * 0.8 * settle
+        if (K == LAKE).any():
+            broad = F.blur((K == LAKE).astype(np.float32), 130)
+            wt -= np.clip((broad - 0.7) / 0.25, 0.0, 1.0) * 0.9
         tone[wa] = wt[wa]
-        # creeks run shallower and paler, blending into the river or lake they join
-        cb = F.blur((K == CREEK).astype(np.float32), 20)
-        tone[wa] += (cb * (0.0 if self.high else 1.2))[wa]
         if self.high:
             # clear snowmelt over granite: no paler than a shallow run
-            tone[wa & (K == CREEK)] = np.minimum(tone[wa & (K == CREEK)], 6.0)
+            tone[creek] = np.minimum(tone[creek], 6.6)
         tone[lk] = (7.0 - D * 3.8 + (self.Nl - 0.5) * 0.8)[lk]
         # The bed shows through the shallows: cobbles.
-        shallow = (wa | lk) & (D < np.where(creek, 0.8, 0.55))
+        shallow = (wa | lk) & (D < 0.55)
         if shallow.any():
             ys, xs = np.nonzero(shallow)
             y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
@@ -959,11 +1301,21 @@ class Painter:
         over[lo] = C["foam_lo"]
         over_m |= lo
 
+        # Stones along a creek: cobbles half in the water, half on the bank.
+        if creek.any():
+            by_creek = (creek & (self.creek_in < 0.35)) | land_wet & (F.box_blur(creek.astype(np.float32), 4) > 0)
+            by_creek &= ~np.isin(K, (TRAIL, ROAD) + PAVE_SET)
+            stony = 0.34 if self.high else 0.2
+            dots(13, clumped(0.02, stony), 159, by_creek, COBBLE, by_creek | creek | land_wet)
+
         # Road shoulders: gravel along the asphalt; then the lines.
+        # (Lots have a narrower one: bare asphalt cut straight out of the
+        # grass read as a black card lying on it.)
         rd = (K == ROAD).astype(np.float32)
-        shoulder = (F.box_blur(rd, 10) > 0) & (K != ROAD) & ~np.isin(K, WATER_SET + PAVE_SET)
+        lot = (K == PARKING).astype(np.float32)
+        shoulder = ((F.box_blur(rd, 10) > 0) | (F.blur(lot, 6) > 0.06 + self.Ns * 0.08)) & ~np.isin(K, WATER_SET + PAVE_SET + (ROAD,))
         M[shoulder] = MAT["trail"]
-        tone[shoulder] = (2.0 + (F.box_blur(rd, 4) > 0) + (R > 0.86) - (R < 0.08))[shoulder]
+        tone[shoulder] = (2.0 + (F.box_blur(rd + lot, 4) > 0) + (R > 0.86) - (R < 0.08))[shoulder]
         dots(6, 0.3, 161, shoulder, PEBBLE)
         self._road_lines(over, over_m, M)
         self._parking_lines(over, over_m, tone)
@@ -996,7 +1348,7 @@ class Painter:
         # And thinning out over the ground beyond: tufts of the same grass a
         # little way out from the turf, rarer the further they stand, so
         # meadow gives way to duff or sand over a band rather than a line.
-        bare = np.isin(M, (MAT["duff"], MAT["firduff"], MAT["needles"], MAT["sand"], MAT["soil"],
+        bare = np.isin(M, (MAT["duff"], MAT["firduff"], MAT["needles"], MAT["sand"], MAT["soil"], MAT["grit"],
                            MAT["litter"], MAT["straw"], MAT["camp"])) & ~over_m
         reach = F.blur(grassy.astype(np.float32), 16)
         band = bare & ~grassy & (reach > 0.02) & ~(wa | lk) & ~curb
@@ -1018,9 +1370,11 @@ class Painter:
         # ---- contact shadows
         shade = shadows.shade_field(self.d, H, W, ROOT, 1.0)
         tone -= shade
-        # ---- colorize: water keeps a fine dither on its depth, the rest is flat
-        dith = np.where(np.isin(M, (MAT["water"], MAT["lake"])), (self.B - 0.5) * 0.45, 0.0)
-        idx = np.floor(tone + dith).astype(np.int32)
+        # ---- colorize: flat steps throughout. The water's depth contours
+        # wander on a slow noise instead of a dither (which the game's water
+        # shader blew up into a mesh over every deep pool).
+        wander = np.where(np.isin(M, (MAT["water"], MAT["lake"])), F.fbm(H, W, 34, s + 158, 2) - 0.5, 0.0) * 1.3 * settle
+        idx = np.floor(tone + wander).astype(np.int32)
         out = np.zeros((H, W, 3), np.uint8)
         for name, i in MAT.items():
             sel = M == i
@@ -1055,10 +1409,20 @@ class Painter:
             for k in (0, 1):
                 cut.append({"join": r.meet[k] + 6.0, "dead": float(T), "lot": 0.0, "edge": 0.0}[r.ends[k]])
             sel = (s >= cut[0]) & (s <= s[-1] - cut[1])
-            if sel.sum() < 8:
+            if sel.sum() < T:
                 continue
-            d = _line_dist((H, W), RD._resample(r.pts[sel], 0.5), 5.0)
+            pts = RD._resample(r.pts[sel], 0.5)
+            d = _line_dist((H, W), pts, 5.0)
             line = (d >= 2.0) & (d < 4.0) & (Kr | deck)
+            # the two lines just stop: no hairpin round the end of the middle
+            for k in (0, 1):
+                e, back = (pts[-1], pts[-9]) if k else (pts[0], pts[8])
+                if r.ends[k] == "edge" or not (0 <= e[0] < W and 0 <= e[1] < H):
+                    continue
+                x0, y0 = np.maximum(np.floor(e).astype(int) - 6, 0)
+                yy, xx = np.mgrid[y0:min(y0 + 13, H), x0:min(x0 + 13, W)]
+                past = (xx + 0.5 - e[0]) * (e[0] - back[0]) + (yy + 0.5 - e[1]) * (e[1] - back[1]) > 0.0
+                line[y0:y0 + past.shape[0], x0:x0 + past.shape[1]] &= ~past
             over[line] = yel
             # paint scuffed to the darker yellow in short runs
             # (never near a map edge, where the line meets the next map's)
@@ -1086,37 +1450,89 @@ class Painter:
         over[fog] = np.where(faded[fog][:, None], C["white_dk"], C["white"])
         over_m |= fog
 
+    def _car_rows(self, cars: list[dict]) -> list[list[dict]]:
+        """The cars that stand side by side: in one lot, their feet within half
+        a car's length of each other."""
+        T = self.T
+        lots = RD._components(self.grid == PARKING)
+        lot_of = {}
+        for n, tiles in enumerate(lots):
+            for t in tiles:
+                lot_of[t] = n
+        by_lot: dict[int, list[dict]] = {}
+        for c in cars:
+            at = (int(c["y"] - 24) // T, int(c["x"]) // T)
+            by_lot.setdefault(lot_of.get(at, -1), []).append(c)
+        rows = []
+        for parked in by_lot.values():
+            parked.sort(key=lambda c: c["y"])
+            for c in parked:
+                if rows and rows[-1][0] in parked and c["y"] - rows[-1][0]["y"] < 48:
+                    rows[-1].append(c)
+                else:
+                    rows.append([c])
+        return rows
+
+    def _gates(self, y_top: int, y_bot: int) -> np.ndarray:
+        """The columns where a drive comes into a lot from a road across the
+        head or foot of a row of stalls: a road's end, no wider than a road."""
+        T, g = self.T, self.grid
+        out = np.zeros(self.W, bool)
+        for y, step in ((max(y_top, 0) // T, -1), (min(y_bot, self.H - 1) // T, 1)):
+            for ty in (y, y + step, y + 2 * step):
+                if not 0 <= ty < self.th:
+                    break
+                xs = np.nonzero(g[ty] == ROAD)[0]
+                if not len(xs):
+                    continue
+                for run in np.split(xs, np.nonzero(np.diff(xs) > 1)[0] + 1):
+                    if len(run) <= 4:
+                        out[run[0] * T:(run[-1] + 1) * T] = True
+                break
+        return out
+
+    def _stalls(self, xs: list[float]) -> tuple[float, float]:
+        """The stall width and the middle of one stall that sit best under a
+        row of cars at [xs]: one even set of stripes for the whole row."""
+        best = (1e9, 72.0, xs[0])
+        for pitch in np.arange(64.0, 90.0, 2.0):
+            for shift in np.arange(0.0, pitch, 2.0):
+                off = [(x - xs[0] - shift + pitch / 2.0) % pitch - pitch / 2.0 for x in xs]
+                cost = max(abs(o) for o in off) + 0.05 * abs(pitch - 72.0)
+                if cost < best[0]:
+                    best = (cost, float(pitch), xs[0] + float(shift))
+        return best[1], best[2]
+
     def _parking_lines(self, over, over_m, tone) -> None:
         """White stall lines round the cars parked in each lot, carried on at
-        the same pitch along the row, and an oil stain in each stall."""
+        the same pitch along the row but for the way in from the road, and an
+        oil stain in each stall."""
         cars = [sp for sp in self.d["sprites"] if "/car_" in sp["tex"] and sp["visible"]]
         if not cars:
             return
         H, W = self.H, self.W
         lot = self.K == PARKING
-        rows: dict[int, list[dict]] = {}
-        for c in cars:
-            rows.setdefault(int(round(c["y"] / 8.0)), []).append(c)
-        for row in rows.values():
+        for row in self._car_rows(cars):
             xs = sorted(float(c["x"]) for c in row)
-            gaps = [b - a for a, b in zip(xs, xs[1:]) if b - a > 40]
-            pitch = min(gaps) if gaps else 72.0
-            pitch = max(64.0, min(pitch, 96.0))
-            foot = float(row[0]["y"])
+            pitch, stall = self._stalls(xs)
+            foot = float(np.median([c["y"] for c in row]))
             y_top = int(foot - 88)
             y_bot = int(foot + 4)
             mid = min(max((y_top + y_bot) // 2, 0), H - 1)
             lines = []
-            x = xs[0] - pitch / 2.0
+            x = stall - pitch / 2.0
             while 0 < x < W and lot[mid, int(x)]:
                 lines.append(x)
                 x -= pitch
-            x = xs[0] + pitch / 2.0
+            x = stall + pitch / 2.0
             while 0 < x < W and lot[mid, int(x)]:
                 lines.append(x)
                 x += pitch
+            gate = self._gates(y_top, y_bot)
             for lx in lines:
                 xi = int(round(lx))
+                if gate[max(xi - 6, 0):xi + 8].any():
+                    continue
                 for yy in range(max(y_top, 0), min(y_bot, H)):
                     for xj in (xi, xi + 1):
                         if not (0 <= xj < W and lot[yy, xj]):
@@ -1173,6 +1589,45 @@ class Painter:
                 ends = (g[y0:y1, max(x0 - 1, 0)] == ROAD).any() and (g[y0:y1, min(x1, self.tw - 1)] == ROAD).any()
             beside_road = np.isin(g[max(y0 - 1, 0):y1 + 1, max(x0 - 1, 0):x1 + 1], (ROAD,)).any()
             out.append((y0, y1, x0, x1, vertical, bool(ends), beside_road))
+        return out
+
+    def _spanned(self) -> np.ndarray:
+        """The bridge and road tiles with water on both sides of them, across
+        the way the bridge runs: the river carries on underneath. (A road
+        bridge in the grid is its road with a parapet of bridge tiles down
+        each side, or just the road, with water up to it on either hand.)"""
+        g = self.grid
+        out = np.zeros(g.shape, bool)
+        wet = np.isin(g, WATER_SET)
+        deck = np.isin(g, (BRIDGE, ROAD))
+        for y0, y1, x0, x1, vertical, _road, _beside in self._bridge_spans():
+            for ty, tx in self._span_tiles[(y0, x0)]:
+                run = [(ty, tx)]
+                ends = 0
+                for step in (-1, 1):
+                    y, x = ty, tx
+                    for _ in range(9):
+                        y, x = (y, x + step) if vertical else (y + step, x)
+                        if not (0 <= y < self.th and 0 <= x < self.tw):
+                            break
+                        if wet[y, x]:
+                            ends += 1
+                            break
+                        if not deck[y, x]:
+                            break
+                        run.append((y, x))
+                if ends == 2:
+                    for y, x in run:
+                        out[y, x] = True
+        for g2, wet2, out2 in ((g, wet, out), (g.T, wet.T, out.T)):
+            for y in range(g2.shape[0]):
+                xs = np.nonzero(g2[y] == ROAD)[0]
+                if not len(xs):
+                    continue
+                for run in np.split(xs, np.nonzero(np.diff(xs) > 1)[0] + 1):
+                    a, b = run[0] - 1, run[-1] + 1
+                    if len(run) <= 6 and a >= 0 and b < g2.shape[1] and wet2[y, a] and wet2[y, b]:
+                        out2[y, run] = True
         return out
 
     def _bridge_sprites(self) -> list:
@@ -1252,6 +1707,38 @@ class Painter:
                 continue
             for ty, tx in tiles:
                 ford[ty, tx] = True
+        # A footpath laid straight over a creek, with no bridge, is a ford
+        # too (a broad way is not: the creek goes under it).
+        cut = np.zeros(g.shape, bool)
+        for ty, tx in zip(*np.nonzero(g == TRAIL)):
+            for ay, ax in ((0, 1), (1, 0), (1, 1), (1, -1)):
+                met = 0
+                for step in (-1, 1):
+                    y, x = ty, tx
+                    for _ in range(3):
+                        y, x = y + ay * step, x + ax * step
+                        if not (0 <= y < self.th and 0 <= x < self.tw):
+                            break
+                        if g[y, x] == CREEK:
+                            met += 1
+                            break
+                        if g[y, x] != TRAIL:
+                            break
+                if met == 2:
+                    cut[ty, tx] = True
+        for group in RD._components(cut):
+            if len(group) <= 3:
+                for c in group:
+                    ford[c] = True
+        # one crossing, one way over it: a plank deck touching a ford is
+        # stepping stones as well
+        P = np.pad(ford, 1)
+        beside = np.zeros(g.shape, bool)
+        for dy in (0, 1, 2):
+            for dx in (0, 1, 2):
+                beside |= P[dy:dy + self.th, dx:dx + self.tw]
+        ford |= self.deck_wet & beside
+        self.deck_wet &= ~ford
         self.ford_t = ford
         return ford
 
@@ -1286,7 +1773,7 @@ class Painter:
             cen = np.array([[(x + 0.5) * T, (y + 0.5) * T] for y, x in group])
             if len(ends):
                 dist = np.min(np.hypot(*(ends[:, None, :] - cen[None, :, :]).transpose(2, 0, 1)), axis=1)
-                near = ends[dist < T * 1.3]
+                near = ends[dist < T * 1.6]
             else:
                 near = np.zeros((0, 2))
             if len(near) < 2:
@@ -1317,17 +1804,26 @@ class Painter:
             L = float(np.hypot(*(p1 - p0)))
             u = (p1 - p0) / L
             n = np.array([-u[1], u[0]])
+            # from bank to bank: the tread may stop short of the water's edge
+            # or run a little way into it
+            lead = [0.0, 0.0]
+            for j, (q0, way) in enumerate(((p0, -u), (p1, u))):
+                for step in range(4, 72, 4):
+                    q = q0 + way * step
+                    if not (0 <= q[0] < W and 0 <= q[1] < H) or not wa[int(q[1]), int(q[0])]:
+                        break
+                    lead[j] = float(step)
             k = 0
-            for t in np.arange(7.0, L - 4.0, 14.0):
+            for t in np.arange(7.0 - lead[0], L - 4.0 + lead[1], 15.0):
                 q = p0 + u * t
-                if not wa[int(q[1]), int(q[0])]:
+                if not (0 <= q[0] < W and 0 <= q[1] < H) or not wa[int(q[1]), int(q[0])]:
                     continue
                 off = (2.4 if k % 2 else -2.4) * (0.6 + float(F.hash2(np.array(int(t)), np.array(k), self.seed + 191)))
                 spots.append(q + n * off)
                 k += 1
         # and one on any ford tile the tread missed that shows water, where
         # the player can still walk
-        for ty, tx in zip(*np.nonzero(self.ford_t)):
+        for ty, tx in zip(*np.nonzero(self.ford_t & (self.grid == BRIDGE))):
             c = np.array([(tx + 0.5) * T, (ty + 0.5) * T])
             if wa[int(c[1]), int(c[0])] and all(np.hypot(*(c - q)) > 14.0 for q in spots):
                 spots.append(c)

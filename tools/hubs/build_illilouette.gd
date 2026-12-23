@@ -25,8 +25,6 @@ extends "res://tools/hubs/build_valley_floor.gd"
 ## beside it, where the Mist Trail goes down to Happy Isles and the John Muir
 ## Trail goes on to Little Yosemite Valley.
 
-const GlacierVistaArt = preload("res://tools/hubs/glacier_vista_art.gd")
-
 const GEO_ILLILOUETTE := Vector2(-119.5600, 37.7180)
 const MAP_W := 90
 const MAP_H := 60
@@ -176,16 +174,13 @@ func _illilouette() -> void:
 	_finish("illilouette", 2.0)
 
 
-## The drop shows the right of Glacier Point's painting, held still across
+## The drop shows the right of Glacier Point's painting, nearly still across
 ## the screen: Half Dome, Liberty Cap, and Nevada and Vernal Falls.
 func _place_view() -> void:
 	var im := GlacierArt.new().view_below(drop, MAP_W, MAP_H)
 	im.save_png(ProjectSettings.globalize_path(G + "illilouette_view.png"))
 	import_assets()
-	# Glacier Point's falls: the painting was repainted at 32px since
-	# VISTA_FALLS (16px) was measured.
-	var falls := GlacierVistaArt.scene_falls()
-	_vista(_backdrop("illilouette_view", Vector2.ZERO, -8, G), G + "vista.png", Vector2.ZERO, Vector2(660, 0), Vector2(0.0, 0.05), falls)
+	_vista(_backdrop("illilouette_view", Vector2.ZERO, -8, G), G + "vista.png", Vector2.ZERO, Vector2(960, 0), Vector2(0.02, 0.05))
 
 
 func _place_overlook() -> void:

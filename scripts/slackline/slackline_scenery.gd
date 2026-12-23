@@ -20,7 +20,6 @@ extends RefCounted
 ## inside the painters, which work in game pixels.
 
 const P := preload("res://scripts/climb/art/climb_paint.gd")
-const ART := preload("res://scripts/slackline/slackline_art.gd")
 const M := preload("res://scripts/ui/mini_art.gd")
 const DATA_PATH := "res://data/slackline/scenery.json"
 ## Pixels every layer carries past each screen edge so it can slide.
@@ -358,25 +357,6 @@ static func paint_ground(im: Image, pal: Dictionary, rng: RandomNumberGenerator,
 	else:
 		for i in 420:
 			_tuft(im, rng.randi_range(0, w - 1), G2 + rng.randi_range(0, 3), rng.randi_range(2, 7), "dry" if kind == "dry" else kind, pal, rng, season, 0.0)
-
-
-## Camp 4's boulder, tents, picnic table, fire ring and crash pads on
-## [param im] (960 x 540), the park's own.
-static func paint_camp(im: Image, pal: Dictionary) -> void:
-	var g := G2
-	M.stamp(im, "ahwahnee/rock_granite_a.png", 196, g + 12, pal)
-	M.stamp(im, "ahwahnee/rock_granite_b.png", 62, g + 22, pal)
-	M.stamp(im, "ahwahnee/rock_granite_c.png", 296, g + 24, pal)
-	M.stamp(im, "ahwahnee/rock_granite_d.png", 866, g + 16, pal)
-	M.stamp(im, "buildings/camp4_tent_dome_0.png", 640, g + 8, pal)
-	M.stamp(im, "buildings/camp4_tent_canvas.png", 742, g + 12, pal)
-	M.stamp(im, "buildings/camp4_tent_dome_2.png", 544, g + 16, pal)
-	M.stamp(im, "clutter/picnic_table.png", 470, g + 24, pal)
-	M.stamp(im, "buildings/camp4_fire_ring.png", int(ART.FIRE.x) * 2, int(ART.FIRE.y) * 2 + 14, pal)
-	M.stamp(im, "curry/woodpile.png", 368, g + 40, pal)
-	M.stamp(im, "clutter/camp_crashpad.png", 244, g + 18, pal)
-	M.stamp(im, "clutter/camp_crashpad.png", 134, g + 14, pal, 0.0, true)
-	M.stamp(im, "clutter/camp_cooler.png", 520, g + 30, pal)
 
 
 # ---------------------------------------------------------------- the trees

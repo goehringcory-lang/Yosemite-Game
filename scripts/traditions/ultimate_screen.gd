@@ -2,7 +2,7 @@ class_name UltimateScreen
 extends CanvasLayer
 ## The Fletcher Creek Classic, seen from the sideline (rules: UltimateGame):
 ## the sand flat by Merced Lake with a rope laid for each end zone, the
-## lodgepoles and the Clark Range behind, Merced Lake's Lowlanders against
+## lodgepoles and the wall across the lake behind, Merced Lake's Lowlanders against
 ## Vogelsang's Highlanders, four a side, the trail crew's Rocco playing for
 ## whichever side you didn't join. You're on the left end, attacking right.
 ##
@@ -19,18 +19,14 @@ const P := preload("res://scripts/climb/art/climb_paint.gd")
 const SCREEN := Vector2(480, 270)
 ## Where the field's far sideline is on screen.
 const TOP := 176.0
+## The game is always played in the afternoon.
+const HOUR := 14.0
 const OUTLINE := Color("15141c")
 const SAND := Color("c9b48a")
 const SAND_DARK := Color("a8946a")
 const ROPE := Color("efe6cc")
 const DISC := Color("f5eee0")
 const DISC_RIM := Color("c8382e")
-## What you see over the flat: the Clark Range and the peaks up the Merced.
-const VIEW := [
-	{"k": "mt_clark", "x": 300, "s": 1.0, "l": 1},
-	{"k": "mt_florence", "x": 90, "s": 0.85, "l": 2},
-	{"k": "sierra_crest", "x": 240, "s": 1.0, "l": 2},
-]
 ## Shirts: the Lowlanders in lake green, the Highlanders in sky blue.
 const SHIRTS := {"merced_lake": "4a8a3a", "vogelsang": "4a6a9a"}
 const YOU_LOOK := {"id": "player", "skin": "f0c088", "hair": "6a4428", "hat": "8a5a2a", "hat_kind": "fedora", "top": "b3362b", "bottom": "3a4466"}
@@ -71,6 +67,8 @@ func setup(your_side: String, seed := -1) -> void:
 func _ready() -> void:
 	layer = 20
 	UiScale.layer(self)
+	# the granite wall across Merced Lake
+	add_child(MiniArt.far_view("game_merced_lake", 164.0, HOUR))
 	_canvas = Control.new()
 	UiScale.fit(_canvas)
 	UiText.keep_plain(_canvas)
@@ -78,14 +76,6 @@ func _ready() -> void:
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.draw.connect(_draw_screen)
 	add_child(_canvas)
-	var snap := ColorRect.new()
-	UiScale.fit(snap)
-	UiText.keep_plain(snap)
-	snap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	snap.material = ShaderMaterial.new()
-	snap.material.shader = load("res://assets/shaders/palette_snap.gdshader")
-	add_child(snap)
-	# words and cards go over the snap, so their letters stay clean
 	_hud = Control.new()
 	UiScale.fit(_hud)
 	UiText.keep_plain(_hud)
@@ -136,8 +126,8 @@ func _person(who: String, team: String) -> Dictionary:
 
 
 func _paint() -> void:
-	_pal = ClimbSky.palette(14.0)
-	var im: Image = ART.backdrop(_pal, 27, false, VIEW)
+	_pal = MiniArt.palette(HOUR)
+	var im: Image = ART.clearing(_pal, 27)
 	# the yard, painted at full size (menu units are doubled here)
 	var top := int(TOP - 8) * 2
 	MiniArt.yard(im, _pal, top, Vector2i(36, 924), Vector2i(8, 952), 27)

@@ -58,7 +58,7 @@ var _bottom: ColorRect
 
 func _ready() -> void:
 	name = "CameraBeat"
-	layer = 3
+	layer = HUD.LAYER + 1 # the bars come down over the date and the hints
 	for i in 2:
 		var bar := ColorRect.new()
 		bar.color = Color(0.02, 0.02, 0.03)

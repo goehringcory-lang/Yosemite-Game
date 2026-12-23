@@ -7,15 +7,15 @@ This paints what the ice left, in tone steps of the painter's granite ramp
 
 - broad swells of rock, lit on the side toward the light and shaded on the
   far side, so a slab reads as rounded (roches moutonnees) and not as a floor;
-- exfoliation shells: the rock peels in curved sheets, each one ending in a
-  ledge that is bright where it faces the light and throws a shadow where it
-  faces away;
+- exfoliation shells: the rock peels in curved sheets, here and there one
+  ending in a short ledge that is bright where it faces the light and throws a
+  thin shadow where it faces away;
 - two sets of joints crossing the whole slab in straight, nearly parallel
   lines (the master joints that set the grain of the park), some of them
   filled with grus and a line of sedge;
-- glacial polish in patches, near white, with striations along the way the
-  ice ran, breaking off at a crisp edge where the polished rind has spalled;
-- a pale aplite dike or two, dead straight across everything else;
+- glacial polish in patches a step paler than the rock round them, with
+  striations along the way the ice ran;
+- a pale aplite dike now and then, straight across everything else;
 - dark inclusions (the "raisins" in the granodiorite), a thin salt and
   pepper of crystals, weathering pans (some holding water), and lichen in
   drifts rather than confetti.
@@ -52,14 +52,16 @@ def _joints(hh: int, ww: int, x0: int, y0: int, angle: float, spacing: float, ke
     roll = F.hash2(line * 13 + 5, seg, seed + 2)
     on_line = F.hash2(line, line * 11 + 3, seed + 3) < keep
     drawn = on_line & (roll > 0.45)
-    wide = drawn & (roll > 0.88)
+    wide = drawn & (roll > 0.94)
     return drawn & (d < 0.75), wide & (d < 2.6)
 
 
 def slab(p, tone: np.ndarray, slab_mask: np.ndarray, over: np.ndarray, over_m: np.ndarray,
-         ramps: dict, colors: dict, steep: np.ndarray | None = None) -> None:
+         ramps: dict, colors: dict, steep: np.ndarray | None = None, relief: np.ndarray | None = None) -> None:
     """Paints the granite of [param slab_mask] into [param tone] (and a few
-    flecks into the overlay). [param p] is the Painter."""
+    flecks into the overlay). [param p] is the Painter. [param relief] is how
+    high the rock stands, in pixels, where the map is one great rock with a
+    shape of its own (dome.py): the light and the ledges follow it."""
     ys, xs = np.nonzero(slab_mask)
     if len(ys) == 0:
         return
@@ -79,7 +81,7 @@ def slab(p, tone: np.ndarray, slab_mask: np.ndarray, over: np.ndarray, over_m: n
     h = F.fbm(p.H, p.W, 192, s + 701, 2)[y0:y1, x0:x1]
     gy, gx = np.gradient(F.blur(h, 8))
     mag = np.sqrt(gx * gx + gy * gy) + 1e-6
-    lit = -(gx + gy)
+    lit = gx + gy
     scale = np.percentile(np.abs(lit), 80) + 1e-6
     lit = lit / scale + (Ns - 0.5) * 0.12
     t = np.full((hh, ww), 6.0, np.float32)
@@ -87,6 +89,16 @@ def slab(p, tone: np.ndarray, slab_mask: np.ndarray, over: np.ndarray, over_m: n
     t -= (lit < -0.8)
     # weathered, lichen-grey rock in broad patches against the cleaner rock
     t -= ((Nl * 0.8 + Nm * 0.2) < 0.3) & (lit > -0.8)
+    if relief is not None:
+        rise = relief[y0:y1, x0:x1] + (h - 0.5) * 34.0
+        gy, gx = np.gradient(F.blur(rise, 6))
+        shine = (gx * 0.55 + gy * 0.45 + 0.7) / np.sqrt(1.0 + gx * gx + gy * gy)
+        # flat planes of light, their edges broken along the grain
+        t = np.round(2.7 + shine * 5.8 + (Nm - 0.5) * 1.1 + (Ns - 0.5) * 0.4)
+        lit = (shine - 0.5) * 3.0
+        h = rise / 170.0  # (a shell every 34 pixels up)
+        gy, gx = gy / 170.0, gx / 170.0
+        mag = np.sqrt(gx * gx + gy * gy) + 1e-6
 
     # ---- glacial polish: bright patches with a crisp, spalled edge
     ice = rnd.uniform(-0.5, 0.5)  # the way the ice ran, off horizontal
@@ -95,38 +107,36 @@ def slab(p, tone: np.ndarray, slab_mask: np.ndarray, over: np.ndarray, over_m: n
     along = xx * c + yy * sn
     across = -xx * sn + yy * c
     pol_f = F.fbm(p.H, p.W, 68, s + 702, 2)[y0:y1, x0:x1] + (Ns - 0.5) * 0.06
-    polish = (pol_f > 0.67) & (lit > -0.8) & ~st
-    rind = (pol_f > 0.67) & ~st & ~(F.box_blur(polish.astype(np.float32), 2) > 0.99)
-    t = np.where(polish, 8.0, t)
+    # one soft step up from the rock round it, a second where the shine lies
+    # thickest: no outline, so a patch reads as light on the rock rather than
+    # as torn paper on top of it
+    polish = (pol_f > 0.66) & (lit > -0.8) & ~st
+    t = np.where(polish, np.maximum(t, 7.0), t)
+    t = np.where(polish & (pol_f > 0.76), 8.0, t)
     stri = F.hash2(np.floor(across).astype(np.int64), np.floor(along / 22.0 + F.hash2(np.floor(across).astype(np.int64), np.zeros((hh, ww), np.int64), s + 703) * 3).astype(np.int64), s + 704)
-    t = np.where(polish & (stri < 0.07), 7.0, t)
-    t = np.where(polish & (stri > 0.9), 9.0, t)
-    # the rind stands a hair proud: light on its upper left edge, dark below
-    pg_y, pg_x = np.gradient(F.blur(polish.astype(np.float32), 2))
-    t = np.where(rind & (pg_x + pg_y > 0.01), 9.0, t)
-    t = np.where(rind & (pg_x + pg_y < -0.01), 5.0, t)
+    t = np.where(polish & (stri < 0.06), t - 1.0, t)
+    t = np.where(polish & (stri > 0.92), t + 1.0, t)
 
     # ---- exfoliation shells
-    shells = 7.0
+    # A ledge is a short, crisp thing: it swells out of the rock, runs a few
+    # tiles and dies away again (a line of one width the whole length of a
+    # contour reads as a hose lying on the slab).
+    shells = 5.0
     hs = h * shells
     band = np.floor(hs)
     frac = hs - band
     px_per = 1.0 / (mag * shells)  # art pixels per shell
     d_up = frac * px_per  # distance from the ledge, on the sheet above it
     d_dn = (1.0 - frac) * px_per  # distance from the ledge, on the rock below it
-    kept = (F.hash2(band.astype(np.int64), band.astype(np.int64) * 7 + 1, s + 705) < 0.72) & (Np > 0.3) & (px_per < 120)
-    kept_dn = (F.hash2((band + 1).astype(np.int64), (band + 1).astype(np.int64) * 7 + 1, s + 705) < 0.72) & (Np > 0.3) & (px_per < 120)
+    swell = F.fbm(p.H, p.W, 84, s + 708, 2)[y0:y1, x0:x1]
+    stands = np.clip((swell - 0.5) * 5.0, 0.0, 1.0) * (px_per < 150)
     # the ledge faces downhill: toward the light it shines, away it is dark
     face = (gx + gy) / mag  # > 0: downhill is to the upper left, a lit face
-    lip = kept & (d_up < 1.6)
-    t = np.where(lip & (face > 0.25), np.maximum(t, 7.0), t)
-    t = np.where(lip & (face <= -0.25), 3.0, t)
-    cast = kept_dn & (face < -0.25)
-    t = np.where(cast & (d_dn < 2.4), 2.0, t)
-    t = np.where(cast & (d_dn >= 2.4) & (d_dn < 6.4), np.minimum(t, 4.0), t)
-    t = np.where(cast & (d_dn >= 6.4) & (d_dn < 10.0), np.minimum(t, 5.0), t)
-    litface = kept_dn & (face > 0.25) & (d_dn < 3.0)
-    t = np.where(litface, np.maximum(t, 7.0), t)
+    lip = (face > 0.25) & (d_up < 1.8 * stands)
+    t = np.where(lip, np.maximum(t, 7.0), t)
+    cast = face < -0.25
+    t = np.where(cast & (d_dn < 5.5 * stands), np.minimum(t, 5.0), t)
+    t = np.where(cast & (d_dn < 1.7 * stands), 3.0, t)
 
     # ---- joints: a master set and a cross set
     master = rnd.uniform(0.25, 1.2)
@@ -135,23 +145,24 @@ def slab(p, tone: np.ndarray, slab_mask: np.ndarray, over: np.ndarray, over_m: n
     grus = np.zeros((hh, ww), bool)
     for k, (ang, spacing, keep, run) in enumerate(((master, 68.0, 0.55, 80.0), (cross, 122.0, 0.42, 60.0))):
         thin, wide = _joints(hh, ww, x0, y0, ang, spacing, keep, run, s + 710 + k * 10, warp if k == 0 else -warp * 0.6)
+        if relief is not None:
+            thin, wide = thin & ~st, wide & ~st  # (the joints run out where the rock curves away)
         t = np.where(thin, np.minimum(t - 2.0, 4.0), t)
         grus |= wide
 
-    # ---- an aplite dike or two, straight across the lot
-    n_dikes = int(np.clip(round(sub.sum() / 240000.0 + rnd.uniform(-0.3, 0.6)), 1, 5))
+    # ---- an aplite dike, now and then, straight across the lot
+    n_dikes = int(np.clip(round(sub.sum() / 700000.0 + rnd.uniform(-0.4, 0.5)), 0, 3))
     for i in range(n_dikes):
         ang = rnd.uniform(0, math.pi)
         dc, ds = _unit(ang)
         px, py = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
-        dist = (xx - px) * (-ds) + (yy - py) * dc
         run = (xx - px) * dc + (yy - py) * ds
-        width = rnd.uniform(2.0, 3.8)
-        fade = np.abs(run) < rnd.uniform(180, 520)
-        dike = fade & (np.abs(dist) < width)
-        t = np.where(dike, 9.0, t)
-        t = np.where(dike & (p.R[y0:y1, x0:x1] < 0.08), 8.0, t)
-        t = np.where(fade & (dist >= width) & (dist < width + 2.0), np.minimum(t, 5.0), t)
+        dist = (xx - px) * (-ds) + (yy - py) * dc + (Nm - 0.5) * 10.0
+        long = rnd.uniform(140, 380)
+        # it pinches out at both ends
+        width = rnd.uniform(1.4, 2.4) * np.sqrt(np.clip(1.0 - (run / long) ** 2, 0.0, 1.0))
+        dike = np.abs(dist) < width
+        t = np.where(dike, 8.0, t)
 
     # ---- crystals: a thin salt and pepper
     # (grains of one or two pixels: feldspar, then mica)

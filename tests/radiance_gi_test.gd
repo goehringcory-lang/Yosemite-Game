@@ -60,6 +60,7 @@ func test_hd2d_pillars() -> void:
 	if post == null or atmos == null:
 		return
 	check(post.layer > atmos.layer and post.layer < 18, "HD2DPost sits right after Atmosphere and below HUD/menus (layer %d)" % post.layer)
+	check(world.hud.layer > post.layer, "the HUD is drawn over the depth pass, so the date stays sharp (layer %d)" % world.hud.layer)
 	if not LitSprites.active():
 		return
 	set_date(SUMMER, 14, 19.5)

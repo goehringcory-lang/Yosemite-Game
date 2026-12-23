@@ -59,7 +59,7 @@ LANDMARKS = (
     "tioga/mount_gibbs", "tioga/mount_dana", "tioga/mammoth_peak", "tioga/mount_lewis", "tioga/gaylor_peak",
     "mcgee_lake/polly_dome", "mcgee_lake/mcgee_dome", "mcgee_lake/mount_hoffmann", "mcgee_lake/tuolumne_peak",
     "fletcher_creek/fletcher_dome", "merced_river/moraine_dome",
-    "may_lake/backdrop/hoffmann", "may_lake/backdrop/hoffmann_reflection",
+    "may_lake/backdrop/hoffmann",
 )
 
 

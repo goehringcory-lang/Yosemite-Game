@@ -22,6 +22,9 @@ const LAMPS_FOR_DARK := 3
 ## 0 by day and outdoors, up to 1 at night indoors: how far the lamps inside
 ## are up (NightLight and AirGlow read it).
 static var level := 0.0
+## What the room is multiplied by now (white by day, outdoors and on Low):
+## the view out of a window divides it back out (RoomWindows).
+static var tint := Color.WHITE
 
 ## This room's colour at full night (NIGHT, NIGHT_LAMPLIT or between).
 var night := NIGHT
@@ -44,6 +47,7 @@ func _process(_delta: float) -> void:
 	level = 1.0 - Sun.daylight() if indoors and LitSprites.active() else 0.0
 	visible = level > 0.01
 	color = Color.WHITE.lerp(night, level)
+	tint = color if visible else Color.WHITE
 
 
 ## How dark [param region] goes at night: by how many lights it has.
@@ -83,3 +87,4 @@ func _on_camp_changed() -> void:
 
 func _exit_tree() -> void:
 	level = 0.0
+	tint = Color.WHITE

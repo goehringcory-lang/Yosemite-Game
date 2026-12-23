@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/landmark_view.gd" id="view"]
+
+[node name="TunnelViewDressing" type="Node2D"]
+
+[node name="ValleyView" type="Node2D" parent="."]
+script = ExtResource("view")
+area = Rect2(-160, 400, 2368, 540)
+top = 150.0
+feather = 200.0
+landmark = "tunnel_view"

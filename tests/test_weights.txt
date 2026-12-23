@@ -94,3 +94,4 @@ climb_v2_pose_test,12
 climb_v2_partner_test,15
 heart_stage_test,30
 climb_v2_hud_test,12
+mini_art_test,12

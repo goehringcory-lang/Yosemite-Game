@@ -4,6 +4,7 @@ painted basket-pattern beams, tall windows onto the Valley, stained glass,
 kilim rugs, sconces and doorways."""
 from __future__ import annotations
 
+import pictures
 from kit import C, Canvas, down, hash2, lerp, math, noise, np, radial, smoothstep, step, text, text_width, up
 
 # Fabric and material ramps, dark to light.
@@ -280,80 +281,15 @@ def base_course(cv: Canvas, y: int, h: int, seed: int) -> None:
     cv.hline(0, y, cv.w, "G5")
 
 
-# ---------------------------------------------------------------- the view
-
-def view_color(gx: float, v: float, view: str, xx: int, yy: int, wx: float = 0.0, ww: float = 80.0) -> str:
-    """The Valley seen through the hotel's windows (gx is the room x, v 0 at
-    the top of the glass; wx, ww the window's middle and width). Hazy
-    granite walls under a pale sky, Half Dome in the dome windows, then the
-    forest and the meadow."""
-    b = 0.5
-    sky = ["W5", "W5", "W4", "W4", "W3"]
-    s = sky[min(4, int(v * 5 + b * 0.9))]
-    # a few soft clouds
-    cl = math.sin(gx * 0.045 + 1.7) * 0.5 + math.sin(gx * 0.11) * 0.3
-    if 0.06 < v < 0.16 and cl > 0.35 and (v - 0.06) * 30 < (cl - 0.35) * 8 + 1:
-        s = "N" if v < 0.12 else "W5"
-    # far rim, hazy, and near walls
-    far = 0.30 + 0.05 * math.sin(gx * 0.023 + 0.4) + 0.025 * math.sin(gx * 0.09)
-    near = 0.40 + 0.09 * math.sin(gx * 0.012 + 2.1) + 0.04 * math.sin(gx * 0.047) + 0.015 * math.sin(gx * 0.19)
-    if view == "dome":
-        dx = (gx - wx) / (ww * 0.5)
-        # Half Dome: the sheer northwest face on the left, the round back
-        if -0.55 <= dx <= 1.2:
-            near = min(near, 0.14 + 0.34 * ((dx + 0.55) / 1.75) ** 1.6)
-    if view == "meadow":
-        far += 0.1
-        near += 0.12
-    trees = 0.70 + 0.04 * math.sin(gx * 0.21) + 0.03 * math.sin(gx * 0.53 + 2)
-    tx = int(gx) % 11
-    trees -= max(0, 4 - abs(tx - 5)) * 0.022 * (1 if hash2(int(gx) // 11, 1, 3) > 0.35 else 0.4)
-    if view == "forest":
-        trees = 0.26 + 0.25 * hash2(int(gx) // 13, 2, 5) - max(0, 6 - abs(int(gx) % 13 - 6)) * 0.03
-    if v >= trees:
-        if view == "meadow" and v > 0.86:
-            return "M2" if v < 0.92 else "M1"
-        if v > 0.93:
-            return "M1" if v < 0.96 else "M0"
-        # each tree a lit side and a shaded one, the wood darker lower down
-        step = 13 if view == "forest" else 11
-        lit = (int(gx) % step) < step // 2
-        if v > trees + 0.16:
-            return "P2" if lit and hash2(int(gx) // step, yy // 8, 6) > 0.45 else "P1"
-        return "P3" if lit else "P2"
-    if v >= near:
-        depth = (v - near) / max(0.05, trees - near)
-        slope = math.sin(gx * 0.012 + 2.1) * 0.09 + math.sin(gx * 0.047) * 0.04
-        if view == "dome" and -0.55 <= (gx - wx) / (ww * 0.5) <= 1.2:
-            dxx = (gx - wx) / (ww * 0.5)
-            face = "G5" if dxx < -0.25 else ("G4" if dxx < 0.4 else "G3")
-            if v - near < 0.02:
-                return "G5"
-            return face if b > depth * 0.6 else down(face)
-        face = "G4" if (math.cos(gx * 0.012 + 2.1) > -0.2) else "G3"
-        if v - near < 0.012:
-            return "G5"
-        # streaks down the face: water stains and joints
-        if hash2(int(gx) // 4, 1, 7) > 0.78 and depth > 0.2:
-            face = down(face)
-        return face if b > depth * 0.7 else down(face)
-    if v >= far:
-        return "W4" if v - far > 0.03 or b > 0.5 else "G5"
-    return s
-
-
 # ---------------------------------------------------------------- windows
 
-def tall_window(cv: Canvas, x: int, y: int, w: int, h: int, view: str, transom: int, seed: int, glass_light: bool = True) -> None:
-    """A tall window of many small panes onto the Valley, a band of stained
-    glass across its top, in a deep timber frame on a granite sill."""
+def tall_window(cv: Canvas, x: int, y: int, w: int, h: int, room_id: str, transom: int, seed: int, glass_light: bool = True) -> None:
+    """A tall window of many small panes onto the room's view of the park
+    (pictures.OUTLOOKS), a band of stained glass across its top, in a deep
+    timber frame on a granite sill."""
     timber(cv, x - 6, y - 6, w + 12, h + 10, seed)
     cv.rect(x - 2, y - 2, w + 4, h + 2, "B0")
-    # glass
-    for yy in range(h - transom):
-        v = yy / (h - transom)
-        for xx in range(w):
-            cv.px(x + xx, y + transom + yy, view_color(x + xx, v * 0.92 + 0.04, view, x + xx, y + yy, x + w / 2, w))
+    pictures.look_out(cv, x, y + transom, w, h - transom, room_id)
     if glass_light:
         # reflections across the glass: two soft diagonal bands
         gh = h - transom
