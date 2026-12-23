@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c3vunfmr7q2a"
-path="res://.godot/imported/lost_arrow.png-0f397b6b78da423b67a0c99b58683868.ctex"
+uid="uid://pct8ghvxslkq"
+path="res://.godot/imported/yosemite_point_drop_snow.png-48b3624f36d21def997837bfd14241a6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/normals/north_rim/lost_arrow.png"
-dest_files=["res://.godot/imported/lost_arrow.png-0f397b6b78da423b67a0c99b58683868.ctex"]
+source_file="res://assets/sprites/north_rim/seasons/yosemite_point_drop_snow.png"
+dest_files=["res://.godot/imported/yosemite_point_drop_snow.png-48b3624f36d21def997837bfd14241a6.ctex"]
 
 [params]
 

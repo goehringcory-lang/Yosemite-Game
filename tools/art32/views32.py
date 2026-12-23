@@ -36,15 +36,11 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 BASE = "5451641b"
 S = "assets/sprites/"
 FILES = [
-    "north_rim/eagle_peak_drop", "north_rim/north_dome_drop", "north_rim/yosemite_point_drop",
-    "north_rim/falls_trail_walls", "north_rim/lost_arrow",
     "glacier/view_below", "glacier/union_point_view", "glacier/dewey_point_view",
     "glacier/illilouette_view", "glacier/rim_wall_h", "glacier/rim_wall_v",
     "clouds_rest/clouds_rest_view",
-    "valley/tunnel_view_below", "valley/hetch_hetchy_below", "valley/hetch_hetchy_gorge",
-    "valley/hetch_hetchy_entrance", "valley/hetch_hetchy_tunnel_roof",
-    "echo_creek/bunnell_point", "echo_creek/matthes_south", "lyell/potter_point",
-    "sunrise_lakes/sunrise_mountain", "buildings/crow_overhang",
+    "valley/tunnel_view_below", "valley/hetch_hetchy_below",  # then walls32/dam.py
+    "valley/hetch_hetchy_entrance",
     "lamon/leaching_basin", "tioga/road_wall", "tioga/tailings",
     "ahwahnee/garden_wall_h", "ahwahnee/garden_wall_pillar", "ahwahnee/garden_wall_v",
     "curry/curry_wall", "curry/seasons/curry_wall_snow", "valley/seasons/housekeeping_wall_snow",
@@ -487,8 +483,7 @@ def paint(rel: str) -> np.ndarray:
     snow = solid & (kind == SNOW)
     rgb[snow & (noise(h, w, 9, 3, rng) > 0.45)] = scale(np.array([220, 228, 240]), 1.0)
     rgb[snow & (rng.random((h, w)) < 0.01)] = (252, 252, 248)
-    if "crow_overhang" not in rel:  # its green streaks are moss, not woods
-        conifers(rgb, solid & (kind == FOREST), rng)
+    conifers(rgb, solid & (kind == FOREST), rng)
     glints(rgb, solid & (kind == WATER), rng)
     if rel == "curry/curry_wall":  # OutdoorSky knows its sky by these blues
         blues = np.array(((86, 147, 188), (98, 156, 195), (112, 165, 200), (124, 173, 205), (135, 182, 208)))

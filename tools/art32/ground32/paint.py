@@ -423,7 +423,9 @@ class Painter:
         fords a creek (see _find_fords)."""
         g = self.grid
         anchors = np.isin(g, (ROAD, PARKING, BRIDGE, PAVED, CAMP, BUILT))
-        lines = TR.trace((g == TRAIL) & ~ford, anchors | ford, self.T)
+        leads = [(sp["x"], sp["y"]) for sp in self.d["sprites"] if sp["parent"].endswith(("Sign", "Viewer"))]
+        leads += [at for name, at in self.d["markers"].items() if "switchback" not in name.lower()]
+        lines = TR.trace((g == TRAIL) & ~ford, anchors | ford, self.T, leads=leads)
         TR.meet_seams(lines, self.trail_anchors, self.W, self.H, self.T)
         return lines
 

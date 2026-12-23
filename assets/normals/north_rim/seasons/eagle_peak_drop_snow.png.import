@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b0vp66wvp1nq2"
-path="res://.godot/imported/lost_arrow.png-7ee971dd78224ce9b3285d8f151404df.ctex"
+uid="uid://b4h6c46jptf7"
+path="res://.godot/imported/eagle_peak_drop_snow.png-45b55dfd9423512b9c08ce29fad1912b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/north_rim/lost_arrow.png"
-dest_files=["res://.godot/imported/lost_arrow.png-7ee971dd78224ce9b3285d8f151404df.ctex"]
+source_file="res://assets/normals/north_rim/seasons/eagle_peak_drop_snow.png"
+dest_files=["res://.godot/imported/eagle_peak_drop_snow.png-45b55dfd9423512b9c08ce29fad1912b.ctex"]
 
 [params]
 

@@ -39,7 +39,6 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/north_rim/yosemite_creek_fall_3.png" id="39_i5vgv"]
 [ext_resource type="Texture2D" path="res://assets/sprites/north_rim/yosemite_creek_fall_4.png" id="40_5giu5"]
 [ext_resource type="Texture2D" path="res://assets/sprites/north_rim/yosemite_creek_fall_5.png" id="41_gcfir"]
-[ext_resource type="Texture2D" path="res://assets/sprites/north_rim/lost_arrow.png" id="48_ekk6p"]
 [ext_resource type="PackedScene" path="res://scenes/objects/region_door.tscn" id="49_wwdoor"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_jeffrey_a.png" id="flora_tree_jeffrey_a"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ahwahnee/tree_jeffrey_c.png" id="flora_tree_jeffrey_c"]
@@ -6458,10 +6457,4 @@ z_index = -7
 position = Vector2(1790, 1426)
 sprite_frames = SubResource("SpriteFrames_nb2p6")
 autoplay = "default"
-centered = false
-
-[node name="LostArrow" type="Sprite2D" parent="." unique_id=1784633246]
-z_index = -7
-position = Vector2(2784, 1516)
-texture = ExtResource("48_ekk6p")
 centered = false

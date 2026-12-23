@@ -15,7 +15,7 @@ centered = false
 
 [node name="WapamaTunnelRoof" type="Sprite2D" parent="."]
 z_index = 6
-position = Vector2(704, 568)
+position = Vector2(688, 556)
 texture = ExtResource("roof")
 centered = false
 script = ExtResource("roof_script")

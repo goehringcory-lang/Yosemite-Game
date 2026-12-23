@@ -115,7 +115,16 @@ that band, so a road has to match over the whole band, not at one point.
   than 2 px from the other picture's or an asphalt edge more than 6 px.
   It failed 17 seams before this fix.
 
-After rebuilding or repainting a map with a road on a seam, dump and run
-`road_seams.py` again (it only reads), then repaint both maps with the
-base/new recipe above. Tuolumne Meadows and Tenaya Lake keep their own
-painter; their road seams already matched and were not repainted.
+**Trails and creeks cross the same way.** 20 of the 33 trails that run onto
+the next map jogged sideways there by up to their own width, and seven creeks
+stopped at the edge. `road_seams.py` pairs their ends too (`"trails"` and
+`"creeks"` in `road_seams.json`), and `trails.meet_seams` bends the last
+stretch of each to the agreed spot, so tread meets tread and water meets
+water. A creek that ran out of tiles at the edge got a few more
+(`connect_trails.write_scene`), and one that passes under a road goes through
+a culvert (`creeks.py`). `road_seams_test` checks every one: both maps name
+the same spot, and both pictures show the way there.
+
+After rebuilding or repainting a map with a road, a trail or a creek on a
+seam, dump and run `road_seams.py` again (it only reads), then repaint both
+maps with the base/new recipe above.

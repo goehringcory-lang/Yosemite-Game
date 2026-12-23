@@ -32,7 +32,6 @@ func save_all() -> void:
 		_nr_write(fall(14, 30, 760, i, 2701), "upper_yosemite_fall_%d" % i)
 		_nr_write(pour(i), "yosemite_creek_fall_%d" % i)
 		_nr_write(mist(i), "upper_yosemite_mist_%d" % i)
-	_nr_write(lost_arrow(), "lost_arrow")
 	_nr_write(indian_arch(), "indian_rock_arch")
 
 
@@ -296,31 +295,6 @@ func mist(frame: int) -> Image:
 
 
 # ---------------------------------------------------------------- rocks
-
-## Lost Arrow Spire: a slender granite blade standing off the face just west
-## of Yosemite Point, its tip below the rim, with the notch behind it.
-func lost_arrow() -> Image:
-	var w := 18
-	var h := 110
-	var im := K.make(w, h)
-	for y in h:
-		var t := y / float(h - 1)
-		var half := lerpf(2.0, 7.5, pow(t, 0.7))
-		for x in w:
-			var dx := x + 0.5 - w / 2.0
-			if absf(dx) > half:
-				continue
-			var col: Color = FACE[4] if dx < -half * 0.35 else (FACE[3] if dx < half * 0.4 else FACE[1])
-			if K.hash2(x, y / 6, 8) > 0.88:
-				col = FACE[2]
-			if absf(dx) > half - 1.0:
-				col = FACE[0]
-			im.set_pixel(x, y, col)
-	# The very tip, lit.
-	K.px(im, w / 2, 0, FACE[5])
-	K.px(im, w / 2 - 1, 1, FACE[5])
-	return im
-
 
 ## Indian Rock: a natural granite arch on Indian Ridge, the only sizeable
 ## one in the park, with sky through the hole.

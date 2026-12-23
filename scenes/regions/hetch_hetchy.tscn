@@ -67,6 +67,7 @@
 [ext_resource type="Script" path="res://scripts/world/ambient_fx.gd" id="65_yayg3"]
 [ext_resource type="Shader" path="res://assets/shaders/vista.gdshader" id="66_oimf5"]
 [ext_resource type="Texture2D" path="res://assets/sprites/valley/hetch_hetchy_gorge.png" id="67_3e2vg"]
+[ext_resource type="Texture2D" path="res://assets/sprites/valley/hetch_hetchy_gorge_sun.png" id="sun_gorge"]
 [ext_resource type="Texture2D" path="res://assets/sprites/valley/hetch_hetchy_below.png" id="68_p5cgw"]
 [ext_resource type="Texture2D" path="res://assets/sprites/valley/hetch_hetchy_entrance_glow.png" id="69_burxi"]
 [ext_resource type="Script" path="res://scripts/world/night_glow.gd" id="70_8joff"]
@@ -835,12 +836,14 @@ shader = ExtResource("66_oimf5")
 shader_parameter/painting = ExtResource("67_3e2vg")
 shader_parameter/screen_size = null
 shader_parameter/anchor = Vector2(144, 770)
-shader_parameter/offset = Vector2(0, 0)
-shader_parameter/parallax = Vector2(0.15, 0.25)
+shader_parameter/offset = Vector2(120, -80)
+shader_parameter/parallax = Vector2(0.8, 0.8)
 shader_parameter/marker = null
-shader_parameter/falls = PackedVector4Array(396, 330, 318, 420, 398, 392, 344, 470, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-shader_parameter/fall_widths = PackedVector2Array(3, 10, 2, 7, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/falls = PackedVector4Array(405, 427, 325, 476, 408, 450, 295, 477, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/fall_widths = PackedVector2Array(3, 10, 3, 9, 0, 0, 0, 0, 0, 0, 0, 0)
 shader_parameter/fall_count = 2
+shader_parameter/sun_map = ExtResource("sun_gorge")
+shader_parameter/has_sun = true
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_sxolx"]
 animations = [{

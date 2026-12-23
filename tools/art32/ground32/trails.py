@@ -54,10 +54,12 @@ def _corners_joined(tiles: np.ndarray) -> np.ndarray:
     return m
 
 
-def trace(trail: np.ndarray, anchors: np.ndarray, T: int, tight: bool = False) -> list[Trail]:
+def trace(trail: np.ndarray, anchors: np.ndarray, T: int, tight: bool = False, leads: list | None = None) -> list[Trail]:
     """The trails in a tile mask of trail tiles. [param anchors]: tiles of
     other ways (roads, walks, bridges, camps) a trail can run into.
-    [param tight]: two lines of tiles with one tile between them stay two."""
+    [param tight]: two lines of tiles with one tile between them stay two.
+    [param leads]: where the signs and places stand that a trail can lead to
+    (art pixels, x/y); with them, the switchbacks lose their tails."""
     th, tw = trail.shape
     pad = 3 * Q
     if tight:
@@ -108,11 +110,11 @@ def trace(trail: np.ndarray, anchors: np.ndarray, T: int, tight: bool = False) -
         if any(loose) and (a is not None or b is not None) and len(path) < 1.5 * Q:
             continue
         keep.append(c)
-    chains = keep
+    anchor_px = F.upsample(anchors.astype(np.uint8), T).astype(bool)
+    chains = keep if leads is None else _no_tails(keep, nodes, on_edge, anchor_px, leads, T)
     # A junction left with only two stretches is a bend: join them.
     chains = RD._join(chains, nodes)
 
-    anchor_px = F.upsample(anchors.astype(np.uint8), T).astype(bool)
     out = []
     for path, a, b in chains:
         path = [p for p in path if p is not None]
@@ -150,6 +152,41 @@ def trace(trail: np.ndarray, anchors: np.ndarray, T: int, tight: bool = False) -
                 # thinning eats into a stopping end: give it back
                 _extend(tr, k, T * 0.5)
         out.append(tr)
+    return out
+
+
+TAIL = 5.0  # tiles: a switchback's two legs lie side by side for no longer
+
+
+def _no_tails(chains: list, nodes: list, on_edge, anchor_px: np.ndarray, leads: list, T: int) -> list:
+    """The stretches without the tails at the switchbacks. Where a trail turns
+    back on itself the tiles of its two legs touch for a way before the corner,
+    and thin to one line there: the legs met short of the corner and a stub ran
+    on past them. Without the stub the legs join, and turn there. A stub that
+    leads to something ([param leads]) is a path of its own, and stays."""
+    ends = {}
+    for i, (_path, a, b) in enumerate(chains):
+        for k, x in enumerate((a, b)):
+            if x is not None:
+                ends.setdefault(x, []).append((i, k))
+    H, W = anchor_px.shape
+    out = []
+    for i, c in enumerate(chains):
+        path, a, b = c
+        node = a if a is not None else b
+        loose = path[-1] if a is not None else path[0]
+        if (a is None) == (b is None) or on_edge(loose) or len(path) > TAIL * Q or len(ends[node]) != 3:
+            out.append(c)
+            continue
+        away = [RD._dir(chains[j][0], nodes, k) for j, k in ends[node] if j != i]
+        on = RD._dir(path, nodes, 0 if a is not None else 1)
+        x, y = (np.array(loose[::-1], np.float32) + 0.5) * (T / Q)
+        x, y, r = int(x), int(y), int(2.2 * T)
+        near = anchor_px[max(0, y - r):y + r + 1, max(0, x - r):x + r + 1].any()
+        off = min(x, y, W - x, H - y) < 2.6 * T
+        led = any(np.hypot(px - x, py - y) < 3.0 * T for px, py in leads)
+        if len(away) != 2 or near or off or led or max(float(d @ on) for d in away) > -0.3:
+            out.append(c)
     return out
 
 

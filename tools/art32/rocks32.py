@@ -7,7 +7,8 @@ with straight ridges, lit from the upper left, a bright arris where a face
 turns from the sun, cracks, lichen, grain, and a dark foot. Mossy rocks
 carry moss on the faces that look up; river rocks go dark and wet low down
 with foam round their feet; the Columbia Boulder keeps its chalk lightning
-bolt and Lamon's mortar slab its grinding holes and pestle.
+bolt, Lamon's mortar slab its grinding holes and pestle, and Crow's overhang
+its bedroll, candle lantern and prayer flags.
 
 The outlines are read from git at BASE, so a rerun gives the same pictures.
 
@@ -52,6 +53,7 @@ ROCKS = {  # name -> (file, kind)
     "cave_mouth": ("cave/cave_mouth.png", "cave"),
     "cave_mouth_sealed": ("cave/cave_mouth_sealed.png", "sealed"),
     "crow_cairn": ("buildings/crow_cairn.png", "cairn"),
+    "crow_overhang": ("buildings/crow_overhang.png", "overhang"),
 }
 GRANITE = hexes(ROCK["granite"])  # 0 deepest .. 8 brightest
 TAWNY = hexes(ROCK["tawny"])
@@ -349,6 +351,138 @@ def cave(src, rng, sealed: bool) -> np.ndarray:
     return np.dstack([rgb, alpha])
 
 
+DARK = hexes(["12121c", "1a1a28", "242536", "31334a"])  # inside, back to front
+WARM = hexes(["3a2a2c", "5c3f34", "8a5f3f"])  # and where the lantern reaches
+FLAGS = hexes(["3f7fb0", "ece6d6", "c4492f", "4c9455", "e8b946"])
+
+
+def overhang(src, rng) -> np.ndarray:
+    """Crow's camp: a house-sized block leaning off the wall, undercut into a
+    dry shelter with a bed, a rope, a candle lantern and a line of flags."""
+    h, w = src.shape[:2]
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    yy, xx = np.mgrid[0:h, 0:w]
+    rough = ndi.gaussian_filter(rng.normal(0, 1, (h, w)), 5.0) * 26
+    body = poly((h, w), [(5, h), (3, 190), (16, 142), (34, 112), (48, 66), (86, 34), (110, 14), (168, 5), (226, 9),
+                         (262, 26), (290, 52), (312, 60), (328, 104), (341, 150), (349, 196), (348, h)])
+    near = ndi.distance_transform_edt(body) - ndi.distance_transform_edt(~body)
+    body = smooth(near + rough > 1.5)
+    body[h - 3:] = body[h - 4]
+    rgb = np.zeros((h, w, 3), np.uint8)
+    alpha = np.zeros((h, w), np.uint8)
+    # two great blocks, split by the seam the shelter opened along
+    seam = body & (xx > 236 + (yy - 20) * 0.16 + ndi.gaussian_filter1d(rng.normal(0, 14, h), 5)[:, None])
+    block(rgb, alpha, body & ~seam, rng, 40.0, 5)
+    block(rgb, alpha, seam, rng, 32.0, 3, -1)
+    lv = np.full((h, w), 0)
+    for i, c in enumerate(GRANITE):
+        lv[(rgb == c).all(-1) & body] = i
+    lichen(rgb, body, lv, rng, 26)
+    paint_moss(rgb, body, rng, 0.11)
+    # the undercut, its floor and the underside of the roof
+    hole = poly((h, w), [(56, h), (60, 202), (72, 180), (98, 163), (140, 153), (176, 149), (214, 152), (252, 163),
+                         (280, 181), (291, 203), (294, h)])
+    deep = ndi.distance_transform_edt(hole) - ndi.distance_transform_edt(~hole) + rough * 0.45
+    hole = body & smooth(deep > 1.0) | body & (deep > 1.0) & (yy > h - 6)
+    roof = hole.argmax(axis=0) * hole.any(axis=0)
+    under = yy - roof[None, :]
+    tone = np.clip((under - 10 + rough * 0.8) / 14.0, 0, 1)
+    rgb[hole] = DARK[np.clip(np.round(2.2 - tone * 2.4), 0, 2).astype(int)][hole]
+    rgb[hole & (under < 9 + rough * 0.4)] = GRANITE[1]
+    rgb[hole & (under < 2)] = GRANITE[0]
+    rgb[hole & (under > 5 + rough * 0.4) & (under < 8 + rough * 0.4)] = GRANITE[0]
+    floor = hole & (yy > 205 + rough * 0.18)
+    rgb[floor] = DARK[2]
+    rgb[floor & (yy > 212 + rough * 0.18)] = DARK[3]
+    # the lantern's light on the rock and the floor, in three flat rings
+    lamp = (236, 180)
+    far = np.hypot(xx - lamp[0], (yy - lamp[1] - 6) * np.where(yy > lamp[1], 1.5, 1.1)) + rough * 1.5
+    far[floor] *= 0.8
+    for r, i in ((27, 0), (17, 1), (9, 2)):
+        rgb[hole & (far < r)] = WARM[i]
+    # the lip catches the sun
+    lip = body & ~hole & shifted(hole, -2, 0, False)
+    rgb[lip] = GRANITE[7]
+    rgb[lip & ~shifted(hole, -1, 0, False)] = GRANITE[6]
+    rgb[body & ~hole & (shifted(hole, 0, -1, False) | shifted(hole, 0, 1, False)) & (yy > 186)] = GRANITE[2]
+    im = Image.fromarray(np.dstack([rgb, alpha]), "RGBA")
+    d = ImageDraw.Draw(im)
+    bed(d)
+    lantern(d, *lamp)
+    flags(d)
+    # stones and tufts against its foot
+    for x in (10, 22, 41, 53, 300, 317, 331, 343):
+        r = int(rng.integers(3, 6))
+        d.ellipse([x - r, h - 5 - r // 2, x + r, h - 2 + r // 3], fill=tuple(GRANITE[2]), outline=tuple(GRANITE[0]))
+        d.line([(x - r + 2, h - 4 - r // 2), (x + r - 3, h - 4 - r // 2)], fill=tuple(GRANITE[6]))
+    for x in (4, 16, 30, 47, 62, 288, 308, 324, 338, 348):
+        for k in range(-3, 4):
+            lean = k + int(rng.integers(-1, 2))
+            d.line([(x + k, h - 1), (x + k + lean // 2, h - 4), (x + k + lean, h - 5 - int(rng.integers(2, 7)))],
+                   fill=tuple(MOSS[int(rng.integers(2, 6))]))
+    out = np.array(im)
+    out[..., 3] = np.where(out[..., 3] > 0, 255, 0)
+    return out
+
+
+def bed(d) -> None:
+    """A foam pad and a red bag on it, a stuff sack, a book, a coiled rope."""
+    c = lambda t: tuple(int(t[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
+    d.polygon([(100, 205), (190, 205), (197, 214), (92, 214)], fill=c("4f6440"), outline=c("22302a"))
+    d.line([(101, 206), (189, 206)], fill=c("7c9159"))
+    for x in range(106, 194, 6):
+        d.line([(x, 208), (x - 2, 213)], fill=c("3c4f36"))
+    d.rounded_rectangle([104, 193, 178, 210], 8, fill=c("a5322b"), outline=c("4a1620"))
+    d.rounded_rectangle([107, 195, 174, 201], 4, fill=c("cc4a35"))
+    d.line([(112, 195), (168, 195)], fill=c("e5744f"))
+    for x in range(114, 172, 9):
+        d.line([(x, 194), (x - 2, 201), (x - 1, 209)], fill=c("7c2227"))
+    d.ellipse([166, 191, 188, 210], fill=c("8a2828"), outline=c("4a1620"))
+    d.ellipse([170, 194, 186, 207], fill=c("3b1722"))
+    d.rounded_rectangle([172, 196, 185, 206], 4, fill=c("8fa3b5"), outline=c("4d6076"))
+    d.line([(174, 197), (182, 197)], fill=c("c3d0d8"))
+    d.ellipse([199, 199, 217, 214], fill=c("37678f"), outline=c("1c3450"))
+    d.ellipse([202, 200, 210, 206], fill=c("5b93b8"))
+    d.line([(206, 199), (204, 194), (209, 195), (208, 199)], fill=c("c9b58a"))
+    d.rectangle([222, 209, 235, 213], fill=c("e9e0c6"), outline=c("6d5a45"))
+    d.rectangle([222, 207, 235, 209], fill=c("a5322b"))
+    # sixty metres of rope, flaked into a coil
+    for i, t in enumerate(("1f4f58", "2f7a80", "4fa6a0", "2f7a80")):
+        d.ellipse([66 + i * 2, 199 + i, 90 - i * 2, 213 - i], outline=c(t))
+    d.line([(72, 200), (70, 206), (72, 212)], fill=c("e2a33c"))
+    d.line([(84, 200), (86, 206), (84, 212)], fill=c("e2a33c"))
+
+
+def lantern(d, x: int, y: int) -> None:
+    """Hung from a cam in the roof, its candle lit."""
+    d.line([(x, y - 22), (x, y - 5)], fill=(52, 58, 78, 255))
+    d.rectangle([x - 2, y - 25, x + 2, y - 21], fill=(150, 156, 168, 255))
+    d.rectangle([x - 4, y - 5, x + 4, y - 4], fill=(96, 104, 122, 255))
+    d.rectangle([x - 3, y - 3, x + 3, y + 5], fill=(255, 196, 104, 255))
+    d.rectangle([x - 1, y - 1, x + 1, y + 4], fill=(255, 240, 190, 255))
+    d.rectangle([x - 4, y + 6, x + 4, y + 7], fill=(70, 78, 96, 255))
+    for side in (-4, 4):
+        d.line([(x + side, y - 3), (x + side, y + 5)], fill=(70, 78, 96, 255))
+
+
+def flags(d) -> None:
+    """Prayer flags sagging along the lip, faded by the sun."""
+    n, a, b, sag = 14, (72, 176), (276, 174), 15.0
+    line = [(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + sag * 4 * t * (1 - t)) for t in np.linspace(0, 1, 60)]
+    d.line(line, fill=(196, 172, 128, 255))
+    for i in range(n):
+        x, y = line[int((i + 0.5) / n * 59)]
+        x, y = int(round(x)), int(round(y))
+        col = FLAGS[i % 5].astype(int)
+        lean = (i * 7) % 3 - 1
+        d.polygon([(x - 4, y + 1), (x + 4, y + 1), (x + 4 + lean, y + 10), (x - 4 + lean, y + 10)], fill=tuple(col))
+        d.line([(x - 4, y + 1), (x + 4, y + 1)], fill=tuple(np.minimum(col + 26, 255)))
+        d.line([(x + 4, y + 2), (x + 4 + lean, y + 10)], fill=tuple((col * 0.72).astype(int)))
+        d.line([(x + lean - 4, y + 10), (x + 4 + lean, y + 10)], fill=tuple((col * 0.72).astype(int)))
+        d.line([(x - 2, y + 4), (x + 1, y + 4)], fill=tuple((col * 0.82).astype(int)))
+        d.line([(x - 1, y + 6), (x + 2, y + 6)], fill=tuple((col * 0.82).astype(int)))
+
+
 def cairn(src, rng) -> np.ndarray:
     """Flat stones stacked to mark the way."""
     h, w = src.shape[:2]
@@ -373,6 +507,8 @@ def paint(name: str) -> np.ndarray:
         return cave(src, rng, kind == "sealed")
     if kind == "cairn":
         return cairn(src, rng)
+    if kind == "overhang":
+        return overhang(src, rng)
     solid = src[..., 3] > 127
     if kind == "river":
         rows = np.arange(h)[:, None]

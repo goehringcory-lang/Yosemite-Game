@@ -92,6 +92,15 @@ Shaders and tests read some of those colours exactly (`seasonal_ground.gdshader`
 - **After the painter.** Badger Pass (`badger_base.py`, `dry_slopes.py`),
   Tenaya Lake's bed (`tenaya_water.py`) and the snow and worn-lawn patches
   (`patches.py`) have their own small passes.
+- **Trails, roads and creeks are lines.** `trails.py`, `roads.py` and
+  `creeks.py` thin their tiles to a middle line and paint one steady width
+  round it, so a stair of tiles is a clean slant. A switchback turns at its
+  corner; a stub there is kept only if it leads to a sign or a place. Creeks
+  run on under the trails and roads they cross, and `road_seams.py` keeps
+  where each line crosses into the next area (`road_seams.json`), so both
+  sides meet: run it after moving one near an edge.
+- **Half Dome's summit** is a dome standing in the air: `dome.py` says where its
+  rock ends and how it swells up to the top, and the painter shades it by that.
 
 ## The real park
 
@@ -103,6 +112,31 @@ lidar heights with OpenStreetMap's land cover by `tools/art32/walls32/`
 (`paint.py`, `masses.py`, `skylines.py`), and the views past the overlooks by
 `tools/vistas/overlooks.py`; see the README's "The real park". Their colors are ramps of their own, cool in the shadows and
 warm in the light like the rest of the 32px art (`walls32/ramps.py`).
+
+Which tool paints which rock, all from the lidar in the calm style of
+`LOOK_TEST.md` (`walls32/calm.py`):
+
+| what | tool |
+|---|---|
+| a cliff across the top of an area | `walls_calm.py DUMP REGION`, then `wall_snow.py FILE` for winter |
+| a mountain or dome standing in an area | `massif.py DUMP NAME` (`PEAKS`: where it is, the side you see) |
+| the Valley's north wall under Eagle Peak, Yosemite Point and North Dome, the Lost Arrow, and the walls beside the falls trail | `north_rim.py`, summer and winter |
+| O'Shaughnessy Dam's gorge, its curb, and the Wapama tunnel | `dam.py` |
+| the rims of the other overlooks, and the mist under them | `tools/art32/views32.py` |
+| Crow's Camp's overhang and the boulders | `tools/art32/rocks32.py NAME` |
+
+Redo the light maps of what you paint (`tools/normals/normals.py FILE...`; all
+of them with `--again`). A light map rounds a picture off at its outline, so a
+picture that carries on from the one beside it goes in its `GOES_ON`.
+
+## Rooms' windows and pictures
+
+What you see out of a room's windows is the view from that spot, painted by
+`tools/vistas/windows.py` and shown behind the glass by `RoomWindows`, with the
+hour, the weather and the snow. In the room's picture glass is the pixels at
+alpha 250, and `tools/hubs/interiors32/room_windows.py` writes down where the
+windows are (`data/park/room_windows.json`), so run it when they change. The
+framed pictures are `tools/hubs/ahwahnee32/pictures.py`'s.
 
 ## Trees and plants by life zone (`tools/flora/`)
 

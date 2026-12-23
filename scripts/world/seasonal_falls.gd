@@ -68,6 +68,7 @@ const VISTA_KINDS := {
 	"res://assets/sprites/glacier/vista.png": ["yosemite", "steady", "steady"], # Yosemite, Vernal, Nevada
 	"res://assets/sprites/glacier/dewey_vista.png": ["ephemeral"], # Ribbon Fall
 	"res://assets/sprites/valley/tunnel_vista.png": ["steady"], # Bridalveil Fall
+	"res://assets/sprites/valley/hetch_hetchy_gorge.png": ["steady", "steady"], # O'Shaughnessy Dam's outlets
 }
 
 ## Speed in art pixels per second and how readily the falling sheets

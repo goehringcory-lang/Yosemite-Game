@@ -48,8 +48,10 @@ done
 "$GODOT" --headless --path . res://tools/art32/ground32/dump.tscn -- "$tmp/dump" "${regions[@]}"
 "$PYTHON" tools/art32/ground32/paint.py "$tmp/dump" "${regions[@]}"
 "$GODOT" --headless --path . res://tools/hubs/dress_wilds.tscn -- "${regions[@]}"
+# The walls below the rims, summer and winter (the builder's give their outline).
+"$PYTHON" tools/art32/walls32/north_rim.py
 
-"$PYTHON" tools/normals/normals.py "${mine[@]}"
+"$PYTHON" tools/normals/normals.py "${mine[@]}" assets/sprites/north_rim/seasons/*.png
 
 # Water cells for these grounds only.
 cp data/park/water_cells.json "$stamp.cells"
