@@ -1,4 +1,4 @@
-"""Bakes the Blender people. See tools/blender/README.md for the setup.
+"""Bakes the Blender people. See README.md here for the setup.
 
   python tools/blender/people/bake.py faces LOOKS.json OUT_DIR [ids...]
 

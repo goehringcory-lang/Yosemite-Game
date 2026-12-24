@@ -15,7 +15,7 @@ extends RefCounted
 ## game pixel, as everywhere else.
 ##
 ## The layers are baked by tools/blender/people/bake.py (see
-## tools/blender/README.md).
+## tools/blender/people/README.md).
 
 const R := 160
 const KIT := "res://assets/sprites/player_kit/portrait/"

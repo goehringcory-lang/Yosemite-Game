@@ -11,8 +11,8 @@ extends SceneTree
 ## Also writes docs/cast_portraits.png (every neutral face side by side) and
 ## docs/portrait_moods.png (a few people in all four moods).
 ##
-## Each face is modelled and lit in Blender first (tools/blender/README.md,
-## "People"), and only colored here; whoever isn't in FACES_DIR keeps the
+## Each face is modelled and lit in Blender first (tools/blender/people/README.md),
+## and only colored here; whoever isn't in FACES_DIR keeps the
 ## portrait they have. The player's is put together from layers, as in the
 ## game (PortraitPainter).
 ##

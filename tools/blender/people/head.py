@@ -388,7 +388,7 @@ def beard(style, v):
     down = lambda q: np.stack([-q[:, 0] * 0.45, np.full(len(q), -1.0), np.full(len(q), 0.12)], 1)
     grow(lip, 170, side, 0.24 if style != "mustache" else 0.33, radius=0.034, fall=0.15, steps=6, stray=0.06)
     if style == "goatee":
-        grow(chin, 220, down, 0.38, radius=0.035, fall=0.3, steps=6)
+        grow(chin, 520, down, lambda q: 0.36 - 0.75 * np.abs(q[:, 0]), radius=0.045, fall=0.3, steps=6, stray=0.04)
     elif style == "short":
         grow(jaw | burn, 900, down, 0.24, radius=0.034, fall=0.25, steps=5, stray=0.1)
     elif style == "long":
