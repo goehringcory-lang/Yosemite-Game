@@ -427,6 +427,7 @@ texture = ExtResource("uf_backdrop")
 centered = false
 script = ExtResource("uf_season")
 summer = "res://assets/sprites/buildings/upper_falls_backdrop.png"
+thaw = "res://assets/sprites/buildings/seasons/upper_falls_backdrop_thaw.png"
 winter = "res://assets/sprites/buildings/seasons/upper_falls_backdrop_snow.png"
 snow_of = "yosemite_village"
 

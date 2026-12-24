@@ -8,10 +8,13 @@
 # maps and water cells, and re-imports.
 #
 #   GODOT=~/godot/godot PYTHON=/usr/bin/python3 tools/hubs/rebuild_lyell.sh
+#
+# BLENDER_PYTHON (else PYTHON) needs bpy: tools/blender/README.md.
 set -eu
 cd "$(dirname "$0")/../.."
 GODOT="${GODOT:-godot}"
 PYTHON="${PYTHON:-python3}"
+BLENDER_PYTHON="${BLENDER_PYTHON:-$PYTHON}"
 stamp="$(mktemp)"
 tmp="$(mktemp -d)"
 trap 'rm -f "$stamp" "$stamp.cells"; rm -rf "$tmp"' EXIT
@@ -43,9 +46,9 @@ for id in lyell_canyon donohue_pass; do
 	"$PYTHON" tools/art32/ground32/paint.py "$tmp/dump_$id" "$id"
 done
 
-# The peaks are painted from their real shapes (the GDScript ones are stand-ins).
-"$PYTHON" tools/art32/walls32/massif.py "$tmp/dump_donohue_pass" mount_lyell mount_maclure donohue_peak
-"$PYTHON" tools/art32/walls32/massif.py "$tmp/dump_lyell_canyon" amelia_earhart_peak kuna_crest lyell_mammoth_peak potter_point
+# The peaks are baked from their real shapes (the GDScript ones are stand-ins).
+"$BLENDER_PYTHON" tools/blender/bake_formations.py "$tmp/dump_donohue_pass" mount_lyell mount_maclure donohue_peak
+"$BLENDER_PYTHON" tools/blender/bake_formations.py "$tmp/dump_lyell_canyon" amelia_earhart_peak kuna_crest lyell_mammoth_peak potter_point
 
 # Dress wild ground clutter.
 "$GODOT" --headless --path . res://tools/hubs/dress_wilds.tscn -- lyell_canyon donohue_pass

@@ -117,6 +117,7 @@ class Job:
     sun: tuple = SUN
     seen: EV.View = None  # the view turned to the picture's own right, up and toward us, where that isn't the world's
     talus: bool = True  # blocks at the foot
+    hem: float = 0.0  # px the nearest of them lie out over the ground
     fade: tuple = pixels.FADE
     stands: list = None  # (woods, px) for each size of tree, where one won't do
     gaps: float = 0.24  # how readily its woods leave clearings
@@ -376,6 +377,7 @@ def peak_job(name, dumps):
     job.tree = float(np.clip(15.0 / m_px * min(1.7, ex), 11, 24))
     job.rim_trees = np.zeros(W)
     job.sun = PEAK_SUN.get(name, SUN)
+    job.hem = min(6.0, H - foot - 2)  # (a wall's foot lies behind the talus of the map, a peak's on open ground)
     return job
 
 
@@ -405,7 +407,7 @@ def model_of(job, folder):
     if job.snow > 0:
         ice = shape.old_snow(job.view, g, job.snow, s + 45)
         z = np.where(ice, ndi.gaussian_filter(z, 2.0), z)
-    rocks = shape.talus(g, z, job.foot, s + 6) if job.talus else []
+    rocks = shape.talus(g, z, job.foot, s + 6, hem=job.hem) if job.talus else []
     rocks += shape.litter(g, z, r.litter, s + 12)
     firs, clear = [], ~ndi.binary_dilation(ice, iterations=3)
     for i, (woods, size) in enumerate(job.stands or [(job.woods, job.tree)]):
@@ -416,6 +418,8 @@ def model_of(job, folder):
     return {**lit, "z": z, "small": small, "steep": g.steep, "keep": job.keep, "ice": ice}
 
 
+THAW = 0.40  # how much of the winter's snow is left in a thawing picture
+BARE = ("el_portal",)  # 2,000 feet up, where the winter's storms are rain (Climate.RAIN_BELOW_FT)
 NEAR = 0.92  # tags from here up are a job's front trees
 WIDEST, LAP = 4200, 90  # a wider picture is rendered in pieces, each this far past its ends for the shadows
 
@@ -431,6 +435,8 @@ def shoot(job, z, rocks, firs, folder):
         model.start(b - a, H)
         model.rock(z[:, a:b], ok[:, a:b])
         model.boulders(rocks, job.seed, (a, b))
+        if job.hem > 0:
+            model.ground(b - a, float(job.foot[0]) + job.hem + 0.5)
         model.trees(firs, job.seed, job.kinds, (a, b), (model.TREE[0], NEAR) if job.front else model.TREE)
         model.trees([(x, y, z.max() + up, *how) for x, y, up, *how in job.front], job.seed + 1, job.kinds, (a, b), (NEAR, model.TREE[1]))
         for name, img in (("tag", model.tags(at + "_tag.png")), ("sun", model.render(at + "_sun.png", sun=job.sun, samples=8)),
@@ -483,10 +489,13 @@ def picture(job, a):
 
 
 def paint(job, a):
-    """The picture, its winter one and its light map."""
+    """The picture, its winter one, the one for when that snow is melting
+    (SeasonalDressing.DEEP_SNOW), and its light map."""
     H = job.keep.shape[0]
     pic, out = picture(job, a), []
-    for img in (pic.summer(job.yellow), pic.winter(a["z"], job.yellow)):
+    for img in (pic.summer(job.yellow), pic.winter(a["z"], job.yellow), pic.winter(a["z"], job.yellow, left=THAW)):
+        if out:
+            pixels.edged(img)
         img[img[..., 3] == 0] = 0
         gap = (img[..., 3] == 0) & (job.old[..., 3] > 0) & ((np.arange(H)[:, None] < job.foot[None]) | job.more)
         img[gap] = job.old[gap]
@@ -516,10 +525,11 @@ def bake(name, dumps, out, keep_renders, again=False):
         if kept:
             os.makedirs(keep_renders, exist_ok=True)
             np.savez(kept, **arrays)
-    summer, winter, tilts = paint(job, arrays)
+    summer, winter, thaw, tilts = paint(job, arrays)
     at = os.path.join(out, name + ".png") if out else os.path.join(ROOT, job.sprite)
     write(at, summer, job.marks, job.sky)
-    write(os.path.join(os.path.dirname(at), "seasons", os.path.basename(at)[:-4] + "_snow.png"), winter, job.marks)
+    for img, tail in ((winter, "_snow.png"), (thaw, "_thaw.png")) if name not in BARE else ():
+        write(os.path.join(os.path.dirname(at), "seasons", os.path.basename(at)[:-4] + tail), img, job.marks)
     lit = os.path.join(out, "normals", name + ".png") if out else normals.normal_path(at)
     write(lit, tilts, ())
     if not out:

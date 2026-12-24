@@ -36,6 +36,13 @@ const NO_CAP_PREFIX := ["tree_", "plant_", "garden_"]
 ## Snow this deep lies over whole roofs: a building whose roof
 ## tools/art32/snow_roofs.py found is drawn from <dir>/seasons/<name>_snow.png.
 const ROOF_SNOW := 0.25
+## The cliffs, peaks and domes have two (tools/blender/bake_formations.py).
+## They stand higher than the map at their feet, so from ROCK_SNOW on, while it
+## comes or melts, snow lies in their gullies, on their ledges and in the shade
+## (<name>_thaw.png). They are deep in it (<name>_snow.png) while it loads the
+## trees' boughs by DEEP_SNOW (see snow_on_branches).
+const ROCK_SNOW := 0.05
+const DEEP_SNOW := 0.75
 
 ## The evergreens hold snow (their winter drawing) once the snow on the
 ## ground is this deep, each tree a little later than the last (up to
@@ -124,18 +131,16 @@ var _date_key_int := -1
 var _sprites: Array[Sprite2D] = []
 ## Sprites that take a snow cap, all sharing one material.
 var _caps: Array[Sprite2D] = []
-## The cliff paintings (a "...Wall" along the map's top, and the "...Drop"
-## and "...Walls" that fall away below the north rim) that have a snowy
-## drawing (tools/art32/walls32/wall_snow.py and north_rim.py): swapped in
-## with the roofs' snow, so the trees at the cliffs' feet aren't summer green
-## over a snowy map.
-var _walls: Array[Sprite2D] = []
+## The rock that is drawn whole under snow: the cliff paintings (a "...Wall"
+## along the map's top, and the "...Drop" and "...Walls" that fall away below
+## the north rim), the peaks and the domes (tools/blender).
+var _rocks: Array[Sprite2D] = []
 const WALLS := {"Wall": "_wall.png", "Drop": "_drop.png", "Walls": "_walls.png"}
 static var _cap_material: ShaderMaterial
 ## Each capped sprite's own picture, for when the snow on its roof melts.
 var _bare: Dictionary = {}
-## base texture path -> its snowed-roof picture, or null.
-static var _roofs := {}
+## Path of a snowed picture -> was it drawn (see [method _is_drawn]).
+static var _drawn := {}
 ## base texture path -> the snow cap material lit through its normal map
 ## (null where it has none: those share _cap_material).
 static var _lit_caps := {}
@@ -172,9 +177,10 @@ func _ready() -> void:
 				_names.append(tex_name)
 				_hashes.append(spot_hash(sprite.global_position))
 				continue
-		if sprite.get_parent() == region and _is_wall(String(sprite.name), path) \
-				and ResourceLoader.exists("%s/seasons/%s_snow.png" % [path.get_base_dir(), path.get_file().get_basename()]):
-			_walls.append(sprite)
+		if sprite is SeasonalBackdrop:
+			continue
+		if _is_drawn(path, "_thaw") or sprite.get_parent() == region and _is_wall(String(sprite.name), path) and _is_drawn(path, "_snow"):
+			_rocks.append(sprite)
 			continue
 		if sprite.material == null and not sprite is SeasonalSprite and _holds_snow(path):
 			_caps.append(sprite)
@@ -353,10 +359,10 @@ func _dress(snow: float) -> void:
 	for mat: ShaderMaterial in _lit_caps.values():
 		if mat:
 			mat.set_shader_parameter("snow", snow)
+	for rock in _rocks:
+		if is_instance_valid(rock):
+			_roof(rock, day_snow, branch_snow)
 	var state := 0 if snow <= 0.0 else (2 if day_snow >= ROOF_SNOW else 1)
-	for wall in _walls:
-		if is_instance_valid(wall):
-			_roof(wall, day_snow >= ROOF_SNOW)
 	if state == _cap_state:
 		return
 	_cap_state = state
@@ -369,13 +375,13 @@ func _dress(snow: float) -> void:
 			if not is_instance_valid(sprite):
 				continue
 			LitSprites.detach_sprite(sprite)
-			_roof(sprite, day_snow >= ROOF_SNOW)
+			_roof(sprite, day_snow, branch_snow)
 			sprite.material = _cap_for(sprite, snow)
 	else:
 		for sprite in _caps:
 			if not is_instance_valid(sprite):
 				continue
-			_roof(sprite, false)
+			_roof(sprite, 0.0, 0.0)
 			if sprite.material == _cap_material or sprite.material in _lit_caps.values():
 				sprite.material = null
 				LitSprites.attach_sprite(sprite)
@@ -563,22 +569,63 @@ func _cap_for(sprite: Sprite2D, snow: float) -> ShaderMaterial:
 	return _cap_material
 
 
-## Puts [param sprite]'s snowed roof on (or back off).
-func _roof(sprite: Sprite2D, snowed: bool) -> void:
-	if not snowed:
-		if _bare.has(sprite):
-			sprite.texture = _bare[sprite]
-			_bare.erase(sprite)
+## Puts [param sprite]'s snowed picture on (see [method snowed]), or its own
+## back.
+func _roof(sprite: Sprite2D, snow: float, boughs: float) -> void:
+	if sprite.region_enabled or sprite.hframes > 1 or sprite.vframes > 1:
 		return
-	if _bare.has(sprite) or sprite.region_enabled or sprite.hframes > 1 or sprite.vframes > 1:
-		return
-	var path := sprite.texture.resource_path
-	if not _roofs.has(path):
-		var roof := "%s/seasons/%s_snow.png" % [path.get_base_dir(), path.get_file().get_basename()]
-		_roofs[path] = load(roof) if ResourceLoader.exists(roof) else null
-	if _roofs[path] != null:
-		_bare[sprite] = sprite.texture
-		sprite.texture = _roofs[path]
+	var bare: Texture2D = _bare.get(sprite, sprite.texture)
+	var look := snowed(bare.resource_path, snow, boughs)
+	if look == bare.resource_path:
+		sprite.texture = bare
+		_bare.erase(sprite)
+	elif look != sprite.texture.resource_path:
+		_bare[sprite] = bare
+		sprite.texture = load(look)
+
+
+## The picture that stands for the one at [param path] while [param snow]
+## lies in its area and [param boughs] of it on the trees (0 to 1): itself if
+## there is too little, or if none was drawn for it.
+static func snowed(path: String, snow: float, boughs: float) -> String:
+	if path.ends_with(WALLS["Drop"]):  # far below the rim, it is the Valley floor's snow
+		snow = Seasons.snow_cover(-1, -1, -1, "yosemite_village")
+	var look := ""
+	if _is_drawn(path, "_thaw"):
+		look = "" if snow <= ROCK_SNOW else "_snow" if boughs >= DEEP_SNOW else "_thaw"
+	elif snow >= ROOF_SNOW and _is_drawn(path, "_snow"):
+		look = "_snow"
+	return _drawing(path, look) if look != "" else path
+
+
+## Where the drawing [param look] ("_snow", "_thaw") of the picture at
+## [param path] is, if there is one.
+static func _drawing(path: String, look: String) -> String:
+	return "%s/seasons/%s%s.png" % [path.get_base_dir(), path.get_file().get_basename(), look]
+
+
+static func _is_drawn(path: String, look: String) -> bool:
+	var file := _drawing(path, look)
+	if not _drawn.has(file):
+		_drawn[file] = ResourceLoader.exists(file)
+	return _drawn[file]
+
+
+## The snowed pictures the scene at [param scene_path] will want in area
+## [param region_id] today, so World can load them in the background before it
+## is set up, like its light maps (LitSprites.normals_for_scene).
+static func snows_for_scene(scene_path: String, region_id: String) -> Array[String]:
+	var found: Array[String] = []
+	var snow := Seasons.snow_cover(-1, -1, -1, region_id)
+	var boughs := snow_on_branches(snow, region_id)
+	for dep in ResourceLoader.get_dependencies(scene_path):
+		var art: String = dep.get_slice("::", dep.get_slice_count("::") - 1)
+		if not (_holds_snow(art) or WALLS.values().any(func(tail: String) -> bool: return art.ends_with(tail))):
+			continue
+		var look := snowed(art, snow, boughs)
+		if look != art and not ResourceLoader.has_cached(look):
+			found.append(look)
+	return found
 
 
 ## True if a sprite drawn from [param path] can hold snow on top.

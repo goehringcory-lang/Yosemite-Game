@@ -460,13 +460,51 @@ def gully(z, x, bottom, seed):
     z -= 15.0 * np.clip(1.35 - off, 0, 1) ** 0.7 * np.clip((bottom + 8 - ys) / 16.0, 0, 1)
 
 
+def runs(tops, much, seed, long=(45, 200), size=1.0):
+    """Where water runs down the rock, hung from the rim and from the lips of
+    roofs ([tops]: pixels it may start at): here a broad pale-edged wash (1),
+    there a bundle of black runs (2 and up), no two of a width or a length,
+    plumb, and tapering out. [size]: how wide they are, 1 for a near cliff."""
+    H, W = tops.shape
+    rng = np.random.default_rng(seed)
+    acc = np.zeros((H, W), np.int8)
+    ys, xs = np.nonzero(tops)
+    if not len(ys):
+        return acc
+
+    def run(x, y, wide, fall, dark):
+        col = int(np.clip(x, 0, W - 1))
+        near = np.nonzero(tops[max(0, y - 40):y + 40, col])[0]
+        at = max(0, y - 40) + int(near[0]) if len(near) else y
+        n = int(min(fall, H - at))
+        if n < 12:
+            return
+        k = np.arange(n) / fall
+        turn = rng.uniform(0, 6.28)
+        w = wide * np.minimum(1, 0.5 + k * 6) * (1 - k ** 1.5) ** 0.8 * (1 + 0.18 * np.sin(k * 17 + turn)) + 0.3
+        c = x + np.sin(k * 5 + turn) * 1.4
+        a, b = np.round(c - w / 2).astype(int), np.round(c + w / 2).astype(int)
+        for j in range(n):
+            acc[at + j, max(0, a[j]):max(0, b[j] + 1)] += dark
+    for _ in range(int(much * tops.any(axis=0).sum() / 90)):
+        i = rng.integers(len(ys))
+        x, y, fall = float(xs[i]), int(ys[i]), rng.uniform(*long) * rng.uniform(0.6, 1.3)
+        wide = rng.uniform(6, 20) * size
+        if rng.random() < 0.5:
+            run(x, y, wide, fall * rng.uniform(0.7, 1.0), 1)
+        for _ in range(1 + rng.poisson(1.7)):
+            run(x + rng.normal(0, wide * 0.8), y, min(8.0, 1.0 + 1.5 * rng.pareto(2.2)) * size, fall * rng.uniform(0.3, 1.3), 2)
+    return acc
+
+
 # ------------------------------------------------------ 4. blocks and trees
 
-def talus(g, z, foot, seed, much=1.0, big=20.0, up=0.16):
+def talus(g, z, foot, seed, much=1.0, big=20.0, up=0.16, hem=0.0):
     """Spots for the blocks at the foot of the rock: in fans up from the
     ground line [foot] (a row for every column), and all along the line, so
     the picture never ends on a ruled edge. [up]: how far up the fans reach,
-    as a share of the rock's height."""
+    as a share of the rock's height; [hem]: how many px the nearest blocks
+    lie out over the line, where nothing in the game covers it."""
     H, W = g.keep.shape
     rng = np.random.default_rng(seed)
     have = g.keep.any(axis=0)
@@ -476,10 +514,10 @@ def talus(g, z, foot, seed, much=1.0, big=20.0, up=0.16):
     clump = 0.5 + fold(W, H, 46, 22, seed + 3) * 0.6
     out = []
 
-    def put(x, y, s):
+    def put(x, y, s, out_by=0.0):
         xi, yi = int(np.clip(x, 0, W - 1)), int(np.clip(y, 0, H - 1))
         if have[xi]:
-            out.append((x, y, z[min(yi, max(int(foot[xi]) - 1, 0)), xi] + s * 0.15, s, rng.integers(0, 24), rng.uniform(-0.7, 0.7)))
+            out.append((x, y, z[min(yi, max(int(foot[xi]) - 6 if out_by else int(foot[xi]) - 1, 0)), xi] + s * 0.15 + out_by, s, rng.integers(0, 24), rng.uniform(-0.7, 0.7)))
     for _ in range(int(W * float(reach.mean() + 6) * 0.014 * much)):
         x = rng.uniform(2, W - 2)
         xi = int(x)
@@ -493,6 +531,11 @@ def talus(g, z, foot, seed, much=1.0, big=20.0, up=0.16):
         s = min(s, max(5.0, tall[int(x)] * 0.35))
         put(x, foot[int(x)] - s * 0.32 + rng.uniform(-1.0, 1.0), s)
         x += s * rng.uniform(0.55, 0.9)
+    x, far = 1.0, np.clip(0.5 + fold(W, 1, 34, 1, seed + 4)[0] * 0.9, 0, 1)
+    while hem > 0 and x < W - 1:
+        s = min(rng.uniform(6.0, 10.0) if rng.random() < 0.65 else rng.uniform(10.0, 18.0), max(5.0, tall[int(x)] * 0.35))
+        put(x, foot[int(x)] - s * 0.36 + hem * min(1.0, 0.2 + 0.7 * far[int(x)] + rng.uniform(0.0, 0.35)), s, 5.0)
+        x += s * rng.uniform(0.5, 0.85)
     return out
 
 

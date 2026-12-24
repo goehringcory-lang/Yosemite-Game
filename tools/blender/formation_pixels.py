@@ -21,7 +21,7 @@ from scipy import ndimage as ndi
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../art32/walls32"))
 import calm  # noqa: E402
-from formation_shape import fold, pieces  # noqa: E402
+from formation_shape import fold, pieces, runs  # noqa: E402
 
 DARK = 0.13  # less sun than this is shade
 AWAY = 0.05  # and so is rock that really faces the sun no more than this
@@ -100,6 +100,19 @@ def share_of(mask, lab):
     m = lab >= 0
     c = np.maximum(np.bincount(lab[m], minlength=n), 1)
     return np.where(m, (np.bincount(lab[m], mask[m].astype(np.float32), n) / c)[np.maximum(lab, 0)], 0.0)
+
+
+def edged(img):
+    """A snowy picture with a thin blue line along its open edges: white
+    against white ground, a peak would have no outline."""
+    snow = calm.hexes(calm.SNOW)
+    pale = (img[..., :3][..., None, :] == snow[2:]).all(-1).any(-1) & (img[..., 3] > 0)
+    clear = np.pad(img[..., 3] == 0, ((2, 0), (2, 2)))
+    h, w = pale.shape
+    for k in (2, 1):  # two pixels in, then the edge itself
+        near = clear[2 - k:2 - k + h, 2:2 + w] | clear[2:, 2 - k:2 - k + w] | clear[2:, 2 + k:2 + k + w]
+        img[..., :3][pale & near] = snow[k]
+    return img
 
 
 def leaves(sun, sky, tag, seed, warm):
@@ -238,39 +251,9 @@ class Picture:
         self.dye(calm.tidy((v > np.quantile(v[on], 1 - share)) & on, 40), ramp)
 
     def streaks(self, tops, much, seed, long=(45, 200)):
-        """Where water runs down the rock, hung from the rim and from the lips
-        of roofs ([tops]: pixels they may start at): here a broad pale-edged
-        wash, there a bundle of black runs, no two of a width or a length,
-        plumb, and tapering out."""
-        H, W = self.h, self.w
-        rng = np.random.default_rng(seed)
-        acc = np.zeros((H, W), np.int8)
-        ys, xs = np.nonzero(tops)
-        if not len(ys):
-            return
-
-        def run(x, y, wide, fall, dark):
-            col = int(np.clip(x, 0, W - 1))
-            near = np.nonzero(tops[max(0, y - 40):y + 40, col])[0]
-            at = max(0, y - 40) + int(near[0]) if len(near) else y
-            n = int(min(fall, H - at))
-            if n < 12:
-                return
-            k = np.arange(n) / fall
-            turn = rng.uniform(0, 6.28)
-            w = wide * np.minimum(1, 0.5 + k * 6) * (1 - k ** 1.5) ** 0.8 * (1 + 0.18 * np.sin(k * 17 + turn)) + 0.3
-            c = x + np.sin(k * 5 + turn) * 1.4
-            a, b = np.round(c - w / 2).astype(int), np.round(c + w / 2).astype(int)
-            for j in range(n):
-                acc[at + j, max(0, a[j]):max(0, b[j] + 1)] += dark
-        for _ in range(int(much * tops.any(axis=0).sum() / 90)):
-            i = rng.integers(len(ys))
-            x, y, fall = float(xs[i]), int(ys[i]), rng.uniform(*long) * rng.uniform(0.6, 1.3)
-            wide = rng.uniform(6, 20)
-            if rng.random() < 0.5:
-                run(x, y, wide, fall * rng.uniform(0.7, 1.0), 1)
-            for _ in range(1 + rng.poisson(1.7)):
-                run(x + rng.normal(0, wide * 0.8), y, min(8.0, 1.0 + 1.5 * rng.pareto(2.2)), fall * rng.uniform(0.3, 1.3), 2)
+        """Water stains down the rock, hung from [tops] (formation_shape.py's
+        runs())."""
+        acc = runs(tops, much, seed, long)
         lt = self.light
         m = calm.tidy((acc > 0) & (self.steep > 0.6) & lt.stone & ~lt.block, 14)
         lit = m & (self.tone >= 4)
@@ -305,10 +288,13 @@ class Picture:
         k = self.fade[self.far][..., None]
         return np.round(rgb * (1 - k) + HAZE * k)
 
-    def winter(self, z, warm=0.35, level=None):
+    def winter(self, z, warm=0.35, level=None, left=1.0):
         """The same picture under snow: on slopes and benches, in a white lip
         along the top of every step in the rock, and on the trees' boughs.
-        [level]: 1 for level ground to 0 for a wall, where [z] doesn't show it."""
+        [level]: 1 for level ground to 0 for a wall, where [z] doesn't show
+        it. [left]: how much of it hasn't melted yet. It goes from the trees
+        and the sunny slopes first, and lies longest in the gullies, under
+        the walls and in the shade."""
         lt = self.light
         H, W = self.h, self.w
         far, self.far = self.far, None
@@ -320,26 +306,40 @@ class Picture:
         up = down / np.sqrt(1 + down * down + side * side) if level is None else level
         lies = ndi.gaussian_filter(up, 1.0) + fold(W, H, 26, 9, self.seed + 80) * 0.16
         lies = np.where(self.ramp == NAMES.index("duff"), 1.0, lies)  # under trees it is all white
-        deep = calm.tidy(lt.stone & ~lt.block & (lies > 0.50), 20)
+        rock = lt.stone & ~lt.block
+        deep = calm.tidy(rock & (lies > 0.50), 20)
         step = np.zeros((H, W), np.float32)
         step[1:] = z[1:] - z[:-1]
-        lip = lt.stone & ~lt.block & (step > 2.2)
-        lip |= np.vstack([np.zeros((1, W), bool), lip[:-1]]) & lt.stone & (fold(W, H, 14, 8, self.seed + 81) > 0.0)
+        lip = rock & (step > 2.2)
+        lip |= np.vstack([np.zeros((1, W), bool), lip[:-1]]) & rock & (fold(W, H, 14, 8, self.seed + 81) > 0.0)
         lip = calm.tidy(lip, 4)
         # by how much light there is: blue in the shade, white in the sun
         k = np.where(lt.shade, np.where(self.light.tone >= 3, 1, 0), np.clip(self.light.tone - 4 + 2, 2, 4))
-        snow = (deep | lip) & lt.stone & ~lt.block  # (tidied, it would run over the lone trees)
+        open_ = deep & ~lt.shade
+        if open_.sum() > 400:
+            # a snowfield is smoother than the rock under it, and still turns:
+            # its paler and bluer slopes, or a white peak is lost on white ground
+            v = ndi.gaussian_filter(lt.sun + 0.3 * lt.sky, 2.5) + 0.5 * mean_of(lt.sun, lt.lab, rock & ~lt.shade)
+            k = np.where(open_, clean(2 + np.searchsorted(np.quantile(v[open_], (0.24, 0.56)), v), open_), k)
+        if left < 1 and deep.any():
+            gully = np.clip((ndi.gaussian_filter(z, 16.0) - z) / 9.0, -1, 1) * 0.6 + np.clip((ndi.gaussian_filter(z, (34.0, 7.0)) - z) / 6.0, -1, 1) * 0.6
+            holds = ndi.gaussian_filter(lies * 0.45 + gully * 0.6 + lt.shade * 0.30, 1.6) + fold(W, H, 60, 40, self.seed + 83) * 0.16 + fold(W, H, 9, 7, self.seed + 84) * 0.06
+            stays = holds > np.quantile(holds[deep], 1 - left)
+            deep, lip = calm.tidy(deep & stays, 60), calm.tidy(lip & stays, 6)
+            k = np.where(deep & ~np.vstack([deep[1:], deep[-1:]]), np.minimum(k, 1), k)  # the thick lower edge of a drift
+        snow = (deep | lip) & rock  # (tidied, it would run over the lone trees)
         out[..., :3][snow] = white[k][snow]
-        # a block carries it on the faces that look up into the light
-        cap = lt.block & (lt.tone >= 6)
-        out[..., :3][cap] = white[np.clip(lt.tone - 4, 2, 4)][cap]
         t, _ = self._woods(warm)
         m = lt.tree
-        bare = m & (t <= 2)
-        out[..., :3][bare] = np.clip(out[..., :3][bare] * np.array([0.82, 0.88, 0.96]), 0, 255).astype(np.uint8)
-        # a far tree a pixel or two wide keeps its dark side, or it is lost
-        clump = (fold(W, H, 9, 7, self.seed + 82) > 0.05) & ndi.binary_dilation(ndi.binary_opening(m, np.ones((3, 3), bool)))
-        for on, c in ((m & (t == 2) & clump, 2), (m & (t == 3), 3), (m & (t >= 4), 4)):
-            out[..., :3][on] = white[c]
+        if left == 1:
+            # a block carries it on the faces that look up into the light
+            cap = lt.block & (lt.tone >= 6)
+            out[..., :3][cap] = white[np.clip(lt.tone - 4, 2, 4)][cap]
+            bare = m & (t <= 2)
+            out[..., :3][bare] = np.clip(out[..., :3][bare] * np.array([0.82, 0.88, 0.96]), 0, 255).astype(np.uint8)
+            # a far tree a pixel or two wide keeps its dark side, or it is lost
+            clump = (fold(W, H, 9, 7, self.seed + 82) > 0.05) & ndi.binary_dilation(ndi.binary_opening(m, np.ones((3, 3), bool)))
+            for on, c in ((m & (t == 2) & clump, 2), (m & (t == 3), 3), (m & (t >= 4), 4)):
+                out[..., :3][on] = white[c]
         out[..., :3] = self._air(out[..., :3])
         return out

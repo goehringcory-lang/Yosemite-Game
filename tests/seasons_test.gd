@@ -38,6 +38,7 @@ func _ready() -> void:
 	test_flow()
 	test_lake_ice()
 	test_looks_follow_snow()
+	test_rock_under_snow()
 	test_seasons_turn_slowly()
 	test_storms_come_and_go()
 	world = load("res://scenes/world/world.tscn").instantiate()
@@ -72,6 +73,40 @@ func test_looks_follow_snow() -> void:
 	set_date(SUMMER, 10)
 	check(SeasonalDressing.snow_on_branches(0.3, "may_lake", "") == 0.0 and SeasonalDressing.snow_on_branches(1.0, "may_lake", "") > 0.9,
 			"old summer drifts don't load the trees, a deep snowpack still does")
+
+
+## The cliffs, peaks and domes: bare, with patches of snow left while it
+## melts, and deep in it, by the snow lying on their map.
+func test_rock_under_snow() -> void:
+	var rocks: Array = SeamBackdrop.wall_skies().keys()
+	rocks.erase("res://assets/sprites/valley/el_portal_wall.png")  # it never snows there
+	for id: String in LandmarkFraming.PEAKS:
+		rocks.append("res://assets/sprites/%s.png" % id)
+	var wrong := []
+	for path: String in rocks:
+		var size := (load(path) as Texture2D).get_size()
+		var thaw := SeasonalDressing.snowed(path, 0.8, 0.6)
+		var deep := SeasonalDressing.snowed(path, 1.0, 1.0)
+		var good := SeasonalDressing.snowed(path, 0.0, 0.0) == path and thaw.ends_with("_thaw.png") and deep.ends_with("_snow.png")
+		for look: String in [thaw, deep]:
+			good = good and SeamBackdrop.bare_path(look) == path and (load(look) as Texture2D).get_size() == size \
+					and LitSprites.normal_for(look) != null and LitSprites.normal_for(look) == LitSprites.normal_for(path)
+		if not good:
+			wrong.append(path.get_file())
+	check(wrong.is_empty(), "%d walls and peaks have a thawing and a snowy picture of the same rock, lit the same way %s" % [rocks.size(), wrong])
+	# below the north rim it is the Valley floor's snow you see
+	var drop := "res://assets/sprites/north_rim/eagle_peak_drop.png"
+	set_date(SPRING, 14)
+	check(Seasons.snow_cover(-1, -1, -1, "eagle_peak") > SeasonalDressing.ROOF_SNOW and SeasonalDressing.snowed(drop, 0.9, 0.9) == drop, "in spring the drop below Eagle Peak is bare, whatever lies on the rim")
+	set_date(WINTER, 28)
+	check(SeasonalDressing.snowed(drop, 0.9, 0.9).ends_with("eagle_peak_drop_snow.png"), "in a snowy winter it is white too")
+	var tioga := "res://scenes/regions/tioga_pass.tscn"
+	for date: Array in [[WINTER, 20, "mount_dana_snow.png"], [SUMMER, 3, "mount_dana_thaw.png"]]:
+		set_date(date[0], date[1])
+		check(SeasonalDressing.snows_for_scene(tioga, "tioga_pass").any(func(path: String) -> bool: return path.ends_with(date[2])),
+				"%s is loaded ahead with its area" % date[2])
+	set_date(SUMMER, 28)
+	check(SeasonalDressing.snows_for_scene(tioga, "tioga_pass").is_empty(), "and nothing is once it has melted")
 
 
 ## A season comes in over its last week: a few trees turn early, the rest

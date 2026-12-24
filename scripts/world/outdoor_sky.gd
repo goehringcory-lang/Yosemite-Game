@@ -20,12 +20,14 @@ const GROUP := "sky_pane"
 ## Paintings that aren't cliff walls -> how many rows down their sky goes.
 const SKY_ART := {
 	"res://assets/sprites/buildings/upper_falls_backdrop.png": 154.0,
-	"res://assets/sprites/buildings/seasons/upper_falls_backdrop_snow.png": 154.0,
 	"res://assets/sprites/tuolumne/skyline_summer.png": 296.0,
+	"res://assets/sprites/tuolumne/skyline_thaw.png": 296.0,
 	"res://assets/sprites/tuolumne/skyline_winter.png": 296.0,
 	"res://assets/sprites/tuolumne/sunrise_skyline_summer.png": 211.0,
+	"res://assets/sprites/tuolumne/sunrise_skyline_thaw.png": 211.0,
 	"res://assets/sprites/tuolumne/sunrise_skyline_winter.png": 211.0,
 	"res://assets/sprites/may_lake/backdrop/hoffmann.png": 156.0,
+	"res://assets/sprites/may_lake/backdrop/hoffmann_thaw.png": 156.0,
 	"res://assets/sprites/may_lake/backdrop/hoffmann_winter.png": 156.0,
 }
 ## The overlooks' far views (vista.gdshader draws their sky itself) -> the same.

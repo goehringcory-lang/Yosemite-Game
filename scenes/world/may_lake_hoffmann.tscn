@@ -18,7 +18,9 @@ centered = false
 material = SubResource("ShaderMaterial_unlit")
 script = ExtResource("5_season")
 summer = "res://assets/sprites/may_lake/backdrop/hoffmann.png"
+thaw = "res://assets/sprites/may_lake/backdrop/hoffmann_thaw.png"
 winter = "res://assets/sprites/may_lake/backdrop/hoffmann_winter.png"
+snow_of = "may_lake"
 
 [node name="HoffmannView" type="Node2D" parent="."]
 script = ExtResource("4_view")

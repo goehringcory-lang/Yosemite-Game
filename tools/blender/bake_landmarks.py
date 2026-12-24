@@ -92,6 +92,7 @@ class Landmark:
     chips: float = 30.0  # the faces' own smaller planes, px across
     rough: float = 1.6  # and how far those stand in and out
     gold: float = 0.05
+    snows: bool = True  # not at Arch Rock, 2,900 feet up: its storms are rain (Climate.RAIN_BELOW_FT)
     streaks: float = 0.5
     moss: float = 0.0  # share of its upward faces with moss on
     seed: int = 1
@@ -108,7 +109,7 @@ ROCKS = {
         hole=[(-45, -30), (-43, 26), (-37, 60), (-27, 94), (-13, 122), (-3, 129), (6, 121), (19, 91), (32, 56), (41, 20), (45, -30)], flare=0.22,
         joints=[Joint((4, 158, 20), (1.0, 0.22, 0.1), 46, 2.6, 16), Joint((-112, 118, 40), (0.34, 1.0, 0.2), 44), Joint((-70, 62, 50), (1.0, -0.36, 0.2), 40),
                 Joint((104, 104, 40), (0.46, 1.0, -0.1), 40), Joint((84, 46, 50), (1.0, 0.42, 0.1), 34)],
-        chips=34, rough=1.5, gold=0.03, streaks=1.2, moss=0.12, seed=140),
+        chips=34, rough=1.5, gold=0.03, streaks=1.2, moss=0.12, seed=140, snows=False),
     "indian_rock_arch": Landmark(
         "north_rim/indian_rock_arch", (152, 100), 5, 10, 40,
         [Block((-54, 30, 0), (21, 38, 20), (12, -9, 4), 20), Block((-41, 60, -3), (29, 18, 17), (0, -8, -26), 18),
@@ -376,8 +377,9 @@ def bake(name, out):
         for img, view in zip(imgs, through):
             img[opening] = view[opening]
         tilts[opening] = (128, 128, 255, 255)
+    pixels.edged(imgs[1])
     folder, file = os.path.split(lm.sprite)
-    for img, tail in zip(imgs, (file + ".png", "seasons/" + file + "_snow.png")):
+    for img, tail in zip(imgs, (file + ".png", "seasons/" + file + "_snow.png")[:1 + lm.snows]):
         img[img[..., 3] == 0] = 0
         path = os.path.join(out, tail) if out else os.path.join(SPRITES, folder, tail)
         B.write(path, img, ("rich_rock", "blender"))

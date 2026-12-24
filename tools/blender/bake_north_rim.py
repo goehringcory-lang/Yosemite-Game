@@ -20,7 +20,6 @@ import os
 import tempfile
 
 import numpy as np
-from PIL import Image
 from scipy import ndimage as ndi
 
 import bake_formations as B
@@ -198,8 +197,7 @@ def save(img, solid, name, out, folder="", tail=""):
         path = os.path.join(out, "normals", tail + name + ".png") if out else normals.normal_path(os.path.join(NR.SPRITES, tail + name + ".png"))
     else:
         path = os.path.join(out or NR.SPRITES, tail + name + ".png")
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    Image.fromarray(a, "RGBA").save(path, optimize=not out)
+    B.write(path, a, () if folder == "normals" else ("blender",))
     if folder == "normals" and not out:
         normals.write_import(path)
     print("  " + path, flush=True)
@@ -255,13 +253,10 @@ def main():
                 NR.lip(img, on, NR.SEED + x0, i == 1)
             else:  # the lip is broken every way
                 img[on & (ndi.distance_transform_edt(np.pad(on, ((1, 0), (0, 0))))[1:] < 12)] = (128, 128, 255)
-                save(img, on, name + "_drop_snow", args.out, kind, "seasons/")
             save(img, on, name + "_drop" + end, args.out, kind, tail)
         img = np.zeros((*trail.shape, 3), np.uint8)
         part = sheer[i][1792 - NR.TOP:, NR.TRAIL_AT - c0:NR.TRAIL_AT - c0 + NR.TRAIL_SIZE[0], :3]
         img[:len(part)] = part
-        if i == 2:
-            save(img, trail, "falls_trail_walls_snow", args.out, kind, "seasons/")
         save(img, trail, "falls_trail_walls" + end, args.out, kind, tail)
 
 

@@ -54,7 +54,13 @@ def start(w, h):
     sc.collection.objects.link(sun)
     sc.world = bpy.data.worlds.new("sky")
     sc.world.use_nodes = True
-    sc.world.node_tree.nodes["Background"].inputs["Color"].default_value = (1, 1, 1, 1)
+    # (it lights the rock but the camera sees black: the edge of a small face
+    # against it would else come out pale)
+    sky = sc.world.node_tree
+    seen, white = sky.nodes.new("ShaderNodeLightPath"), sky.nodes.new("ShaderNodeInvert")
+    white.inputs["Color"].default_value = (1, 1, 1, 1)
+    sky.links.new(seen.outputs["Is Camera Ray"], white.inputs["Color"])
+    sky.links.new(white.outputs["Color"], sky.nodes["Background"].inputs["Color"])
 
     # one plain grey stone; or, for tags(), each face's own tag as light
     mat = bpy.data.materials.new("stone")
@@ -107,6 +113,18 @@ def rock(z, ok):
     verts = np.stack([xs - 1.5, -(ys - 1.5), z[ys, xs]], 1)
     quads = np.stack([idx[:-1, :-1], idx[1:, :-1], idx[1:, 1:], idx[:-1, 1:]], -1).reshape(-1, 4)
     mesh("rock", verts, quads[(quads >= 0).all(1)], ROCK)
+
+
+def ground(w, row):
+    """Level ground in front of the rock, [row] down. The camera doesn't see
+    it: it keeps the sky's light off the undersides of what lies on it."""
+    verts = [(-w, -row, -400), (2 * w, -row, -400), (2 * w, -row, 400), (-w, -row, 400)]
+    ob = mesh("ground", verts, np.array([[0, 1, 2, 3]]), 0.0)
+    soil = bpy.data.materials.new("soil")
+    soil.use_nodes = True
+    soil.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.1, 0.1, 0.1, 1)
+    ob.data.materials[0] = soil
+    ob.visible_camera = False
 
 
 # ---------------------------------------------------------- boulders, trees
@@ -231,6 +249,8 @@ def render(path, sun=None, sky=0.0, samples=8):
     bpy.data.materials["stone"].node_tree.nodes["which"].inputs[0].default_value = 0.0
     lamp = bpy.data.objects["sun"]
     lamp.hide_render = sun is None
+    if "ground" in bpy.data.objects:
+        bpy.data.objects["ground"].hide_render = sun is not None
     if sun is not None:
         lamp.rotation_euler = mathutils.Vector(sun).to_track_quat("Z", "Y").to_euler()
     sc.world.node_tree.nodes["Background"].inputs["Strength"].default_value = sky

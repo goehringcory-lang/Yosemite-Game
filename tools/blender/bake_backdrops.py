@@ -13,7 +13,7 @@ other formations (bake_formations.py):
   python tools/blender/bake_backdrops.py [--out DIR] [--renders DIR [--again]] [name ...]
   godot --headless --path . --import
 
-Writes the summer and the winter picture of each. Their sky is flat blues
+Writes each in summer, under deep snow and while it melts. Their sky is flat blues
 OutdoorSky knows and repaints by the hour: after a change, set how many rows
 down it goes (printed) in scripts/world/outdoor_sky.gd's SKY_ART. The Python
 is bake_formations.py's.
@@ -239,10 +239,12 @@ def hoffmann():
     return job
 
 
-JOBS = {"tuolumne": (tuolumne, "tuolumne/skyline_summer", "tuolumne/skyline_winter"),
-        "sunrise": (sunrise, "tuolumne/sunrise_skyline_summer", "tuolumne/sunrise_skyline_winter"),
-        "upper_falls": (upper_falls, "buildings/upper_falls_backdrop", "buildings/seasons/upper_falls_backdrop_snow"),
-        "hoffmann": (hoffmann, "may_lake/backdrop/hoffmann", "may_lake/backdrop/hoffmann_winter")}
+# its job, and the pictures' names: in summer, under deep snow and while it melts (SeasonalBackdrop)
+JOBS = {"tuolumne": (tuolumne, "tuolumne/skyline_summer", "tuolumne/skyline_winter", "tuolumne/skyline_thaw"),
+        "sunrise": (sunrise, "tuolumne/sunrise_skyline_summer", "tuolumne/sunrise_skyline_winter", "tuolumne/sunrise_skyline_thaw"),
+        "upper_falls": (upper_falls, "buildings/upper_falls_backdrop", "buildings/seasons/upper_falls_backdrop_snow",
+                        "buildings/seasons/upper_falls_backdrop_thaw"),
+        "hoffmann": (hoffmann, "may_lake/backdrop/hoffmann", "may_lake/backdrop/hoffmann_winter", "may_lake/backdrop/hoffmann_thaw")}
 
 
 def bake(name, out, renders, again):
@@ -257,17 +259,17 @@ def bake(name, out, renders, again):
         if kept:
             os.makedirs(renders, exist_ok=True)
             np.savez(kept, **a)
-    summer, winter, tilts = B.paint(job, a)
+    *looks, tilts = B.paint(job, a)
     rows = job.keep.shape[0] - (BELOW if name != "hoffmann" else 0)
     blues = {c for c in map(tuple, SKY + list(MH.SKY_BANDS))}
-    for img, file in ((summer, files[0]), (winter, files[1])):
+    for img, file in zip(looks, files):
         img = img[:rows]
         path = os.path.join(out, os.path.basename(file) + ".png") if out else os.path.join(SPRITES, file + ".png")
         B.write(path, img, ("rich_rock", "blender"))
         clear = np.isin(img[..., :3].astype(np.int32) @ (65536, 256, 1), [r * 65536 + g * 256 + b for r, g, b in blues]) & (img[..., 3] > 0)
         print("baked", path, "- its sky goes %d rows down" % (np.nonzero(clear.any(axis=1))[0].max() + 1), flush=True)
     if name == "hoffmann":
-        for img, tail in ((summer, ""), (winter, "_snow")):
+        for img, tail in zip(looks, ("", "_snow")):
             path = os.path.join(out, "may_lake_wall%s.png" % tail) if out else MH.WALL
             if out or not tail:
                 x0, y0, x1, y1 = MH.MIRRORED
