@@ -121,6 +121,14 @@ bool trail_tread(vec3 c) {
 	return false;
 }
 
+// A bike path's asphalt and dashes: the "path" ramp in the same file, the only
+// one whose every step has two more red than green and two more green than blue.
+bool path_tread(vec3 c) {
+	vec3 q = floor(c * 255.0 + 0.5);
+	return (abs(q.r - q.g - 2.0) < 0.5 && abs(q.g - q.b - 2.0) < 0.5)
+			|| distance(q, vec3(205.0, 167.0, 90.0)) < 0.5 || distance(q, vec3(171.0, 143.0, 92.0)) < 0.5;
+}
+
 // A footbridge's decking and rails: the "wood" ramp in the same file, used
 // for nothing else on the ground.
 const vec3 WOOD_RAMP[7] = vec3[7](vec3(42.0, 27.0, 20.0), vec3(71.0, 48.0, 31.0), vec3(95.0, 65.0, 41.0), vec3(120.0, 84.0, 52.0), vec3(143.0, 106.0, 68.0), vec3(166.0, 129.0, 86.0), vec3(185.0, 152.0, 104.0));
@@ -561,7 +569,7 @@ void fragment() {
 		// (the same on grass and bare ground: weighed per pixel, the tufts
 		// of a meadow freckled every drift's edge)
 		float lie = snow_px * (1.0 - water) * (1.0 - ploughed);
-		bool tread = trail_tread(c.rgb);
+		bool tread = trail_tread(c.rgb) || path_tread(c.rgb);
 		if (tread) {
 			// A trail through the snow is a trodden track, never buried, so
 			// the way stays plain to follow: open and damp between the late

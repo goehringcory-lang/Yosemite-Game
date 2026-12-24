@@ -9,7 +9,6 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/clutter/trash_can.png" id="7_d381w"]
 [ext_resource type="Texture2D" path="res://assets/sprites/clutter/ice_chest.png" id="8_p47rr"]
 [ext_resource type="Texture2D" path="res://assets/sprites/clutter/firewood.png" id="9_cibke"]
-[ext_resource type="Texture2D" path="res://assets/sprites/clutter/bicycle.png" id="10_x0vw4"]
 [ext_resource type="Texture2D" path="res://assets/sprites/clutter/crate_stack.png" id="11_hndff"]
 [ext_resource type="Texture2D" path="res://assets/sprites/clutter/wheelbarrow.png" id="12_fj84t"]
 [ext_resource type="Texture2D" path="res://assets/sprites/clutter/picnic_table.png" id="13_8ph1d"]
@@ -44,9 +43,6 @@ size = Vector2(34, 10)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_5dobv"]
 size = Vector2(30, 10)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_vp1q8"]
-size = Vector2(30, 6)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sdhur"]
 size = Vector2(38, 10)
@@ -195,20 +191,8 @@ offset = Vector2(0, -15)
 position = Vector2(0, -5)
 shape = SubResource("RectangleShape2D_5dobv")
 
-[node name="Bicycle1" type="StaticBody2D" parent="." unique_id=680921220]
-position = Vector2(1990, 1212)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="Bicycle1" unique_id=1925791957]
-texture = ExtResource("10_x0vw4")
-offset = Vector2(0, -17)
-
-[node name="Collision" type="CollisionShape2D" parent="Bicycle1" unique_id=576327926]
-position = Vector2(0, -3)
-shape = SubResource("RectangleShape2D_vp1q8")
-
 [node name="CrateStack1" type="StaticBody2D" parent="." unique_id=1284295561]
-position = Vector2(2244, 1198)
+position = Vector2(1984, 1200)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="CrateStack1" unique_id=721064310]
@@ -220,7 +204,7 @@ position = Vector2(0, -5)
 shape = SubResource("RectangleShape2D_sdhur")
 
 [node name="Crate2" type="StaticBody2D" parent="." unique_id=1974217648]
-position = Vector2(2276, 1214)
+position = Vector2(2014, 1216)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Crate2" unique_id=1279398681]
@@ -232,7 +216,7 @@ position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_d6tec")
 
 [node name="Wheelbarrow1" type="StaticBody2D" parent="." unique_id=1564023331]
-position = Vector2(2330, 1214)
+position = Vector2(1936, 1216)
 collision_mask = 0
 
 [node name="Sprite" type="Sprite2D" parent="Wheelbarrow1" unique_id=797368164]

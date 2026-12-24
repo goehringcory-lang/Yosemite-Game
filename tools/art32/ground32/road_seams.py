@@ -59,7 +59,8 @@ def edge_ends(dump: dict) -> tuple[dict, float, float]:
     ford = p._find_fords()
     creek = (p.grid == P.CREEK) | ford
     broad = np.isin(p.grid, P.WATER_SET) & ~creek
-    for kind, lines in (("trails", p.trail_lines(ford)), ("creeks", p.creek_lines(creek, broad))):
+    # (the bike paths cross with the trails, where their own lines say)
+    for kind, lines in (("trails", p.trail_lines(ford) + p.bikes), ("creeks", p.creek_lines(creek, broad))):
         for tr in lines:
             for k in (0, 1):
                 if tr.ends[k] == "edge" and TR.edge_crossing(tr, k, p.W, p.H):

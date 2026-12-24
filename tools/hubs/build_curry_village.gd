@@ -437,14 +437,13 @@ func _place_plaza() -> void:
 		_lamp("Lamp%d_%d" % [lamp[0], int(lamp[1] * 10)], lamp[0], _p(lamp[1]))
 	for bench in [[46.5, 43.6, 0], [57.5, 43.6, 1], [52, 46.6, 2], [52, 39.6, 3]]:
 		_prop("garden_bench", foot(bench[0], _p(bench[1])) + Vector2(0, 2), "Bench%d" % bench[2])
-	for planter in [[30, 36.2], [37.5, 36.2], [43, 36.2], [50, 36.2], [52.2, 36.2], [60.2, 36.2], [62, 36.2], [70, 36.2], [74.5, 36.2]]:
+	for planter in [[30, 36.2], [37.5, 36.2], [43, 36.2], [50, 36.2], [52.2, 36.2], [60.2, 36.2], [62, 36.2], [70, 36.2]]:
 		decor("Planter%d" % int(planter[0] * 10), CS + "planter_%d.png" % (int(planter[0] * 10) % 4), foot(planter[0], _p(planter[1])), Vector2(12, 5))
-	decor("BikeRack", CS + "bike_rack.png", foot(46, _p(48.4)), Vector2(30, 5))
-	# Bear-proof bins, as at every Yosemite plaza, a second bike rack by the
-	# store, and a cooler left by a patio table.
+	# Bear-proof bins, as at every Yosemite plaza, and a cooler left by a patio
+	# table. (The bike racks and Tina's canopy are Bikes's:
+	# data/park/bike_racks.json.)
 	for bin in [[41, 39.2], [67, 39.2], [57.5, 47.6], [35.5, 45.2]]:
 		decor("BearBin%d" % int(bin[0] * 10), "res://assets/sprites/buildings/bear_box.png", foot(bin[0], _p(bin[1])), Vector2(14, 6))
-	decor("BikeRackStore", CS + "bike_rack.png", foot(63.5, _p(37.2)), Vector2(30, 5))
 	decor("Cooler", CS + "cooler.png", foot(50.4, _p(41.2)), Vector2(12, 4))
 	decor("Fountain", CS + "fountain.png", foot(74.5, _p(42)), Vector2(10, 5))
 	# Patio tables in front of the Pavilion and the pizza deck.
