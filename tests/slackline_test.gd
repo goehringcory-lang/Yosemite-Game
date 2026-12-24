@@ -36,6 +36,8 @@ func _ready() -> void:
 	test_poses()
 	test_pushing_on()
 	test_medals()
+	test_catching()
+	test_bets()
 	await test_screen()
 	await test_keys()
 	test_perk()
@@ -460,6 +462,77 @@ static func tricky(seed: int) -> SlackPilot:
 	p.chains = ["low", "stand", "turn", "low", "stand"]
 	p.deep = 2
 	return p
+
+
+## Coming off: once a walk a quick hand catches the line, for nothing but the
+## chance to go on.
+func test_catching() -> void:
+	var s := calm()
+	s.steady_time = 7.0
+	s.lean = 0.99
+	s.lean_speed = 2.0
+	while s.slip <= 0.0 and s.status == SlacklineState.Status.WALKING:
+		s.step(DT, 0.0, 0.0)
+	check(s.slip > 0.0 and s.status == SlacklineState.Status.WALKING, "going over the edge leaves a moment")
+	check(not s.can_trick() and not s.jump(), "too late for tricks")
+	var before := s.score
+	check(s.catch_line() and s.posing() and absf(s.lean) < 0.5, "a catch sits you on the webbing")
+	check(s.flow() == 1 and s.score == before, "it costs your flow, and pays nothing")
+	for i in 90:
+		s.step(DT, balance(s), 0.0)
+	check(s.stuck and s.pot == 0 and s.next_pose().is_empty(), "sat there steady, nothing in the pot")
+	var tricks := s.tricks_landed
+	check(s.stand_up() and s.trick.is_empty() and s.tricks_landed == tricks and s.trick_points == 0, "and up on your feet again")
+	for i in 60:
+		s.step(DT, balance(s), 0.0)
+	check(s.close_calls == 0, "it isn't a close call")
+	s.lean = 0.99
+	s.lean_speed = 2.0
+	for i in 30:
+		s.step(DT, 0.0, 0.0)
+	check(s.status == SlacklineState.Status.FELL and not s.catch_line(), "the second time, you're off")
+	var slow := calm()
+	slow.lean = 0.99
+	slow.lean_speed = 2.0
+	for i in 60:
+		slow.step(DT, 0.0, 0.0)
+	check(slow.status == SlacklineState.Status.FELL, "and off the first time if you do nothing")
+
+
+## The climbers' bets: one at a time, each won once, and only for doing it.
+func test_bets() -> void:
+	Perks.start_new_game()
+	for id: String in SlackDares.DARES:
+		check(not SlacklineState.line_by_id(id).is_empty() and SlacklineState.line_by_id(id).id == id, "%s has bets on it" % id)
+		for d: Dictionary in SlackDares.DARES[id]:
+			for key: String in ["stick", "land", "kept"]:
+				if d.has(key) and SlacklineState.trick_by_id(d[key]).is_empty():
+					check(false, "%s names a real trick" % d.id)
+				elif d.has(key) and int(SlacklineState.line_by_id(id).meters) < int(SlacklineState.trick_by_id(d[key]).get("min_meters", 0)):
+					check(false, "%s can be done on its line" % d.id)
+	var bets := SlackDares.new()
+	bets.offer("camp4")
+	check(bets.dare.id == "tree", "the first bet on the Camp 4 line")
+	var s := calm()
+	check(not bets.see({"kind": "stuck", "id": "foot_plant"}, s), "a tree pose too soon wins nothing")
+	s.progress = 0.6
+	check(not bets.see({"kind": "stuck", "id": "one_foot"}, s), "nor does another pose")
+	check(bets.see({"kind": "stuck", "id": "foot_plant"}, s) and bets.won, "past halfway it wins the bet")
+	check(not bets.see({"kind": "stuck", "id": "foot_plant"}, s), "once")
+	bets.keep()
+	check(SlackDares.count("camp4") == Vector2i(1, 4), "and it's counted")
+	bets.offer("camp4")
+	check(bets.dare.id == "sit", "then the next bet")
+	bets.offer("short")
+	Perks.note(SlackDares.key("short", "knee"))
+	bets.offer("short")
+	s.wobbles = 1
+	check(bets.dare.id == "clean" and not bets.see({"kind": "walked"}, s), "a wobble loses the clean walk")
+	s.wobbles = 0
+	check(bets.see({"kind": "walked"}, s), "a steady one wins it")
+	bets.offer(SlacklineState.TRAVEL)
+	check(bets.dare.is_empty(), "nobody bets on your own line")
+	Perks.start_new_game()
 
 
 func _open_screen(seed := 7) -> SlacklineMinigame:

@@ -1,7 +1,8 @@
 class_name SlackStage
 extends TextureRect
-## The slackline's world: the far country, the ground running away under the
-## line, the trees, boulders and tents each at their own distance, and layers
+## The slackline's world: the real country beyond (VistaPicture), the ground
+## running away under the line, the trees, boulders and tents each at their own
+## distance, and layers
 ## for what the screen draws itself (the line, the walker, the weather). It is
 ## all painted into one picture of 960 x 540, the game's own pixels, so
 ## nothing in it is ever finer or coarser than a pixel and the cards over it
@@ -15,17 +16,20 @@ const GROUND := preload("res://assets/shaders/slack_ground.gdshader")
 const TRUNK := preload("res://assets/shaders/slack_trunk.gdshader")
 const SPRITE_SHADER := "shader_type canvas_item;
 uniform vec4 air : source_color;
-varying flat float haze;
-void vertex() { haze = COLOR.r; }
+uniform vec3 shade = vec3(0.5, 0.54, 0.76);
+varying flat vec2 how;
+void vertex() { how = COLOR.rg; }
 void fragment() {
 	vec4 c = texture(TEXTURE, UV);
 	if (c.a < 0.5) { discard; }
-	COLOR = vec4(mix(c.rgb, air.rgb, haze), 1.0);
+	COLOR = vec4(mix(c.rgb * mix(vec3(1.0), shade, how.g), air.rgb, how.r), 1.0);
 }"
 ## How far off things fade into the air, metres, and how much.
 const HAZE_FROM := 12.0
-const HAZE_TO := 70.0
-const HAZE := 0.5
+const HAZE_TO := 72.0
+const HAZE := 0.46
+## How far the country behind slides across the walk, in game pixels.
+const SLIDE := 14.0
 const SIZE := Vector2(480, 270)
 
 ## Draw what's far off, the shadows on the ground, the watchers, the line and
@@ -49,15 +53,23 @@ var _season := 1
 var _snow := 0.0
 var _port: SubViewport
 var _root: Control
+var _vista: VistaPicture
+var _vista_at := Vector2.ZERO
+var _haze := Color.WHITE
 var _back: Control
 var _ground: ColorRect
 var _floor: Control
 var _things: Control
+var _beams: Control
 var _people: Control
 var _walker: Control
 var _air: Control
-var _clouds: Array[Texture2D] = []
+var _litter: Control
 var _sprites := {}
+var _atlases := {}
+var _bits: SlackAtlas
+var _bit_list: Array[Dictionary] = []
+var _land := {}
 var _sprite_mat: ShaderMaterial
 var _items: Array[_Item] = []
 var _far_half := 0.4
@@ -73,6 +85,8 @@ class _Item extends Control:
 	var frames: Array[SlackSprite] = []
 	var flip := false
 	var flat := false
+	## How far in the shade it stands, 0..1.
+	var dark := 0.0
 	var width := 1.0
 	var at := Vector2.ZERO
 	var units := 1.0
@@ -80,7 +94,7 @@ class _Item extends Control:
 
 	func place() -> void:
 		z = stage.view.z_of(along)
-		visible = z > SlackView.NEAR and z < 90.0
+		visible = z > SlackView.NEAR
 		if not visible:
 			return
 		units = stage.view.scale_at(z)
@@ -93,17 +107,19 @@ class _Item extends Control:
 		var pic := sprite
 		if not frames.is_empty():
 			pic = frames[int(stage.time * 8.0) % frames.size()]
-		pic.draw(self, at, units, flip, Color(stage.haze_at(z), 0, 0))
+		pic.draw(self, at, units, flip, Color(stage.haze_at(z), dark, 0))
 
 
-## A tree: its trunk is a shader, its boughs are sprites hung on it.
+## A tree: its trunk is a shader, and its limbs are pictures hung all round it,
+## the far ones in its shade.
 class _Tree extends _Item:
 	var trunk: Dictionary
 	var tall := 22.0
 	var trunk_rect: ColorRect
 	var before: Control
-	## {"h", "side", "len", "pic", "front"} up the trunk.
-	var boughs: Array[Dictionary] = []
+	## SlacklineScenery.crown_of, from the top down, and their pictures.
+	var limbs: Array[Dictionary] = []
+	var pics: SlackAtlas
 
 	func _ready() -> void:
 		before = Control.new()
@@ -136,17 +152,17 @@ class _Tree extends _Item:
 		_hang(self, false)
 
 	func _hang(ci: CanvasItem, front: bool) -> void:
-		var tint := Color(stage.haze_at(z), 0, 0)
+		var haze := stage.haze_at(z)
 		var blow := stage.light.wind() if stage.light else 0.0
-		for b in boughs:
+		for b in limbs:
 			if b.front != front:
 				continue
+			var size := units * float(b.size)
 			var y := at.y - float(b.h) * units
-			if y < -40.0 - 2.0 * units or y > at.y:
+			if y < -1.2 * size or y > at.y:
 				continue
 			var nod := sin(stage.time * (0.9 + 0.2 * b.side) + float(b.h) + x) * blow * 0.05 * units
-			var from := at.x + float(b.off) * units + nod
-			(b.pic as SlackSprite).draw(ci, Vector2(from, y + absf(nod) * 0.4), units * float(b.len), b.side < 0.0, tint)
+			pics.draw(ci, b.cell, Vector2(at.x + float(b.off) * units + nod, y + absf(nod) * 0.4), size, b.side < 0.0, Color(haze, b.dark, 0), b.reach)
 
 
 func _ready() -> void:
@@ -164,19 +180,28 @@ func _ready() -> void:
 	_root.scale = Vector2(2, 2)
 	_root.size = SIZE
 	_port.add_child(_root)
-	_back = _layer(_draw_back)
+	_vista = VistaPicture.new()
+	_vista.size = SIZE * 2.0
+	_vista.scale = Vector2(0.5, 0.5)
+	_root.add_child(_vista)
 	_ground = ColorRect.new()
 	_ground.material = ShaderMaterial.new()
 	_ground.material.shader = GROUND
 	_root.add_child(_ground)
+	_back = _layer(_draw_back)
 	_floor = _layer(_draw_floor)
+	_litter = _layer(_draw_litter)
 	_things = _layer(Callable())
+	_beams = _layer(func() -> void: light.beams(_beams, time, 1.0 - 0.8 * float(_terrain.get("open", 0.2))) if light else null)
+	_beams.material = CanvasItemMaterial.new()
+	_beams.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	_people = _layer(func() -> void: people.emit(_people))
 	_walker = _layer(func() -> void: walker.emit(_walker))
 	_air = _layer(func() -> void: air.emit(_air))
 	_sprite_mat = ShaderMaterial.new()
 	_sprite_mat.shader = Shader.new()
 	_sprite_mat.shader.code = SPRITE_SHADER
+	_litter.material = _sprite_mat
 	texture = _port.get_texture()
 
 
@@ -192,26 +217,56 @@ func _layer(paint: Callable) -> Control:
 
 # ------------------------------------------------------------------ painting
 
-## Paints the far country for [param prof] (SlacklineScenery.profile_for) in
-## the light of [param pal].
+## Sets the far country for [param prof] (SlacklineScenery.profile_for), and
+## everything's colours, for the light of [param pal].
 func paint(pal: Dictionary, prof: Dictionary, light_now: SlacklineLight, snow: float) -> void:
 	_pal = pal
 	light = light_now
 	_terrain = prof.terrain
 	_season = GameClock.season
 	_snow = snow
-	scene = SCENERY.build(pal, prof, 4, snow)
-	_clouds.clear()
-	for i in 3:
-		_clouds.append(MiniArt.texture(VistaArt.cloud(pal, 40 + i)))
-	var g: ShaderMaterial = _ground.material
-	var cols := PackedColorArray(SCENERY.floor_colors(_terrain, pal, _season, snow))
-	g.set_shader_parameter("cols", cols)
+	_sprites.clear()
+	_atlases.clear()
+	_show_vista(prof)
+	var water: String = _terrain.get("water", "none")
+	scene = {"horizon": SCENERY.FOOT, "water": Rect2(6, SCENERY.FOOT, 468, 8) if water != "none" else Rect2()}
 	var kind: String = _terrain.get("ground", "duff")
-	g.set_shader_parameter("path", 0.0 if kind == "granite" else (0.5 if snow > 0.3 else 0.95))
-	g.set_shader_parameter("rough", 0.0 if kind == "granite" or snow > 0.3 else 1.0)
+	var cols := SCENERY.floor_colors(_terrain, pal, _season, snow)
+	var g: ShaderMaterial = _ground.material
+	g.set_shader_parameter("cols", PackedColorArray(cols.slice(0, 5)))
+	g.set_shader_parameter("worn", PackedColorArray(cols.slice(5)))
+	g.set_shader_parameter("path", 0.0 if kind == "granite" else 1.0)
+	g.set_shader_parameter("rock", 1.0 if kind == "granite" and snow <= 0.3 else 0.0)
+	g.set_shader_parameter("grain", 0.0 if kind == "granite" or snow > 0.3 else 1.0)
+	g.set_shader_parameter("shade", lerpf(0.76, 0.12, float(_terrain.get("open", 0.2))))
+	g.set_shader_parameter("ice", 1.0 if water == "lake" and snow > 0.3 else 0.0)
 	g.set_shader_parameter("sky_col", pal.low)
-	_sprite_mat.set_shader_parameter("air", air_color())
+	g.set_shader_parameter("sunlit", Vector3(1.03, 1.0, 0.95) if snow > 0.3 else Vector3(1.13, 1.05, 0.9))
+	g.set_shader_parameter("deep", ClimbProps._lit(Color("1c4a5c"), pal))
+	g.set_shader_parameter("air", _haze)
+	_sprite_mat.set_shader_parameter("air", _haze)
+	_bits = SlackAtlas.make(MiniArt.lit(MiniArt.sprite("%s%s.png" % [SCENERY.WOODS, SCENERY.litter_of(_terrain, _season, snow)]), pal), SCENERY.BIT_CELL, SCENERY.BIT_FOOT, SCENERY.BIT_PPM)
+
+
+## Puts the painted view of the real country behind it all, its level line on
+## the camera's horizon, looking on the area's bearing.
+func _show_vista(prof: Dictionary) -> void:
+	_vista.show_view(prof.vista)
+	var hour := float(_pal.get("hour", 12.0))
+	_vista.set_light(hour, _season, {"clouds": light.clouds, "rain": light.rain, "snow": light.snow})
+	_vista.set_snow(_snow)
+	_vista.set_moonlight(1.6)
+	var m := _vista.meta
+	# one texel of the painting to one game pixel, so it is drawn at twice the panorama's own size
+	var wide := VistaPicture.size_of(m).x * 2.0
+	var x := SIZE.x - VistaPicture.x_of(m, float(prof.bearing)) * 2.0
+	_vista_at = Vector2(clampf(x, SIZE.x * 2.0 - wide + SLIDE, -SLIDE) if wide > SIZE.x * 2.0 + SLIDE * 2.0 else (SIZE.x * 2.0 - wide) * 0.5,
+		SlackView.HORIZON * 2.0 - VistaPicture.horizon_of(m) * 2.0).round()
+	var h: Vector3 = VistaPicture.light(hour).haze
+	# the air between here and the trees is less blue than the air of ten miles
+	_haze = Color(h.x, h.y, h.z).lerp((_pal.low as Color).lerp(_pal.mid, 0.45), 0.4)
+	var grey := clampf(light.clouds * 0.4 + light.rain * 0.3 + light.snow * 0.3, 0.0, 0.7) * (1.0 - light.night)
+	_haze = _haze.lerp(Color(0.66, 0.71, 0.78), grey)
 
 
 ## Sets out what stands along [param line]: [param kind] is the far tree
@@ -227,6 +282,8 @@ func set_out(line: Dictionary, kind: String, camp: bool, prize: Image = null) ->
 	rng.seed = 11 + int(line.meters)
 	var young: bool = line.get("young", false)
 	var list := SCENERY.things(_terrain, float(line.meters), 5, camp, _season, _snow)
+	_land = SCENERY.reach_of(_terrain, float(line.meters))
+	_bit_list = SCENERY.litter(_terrain, float(line.meters), 5, _snow)
 	list.append({"x": 0.0, "along": float(line.meters) + SlackView.TREE_GAP, "tree": SCENERY.species_of(kind), "young": young, "anchor": true})
 	if prize != null:
 		list.append({"x": 1.55, "along": float(line.meters) + 0.9, "image": prize, "ppm": 72.0})
@@ -257,6 +314,7 @@ func _thing(spec: Dictionary) -> _Item:
 	var it := _Item.new()
 	it.flip = spec.get("flip", false)
 	it.flat = spec.get("small", false)
+	it.dark = spec.get("dark", 0.0)
 	if spec.has("images"):
 		for im: Image in spec.images:
 			it.frames.append(SlackSprite.make(MiniArt.lit(im, _pal), spec.ppm, Vector2(28, 58)))
@@ -294,37 +352,24 @@ func _tree(spec: Dictionary, rng: RandomNumberGenerator) -> _Item:
 	rect.material = mat
 	it.trunk_rect = rect
 	it.add_child(rect)
-	if it.trunk.crown == "high":
-		return it
-	var h: float = float(it.trunk.boughs) + rng.randf_range(0.0, 0.6)
-	var side := 1.0 if rng.randf() < 0.5 else -1.0
-	while h < it.tall:
-		var share := (h - float(it.trunk.boughs)) / (it.tall - float(it.trunk.boughs))
-		var length := lerpf(0.62, 0.1, share) if young else lerpf(1.15, 0.7, share) * rng.randf_range(0.8, 1.15)
-		var front := rng.randf() < (0.5 if young else 0.28)
-		it.boughs.append({"h": h, "side": side, "len": length, "pic": _bough(sp, str(it.trunk.crown), rng.randi() % 3), "front": front,
-			"off": -side * length * 0.9 if front else 0.0})
-		side = -side
-		h += lerpf(0.42, 0.24, share) if young else rng.randf_range(0.5, 1.0)
+	it.limbs = SCENERY.crown_of(sp, it.trunk, it.tall, young, rng)
+	if not it.limbs.is_empty():
+		it.pics = _boughs(SCENERY.boughs_of(sp, it.trunk.crown, _season, _snow))
 	return it
 
 
-## One of three boughs for [param sp], reaching right from the trunk.
-func _bough(sp: String, crown: String, which: int) -> SlackSprite:
-	var key := "bough %s %d" % [sp if crown == "leaves" else "pine", which]
-	if not _sprites.has(key):
-		var rng := RandomNumberGenerator.new()
-		rng.seed = 70 + which
-		var b := SCENERY.bough(_pal, crown, 2.4, rng, _season, _snow, sp == "aspen")
-		_sprites[key] = SlackSprite.make(b.image, SCENERY.BOUGH_PPM, b.foot)
-	return _sprites[key]
+## The row of boughs called [param name], in today's light.
+func _boughs(name: String) -> SlackAtlas:
+	if not _atlases.has(name):
+		_atlases[name] = SlackAtlas.make(MiniArt.lit(MiniArt.sprite("%s%s.png" % [SCENERY.WOODS, name]), _pal), SCENERY.BOUGH_CELL, SCENERY.BOUGH_ROOT, SCENERY.BOUGH_PPM)
+	return _atlases[name]
 
 
 # ------------------------------------------------------------------ per frame
 
 ## The colour things fade to with distance.
 func air_color() -> Color:
-	return (_pal.low as Color).lerp(_pal.mid, 0.45)
+	return _haze
 
 
 func haze_at(z: float) -> float:
@@ -362,28 +407,40 @@ func update(delta: float) -> void:
 	g.set_shader_parameter("eye", SlackView.EYE - view.ground())
 	g.set_shader_parameter("walked", view.progress * view.meters - view.walker_z())
 	g.set_shader_parameter("clock", time)
+	for key: String in ["end", "shore", "bank"]:
+		g.set_shader_parameter(key, _land.get(key, 0.0))
+	g.set_shader_parameter("drop", 1.0 if _land.get("drop", false) else 0.0)
+	if not _vista.meta.is_empty():
+		var slide := roundf((1.0 - view.progress * 2.0) * SLIDE)
+		_vista.set_camera(_vista_at + Vector2(slide if VistaPicture.size_of(_vista.meta).x * 2.0 > SIZE.x * 2.0 + SLIDE * 2.0 else 0.0, 0.0), 2.0)
 	if light:
 		g.set_shader_parameter("sun", light.strength if light.night < 0.5 else light.strength * 0.5)
 		g.set_shader_parameter("wet", clampf(light.rain * 1.4, 0.0, 1.0))
-	for c: Control in [_back, _floor, _people, _walker, _air]:
+	for c: Control in [_back, _floor, _litter, _beams, _people, _walker, _air]:
 		c.queue_redraw()
 
 
 func _draw_back() -> void:
 	if scene.is_empty():
 		return
-	var ci := _back
-	ci.draw_texture(scene.sky, Vector2.ZERO)
-	var tint := Color(1, 1, 1, 0.35 if _pal.night else 0.9)
-	for i in _clouds.size():
-		var x := fposmod(60.0 + i * 170.0 + time * (2.5 + i * 1.3), SIZE.x + 140.0) - 70.0
-		ci.draw_texture(_clouds[i], (Vector2(x, 34.0 + i * 15.0) * 2.0).round() * 0.5, tint)
-	light.sky(ci, time)
-	var slide := view.progress * 2.0 - 1.0
-	for layer: Dictionary in scene.layers:
-		var x := roundf((-SCENERY.MARGIN - slide * float(layer.par) * SCENERY.MARGIN) * 2.0) * 0.5
-		ci.draw_texture(layer.tex, Vector2(x, 0))
-	back_drawn.emit(ci)
+	light.sky(_back, time)
+	if not _land.get("drop", false):
+		light.haze(_back, _haze, _ground.position.y)
+	back_drawn.emit(_back)
+
+
+## The tufts, cones and stones on the ground, the far ones first.
+func _draw_litter() -> void:
+	var g := view.ground()
+	for b in _bit_list:
+		var z := view.z_of(b.along)
+		if z > 26.0:
+			continue
+		if z < 2.6:
+			break
+		var at := view.at(b.x, g, z)
+		if absf(at.x - 240.0) < 252.0:
+			_bits.draw(_litter, b.cell, at, view.scale_at(z) * float(b.size), b.flip, Color(haze_at(z), 0, 0))
 
 
 ## Which way the sun throws a shadow, in metres across per metre of height.
@@ -414,7 +471,7 @@ func _draw_floor() -> void:
 				var tree := it as _Tree
 				var half: float = tree.trunk.half
 				var reach := shadow_run() * 9.0
-				var near := it.z * 0.94
+				var near := it.z * 1.05
 				ci.draw_colored_polygon(PackedVector2Array([view.at(it.x, g, it.z + half * 0.6), view.at(it.x, g, it.z - half * 0.6),
 					view.at(it.x + reach, g, near - half * 0.4), view.at(it.x + reach, g, near + half * 0.4)]), sh)
 		oval(ci, it.at, w, maxf(w * 0.18, 0.5), Color(sh, sh.a * 0.8))

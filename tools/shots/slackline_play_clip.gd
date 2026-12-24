@@ -9,7 +9,8 @@ extends Node
 ##   ffmpeg -framerate 30 -i /tmp/play/%04d.jpg -vf scale=1920:-1:flags=neighbor -pix_fmt yuv420p play.mp4
 ## Environment: HOUR (default 17); LINE (default camp4); SEED (default 5);
 ## CHAINS, the poses to go for (default stand,low,turn); DEEP, how far into each
-## (default 3); BOUNCE=1 to bounce on the way; FALL=1 to stop balancing halfway.
+## (default 3); BOUNCE=1 to bounce on the way; FALL=1 to stop balancing halfway; CATCH=1 to do
+## that once and catch the line.
 
 const PILOT := preload("res://tests/slack_pilot.gd")
 const DT := 1.0 / 30.0
@@ -31,6 +32,7 @@ func _ready() -> void:
 	QuestLog.start_new_game()
 	Perks.start_new_game()
 	QuestLog.unlocks.append(SlacklineMinigame.WON)
+	Perks.record("slackline_crossings", 3)
 	Gear.owned = {"climbing_shoes": 1, "chalk_bag": 1}
 	SlacklineLight.override = {"clouds": 0.1}
 	Settings.tips = false
@@ -54,7 +56,11 @@ func _ready() -> void:
 		var s := _mini.state
 		if _mini._phase == SlacklineMinigame.Phase.WALK:
 			var far := s.progress
-			if _env("FALL", "0") == "1" and far > 0.45:
+			if s.slip > 0.0:
+				_hold({"down": _env("CATCH", "0") == "1" and s.slip < SlacklineState.SLIP_TIME * 0.45})
+			elif _env("CATCH", "0") == "1" and s.caught == 0 and far > 0.3:
+				_hold({"push": signf(s.lean)})
+			elif _env("FALL", "0") == "1" and far > 0.45:
 				_hold({})
 			elif not bounced and far > 0.62 and not s.posing() and (s.bounce.active or s.can_trick()):
 				# start it, pump at the bottom of each dip, jump twice, let it settle

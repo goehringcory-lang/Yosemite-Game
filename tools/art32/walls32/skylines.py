@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The real skylines of the landmarks the climbing screen, the Glacier Point
-binoculars, the slackline and the story vistas paint past the edge of the
+binoculars and the story vistas paint past the edge of the
 wall (scripts/climb/art/climb_landscape.gd): each one's silhouette, measured
 from the USGS's lidar heights as seen from where the game looks at it (its
 routes' side of the Valley, or Glacier Point's railing), with how each

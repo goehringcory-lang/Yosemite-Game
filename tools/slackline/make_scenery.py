@@ -3,13 +3,13 @@
 
 Run: python3 tools/slackline/make_scenery.py
 Each area names a terrain (how the trees, ground and water look, TERRAINS below) and the
-true skyline you would see there, left to right: [landmark, scale, depth layer 0 far - 2 near].
-Landmark names are ClimbLandscape.LANDMARKS keys. Areas not listed fall back to their hub.
+real country you would see from it (AREAS below). Areas not listed go by their height.
 """
 import json, os
 
 TERRAINS = {
     # trees: species weights. ground: duff|meadow|granite|gravel|dry. water: none|river|lake
+    # open: 0 deep in the trees .. 1 none about. drop: the ground ends at a brink past the far tree
     "camp4":        {"trees": {"ponderosa": 5, "oak": 2, "cedar": 2}, "ground": "duff", "water": "none", "open": 0.0, "camp": True},
     "valley_forest":{"trees": {"ponderosa": 4, "cedar": 3, "oak": 2, "fir": 1}, "ground": "duff", "water": "none", "open": 0.1},
     "valley_meadow":{"trees": {"ponderosa": 3, "oak": 3, "cedar": 1}, "ground": "meadow", "water": "none", "open": 0.8, "life": ["deer"]},
@@ -19,99 +19,93 @@ TERRAINS = {
     "sequoia":      {"trees": {"sequoia": 5, "fir": 3, "cedar": 1}, "ground": "fern", "water": "none", "open": 0.0},
     "lodgepole_meadow": {"trees": {"lodgepole": 6, "fir": 1}, "ground": "meadow", "water": "none", "open": 0.9, "life": ["butterfly", "deer"]},
     "subalpine":    {"trees": {"whitebark": 4, "hemlock": 3, "lodgepole": 2}, "ground": "granite", "water": "none", "open": 0.7, "life": ["marmot", "butterfly"]},
-    "granite_rim":  {"trees": {"jeffrey": 4, "juniper": 2, "whitebark": 1}, "ground": "granite", "water": "none", "open": 0.95, "life": ["marmot"]},
+    "granite_rim":  {"trees": {"jeffrey": 4, "juniper": 2, "whitebark": 1}, "ground": "granite", "water": "none", "open": 0.95, "drop": True, "life": ["marmot"]},
     "lake":         {"trees": {"lodgepole": 4, "hemlock": 2, "whitebark": 1}, "ground": "gravel", "water": "lake", "open": 0.85, "life": ["dragonfly", "ducks"]},
     "canyon":       {"trees": {"oak": 3, "graypine": 2, "ponderosa": 2, "cedar": 1}, "ground": "gravel", "water": "river", "open": 0.2, "life": ["dragonfly"]},
     "aspen":        {"trees": {"aspen": 5, "lodgepole": 3, "whitebark": 1}, "ground": "meadow", "water": "none", "open": 0.6, "life": ["butterfly"]},
 }
 
-# the skylines. Entries are [kind, scale, layer]. Left to right is the order given.
-R = lambda *a: [list(x) for x in a]
-VAL_N = R(("yosemite_falls", 1.0, 1), ("north_rim", 1.0, 2), ("royal_arches", 0.9, 1))
-SKY = {
-    "yosemite_village": ("camp4", R(("sierra_crest", 1.0, 2), ("cathedral_rocks", 1.0, 1), ("sentinel_rock", 1.05, 1), ("glacier_point", 1.3, 0))),
-    "ahwahnee_meadow": ("valley_meadow", R(("half_dome", 0.85, 0), ("washington_column", 0.9, 1), ("royal_arches", 1.0, 1))),
-    "ahwahnee_trail": ("valley_forest", R(("half_dome", 0.8, 0), ("washington_column", 0.9, 1), ("royal_arches", 1.0, 1))),
-    "the_ahwahnee": ("valley_forest", R(("half_dome", 0.85, 0), ("washington_column", 0.9, 1), ("royal_arches", 1.0, 1))),
-    "curry_village": ("valley_forest", R(("north_dome", 0.9, 0), ("royal_arches", 1.0, 1), ("washington_column", 0.9, 1), ("half_dome", 0.8, 0))),
-    "housekeeping_camp": ("riverbank", R(("north_rim", 1.0, 2), ("yosemite_falls", 1.0, 1), ("royal_arches", 0.9, 1))),
-    "upper_pines": ("valley_forest", R(("half_dome", 0.9, 0), ("mt_broderick", 0.9, 1), ("washington_column", 0.9, 1))),
-    "happy_isles": ("riverbank", R(("liberty_cap", 0.9, 1), ("mt_broderick", 1.0, 1), ("half_dome", 0.8, 0), ("nevada_fall", 0.8, 1))),
-    "mirror_lake": ("lake", R(("mt_watkins", 1.0, 1), ("half_dome", 1.1, 0), ("basket_dome", 1.0, 1))),
-    "el_capitan_meadow": ("valley_meadow", R(("cathedral_rocks", 0.9, 1), ("el_capitan", 1.0, 0), ("three_brothers", 0.9, 1))),
-    "bridalveil_fall": ("valley_forest", R(("el_capitan", 0.9, 0), ("bridalveil", 1.1, 1), ("cathedral_rocks", 1.0, 1))),
-    "tunnel_view": ("valley_forest", R(("el_capitan", 1.0, 0), ("half_dome", 0.8, 0), ("bridalveil", 1.0, 1))),
-    "leidig_meadow": ("valley_meadow", R(("three_brothers", 1.0, 1), ("el_capitan", 0.9, 0), ("cathedral_rocks", 1.0, 1))),
-    "lamon_homestead": ("valley_forest", R(("half_dome", 0.8, 0), ("mt_broderick", 0.9, 1))),
-    "southside_woods": ("valley_forest", R(("three_brothers", 0.9, 0), ("yosemite_falls", 1.0, 1), ("north_rim", 1.0, 2))),
-    "merced_river": ("riverbank", R(("half_dome", 0.8, 0), ("washington_column", 0.9, 1), ("royal_arches", 1.0, 1))),
-    "tenaya_canyon": ("canyon", R(("clouds_rest", 0.9, 0), ("half_dome", 0.9, 0), ("mt_watkins", 1.0, 1))),
-    "tenaya_creek": ("riverbank", R(("half_dome", 0.9, 0), ("mt_watkins", 1.0, 1))),
-    "snow_creek": ("canyon", R(("clouds_rest", 0.9, 0), ("mt_watkins", 1.0, 1))),
-    "crows_camp": ("valley_forest", R(("north_rim", 1.0, 2), ("yosemite_falls", 1.0, 1))),
-    "four_mile_trailhead": ("valley_forest", R(("sentinel_rock", 1.0, 1), ("glacier_point", 1.2, 0), ("cathedral_rocks", 1.0, 1))),
-    "yosemite_falls_trail": ("valley_forest", R(("sentinel_rock", 1.0, 1), ("glacier_point", 1.2, 0), ("cathedral_rocks", 1.0, 1))),
-    "eagle_peak": ("granite_rim", R(("el_capitan", 1.0, 1), ("three_brothers", 0.9, 1), ("half_dome", 0.6, 0))),
-    "north_dome": ("granite_rim", R(("half_dome", 1.0, 0), ("clouds_rest", 0.8, 0), ("basket_dome", 0.8, 1))),
-    "yosemite_point": ("granite_rim", R(("half_dome", 0.9, 0), ("north_dome", 0.8, 1), ("clouds_rest", 0.7, 0))),
-    "half_dome": ("granite_rim", R(("clouds_rest", 1.0, 0), ("sierra_crest", 1.0, 2), ("mt_broderick", 0.7, 1))),
-    "hetch_hetchy": ("canyon", R(("kolana_rock", 1.0, 1), ("wapama_falls", 1.0, 1), ("hetch_hetchy_dome", 1.0, 1))),
-    "crane_flat": ("montane_fir", R(("high_sierra", 1.0, 2))),
-    "tuolumne_grove": ("sequoia", []),
-    "merced_grove": ("sequoia", []),
-    "big_oak_flat_junction": ("montane_fir", []),
-    "el_portal": ("foothill", []),
-    "glacier_point": ("granite_rim", R(("half_dome", 1.2, 0), ("yosemite_falls", 0.9, 1), ("clouds_rest", 0.8, 0), ("nevada_fall", 0.7, 1))),
-    "union_point": ("granite_rim", R(("half_dome", 0.9, 0), ("yosemite_falls", 0.8, 1), ("north_rim", 1.0, 2))),
-    "taft_point": ("granite_rim", R(("cathedral_rocks", 1.0, 1), ("el_capitan", 1.1, 0), ("north_rim", 1.0, 2))),
-    "dewey_point": ("granite_rim", R(("el_capitan", 0.9, 1), ("half_dome", 0.7, 0), ("clouds_rest", 0.7, 0))),
-    "illilouette": ("montane_fir", R(("illilouette_fall", 1.0, 1), ("half_dome", 0.8, 0), ("mt_starr_king", 1.0, 1))),
-    "ostrander_lake": ("lake", R(("mt_starr_king", 1.0, 1), ("high_sierra", 1.0, 2))),
-    "badger_pass": ("montane_fir", R(("high_sierra", 1.0, 2))),
-    "bridalveil_creek": ("montane_fir", R(("high_sierra", 1.0, 2))),
-    "wawona": ("foothill", R(("wawona_dome", 1.0, 1))),
-    "mariposa_grove": ("sequoia", []),
-    "tuolumne_meadows": ("lodgepole_meadow", R(("lembert_dome", 1.0, 1), ("unicorn_peak", 0.9, 1), ("cathedral_peak", 0.9, 1), ("mt_dana", 1.0, 0))),
-    "upper_long_meadow": ("lodgepole_meadow", R(("high_sierra", 1.0, 2), ("pothole_dome", 1.0, 1))),
-    "cathedral_lakes": ("lake", R(("echo_peaks", 1.0, 1), ("cathedral_peak", 1.2, 0), ("matthes_crest", 1.0, 1), ("unicorn_peak", 0.9, 1))),
-    "clouds_rest": ("granite_rim", R(("half_dome", 1.1, 0), ("high_sierra", 1.0, 2))),
-    "donohue_pass": ("subalpine", R(("mt_lyell", 1.0, 1), ("donohue_pass", 1.0, 2), ("mt_maclure", 1.0, 1))),
-    "echo_creek": ("subalpine", R(("echo_peaks", 1.0, 1), ("matthes_crest", 1.0, 1), ("cockscomb", 1.0, 1))),
-    "fletcher_creek": ("subalpine", R(("mt_florence", 1.0, 1), ("high_sierra", 1.0, 2))),
-    "gaylor_lakes": ("lake", R(("mt_dana", 1.1, 0), ("mt_gibbs", 1.0, 1), ("mammoth_peak", 0.9, 2))),
-    "glen_aulin": ("canyon", R(("mt_conness", 1.0, 1), ("high_sierra", 1.0, 2))),
-    "grand_canyon_tuolumne": ("canyon", R(("mt_hoffmann", 1.0, 1), ("high_sierra", 1.0, 2))),
-    "lyell_canyon": ("lodgepole_meadow", R(("mt_lyell", 1.0, 1), ("mt_maclure", 1.0, 1), ("donohue_pass", 1.0, 2))),
-    "may_lake": ("lake", R(("mt_hoffmann", 1.1, 1), ("tenaya_peak", 1.0, 1))),
-    "mcgee_lake": ("lake", R(("mt_florence", 1.0, 1), ("high_sierra", 1.0, 2))),
-    "merced_lake": ("lake", R(("mt_clark", 1.1, 1), ("mt_florence", 1.0, 1), ("high_sierra", 1.0, 2))),
-    "mono_pass": ("subalpine", R(("mt_dana", 1.0, 1), ("mt_gibbs", 1.0, 1), ("mammoth_peak", 0.9, 2))),
-    "pate_valley": ("canyon", R(("kolana_rock", 1.0, 1), ("high_sierra", 1.0, 2))),
-    "sunrise_camp": ("subalpine", R(("echo_peaks", 1.0, 1), ("cathedral_peak", 1.0, 1), ("mt_florence", 1.0, 2))),
-    "sunrise_lakes": ("subalpine", R(("clouds_rest", 0.8, 0), ("echo_peaks", 1.0, 1), ("high_sierra", 1.0, 2))),
-    "ten_lakes": ("lake", R(("mt_hoffmann", 1.0, 1), ("high_sierra", 1.0, 2))),
-    "tenaya_lake": ("lake", R(("tenaya_peak", 1.1, 1), ("mt_clark", 0.9, 2), ("cathedral_peak", 0.8, 1))),
-    "tioga_pass": ("aspen", R(("mt_dana", 1.2, 0), ("mt_gibbs", 1.0, 1))),
-    "vogelsang": ("subalpine", R(("mt_florence", 1.0, 1), ("mt_maclure", 1.0, 1), ("mt_lyell", 1.0, 2))),
-    "white_wolf": ("montane_fir", R(("mt_hoffmann", 1.0, 1))),
-    "little_yosemite_valley": ("riverbank", R(("half_dome", 0.85, 0), ("mt_broderick", 0.9, 1))),
-    "yosemite_creek": ("riverbank", R(("mt_hoffmann", 1.0, 2))),
+# The country behind the line: each area's terrain, then the painted view of the real park
+# that stands nearest to it (assets/vistas, tools/vistas/bake.py) and the bearing to look on.
+AREAS = {
+    "yosemite_village": ("camp4", "topout_swan_slab", 196),
+    "ahwahnee_meadow": ("valley_meadow", "story_ahwahnee", 84),
+    "ahwahnee_trail": ("valley_forest", "story_ahwahnee", 66),
+    "the_ahwahnee": ("valley_forest", "story_ahwahnee", 84),
+    "curry_village": ("valley_forest", "topout_firefall_slab", 20),
+    "housekeeping_camp": ("riverbank", "story_village", 330),
+    "upper_pines": ("valley_forest", "topout_firefall_slab", 36),
+    "happy_isles": ("riverbank", "topout_firefall_slab", 36),
+    "mirror_lake": ("lake", "story_ahwahnee", 86),
+    "el_capitan_meadow": ("valley_meadow", "story_el_cap_meadow", 350),
+    "bridalveil_fall": ("valley_forest", "story_el_cap_meadow", 332),
+    "tunnel_view": ("valley_forest", "vista_tunnel_view", 76),
+    "leidig_meadow": ("valley_meadow", "story_village", 262),
+    "lamon_homestead": ("valley_forest", "story_orchard", 226),
+    "southside_woods": ("valley_forest", "story_village", 326),
+    "merced_river": ("riverbank", "topout_firefall_slab", 4),
+    "tenaya_canyon": ("canyon", "vista_snow_creek_rim", 98),
+    "tenaya_creek": ("riverbank", "story_ahwahnee", 86),
+    "snow_creek": ("canyon", "vista_snow_creek_rim", 176),
+    "crows_camp": ("valley_forest", "story_village", 326),
+    "four_mile_trailhead": ("valley_forest", "topout_swan_slab", 176),
+    "yosemite_falls_trail": ("valley_forest", "columbia_rock", 142),
+    "eagle_peak": ("granite_rim", "eagle_peak", 104),
+    "north_dome": ("granite_rim", "north_dome", 112),
+    "yosemite_point": ("granite_rim", "yosemite_point", 104),
+    "half_dome": ("granite_rim", "vista_half_dome", 418),
+    "hetch_hetchy": ("canyon", "hetch_hetchy", 420),
+    "crane_flat": ("montane_fir", "vista_crane_flat_lookout", 98),
+    "tuolumne_grove": ("sequoia", "vista_crane_flat_lookout", 124),
+    "merced_grove": ("sequoia", "vista_crane_flat_lookout", 124),
+    "big_oak_flat_junction": ("montane_fir", "vista_crane_flat_lookout", 98),
+    "el_portal": ("foothill", "story_el_portal", 70),
+    "glacier_point": ("granite_rim", "glacier_point", 426),
+    "union_point": ("granite_rim", "union_point", 428),
+    "taft_point": ("granite_rim", "taft_point", 309),
+    "dewey_point": ("granite_rim", "taft_point", 302),
+    "illilouette": ("montane_fir", "vista_sentinel_dome", 440),
+    "ostrander_lake": ("lake", "game_merced_lake", 200),
+    "badger_pass": ("montane_fir", "game_badger", 58),
+    "bridalveil_creek": ("montane_fir", "game_badger", 58),
+    "wawona": ("foothill", "vista_wawona_point", 350),
+    "mariposa_grove": ("sequoia", "vista_wawona_point", 380),
+    "tuolumne_meadows": ("lodgepole_meadow", "vista_pothole_dome", 168),
+    "upper_long_meadow": ("lodgepole_meadow", "cathedral_pass", 470),
+    "cathedral_lakes": ("lake", "cathedral_pass", 404),
+    "clouds_rest": ("granite_rim", "vista_clouds_rest", 240),
+    "donohue_pass": ("subalpine", "story_lyell", 206),
+    "echo_creek": ("subalpine", "topout_cathedral_peak", 150),
+    "fletcher_creek": ("subalpine", "topout_cathedral_peak", 140),
+    "gaylor_lakes": ("lake", "vista_lembert_dome", 90),
+    "glen_aulin": ("canyon", "game_glen_aulin", 325),
+    "grand_canyon_tuolumne": ("canyon", "game_glen_aulin", 325),
+    "lyell_canyon": ("lodgepole_meadow", "story_lyell", 206),
+    "may_lake": ("lake", "olmsted_point", 332),
+    "mcgee_lake": ("lake", "game_glen_aulin", 325),
+    "merced_lake": ("lake", "game_merced_lake", 200),
+    "mono_pass": ("subalpine", "vista_lembert_dome", 90),
+    "pate_valley": ("canyon", "hetch_hetchy", 430),
+    "sunrise_camp": ("subalpine", "cathedral_pass", 470),
+    "sunrise_lakes": ("subalpine", "olmsted_point", 196),
+    "ten_lakes": ("lake", "olmsted_point", 332),
+    "tenaya_lake": ("lake", "olmsted_point", 422),
+    "tioga_pass": ("aspen", "vista_lembert_dome", 86),
+    "vogelsang": ("subalpine", "topout_cathedral_peak", 130),
+    "white_wolf": ("montane_fir", "vista_crane_flat_lookout", 124),
+    "little_yosemite_valley": ("riverbank", "topout_astroman", 98),
+    "yosemite_creek": ("riverbank", "olmsted_point", 332),
 }
 HUBS = {
     "yosemite_valley": "valley_forest", "glacier_point": "montane_fir",
     "tuolumne_meadows": "lodgepole_meadow", "wawona": "foothill", "el_portal": "foothill",
 }
 
-def layout(items):
-    n = len(items)
-    xs = {0: [], 1: [240], 2: [150, 350], 3: [90, 240, 390], 4: [70, 180, 300, 410]}[min(n, 4)]
-    return [{"k": k, "s": s, "l": l, "x": xs[i]} for i, (k, s, l) in enumerate(items[:4])]
-
 out = {"_about": "What stands behind the slackline in each outdoor area (SlacklineScenery). Written by tools/slackline/make_scenery.py.",
        "terrains": TERRAINS, "hubs": HUBS,
-       "regions": {rid: {"terrain": t, "view": layout(v)} for rid, (t, v) in SKY.items()}}
+       "regions": {rid: {"terrain": t, "vista": v, "bearing": az} for rid, (t, v, az) in AREAS.items()}}
 here = os.path.dirname(os.path.abspath(__file__))
 with open(os.path.join(here, "..", "..", "data", "slackline", "scenery.json"), "w") as f:
     json.dump(out, f, indent=1)
     f.write("\n")
-print(len(SKY), "areas")
+print(len(AREAS), "areas")
