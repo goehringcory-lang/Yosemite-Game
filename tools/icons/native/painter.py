@@ -11,6 +11,7 @@ from __future__ import annotations
 import math
 import os
 import sys
+import zlib
 
 import numpy as np
 
@@ -49,6 +50,16 @@ MATS = {
 }
 
 LIGHT = (-0.62, -0.78)
+LIGHT_FILE = os.path.join(HERE, "light.npz")
+# what glints, and the tone of the glint
+SHINE = {"metal": N["snow"], "steel": N["granite5"], "iron": N["granite3"], "ink": N["granite2"], "gold": N["granite5"],
+         "yellow": N["snow"], "white": N["snow"], "blue": N["merced4"], "sky": N["snow"], "navy": N["merced3"],
+         "red": N["pink"], "crimson": N["pink"], "purple": N["merced5"], "leaf": N["meadow1"], "lime": N["meadow3"],
+         "pine": N["pine3"], "wood": N["tan2"], "brown": N["tan2"], "choc": N["bark3"], "crust": N["tan3"],
+         "orange": N["amber3"], "rust": N["amber2"], "tan": N["granite5"], "stone": N["granite5"]}
+# light on a plain face turned to you is about 1; where one tone ends and the next begins
+CUTS = (0.34, 0.74, 1.13, 1.40)
+PLAIN = 128.0
 
 
 def _grid(size):
@@ -201,8 +212,42 @@ def _shade(m, X, Y, shade, brush=1):
     return tone
 
 
-def paint(shapes, size=32):
-    """The shapes on a size x size canvas, rimmed. RGBA uint8."""
+def stamp(shapes) -> int:
+    """A number that changes when the drawing does."""
+    out = []
+    for s in shapes:
+        out.append((type(s).__name__, sorted((k, repr(v)) for k, v in vars(s).items())))
+    return zlib.crc32(repr(out).encode())
+
+
+_lights: dict | None = None
+
+
+def light_of(key, shapes, size):
+    """Blender's light on this icon at size x size, or None if it has none."""
+    global _lights
+    if _lights is None:
+        _lights = dict(np.load(LIGHT_FILE)) if os.path.exists(LIGHT_FILE) else {}
+    a = _lights.get("%s:%08x" % (key, stamp(shapes)))
+    if a is None:
+        return None
+    from PIL import Image  # noqa: PLC0415
+    return np.asarray(Image.fromarray(a).resize((size, size), Image.BOX), np.float32) / PLAIN
+
+
+def _settle(tone, m):
+    """No lone pixels: one takes the tone most of its neighbours have."""
+    t = np.pad(np.where(m, tone, -1), 1, constant_values=-1)
+    near = np.stack([t[:-2, 1:-1], t[2:, 1:-1], t[1:-1, :-2], t[1:-1, 2:]])
+    lone = m & (near != tone).all(axis=0) & (near >= 0).any(axis=0)
+    count = np.stack([(near == k).sum(axis=0) for k in range(5)])
+    return np.where(lone, count.argmax(axis=0), tone).astype(np.int8)
+
+
+def paint(shapes, size=32, key=None):
+    """The shapes on a size x size canvas, rimmed. RGBA uint8. With its [key]
+    an icon is shaded by its light from Blender."""
+    light = light_of(key, shapes, size) if key else None
     X, Y = _grid(size)
     px = 32.0 / size
     k = size / 32.0
@@ -237,10 +282,21 @@ def paint(shapes, size=32):
             continue
         if not m.any():
             continue
-        tones = _shade(m, X, Y, s.shade, brush)
         mat = MATS[s.mat]
-        for t in (1, 2, 3):
-            out[m & (tones == t)] = (*mat[t], 255)
+        if light is not None:
+            tones = np.digitize(light, CUTS).astype(np.int8)
+            if s.shade in ("dark", "light"):            # a hollow stays dark, a lit face light
+                tones = np.clip(tones - 1, 0, 1) if s.shade == "dark" else np.clip(tones + 1, 2, 4)
+            if s.mat not in SHINE:
+                tones = np.minimum(tones, 3)
+            if min(m.any(axis=0).sum(), m.any(axis=1).sum()) <= 2 * brush:
+                tones = np.maximum(tones, 1)            # thin things keep their colour
+            tones = _settle(tones, m)
+            ramp = [*mat, SHINE.get(s.mat, mat[3])]
+        else:
+            tones, ramp = _shade(m, X, Y, s.shade, brush), mat
+        for t, c in enumerate(ramp):
+            out[m & (tones == t)] = (*c, 255)
         if s.line and (filled & ~m).any():
             under = filled & ~m
             p = np.pad(under, 1)
