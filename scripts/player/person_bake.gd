@@ -144,7 +144,6 @@ static func palette(look: Dictionary, small := false) -> Array:
 		out[Part.BELT] = [cloth.call("harness", ""), 0] if look.has("harness") else ([cloth.call("belt", ""), 0] if look.has("belt") else [top, -2])
 		if look.get("bottom_style", "") == "dress":
 			out[Part.BELT] = [top, -2]
-		out[Part.SKIN] = [skin, 1]
 		out[Part.LIP] = [skin, -4]
 		out[Part.TEETH] = out[Part.WHITE]
 	out[Part.THIGH] = [bottom, 0]

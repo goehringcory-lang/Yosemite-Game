@@ -139,7 +139,7 @@ func _read(look: Dictionary) -> void:
 	_tones = PackedInt32Array()
 	for part: Array in PersonBake.palette(look, true):
 		for t in PersonBake.TONES:
-			_tones.append(_tone(part[0], roundi((t - PersonBake.BASE + 0.9 + int(part[1])) / 2.0)))
+			_tones.append(_tone(part[0], roundi((t - PersonBake.BASE + 1.9 + int(part[1])) / 2.0)))
 	_top_layer = PersonBake.pixels(KIT + "top_" + str(look.get("top_style", "shirt")) + ".png")
 	var legs: String = {"skirt": "skirt", "dress": "skirt", "coat_long": "coat"}.get(look.get("bottom_style", "pants"), "legs")
 	_legs_layer = PersonBake.pixels(KIT + legs + ".png")
