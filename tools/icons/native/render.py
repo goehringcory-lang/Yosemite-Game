@@ -39,7 +39,7 @@ def sheet(keys, icons, path, zoom=4, cols=10, size=32):
     d = ImageDraw.Draw(im)
     for i, k in enumerate(keys):
         x, y = (i % cols) * cw, (i // cols) * ch
-        a = Image.fromarray(painter.paint(icons[k](), size), "RGBA")
+        a = Image.fromarray(painter.paint(icons[k](), size, k), "RGBA")
         big = a.resize((size * zoom, size * zoom), Image.NEAREST)
         im.paste(big, (x + 4, y + 2), big)
         d.text((x + 3, y + size * zoom + 4), k[:22], fill=(60, 40, 25))

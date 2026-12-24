@@ -166,7 +166,7 @@ def hummingbird(pose: str, n: int = 0):
         f.stroke(add(c, (0, 2.6)), add(c, (0, 4.6)), dark)
     img = f.image()
     if wm is not None:
-        blur = wm & (img[..., 2].astype(int) > 160)
+        blur = f.whole(wm) & (img[..., 2].astype(int) > 160)
         img[blur, 3] = 170
     return img
 

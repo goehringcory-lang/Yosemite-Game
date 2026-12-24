@@ -877,7 +877,7 @@ target_spawn = "snow_creek_trail"
 minutes = 45
 
 [node name="SnowCreekTrailNorth" parent="Entities" unique_id=1432792517 instance=ExtResource("7_645n8")]
-position = Vector2(1616, 96)
+position = Vector2(1608, 72)
 label = "Snow Creek Trail, north to the Tioga Road"
 target_region = "tenaya_lake"
 target_spawn = "snow_creek_trailhead"
@@ -885,7 +885,7 @@ minutes = 150
 closure = "tioga_road"
 
 [node name="NorthDomeTrail" parent="Entities" instance=ExtResource("7_645n8")]
-position = Vector2(136, 608)
+position = Vector2(120, 560)
 label = "Pack trail west, toward Indian Rock and North Dome"
 target_region = "north_dome"
 target_spawn = "snow_creek_trail"

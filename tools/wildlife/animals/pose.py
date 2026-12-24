@@ -8,6 +8,12 @@ change which colour ramp a pixel uses, so a white rump or a barred flank
 keeps the shading under it. The ramps are hue-shifted in OKLCh: shade leans
 cool, light leans warm. Last comes a one pixel rim in OUTLINE.
 
+The light is Blender's (light.py): every shape is worked out finer than a
+pixel, raised into a rounded form with fur or feathers on it, and rendered
+under the game's sun, so a neck shades the shoulder behind it and a belly
+goes dark. The render is then read back into the four tones, a pixel at a
+time. Without Blender (no bpy) the shapes are lit flat, by formula.
+
 Coordinates are pixels: x to the right, y down, y = 0 at the ground under
 the feet (so everything standing has negative y).
 """
@@ -67,6 +73,14 @@ def ramp(hex_: str) -> list[tuple[int, int, int]]:
     return out
 
 
+def halves(tones):
+    """A ramp with the step between each two tones."""
+    out = [tones[0]]
+    for a, b in zip(tones, tones[1:]):
+        out += [tuple((x + y + 1) // 2 for x, y in zip(a, b)), b]
+    return out
+
+
 def smin(a, b, k):
     h = np.clip(0.5 + 0.5 * (b - a) / k, 0.0, 1.0)
     return b + (a - b) * h - k * h * (1.0 - h)
@@ -96,16 +110,28 @@ def ik(top, foot, l1, l2, bend):
     return (top[0] + ux * a + uy * h * bend, top[1] + uy * a - ux * h * bend)
 
 
-class Fig:
-    """One frame of one animal."""
+## Samples to a pixel, each way.
+FINE = 4
 
-    def __init__(self, w: int, h: int, foot_row: int, ox: int = 0):
+
+class Fig:
+    """One frame of one animal. [fur]: how rough its coat is, in pixels."""
+
+    def __init__(self, w: int, h: int, foot_row: int, ox: int = 0, fur: float = 0.6):
         # ox: how far x = 0 is from the cell's left edge
-        self.w, self.h, self.foot, self.ox = w, h, foot_row + 1, ox
-        xs, ys = np.meshgrid(np.arange(w) + 0.5 - ox, np.arange(h) + 0.5 - self.foot)
+        self.w, self.h, self.foot, self.ox, self.fur = w, h, foot_row + 1, ox, fur
+        at = lambda n: (np.arange(n * FINE) + 0.5) / FINE
+        xs, ys = np.meshgrid(at(w) - ox, at(h) - self.foot)
         self.X, self.Y = xs, ys
-        self.tone = np.full((h, w), -1, int)
-        self.ink = np.zeros((h, w), int)
+        # each sample: how high it stands toward us, its colour, how many
+        # tones it's moved by hand, and a flat tone if it has one
+        self.high = np.full(xs.shape, np.nan)
+        self.ink = np.zeros(xs.shape, int)
+        self.move = np.zeros(xs.shape)
+        self.fixed = np.full(xs.shape, -1)
+        self.soft = np.zeros(xs.shape)
+        self.level = 0.0
+        self.crisp: list[tuple] = []
         self.inks: list[str] = []
         self.raw: dict[tuple[int, int], str] = {}
 
@@ -157,47 +183,58 @@ class Fig:
             self.inks.append(hex_)
         return self.inks.index(hex_)
 
+    @property
+    def on(self):
+        return ~np.isnan(self.high)
+
     def paint(self, d, color, round_=5.0, dim=0, line=None):
         """A lit, rounded form. [dim] drops it that many tones (a far leg).
         [line] draws its edge over whatever it lies on, below that y (True:
         all the way round)."""
         mask = d < 0
-        gy, gx = np.gradient(d)
-        n = np.maximum(np.hypot(gx, gy), 1e-6)
-        t = np.clip(-d / round_, 0, 1)
-        side = 1.0 - t
-        nz = np.sqrt(np.maximum(1.0 - side * side, 0.0))
-        lam = (gx / n * side) * -0.42 + (gy / n * side) * -0.74 + nz * 0.52
-        tone = np.full(d.shape, BASE)
-        tone[lam > 0.76] = LIGHT
-        tone[lam < 0.16] = SHADE
-        tone[lam < -0.42] = DEEP
-        tone = np.clip(tone - dim, 0, 3)
-        tone = self._tidy(tone, mask)
+        if not mask.any():
+            return mask
+        # as deep as it is thick, but no deeper than [round_] at the edge
+        deep = np.clip(-d / round_, 0, 1)
+        rise = np.sqrt(np.maximum(1.0 - (1.0 - deep) ** 2, 0.0)) * round_
+        # each shape lies on the one before
+        top = rise + self.level
+        under = np.where(self.on, self.high, -np.inf)
+        self.high[mask] = np.maximum(top, under + 0.25)[mask]
+        self.level += 0.9
+        self.ink[mask] = self._ink(color)
+        self.move[mask] = -dim
+        self.fixed[mask] = -1
+        self.soft[mask] = min(round_ / 3.0, 1.0)
         if line is not None:
-            edge = self._grow(mask) & ~mask & (self.tone >= 0)
+            edge = (d >= 0) & (d < 1.0) & self.on
             if line is not True:
                 edge &= self.Y > line
-            self.tone[edge] = DEEP
-        self.tone[mask] = tone[mask]
-        self.ink[mask] = self._ink(color)
+            self.move[edge] = -2.5
         return mask
+
+    def swell(self, at, rx, ry, by, within=None):
+        """Muscle under the coat: raises it by [by] at [at] (a hollow if
+        it's below nothing), dying away at [rx], [ry]."""
+        q = ((self.X - at[0]) / rx) ** 2 + ((self.Y - at[1]) / ry) ** 2
+        rise = by * np.clip(1.0 - q, 0.0, 1.0) ** 1.5
+        m = self.on if within is None else within
+        self.high[m] += rise[m]
 
     def mark(self, d, color, within=None, lift=0):
         """A marking: recolours what's under it, keeping its shading."""
-        m = (d < 0) & (self.tone >= 0)
+        m = (d < 0) & self.on
         if within is not None:
             m &= within
         self.ink[m] = self._ink(color)
-        if lift:
-            self.tone[m] = np.clip(self.tone[m] + lift, 0, 3)
+        self.move[m] += lift
         return m
 
     def shade(self, d, by=-1, within=None):
-        m = (d < 0) & (self.tone >= 0)
+        m = (d < 0) & self.on
         if within is not None:
             m &= within
-        self.tone[m] = np.clip(self.tone[m] + by, 0, 3)
+        self.move[m] += by
 
     def box(self, x, y, w, h, color, tone=None):
         """A flat, hard-edged block (tack, loads): lit on top, shaded at the
@@ -205,12 +242,14 @@ class Fig:
         X, Y = np.floor(self.X).astype(int), np.floor(self.Y).astype(int)
         m = (X >= x) & (X < x + w) & (Y >= y) & (Y < y + h)
         self.ink[m] = self._ink(color)
-        self.tone[m] = BASE if tone is None else tone
+        self.fixed[m] = BASE if tone is None else tone
+        self.high[m] = np.where(self.on, self.high, 0.0)[m].max() + 0.6 if m.any() else 0.0
+        self.level += 0.6
         if tone is None and h > 2:
-            self.tone[m & (Y == y)] = LIGHT
-            self.tone[m & (Y == y + h - 1)] = SHADE
+            self.fixed[m & (Y == y)] = LIGHT
+            self.fixed[m & (Y == y + h - 1)] = SHADE
         if tone is None and w > 3:
-            self.tone[m & (X == x + w - 1)] = SHADE
+            self.fixed[m & (X == x + w - 1)] = SHADE
 
     def dot(self, x, y, color):
         """One pixel over everything, at whole pixels (y = -1 is the row
@@ -225,15 +264,23 @@ class Fig:
 
     def seen(self, x, y):
         c, r = int(math.floor(x)) + self.ox, int(math.floor(y)) + self.foot
-        return 0 <= c < self.w and 0 <= r < self.h and self.tone[r, c] >= 0
+        return 0 <= c < self.w and 0 <= r < self.h and self._cell(self.on, c, r).mean() >= 0.5
+
+    def whole(self, mask):
+        """A mask of samples as one of pixels: those half in it or more."""
+        return mask.reshape(self.h, FINE, self.w, FINE).mean((1, 3)) >= 0.5
+
+    @staticmethod
+    def _cell(a, c, r):
+        return a[r * FINE:(r + 1) * FINE, c * FINE:(c + 1) * FINE]
 
     def speckle(self, pts, color, on=None):
         """Marks on the coat only: each goes where there's animal under it."""
         for x, y in pts:
             c, r = int(math.floor(x)) + self.ox, int(math.floor(y)) + self.foot
-            if self.seen(x, y) and (on is None or self.inks[self.ink[r, c]] in on):
-                self.ink[r, c] = self._ink(color)
-                self.tone[r, c] = max(self.tone[r, c], SHADE)
+            if self.seen(x, y) and (on is None or self.inks[np.bincount(self._cell(self.ink, c, r).ravel()).argmax()] in on):
+                self._cell(self.ink, c, r)[:] = self._ink(color)
+                self.crisp.append((r, c))
 
     @staticmethod
     def _grow(m):
@@ -256,11 +303,36 @@ class Fig:
                 out[y, x] = max(set(near), key=near.count)
         return out
 
+    def _read(self):
+        """(tone in halves, ink) of each pixel out of its samples; -1 is empty."""
+        import light
+        lit = light.render(self.high, self.fur * self.soft, FINE)
+        n = FINE * FINE
+        blocks = lambda a: a.reshape(self.h, FINE, self.w, FINE).swapaxes(1, 2).reshape(self.h, self.w, n)
+        on, ink, tone = blocks(self.on), blocks(self.ink), blocks(lit + self.move)
+        count = np.stack([((ink == k) & on).sum(-1) for k in range(max(len(self.inks), 1))], -1)
+        best = count.argmax(-1)
+        mine = (ink == best[..., None]) & on
+        mean = np.where(mine, tone, 0).sum(-1) / np.maximum(mine.sum(-1), 1)
+        full = on.sum(-1) >= n * 0.5
+        flat = blocks(self.fixed)
+        flat = np.where(mine & (flat >= 0), flat, -1).max(-1)
+        # half steps between the four tones, so a flank turns in the light
+        out = np.clip(np.rint(mean * 2), DEEP, LIGHT * 2).astype(int)
+        out = np.where(full, out, -1)
+        for _ in range(2):
+            out = self._tidy(out, full)
+        out = np.where(full & (flat >= 0), flat * 2, out)
+        for r, c in self.crisp:
+            out[r, c] = max(out[r, c], SHADE * 2)
+        return out, best
+
     def image(self, rim=True) -> np.ndarray:
+        tone, ink = self._read()
         out = np.zeros((self.h, self.w, 4), np.uint8)
-        ramps = np.array([ramp(c) for c in self.inks] or [[(0, 0, 0)] * 4], np.uint8)
-        on = self.tone >= 0
-        out[on, :3] = ramps[self.ink[on], self.tone[on]]
+        ramps = np.array([halves(ramp(c)) for c in self.inks] or [[(0, 0, 0)] * 7], np.uint8)
+        on = tone >= 0
+        out[on, :3] = ramps[ink[on], tone[on]]
         out[on, 3] = 255
         if rim:
             edge = self._grow(on) & ~on

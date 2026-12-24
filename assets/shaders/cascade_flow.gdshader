@@ -25,10 +25,10 @@ void vertex() {
 // The river's own colours (as the water's surface draws it either side), from
 // deep green water to foam.
 vec3 ramp(float v) {
-	return v < 0.2 ? vec3(0.05, 0.42, 0.53)
-		: v < 0.38 ? vec3(0.10, 0.60, 0.66)
-		: v < 0.55 ? vec3(0.36, 0.80, 0.81)
-		: v < 0.74 ? vec3(0.74, 0.93, 0.94)
+	return v < 0.2 ? vec3(0.07, 0.36, 0.43)
+		: v < 0.38 ? vec3(0.16, 0.50, 0.55)
+		: v < 0.55 ? vec3(0.42, 0.72, 0.73)
+		: v < 0.74 ? vec3(0.77, 0.91, 0.92)
 		: vec3(0.97, 1.0, 0.99);
 }
 
