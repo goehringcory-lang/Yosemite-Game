@@ -17,20 +17,9 @@ signal finished(won: bool, games: int)
 
 const UI := preload("res://scripts/climb/art/climb_ui.gd")
 const ART := preload("res://scripts/slackline/slackline_art.gd")
-const P := preload("res://scripts/climb/art/climb_paint.gd")
 const SCREEN := Vector2(480, 270)
 ## The rally's sand line drawn this far down the screen (into the ground band).
 const DROP := 18.0
-const OUTLINE := Color("15141c")
-const POST := Color("c9a878")
-const POST_DARK := Color("8a6a44")
-const NET := Color("e8e2d0")
-const TWINE := Color("d8a63b")
-const BALL := Color("f5eee0")
-const BALL_SEAM := Color("c8382e")
-const SAND := Color("c9b48a")
-const SAND_DARK := Color("a8946a")
-const ROPE := Color("efe6cc")
 ## The guest who plays on your side.
 const PARTNER_LOOK := {"id": "vb_partner", "name": "Ruth", "skin": "c8905e", "hair": "2a1b14", "hat": "e8b040", "hat_kind": "cap", "top": "3a7a8a", "bottom": "5a4a3a"}
 const YOU_LOOK := {"id": "player", "skin": "f0c088", "hair": "6a4428", "hat": "8a5a2a", "hat_kind": "fedora", "top": "b3362b", "bottom": "3a4466"}
@@ -61,6 +50,9 @@ var _back_tex: Texture2D
 var _people := MiniPeople.new()
 var _hud: Control
 var _ball_frames: Array[Texture2D] = []
+var _post: Texture2D
+var _far_post: Texture2D
+var _net: Texture2D
 var _speech := {"text": "", "at": Vector2.ZERO, "age": 99.0}
 var _flash := {"text": "", "age": 99.0, "col": Color.WHITE}
 var _rng := RandomNumberGenerator.new()
@@ -111,7 +103,6 @@ func _ready() -> void:
 	if crew.is_empty():
 		setup([])
 	add_child(_people)
-	_ball_frames = _paint_ball()
 	_paint()
 	new_game()
 	Sound.play("ui_open")
@@ -137,35 +128,17 @@ func _paint() -> void:
 
 ## The court on the ground band (painted at full size, so menu units are
 ## doubled here): raked granite sand between rope lines, the crate the ball
-## lives in, and a chalk slate for the score on its stake.
+## lives in, and the slate for the score on its stake. All of it is baked
+## (tools/blender/mini_yards.py and mini_games.py).
 func _paint_court(im: Image) -> void:
 	var top := int(VolleyballRally.GROUND_Y + DROP - 8.0) * 2
-	MiniArt.yard(im, _pal, top, Vector2i(92, 868), Vector2i(60, 900), 21)
-	# the rope lines: the far sideline, the near one, the ends
-	var far := float(top + 6)
-	var near := im.get_height() - 11.0
-	var l := VolleyballRally.LEFT_X * 2.0
-	var r := VolleyballRally.RIGHT_X * 2.0
-	MiniArt.rope(im, _pal, Vector2(l + 4, far), Vector2(r - 4, far))
-	MiniArt.rope(im, _pal, Vector2(l + 4, far), Vector2(l - 16, near))
-	MiniArt.rope(im, _pal, Vector2(r - 4, far), Vector2(r + 16, near))
-	MiniArt.rope(im, _pal, Vector2(l - 16, near), Vector2(r + 16, near))
-	# the milk crate with a spare ball, by your end
-	MiniArt.stamp(im, "clutter/crate.png", 46, im.get_height() - 22, _pal)
-	var ball := ClimbProps._lit(BALL, _pal)
-	P.ellipse(im, 46, im.get_height() - 54, 9.0, 9.0, OUTLINE)
-	P.ellipse(im, 46, im.get_height() - 54, 8.0, 8.0, ball.darkened(0.12))
-	P.ellipse(im, 44, im.get_height() - 56, 5.0, 4.5, ball)
-	P.line(im, Vector2(39, im.get_height() - 57), Vector2(52, im.get_height() - 50), ClimbProps._lit(BALL_SEAM, _pal), 2)
-	# the score slate on its stake, beyond the crew's end
-	var sx := 916
-	var sy := top - 44
-	var wood := ClimbProps._lit(POST_DARK, _pal)
-	P.rect(im, sx + 7, sy + 28, 5, 38, OUTLINE)
-	P.rect(im, sx + 8, sy + 28, 3, 37, wood)
-	P.rect(im, sx - 10, sy - 3, 39, 33, OUTLINE)
-	P.rect(im, sx - 9, sy - 2, 37, 31, wood.lightened(0.18))
-	P.rect(im, sx - 6, sy + 1, 31, 25, ClimbProps._lit(Color("2e3a34"), _pal))
+	MiniArt.lay(im, "court_volleyball", 0, top, _pal)
+	MiniArt.lay(im, "crate", 24, im.get_height() - 70, _pal)
+	MiniArt.lay(im, "slate", 900, top - 50, _pal)
+	_ball_frames = MiniArt.frames("ball", 8, _pal)
+	_net = MiniArt.texture(MiniArt.baked("net", _pal))
+	_post = MiniArt.texture(MiniArt.baked("post", _pal))
+	_far_post = MiniArt.texture(MiniArt.lit(MiniArt.baked("post"), _pal, 0.18))
 
 
 func _process(delta: float) -> void:
@@ -312,40 +285,14 @@ func _draw_person(ci: CanvasItem, key: Variant, look: Dictionary, feet: Vector2,
 
 ## A peeled lodgepole post (side view: the far one peeks out behind).
 func _draw_post(ci: CanvasItem, off: float) -> void:
-	var x := VolleyballRally.NET_X + off
 	var foot := VolleyballRally.GROUND_Y + DROP + (2.0 if off > 0 else -6.0)
-	var top := VolleyballRally.NET_TOP + DROP - 6.0
-	var col := ClimbProps._lit(POST, _pal)
-	var dk := ClimbProps._lit(POST_DARK, _pal)
-	if off < 0:
-		col = col.darkened(0.15)
-	MiniArt.box(ci, Rect2(x - 2, top, 4.5, foot - top), col, OUTLINE)
-	ci.draw_rect(Rect2(x - 1.5, top, 1, foot - top), col.lightened(0.22))
-	ci.draw_rect(Rect2(x + 1, top, 1.5, foot - top), dk)
-	# the sawn top, and the knots where the limbs came off
-	ci.draw_rect(Rect2(x - 1.5, top, 3.5, 1), col.lightened(0.35))
-	for k in 5:
-		var y := top + 7 + k * 8
-		ci.draw_rect(Rect2(x - 1 + (k % 2), y, 1.5, 0.5), dk.darkened(0.2))
-		ci.draw_rect(Rect2(x - 1 + (k % 2), y + 0.5, 1, 0.5), dk)
+	ci.draw_texture(_post if off > 0 else _far_post, Vector2(VolleyballRally.NET_X + off - 3.5, foot - 59.5))
 
 
 ## The net, end on: its top band, the mesh hanging under it, and the
 ## twine patch where it tore.
 func _draw_net(ci: CanvasItem) -> void:
-	var x := VolleyballRally.NET_X
-	var top := VolleyballRally.NET_TOP + DROP
-	var net := ClimbProps._lit(NET, _pal)
-	MiniArt.box(ci, Rect2(x - 2, top - 0.5, 4, 2.5), net, OUTLINE)
-	ci.draw_rect(Rect2(x - 2, top + 1.5, 4, 0.5), net.darkened(0.25))
-	for k in 24:
-		var y := top + 2.5 + k
-		ci.draw_rect(Rect2(x - 1.5 + (k % 2) * 1.5, y, 0.5, 0.5), net)
-		ci.draw_rect(Rect2(x - 1.0 + (k % 2) * 0.5, y + 0.5, 0.5, 0.5), Color(net, 0.75))
-		ci.draw_rect(Rect2(x + 0.5 - (k % 2) * 1.5, y, 0.5, 0.5), Color(net, 0.75))
-	var twine := ClimbProps._lit(TWINE, _pal)
-	for k in 6:
-		ci.draw_rect(Rect2(x - 1.5 + (k % 2), top + 12 + k * 0.5, 2, 0.5), twine)
+	ci.draw_texture(_net, Vector2(VolleyballRally.NET_X - 5.5, VolleyballRally.NET_TOP + DROP - 1.0))
 
 
 func _draw_ball(ci: CanvasItem) -> void:
@@ -356,31 +303,6 @@ func _draw_ball(ci: CanvasItem) -> void:
 	var spin := _time * (8.0 if rally.ball_live else 0.0)
 	var tex := _ball_frames[int(fposmod(spin, TAU) / TAU * _ball_frames.size()) % _ball_frames.size()]
 	ci.draw_texture(tex, MiniArt.snap(Rect2(b + Vector2(-6, -9), Vector2.ZERO)).position)
-
-
-## The ball turning, 24 x 24 px a frame: panels and seams, lit from the
-## upper left.
-static func _paint_ball() -> Array[Texture2D]:
-	var out: Array[Texture2D] = []
-	for f in 8:
-		var a := f / 8.0 * PI
-		var im := P.make(24, 24)
-		P.ellipse(im, 12, 12, 11.5, 11.5, OUTLINE)
-		for y in 24:
-			for x in 24:
-				var d := Vector2(x + 0.5 - 12, y + 0.5 - 12)
-				if d.length() > 10.4:
-					continue
-				var col := BALL
-				var turned := d.rotated(-a)
-				if absf(turned.y - turned.x * turned.x * 0.06 + 2.0) < 1.1 or (turned.y > 0.0 and absf(turned.x - turned.y * turned.y * 0.05) < 1.0):
-					col = BALL_SEAM
-				if (d - Vector2(-4, -4)).length() > 11.0:
-					col = col.darkened(0.22)
-				im.set_pixel(x, y, col)
-		P.rect(im, 7, 6, 3, 2, Color.WHITE)
-		out.append(MiniArt.texture(im))
-	return out
 
 
 func _draw_hud(ci: CanvasItem) -> void:

@@ -11,6 +11,9 @@ extends RefCounted
 ## - [method far_view] is the real park behind a game, painted from its terrain;
 ##   [method sky] and [method skyline] paint a backdrop where there's none, and
 ##   [method stamp] puts the park's own sprites (trees, rocks, tents) on it;
+## - [method baked] is a picture modelled and lit in Blender for these screens
+##   (assets/minigames/, tools/blender/mini_bake.py), and [method frames] cuts a
+##   row of them apart;
 ## - [method panel], [method bar] and [method box] draw cream-paper cards and
 ##   gauges with one-pixel lines (half a menu unit).
 
@@ -24,6 +27,7 @@ const PX := 0.5
 const SKY_STEPS := 26
 const SKY_FOOT := 0.72
 const SPRITES := "res://assets/sprites/"
+const BAKED := "res://assets/minigames/"
 
 static var _sprites := {}
 static var _lit_cache := {}
@@ -41,8 +45,36 @@ static func texture(im: Image) -> ImageTexture:
 
 ## The picture at assets/sprites/[param path], as an RGBA image (kept).
 static func sprite(path: String) -> Image:
+	return _picture(SPRITES + path)
+
+
+## The picture at assets/minigames/[param name].png, in the light of
+## [param pal] if there is one: baked under a midday sun from the upper left.
+static func baked(name: String, pal := {}) -> Image:
+	var im := _picture(BAKED + name + ".png")
+	return im if pal.is_empty() else lit(im, pal)
+
+
+## Lays the baked picture [param name] on [param im] with its corner at
+## ([param x], [param y]).
+static func lay(im: Image, name: String, x: int, y: int, pal: Dictionary) -> void:
+	var src := baked(name, pal)
+	im.blend_rect(src, Rect2i(Vector2i.ZERO, src.get_size()), Vector2i(x, y))
+
+
+## The [param count] frames of the baked row [param name], as textures.
+static func frames(name: String, count: int, pal := {}) -> Array[Texture2D]:
+	var row := baked(name, pal)
+	var w := row.get_width() / count
+	var out: Array[Texture2D] = []
+	for i in count:
+		out.append(texture(row.get_region(Rect2i(i * w, 0, w, row.get_height()))))
+	return out
+
+
+static func _picture(path: String) -> Image:
 	if not _sprites.has(path):
-		var tex: Texture2D = load(SPRITES + path)
+		var tex: Texture2D = load(path)
 		var im := tex.get_image()
 		if im.is_compressed():
 			im.decompress()
@@ -233,66 +265,6 @@ static func _glow(im: Image, at: Vector2i, r: int, col: Color, a: float) -> void
 			var d := 1.0 - Vector2(x - at.x, y - at.y).length() / r
 			if d > 0.0:
 				im.set_pixel(x, y, im.get_pixel(x, y).lerp(col, a * d * d * d))
-
-
-# ------------------------------------------------------------- playing fields
-
-## A raked yard of decomposed granite on [param im] (960 x 540) from row
-## [param top] down, [param far] its (left, right) ends at the top and [param
-## near] at the bottom, all in game pixels. Seen low from the side: the rake's
-## lines draw together toward the far edge, and the grass comes in raggedly
-## along the sides.
-static func yard(im: Image, pal: Dictionary, top: int, far: Vector2i, near: Vector2i, seed_value: int) -> void:
-	var sand := ClimbProps._lit(Color("cdb88c"), pal)
-	var sand_dk := ClimbProps._lit(Color("bfa87a"), pal)
-	var sand_lt := ClimbProps._lit(Color("dac9a0"), pal)
-	var groove := ClimbProps._lit(Color("b39b6c"), pal)
-	var h := im.get_height()
-	for y in range(top, h):
-		var t := float(y - top) / (h - top)
-		# how far back this row lies: 1 at the near edge, more toward the far one
-		var back := 1.0 / (0.3 + t * 0.7)
-		var ragged := P.smooth_noise(y * 0.09, 0.0, seed_value) * 16.0 + P.noise(y / 3, 1, seed_value) * 5.0
-		var x0 := int(lerpf(far.x, near.x, t) + ragged)
-		var x1 := int(lerpf(far.y, near.y, t) - P.smooth_noise(y * 0.08, 5.0, seed_value) * 16.0 - P.noise(y / 3, 2, seed_value) * 5.0)
-		for x in range(maxi(x0, 0), mini(x1, im.get_width())):
-			var u := (x - 480.0) * back
-			var v := back * 150.0
-			var n := P.smooth_noise(u * 0.011, v * 0.05, 5)
-			im.set_pixel(x, y, sand_dk if n < 0.3 else (sand_lt if n > 0.72 else sand))
-	# the rake's lines, a tine apart, broken where feet have crossed them
-	for k in 26:
-		var back := 1.0 / (0.3 + 0.7 * pow((k + 0.5) / 26.0, 1.5))
-		var y := top + int((1.0 / back - 0.3) / 0.7 * (h - top))
-		var t := float(y - top) / (h - top)
-		for x in range(maxi(int(lerpf(far.x, near.x, t)) + 24, 0), mini(int(lerpf(far.y, near.y, t)) - 24, im.get_width())):
-			if P.smooth_noise((x - 480.0) * back * 0.02, k * 1.7, 8) > 0.56:
-				im.set_pixel(x, clampi(y + int(P.smooth_noise(x * 0.01, k, 12) * 3.0), 0, h - 1), groove)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_value
-	for i in 240:
-		var t := pow(rng.randf(), 0.7)
-		var y := top + 3 + int(t * (h - top - 8))
-		var x := rng.randi_range(int(lerpf(far.x, near.x, t)) + 22, int(lerpf(far.y, near.y, t)) - 24)
-		if i % 6 == 0:
-			P.ellipse(im, x, y + 1, 1.4 + t * 1.8, 0.9 + t * 1.1, groove.darkened(0.22))
-			P.rect(im, x - 1, y, 2 + int(t), 1, sand_lt)
-		else:
-			P.rect(im, x, y, 1 + int(t + 0.5), 1, groove)
-
-
-## A laid rope from [param a] to [param b] (game pixels): three px thick, its
-## strands twisting, a shade under it.
-static func rope(im: Image, pal: Dictionary, a: Vector2, b: Vector2) -> void:
-	var col := ClimbProps._lit(Color("efe6cc"), pal)
-	var dk := col.darkened(0.25)
-	var under := ClimbProps._lit(Color("6a5a40"), pal)
-	var n := maxi(int(a.distance_to(b)), 1)
-	for i in n + 1:
-		var at := a.lerp(b, float(i) / n).round()
-		P.rect(im, int(at.x), int(at.y) + 3, 1, 1, under)
-		P.rect(im, int(at.x), int(at.y), 1, 3, col)
-		P.px(im, int(at.x), int(at.y) + (i / 3) % 3, dk)
 
 
 # --------------------------------------------------------------- the skyline
