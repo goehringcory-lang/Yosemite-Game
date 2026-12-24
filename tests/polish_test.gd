@@ -128,6 +128,7 @@ func test_portraits() -> void:
 	check(Portraits.mood_for("Ha! You actually did it.") == "laugh", "a \"Ha!\" reads as laughing")
 	check(Portraits.mood_for("Hmm. Let me think on that...") == "thinking", "a trailing-off line reads as thinking")
 	check(Portraits.mood_for("Fire! Get back from the trees!") == "surprised", "a warning cry doesn't smile")
+	check(Portraits.mood_for("Hi! I'm Tina. I run the Bike Share.") == "happy", "and somebody saying hello does, whatever they run")
 	# every mood, blinking and mid-word, on one strip
 	var side := 80
 	var full := side * Portraits.MOODS.size() * PortraitPainter.FRAMES.size()

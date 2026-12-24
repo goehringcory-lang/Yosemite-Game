@@ -182,7 +182,7 @@ static func _is_cast(speaker: String) -> bool:
 
 
 ## The mood a line reads as, from its words: surprised if it opens with "Oh!"
-## or the like or cries a warning ("Fire!"), laughing at a "Ha!", sad if it
+## or the like or cries a warning ("Fire!", but not "Hi! I run the bikes."), laughing at a "Ha!", sad if it
 ## has words of loss or worry, happy if it exclaims or has words of thanks and
 ## gladness, thinking if it trails off ("Hmm", "..."), and otherwise neutral.
 ## Stern is never read from words: a line names it ({"mood": "stern"}).
@@ -193,13 +193,12 @@ static func mood_for(text: String) -> String:
 	for start: String in SURPRISE_STARTS:
 		if lower.begins_with(start):
 			return "surprised"
-	var words := PackedStringArray()
-	for word in lower.replace("'", " ").split(" ", false):
-		words.append(word.strip_edges().trim_suffix(".").trim_suffix(",").trim_suffix("!").trim_suffix("?").trim_suffix(";").trim_suffix(":"))
-	if "!" in lower:
+	for cry in _cries(lower):
+		var cried := _words(cry)
 		for word: String in ALARM_WORDS:
-			if word.contains(" ") and lower.contains(word) or word in words:
+			if word.contains(" ") and cry.contains(word) or word in cried:
 				return "surprised"
+	var words := _words(lower)
 	for word: String in LAUGH_WORDS:
 		if word in words:
 			return "laugh"
@@ -214,6 +213,25 @@ static func mood_for(text: String) -> String:
 	if lower.ends_with("...") or lower.begins_with("...") or lower.begins_with("hm") or lower.begins_with("well,"):
 		return "thinking"
 	return "neutral"
+
+
+static func _words(text: String) -> PackedStringArray:
+	var words := PackedStringArray()
+	for word in text.replace("'", " ").split(" ", false):
+		words.append(word.strip_edges().trim_suffix(".").trim_suffix(",").trim_suffix("!").trim_suffix("?").trim_suffix(";").trim_suffix(":"))
+	return words
+
+
+## The sentences of [param text] that end in a "!".
+static func _cries(text: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	var from := 0
+	for i in text.length():
+		if text[i] in [".", "?", "!"]:
+			if text[i] == "!":
+				out.append(text.substr(from, i - from))
+			from = i + 1
+	return out
 
 
 ## A speaking voice for [param speaker]: a pitch for the talking blip that is
