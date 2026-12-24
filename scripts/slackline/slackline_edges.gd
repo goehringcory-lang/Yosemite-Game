@@ -92,6 +92,16 @@ static func catch_layer(age: float) -> Dictionary:
 	return {"w": bump(age, 0.0, CATCH_TIME), "pose": {"drop": 7.0, "arm_l": 1.75, "arm_r": 1.75, "fore_l": 0.1, "fore_r": 0.1, "flex": 0.3}}
 
 
+## Tipping right off toward [param side], [param t] of the way gone (0..1): the
+## far foot comes off the line and the arms go round. Laid over the balance.
+static func slip(t: float, side: int) -> Dictionary:
+	var wheel := t * 9.0
+	var kick := smoothstep(0.0, 0.7, t)
+	var high := Vector2(-side * (3.0 + 8.0 * kick), -7.0 * kick)
+	return {"drop": 2.0 + 3.0 * t, "arm_l": 1.6 + 0.9 * sin(wheel), "arm_r": 1.6 + 0.9 * sin(wheel + 2.0), "fore_l": 0.2, "fore_r": 0.2,
+		"foot_l": high if side < 0 else Vector2(0.4, 0.0), "foot_r": high if side > 0 else Vector2(-0.4, 0.0), "flex": 0.0}
+
+
 # ---------------------------------------------------------------- the finish
 
 ## The far tree: both hands on the bark, a breather, then round to face the

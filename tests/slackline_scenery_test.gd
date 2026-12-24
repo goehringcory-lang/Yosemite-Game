@@ -1,8 +1,8 @@
 extends Node
 ## Headless test of the slackline screen's settings (SlacklineScenery,
-## SlacklineLife): every outdoor area has its own, with a skyline of real
-## landmarks, trees that grow there, and a picture that paints for each kind
-## of country at noon and at night, in summer and under snow.
+## SlacklineLife): every outdoor area has its own, with a real painted view
+## behind it, trees that grow there, and ground, boughs and litter for each
+## kind of country at noon and at night, in summer and under snow.
 ## Run: godot --headless --path . res://tests/slackline_scenery_test.tscn
 ## Exit code is the number of failed checks.
 
@@ -37,16 +37,16 @@ func _outdoor() -> Array[Dictionary]:
 func test_every_area() -> void:
 	var data := SlacklineScenery.data()
 	var missing: Array[String] = []
-	var bad_marks: Array[String] = []
+	var blind: Array[String] = []
 	for r in _outdoor():
 		if not data.regions.has(r.id):
 			missing.append(r.id)
 			continue
-		for spec: Dictionary in data.regions[r.id].view:
-			if not ClimbLandscape.LANDMARKS.has(spec.k):
-				bad_marks.append("%s:%s" % [r.id, spec.k])
+		var view: String = data.regions[r.id].vista
+		if not VistaPicture.has_view(view):
+			blind.append("%s:%s" % [r.id, view])
 	check(missing.is_empty(), "every outdoor area has a slackline setting %s" % [missing])
-	check(bad_marks.is_empty(), "every skyline names a real landmark %s" % [bad_marks])
+	check(blind.is_empty(), "every area has a painted view behind it %s" % [blind])
 	var unknown: Array[String] = []
 	for id: String in data.regions:
 		if not data.terrains.has(data.regions[id].terrain):
@@ -71,18 +71,30 @@ func test_paints() -> void:
 				GameClock.season = season
 				var pal := ClimbSky.palette(hour)
 				var prof := SlacklineScenery.profile_for(id)
-				var scene := SlacklineScenery.build(pal, prof, 4, 0.6 if season == GameClock.Season.WINTER else 0.0)
-				var ok: bool = scene.layers.size() >= 5 and scene.sky is Texture2D
-				for layer: Dictionary in scene.layers:
-					if float(layer.par) != 0.0 and (layer.tex as Texture2D).get_width() < 480 + SlacklineScenery.MARGIN * 2:
+				var snow := 0.6 if season == GameClock.Season.WINTER else 0.0
+				var t: Dictionary = prof.terrain
+				var ok := SlacklineScenery.floor_colors(t, pal, season, snow).size() == 7
+				ok = ok and ResourceLoader.exists("res://assets/sprites/%s%s.png" % [SlacklineScenery.WOODS, SlacklineScenery.litter_of(t, season, snow)])
+				for sp: String in t.trees:
+					var crown: String = SlacklineScenery.trunk_of(sp, false).crown
+					var boughs := SlacklineScenery.boughs_of(sp, crown, season, snow)
+					ok = ok and (boughs == "" or ResourceLoader.exists("res://assets/sprites/%s%s.png" % [SlacklineScenery.WOODS, boughs]))
+				var stands := SlacklineScenery.things(t, 20.0, 5, false, season, snow)
+				for it: Dictionary in stands:
+					if it.has("sprite") and MiniArt.sprite(it.sprite) == null:
 						ok = false
-				if not ok:
-					check(false, "%s paints at %d:00 in season %d" % [tid, hour, season])
+					# nothing grows in the water, or on the line
+					var land := SlacklineScenery.reach_of(t, 20.0)
+					if land.shore > 0.0 and it.along > SlacklineScenery.shore_at(land.shore, it.x) and it.along < land.bank:
+						ok = false
+					if absf(it.x) < 1.0 and it.along < 20.0:
+						ok = false
+				if not ok or stands.size() < 10:
+					check(false, "%s is set out at %d:00 in season %d" % [tid, hour, season])
 					return
-				if prof.terrain.water != "none" and scene.water.size.x < 400.0:
-					check(false, "%s's water band crosses the screen" % tid)
 				var life := SlacklineLife.new()
-				life.setup(prof, scene, pal, 3, true, season, 0.0)
+				var water := Rect2(6, SlacklineScenery.FOOT, 468, 8) if t.water != "none" else Rect2()
+				life.setup(prof, {"horizon": SlacklineScenery.FOOT, "water": water}, pal, 3, true, season, 0.0)
 				for i in 600:
 					life.update(1.0 / 30.0)
 	GameClock.season = GameClock.Season.SPRING
@@ -90,19 +102,16 @@ func test_paints() -> void:
 
 
 func test_trees() -> void:
-	var pal := ClimbSky.palette(12.0)
 	var bad: Array[String] = []
 	for kind in ["ponderosa pine", "giant sequoia", "quaking aspen", "black oak", "lodgepole pine", "white fir", "black cottonwood", "Sierra juniper"]:
 		for young in [false, true]:
 			var t := SlacklineScenery.trunk_of(SlacklineScenery.species_of(kind), young)
 			if float(t.half) < 0.08 or float(t.half) > 1.0 or t.cols.size() != 4:
 				bad.append(kind + (" (young)" if young else ""))
-	for crown in ["needles", "high", "leaves"]:
-		var rng := RandomNumberGenerator.new()
-		rng.seed = 3
-		var b := SlacklineScenery.bough(pal, crown, 2.4, rng, GameClock.Season.SUMMER, 0.0)
-		if (b.image as Image).get_used_rect().size.x < 80:
-			bad.append("a bough of " + crown)
+			var rng := RandomNumberGenerator.new()
+			rng.seed = 3
+			if SlacklineScenery.crown_of(SlacklineScenery.species_of(kind), t, 8.5 if young else 24.0, young, rng).is_empty() and t.crown != "high":
+				bad.append("boughs of " + kind)
 	check(bad.is_empty(), "every kind of tree a line hangs from has a trunk to tie to and boughs %s" % [bad])
 	check(SlacklineScenery.species_of("giant sequoia") == "sequoia" and SlacklineScenery.species_of("") == "ponderosa", "trees are told apart by name")
 

@@ -15,7 +15,8 @@ extends CanvasLayer
 ## Controls on the line: Left and Right shift your weight; hold Up to step
 ## along; hold Down for soft knees, which calm the line; interact strikes a
 ## pose and, once it sticks, pushes it further, and a press of Up stands you up
-## out of it with the points; the jump key bounces; cancel steps off. In the
+## out of it with the points; the jump key bounces; cancel steps off. Come off
+## and, once a walk, a quick press of Down catches the line. In the
 ## list, Up and Down pick a line and interact walks it.
 ##
 ## The same screen walks the slackline you carry (TravelSlackline), rigged
@@ -59,6 +60,8 @@ const READY_TIME := SlacklineEdges.MOUNT_TIME
 ## Time runs this much slower while you're right at the edge, so a quick
 ## hand can still save it.
 const EDGE_SLOWMO := 0.55
+## And slower still in the moment you have to catch the line.
+const SLIP_SLOWMO := 0.42
 ## How far over the stick must be before it counts as up or down.
 const STICK_HALF := 0.5
 ## The most the walker's picture ever has to grow (the camera leaning in).
@@ -70,14 +73,19 @@ const EASE := 0.3
 ## Figure pixels a second metre of webbing is long, for things measured in
 ## SlackBounce's old screen pixels.
 const BOUNCE_PX := 23.0
+## Frames between one painting of somebody watching and the next.
+const CROWD_TURNS := 3
 ## Dust off the webbing and the dirt.
 const DUST := Color(0.839, 0.741, 0.533, 0.8)
 ## What the climbers watching call out. Keys are SlacklineState events and
 ## the screen's own moments.
 const BANTER := {
+	"bet": ["%s"],
 	"start": ["Eyes on the far tree!", "Soft knees. Breathe.", "Don't look at your feet!", "Arms up, shoulders loose!"],
 	"halfway": ["Halfway! Smooth!", "That's the saggy bit. Easy now!", "Keep it going!"],
 	"close_call": ["Whoa! Saved it!", "How are you still on?!", "Nice save!"],
+	"caught": ["What a catch!", "Hang on! Hang on!", "Caught the line! Get up!"],
+	"dare": ["All right, a Cobra's yours!", "Pay up, everybody!", "I should've known better!"],
 	"trick": ["Yeah! %s!", "Style! %s!", "Do it again!"],
 	"deep": ["Hold it... hold it...", "No way.", "Look at that!"],
 	"gust": ["Watch the wind!", "Here comes a gust!"],
@@ -106,6 +114,9 @@ var prize_now := false
 ## empty at Camp 4.
 var travel: Dictionary = {}
 
+## The bet on this walk (SlackDares).
+var dares := SlackDares.new()
+
 ## The world (SlackStage), and the HUD over it (which stays put).
 var _stage: SlackStage
 var _canvas: Control
@@ -118,6 +129,7 @@ var _phase_age := 0.0
 var _chosen := 1
 var _push := 0.0
 var _up_was := false
+var _down_was := false
 ## The give of the line under a step, and under your weight as you get on
 ## (0..1).
 var _bounce := 0.0
@@ -150,6 +162,7 @@ var _life: SlacklineLife
 var region_id := ""
 var hub_id := ""
 var _crowd: Array[Dictionary] = []
+var _crowd_turn := 0
 var _speech := {"text": "", "who": 0, "age": 99.0}
 var _leaf_wait := 0.0
 ## The person: a posed, painted skeleton (scripts/slackline/rig), the balance
@@ -220,6 +233,9 @@ func _ready() -> void:
 	if not QuestLog.is_unlocked(GOLD) and SlacklineState.LINES.any(func(l: Dictionary) -> bool: return medal_for(l.id) >= 3):
 		QuestLog.unlocks.append(GOLD)
 		QuestLog.changed.emit()
+	# the sun stands to the right of the line (SlacklineLight), so they're lit from there
+	for fig: SlackFigure in _people.figures() + [_figure]:
+		fig.painter.light_dir = Vector2(0.6, -0.8)
 	_figure.painter.kit = {"chalk": Gear.carried("chalk_bag")}
 	add_child(_figure)
 	_paint()
@@ -327,7 +343,13 @@ func begin(id := "") -> bool:
 	Sound.play("ui_select")
 	Sound.play("slack_twang", -6.0, 0.05, 1.2)
 	_feel.on_begin()
-	if attempts == 1 or _rng.randf() < 0.4:
+	# once you know the ropes, somebody bets you a can you can't do something
+	dares = SlackDares.new()
+	if not is_travel() and Perks.stat("slackline_crossings") > 0:
+		dares.offer(line_id)
+	if not dares.dare.is_empty():
+		_say("bet", dares.dare.say)
+	elif attempts == 1 or _rng.randf() < 0.4:
 		_say("start")
 	# the first visits, a card names one thing to do at a time (Lessons)
 	Lessons.begin("slackline")
@@ -425,12 +447,15 @@ func _walk(delta: float) -> void:
 	var down := _held("move_down")
 	var up := _held("move_up")
 	var on := 1.0 if up and not down else 0.0
+	if down and not _down_was:
+		state.catch_line()
+	_down_was = down
 	if up and not _up_was:
 		# a fresh press of Up stands you up out of a pose
 		state.stand_up()
 	_up_was = up
 	# right at the edge, time slows so there's a moment to save it
-	var target := EDGE_SLOWMO if absf(state.lean) > SlacklineState.EDGE else 1.0
+	var target := SLIP_SLOWMO if state.slip > 0.0 else EDGE_SLOWMO if absf(state.lean) > SlacklineState.EDGE else 1.0
 	_slowmo = move_toward(_slowmo, target, delta * 4.0)
 	# the Timing assist (Settings) slows the whole walk, sway and all
 	var dt := delta * _slowmo * Settings.pace() * _feel.time_scale()
@@ -473,12 +498,31 @@ func _teach(delta: float) -> void:
 func _on_event(e: Dictionary) -> void:
 	var at := feet() + Vector2(0, -104)
 	_feel.on_event(e)
+	if dares.see(e, state):
+		_win_dare(at)
 	match str(e.kind):
 		"step":
 			# the line gives under each foot as it takes your weight
 			_bounce = 1.0
 			_web.pluck((-0.035 if int(e.foot) == 0 else 0.035) * float(state.line.live), 0.012)
-			_feel.on_step()
+			_feel.on_step(e.get("quiet", false))
+			if e.get("quiet", false) and state.sag() > 0.3:
+				# landed against the swing, and it went still
+				_fx.dust(feet() + Vector2(0, 1), Color(DUST, 0.7), 3)
+		"slip":
+			_web.pluck(0.09 * int(e.side), 0.05)
+			for c in _crowd:
+				c.gasp = 1.2
+			_life.react("gasp")
+		"caught":
+			_doing = ""
+			_web.pluck(-0.12 * int(e.side), 0.16)
+			_bounce = 1.0
+			_balance.kick(1.0)
+			_fx.chalk(feet() + Vector2(0, -12), 10)
+			_shake = maxf(_shake, 0.5)
+			_cheer(1.4)
+			_say("caught")
 		"gust":
 			Sound.play("slack_gust", -2.0)
 			Rumble.play("gust")
@@ -571,6 +615,16 @@ func _on_event(e: Dictionary) -> void:
 			_popup("Too low for a %s" % str(e.name).to_lower(), UI.CREAM_SOFT, at, false)
 
 
+## Somebody owes you a can.
+func _win_dare(at: Vector2) -> void:
+	dares.keep()
+	Inventory.add(SlackDares.STAKE, 1)
+	_popup("Bet won! King Cobra +1", UI.GOLD, at + Vector2(0, -16), false)
+	Sound.play("slack_medal", -8.0, 0.0, 1.2)
+	_cheer(1.6)
+	_say("dare")
+
+
 ## The far tree: the line's walked. Scores it, and the first time on the
 ## Camp 4 line the six-pack is yours.
 func _finish_walk() -> void:
@@ -614,6 +668,8 @@ func _show_result() -> void:
 		rows.append(["Tricks x%d" % state.tricks_landed if state.tricks_landed > 0 else "Riding the swing", state.trick_points])
 	if state.close_calls > 0:
 		rows.append(["Close calls x%d" % state.close_calls, state.close_calls * SlacklineState.CLOSE_CALL_POINTS])
+	if state.caught > 0:
+		rows.append(["Caught the line", "x%d" % state.caught])
 	rows.append(["Best flow", "x%d" % state.best_flow])
 	rows.append(["Time on the line", "%d:%02d" % [int(state.time) / 60, int(state.time) % 60]])
 	if crossed:
@@ -639,6 +695,8 @@ func _show_result() -> void:
 			note = "You stepped off %s." % where
 		else:
 			note = "You came off %s. Steer the hollow bead on the arc: it's where your lean is taking you. And when the line swings, stop and soften your knees till it's quiet." % where
+	if dares.won:
+		note = "You won the bet (%s), and a can of King Cobra. %s" % [dares.dare.text.to_lower(), note]
 	var prize: Texture2D = null
 	if prize_now:
 		var item := ItemDB.get_item(PRIZE)
@@ -712,7 +770,11 @@ func _input(event: InputEvent) -> void:
 			elif go_key:
 				go()
 		Phase.WALK:
-			if vertical < 0 and event is not InputEventJoypadMotion:
+			if state.slip > 0.0 and (go_key or vertical > 0 and event is not InputEventJoypadMotion):
+				state.catch_line()
+			elif state.slip > 0.0:
+				pass
+			elif vertical < 0 and event is not InputEventJoypadMotion:
 				# a fresh press of Up stands you up out of a pose (for the stick,
 				# see _walk)
 				state.stand_up()
@@ -916,6 +978,10 @@ func _on_the_line(delta: float) -> Dictionary:
 	if state.bounce.active:
 		pose = SlackDynamicPoses.apply(pose, state.bounce)
 		doing = "bounce"
+	elif state.slip > 0.0:
+		# arms round like a windmill, and going
+		doing = "slip"
+		pose = SlacklineEdges.overlay(pose, SlacklineEdges.slip(1.0 - state.slip / SlacklineState.SLIP_TIME, int(signf(state.lean))), 1.0)
 	elif state.posing():
 		doing = str(state.trick.id)
 		var burn := clampf((state.trick_age - float(state.trick.time)) * 0.25, 0.0, 1.0) if state.stuck else 0.2
@@ -968,6 +1034,8 @@ func _draw_screen() -> void:
 
 
 func _draw_walk_hud(ci: CanvasItem) -> void:
+	if _phase == Phase.WALK or _phase == Phase.READY:
+		HUD.dare(ci, dares, _phase_age if _phase == Phase.WALK else 0.0)
 	if _phase == Phase.WALK:
 		HUD.edge_tint(ci, state.lean)
 		HUD.arc(ci, state, feet(), _time)
@@ -978,7 +1046,9 @@ func _draw_walk_hud(ci: CanvasItem) -> void:
 		return
 	# the lesson owns the words until it finishes, unless the player starts a
 	# trick or a bounce themselves
-	if state.bounce.active:
+	if state.slip > 0.0:
+		HUD.slip_card(ci, _key("down", "Down"), state.slip / SlacklineState.SLIP_TIME)
+	elif state.bounce.active:
 		_draw_bounce_hint(ci)
 	elif state.posing():
 		HUD.pose_card(ci, state, _button("E", "A"), _key("up", "Up"), _time, 5.0 if _lesson_active() else 60.0)
@@ -1030,7 +1100,7 @@ func _trick_summary() -> String:
 func _select_rows() -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	for l: Dictionary in SlacklineState.LINES:
-		rows.append({"line": l, "open": is_open(l.id), "medal": medal_for(l.id), "best": best_for(l.id)})
+		rows.append({"line": l, "open": is_open(l.id), "medal": medal_for(l.id), "best": best_for(l.id), "dares": SlackDares.count(l.id)})
 	return rows
 
 
@@ -1038,7 +1108,7 @@ func _select_rows() -> Array[Dictionary]:
 
 ## Birds, the far trail and the water, behind the clearing.
 func _draw_back(ci: CanvasItem) -> void:
-	_life.draw_back(ci, 0.0)
+	_life.draw_back(ci, 0.0, _stage.view)
 
 
 ## The shadows of the line and the walker on the ground, and the pool of the
@@ -1054,18 +1124,40 @@ func _draw_shadows(ci: CanvasItem) -> void:
 	var z := v.walker_z()
 	var x := _web.push + _offset.x / SlackView.BODY
 	var high := maxf(-g - _offset.y / SlackView.BODY, 0.0)
-	var u := v.walker_scale()
-	# their body lies away from the sun, tipping as they tip
-	var foot := v.at(x + high * run * 0.5, g, z)
+	_draw_body_shadow(ci, x, high, sh)
 	var tilt := float(_pose_now.get("lean", 0.0))
-	var head := v.at(x + (high + 1.5) * run * 0.5 + sin(tilt) * 1.5, g, z + 0.55)
-	SlackStage.oval(ci, foot, u * 0.24, u * 0.06, sh)
-	ci.draw_line(foot, head, sh, u * 0.2)
-	SlackStage.oval(ci, head, u * 0.17, u * 0.06, sh)
-	var arms := foot.lerp(head, 0.74)
-	ci.draw_line(arms + Vector2(-u * 0.6, tilt * u * 0.1), arms + Vector2(u * 0.6, -tilt * u * 0.1), sh, u * 0.06)
 	if state.facing > 0 and not _is_off():
 		_light.headlamp(ci, v.at(x + sin(tilt) * 1.5, g, z + 3.2), 48.0, _time)
+
+
+## The walker's own shape laid along the ground away from the sun, [param high]
+## metres under their feet and [param x] to the side: cut in strips, so it
+## narrows with distance as the ground does.
+func _draw_body_shadow(ci: CanvasItem, x: float, high: float, col: Color) -> void:
+	var sil := _figure.silhouette()
+	if sil == null:
+		return
+	var v := _stage.view
+	var u := v.walker_scale()
+	var box := _figure.rect_at(Vector2.ZERO)
+	var run := _stage.shadow_run() * 0.62
+	var away := 0.34 + absf(run) * 0.2
+	var strips := 6
+	var pts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	var idx := PackedInt32Array()
+	for i in strips + 1:
+		var t := float(i) / strips
+		# metres above the ground at this row of the picture
+		var h := maxf(high - lerpf(box.position.y, box.end.y, t) / u, 0.0)
+		var z := v.walker_z() + h * away
+		for s in 2:
+			pts.append(v.at(x + (box.position.x + box.size.x * s) / u + h * run, v.ground(), z))
+			uvs.append(Vector2(s, t))
+		if i > 0:
+			var k := i * 2
+			idx.append_array([k - 2, k - 1, k + 1, k - 2, k + 1, k])
+	RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), idx, pts, PackedColorArray([col]), uvs, PackedInt32Array(), PackedFloat32Array(), sil.get_rid())
 
 
 ## Where somebody in the crowd stands, in menu units, and how far off.
@@ -1091,8 +1183,11 @@ func _draw_people(ci: CanvasItem) -> void:
 			var c: Dictionary = _crowd[i]
 			var mode := "cheer" if c.cheer > 0.0 else ("look_up" if c.gasp > 0.0 or not spec.sit else "sit")
 			list.append({"id": spec.look, "x": spec.x, "along": float(spec.along) * v.meters + float(spec.past), "facing": -signf(float(spec.x)), "mode": mode, "seat": spec.sit})
+	_life.draw_deer(ci, v)
 	list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.along > b.along)
-	for p in list:
+	_crowd_turn += 1
+	for i in list.size():
+		var p := list[i]
 		var z := v.z_of(float(p.along))
 		if z < 1.2:
 			continue
@@ -1103,7 +1198,14 @@ func _draw_people(ci: CanvasItem) -> void:
 		SlackStage.oval(ci, at, units * 0.34, units * 0.07, _stage.shadow_color())
 		if p.get("seat", false):
 			_draw_seat(ci, at, units)
-		_people.figure(p.id).set_zoom(units / SlackView.BODY, ROOM)
+		# painting somebody afresh is work, and twenty times a second is plenty
+		# for people sitting about: they take turns
+		var big := units / SlackView.BODY
+		var was: SlackFigure = _people.figure(p.id)
+		if (_crowd_turn + i) % CROWD_TURNS != 0 and not was.joints.is_empty() and absf(was.zoom - big) < big * 0.03:
+			_people.draw(ci, p.id, at)
+			continue
+		was.set_zoom(big, ROOM)
 		var pose := MiniPeople.pose(p.mode, _time * (0.6 if p.mode == "run" else 1.0) + float(p.along), p.facing)
 		if p.mode in ["cheer", "look_up"]:
 			# standing square on the ground, big enough here to see it

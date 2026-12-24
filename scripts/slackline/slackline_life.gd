@@ -2,11 +2,13 @@ class_name SlacklineLife
 extends RefCounted
 ## What moves around a slackline, by place, season and hour (SlacklineScenery
 ## gives the setting): birds crossing the sky (bats at dusk), pollen drifting
-## in the sun, butterflies over meadows, dragonflies and ducks on the water,
-## a mule deer grazing in a meadow, hikers going by on the far trail, and a
-## passer-by or two who stop to watch your own line ([member watchers], which
-## the screen draws where they stand). The deer and the watchers look up when
-## the walker falls or lands a trick.
+## in the sun, butterflies over meadows, dragonflies and mallards on the
+## water, a mule deer grazing past the far tree, hikers going by on the far
+## trail, and a passer-by or two who stop to watch your own line ([member
+## watchers], which the screen draws where they stand). The deer and the
+## watchers look up when the walker falls or lands a trick. The deer and the
+## ducks are the park's own (MuleDeer, WildlifeSheet) and stand in metres, so
+## they come nearer as you walk.
 
 const SCREEN := Vector2(480, 270)
 const HIKER_LOOKS: Array[Dictionary] = [
@@ -33,11 +35,14 @@ var birds: Array[Dictionary] = []
 var motes: Array[Dictionary] = []
 var flutters: Array[Dictionary] = []
 var ducks: Array[Dictionary] = []
+## {"x", "along" (metres), "dir", "graze", "t", "look"}.
 var deer: Dictionary = {}
 var hikers: Array[Dictionary] = []
 ## People who've stopped to watch: {"look", "x" and "along" (metres), "to"
 ## (the x they're walking to), "cheer", "gasp"}.
 var watchers: Array[Dictionary] = []
+var _deer_pics: Array[SlackSprite] = []
+var _duck_pics: Array[SlackSprite] = []
 var _bird_wait := 2.0
 var _hiker_wait := 4.0
 var _watch_wait := 6.0
@@ -72,12 +77,29 @@ func setup(prof: Dictionary, scene: Dictionary, pal: Dictionary, seed_value: int
 		if "dragonfly" in _life and _water.size.x > 0:
 			for i in 2:
 				flutters.append(_flutter(true))
+	var shore := float(SlacklineScenery.reach_of(prof.terrain, meters).shore)
 	if "ducks" in _life and _water.size.x > 0 and snow < 0.5 and _night < 0.6:
 		for i in _rng.randi_range(2, 3):
-			ducks.append({"x": _rng.randf_range(_water.position.x + 40, _water.end.x - 40), "y": _water.position.y + _rng.randf_range(4, _water.size.y - 4), "dir": 1.0 if _rng.randf() < 0.5 else -1.0, "sp": _rng.randf_range(1.5, 3.5)})
+			ducks.append({"x": _rng.randf_range(-7.0, 7.0), "along": shore + _rng.randf_range(1.5, 6.0), "dir": 1.0 if _rng.randf() < 0.5 else -1.0, "sp": _rng.randf_range(0.15, 0.4), "ph": _rng.randf() * 9.0})
+		var swim := WildlifeSheet.sheet().get_image()
+		for f in [0, 1, 6]:
+			_duck_pics.append(SlackSprite.make(MiniArt.lit(_cell(swim, Rect2i(WildlifeSheet.region("mallard", f))), _pal), 46.0, Vector2(24, 30)))
 	if "deer" in _life and _night < 0.6:
-		deer = {"x": _rng.randf_range(80, 400), "y": _horizon + 10.0 + _rng.randf() * 10.0, "dir": 1.0 if _rng.randf() < 0.5 else -1.0, "graze": true, "t": 0.0, "look": 0.0}
+		deer = {"x": (3.4 + _rng.randf() * 5.0) * (1.0 if _rng.randf() < 0.5 else -1.0), "along": meters + _rng.randf_range(3.5, 8.0), "dir": 1.0 if _rng.randf() < 0.5 else -1.0, "graze": true, "t": 0.0, "look": 0.0}
+		var herd := MuleDeer.SHEET.get_image()
+		var coat := 1 if season == GameClock.Season.WINTER else 0
+		for f in MuleDeer.BOUND:
+			_deer_pics.append(SlackSprite.make(MiniArt.lit(_cell(herd, Rect2i(Vector2i(MuleDeer.FRAME) * Vector2i(f, coat), Vector2i(MuleDeer.FRAME))), _pal), 27.0, Vector2(28, 49)))
 	_watch_wait = _rng.randf_range(3.0, 9.0)
+
+
+## One picture off a sheet, ready to be lit.
+static func _cell(sheet: Image, r: Rect2i) -> Image:
+	if sheet.is_compressed():
+		sheet.decompress()
+	var out := sheet.get_region(r)
+	out.convert(Image.FORMAT_RGBA8)
+	return out
 
 
 func _flutter(dragon: bool) -> Dictionary:
@@ -119,8 +141,8 @@ func update(delta: float) -> void:
 			f.y = f.y0 + sin(_time * 1.7 + f.ph) * 10.0
 	for d in ducks:
 		d.x += d.dir * d.sp * delta
-		if d.x < _water.position.x + 10 or d.x > _water.end.x - 10:
-			d.dir = -d.dir
+		if absf(d.x) > 9.0:
+			d.dir = -signf(d.x)
 	if not deer.is_empty():
 		deer.t -= delta
 		deer.look = maxf(0.0, deer.look - delta)
@@ -130,7 +152,9 @@ func update(delta: float) -> void:
 			if _rng.randf() < 0.3:
 				deer.dir = -deer.dir
 		if not deer.graze and deer.look <= 0.0:
-			deer.x = clampf(deer.x + deer.dir * delta * 5.0, 30, SCREEN.x - 30)
+			deer.x += deer.dir * delta * 0.5
+			if absf(deer.x) > 9.0 or absf(deer.x) < 2.0:
+				deer.dir = signf(deer.x) * (1.0 if absf(deer.x) < 2.0 else -1.0)
 	_update_people(delta)
 
 
@@ -179,9 +203,9 @@ func _shade(far: float) -> Color:
 	return dark.lerp((_pal.low as Color).lerp(_pal.mid, 0.45), far)
 
 
-## Birds and bats in the sky, the far hikers, the deer and the ducks: things
-## standing back in the view, slid with the woods by [param slide] pixels.
-func draw_back(ci: CanvasItem, slide: float) -> void:
+## Birds and bats in the sky and the hikers on the far trail, slid with the
+## woods by [param slide] pixels, and the ducks out on the water.
+func draw_back(ci: CanvasItem, slide: float, view: SlackView) -> void:
 	for b in birds:
 		var c := _shade(b.far)
 		var p := Vector2(b.x, b.y).round()
@@ -207,10 +231,10 @@ func draw_back(ci: CanvasItem, slide: float) -> void:
 		ci.draw_rect(Rect2(p2 + Vector2(-1 + step, -1), Vector2(1, 1)), ClimbProps._lit(Color("3a3a48"), _pal))
 		ci.draw_rect(Rect2(p2 + Vector2(1 - step - 1, -1), Vector2(1, 1)), ClimbProps._lit(Color("3a3a48"), _pal))
 	for d in ducks:
-		var p3 := Vector2(d.x + slide * 0.5, d.y).round()
-		ci.draw_rect(Rect2(p3 + Vector2(-5, 1), Vector2(10, 1)), Color(lit, 0.25))
-		ci.draw_rect(Rect2(p3 + Vector2(-3, -2), Vector2(6, 3)), ClimbProps._lit(Color("7a5a3a"), _pal))
-		ci.draw_rect(Rect2(p3 + Vector2(2 if d.dir > 0 else -4, -4), Vector2(2, 2)), ClimbProps._lit(Color("2e6a3a"), _pal))
+		var z := view.z_of(d.along)
+		var dip := fposmod(_time * 0.35 + float(d.ph), 6.0)
+		var bob := sin(_time * 1.6 + float(d.ph)) * 0.02
+		_duck_pics[1 if dip < 1.0 else (2 if dip < 1.4 else 0)].draw(ci, view.at(d.x, view.ground() - 0.04 + bob, z), view.scale_at(z), d.dir < 0.0)
 	if not _water.size.x <= 0.0 and _night < 0.7:
 		# sun glints on the water
 		for i in 14:
@@ -219,31 +243,22 @@ func draw_back(ci: CanvasItem, slide: float) -> void:
 			var a := clampf(sin(_time * 2.3 + i * 1.7) * 1.4 - 0.4, 0.0, 1.0)
 			if a > 0.0:
 				ci.draw_rect(Rect2(Vector2(gx + slide * 0.5, gy).round(), Vector2(2 + i % 2, 1)), Color(lit, a * 0.8))
-	if not deer.is_empty():
-		_draw_deer(ci, Vector2(deer.x + slide * 0.8, deer.y).round())
 
 
-func _draw_deer(ci: CanvasItem, p: Vector2) -> void:
-	var body := ClimbProps._lit(Color("8a6a48"), _pal)
-	var dark := ClimbProps._lit(Color("5a4430"), _pal)
-	var belly := ClimbProps._lit(Color("c8b090"), _pal)
-	var f: float = deer.dir
-	var head_up: bool = deer.look > 0.0 or not deer.graze
-	var walk := int(_time * 4.0) % 2 if not deer.graze and deer.look <= 0.0 else 0
-	# legs
-	for lx in [-4, -2, 3, 5]:
-		ci.draw_rect(Rect2(p + Vector2(lx * f - (1 if f < 0 else 0), -4 + (walk if lx < 0 else 1 - walk)), Vector2(1, 4 - (walk if lx < 0 else 1 - walk))), dark)
-	ci.draw_rect(Rect2(p + Vector2(-5, -8), Vector2(11, 4)), body)
-	ci.draw_rect(Rect2(p + Vector2(-5, -5), Vector2(11, 1)), belly)
-	ci.draw_rect(Rect2(p + Vector2(-6 * f - (0 if f > 0 else 1) + (0 if f > 0 else 1), -8), Vector2(1, 2)), Color("f5eee0"))
-	if head_up:
-		ci.draw_rect(Rect2(p + Vector2(5 * f - (1 if f < 0 else 0), -12), Vector2(2, 5)), body)
-		ci.draw_rect(Rect2(p + Vector2(6 * f - (2 if f < 0 else 0), -13), Vector2(3, 2)), body)
-		ci.draw_rect(Rect2(p + Vector2(5 * f - (1 if f < 0 else 0), -15), Vector2(1, 2)), dark)
-		ci.draw_rect(Rect2(p + Vector2(7 * f - (1 if f < 0 else 0), -15), Vector2(1, 2)), dark)
-	else:
-		ci.draw_rect(Rect2(p + Vector2(5 * f - (1 if f < 0 else 0), -7), Vector2(2, 4)), body)
-		ci.draw_rect(Rect2(p + Vector2(6 * f - (2 if f < 0 else 0), -4), Vector2(3, 2)), dark)
+## The deer, where it stands in the clearing.
+func draw_deer(ci: CanvasItem, view: SlackView) -> void:
+	if deer.is_empty() or _deer_pics.is_empty():
+		return
+	var z := view.z_of(deer.along)
+	var at := view.at(deer.x, view.ground(), z)
+	var frame := int(_time * 8.0) % MuleDeer.WALK_FRAMES
+	if deer.look > 0.0:
+		frame = MuleDeer.LOOK + int(_time * 1.5) % 3
+	elif deer.graze:
+		frame = MuleDeer.GRAZE + (int(_time * 1.2) % 5) / 2
+	var units := view.scale_at(z)
+	SlackStage.oval(ci, at, units * 0.6, units * 0.1, Color(SlacklineLight.SHADOW, 0.4))
+	_deer_pics[frame].draw(ci, at, units, deer.dir < 0.0)
 
 
 ## Things in the air near you: butterflies, dragonflies and pollen in the

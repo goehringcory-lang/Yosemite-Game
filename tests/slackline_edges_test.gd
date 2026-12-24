@@ -74,6 +74,11 @@ func test_screen() -> void:
 	screen.state.lean = 0.99
 	screen.state.lean_speed = 2.0
 	screen._process(DT)
+	check(screen._phase == SlacklineMinigame.Phase.WALK and screen.state.slip > 0.0, "tipping right off, there's a moment to catch the line")
+	for i in 240:
+		if screen._phase == SlacklineMinigame.Phase.FALL:
+			break
+		screen._process(DT)
 	check(screen._phase == SlacklineMinigame.Phase.FALL and not screen._fall_ctx.stepped, "thrown off the line")
 	var whip := 0.0
 	for i in 60:
