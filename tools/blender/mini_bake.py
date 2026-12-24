@@ -1,4 +1,5 @@
-"""Bakes the mini-game screens' pictures into assets/minigames/ (README.md).
+"""Bakes the mini-game screens' pictures into assets/minigames/, and the
+slackline's boughs into assets/sprites/slackline/ (README.md).
 
   python tools/blender/mini_bake.py [name ...]
 
@@ -14,7 +15,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from PIL import Image
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/minigames")
+ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets")
+OUT = os.path.join(ASSETS, "minigames")
 
 
 def row(pics):
@@ -36,12 +38,16 @@ def bake(name):
     import mini_ski as ski
     import mini_woods as woods
     import mini_yards as yards
+    import slack_woods as slack
 
     kind, _, which = name.partition("_")
     if kind == "mule":
         # standing, an ear back, the tail swinging
         return row(mules.mule(int(which), e, t) for e, t in ((0, 0), (1, 0), (0, 1)))
+    if kind == "boughs":
+        return slack.boughs(which.removesuffix("_winter"), which.endswith("_winter"))
     return {
+        "bark": slack.barks,
         "court_volleyball": yards.volleyball,
         "court_ultimate": yards.ultimate,
         "corral": yards.corral,
@@ -81,7 +87,8 @@ def bake(name):
 NAMES = ["court_volleyball", "court_ultimate", "corral", "woods_0", "woods_1", "mule_0", "mule_1", "mule_2", "mule_3", "mule_4",
          "packs", "cargo", "ball", "disc", "post", "net", "crate", "slate", "river", "ice_hole", "trout", "reach", "reach_winter",
          "ski_slope", "ski_groomed", "ski_powder", "ski_berm", "ski_roller", "ski_chair", "ski_legs", "ski_skis", "ski_tower",
-         "ski_tower_above", "ski_flag", "ski_sign", "rescue_snags", "rescue_ledge", "rescue_talus"]
+         "ski_tower_above", "ski_flag", "ski_sign", "rescue_snags", "rescue_ledge", "rescue_talus",
+         "bark", "boughs_pine", "boughs_pine_winter", "boughs_fir", "boughs_fir_winter", "boughs_cedar", "boughs_cedar_winter"]
 
 
 def job(name):
@@ -90,7 +97,8 @@ def job(name):
     os.dup2(os.open(os.devnull, os.O_WRONLY), 1)
     im = bake(name)
     os.dup2(keep, 1)
-    im.save(os.path.join(OUT, name + ".png"), optimize=True)
+    where = os.path.join(ASSETS, "sprites/slackline") if name.startswith("boughs") else OUT
+    im.save(os.path.join(where, name + ".png"), optimize=True)
     print("baked", name, im.size, flush=True)
 
 

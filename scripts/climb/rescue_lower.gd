@@ -297,6 +297,16 @@ static func _in_rock(name: String, c: Dictionary) -> Image:
 			var p := im.get_pixel(x, y)
 			if p.a > 0.99:
 				im.set_pixel(x, y, ClimbRock.tone(c, 0.8 + roundf((p.r8 - 16) / 32.0) / 7.0 * 3.2))
+	# a dark seam round it, so it stands out from the face behind
+	var solid := im.duplicate() as Image
+	for y in im.get_height():
+		for x in im.get_width():
+			if solid.get_pixel(x, y).a < 0.99:
+				continue
+			for d: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+				var at := Vector2i(x, y) + d
+				if at.x < 0 or at.y < 0 or at.x >= im.get_width() or at.y >= im.get_height() or solid.get_pixelv(at).a < 0.99:
+					im.set_pixel(x, y, c.seam if d == Vector2i.UP else c.deep)
 	return im
 
 

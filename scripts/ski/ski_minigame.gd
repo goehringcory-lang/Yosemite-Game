@@ -714,6 +714,7 @@ func _draw_snow(ci: CanvasItem, tint: Color) -> void:
 	var berm := _baked("ski_berm")
 	# strips of the hill four rows deep, on rows that move with it
 	var first := int(floorf(-origin.y / SNOW_STRIP))
+	var edges: Array[Vector3] = []
 	for k in range(first, first + 540 / SNOW_STRIP + 2):
 		var wy := (k + 0.5) * SNOW_STRIP / (PX * 2.0)
 		var y := (origin.y + k * SNOW_STRIP) / 2.0
@@ -722,9 +723,12 @@ func _draw_snow(ci: CanvasItem, tint: Color) -> void:
 		var row := posmod(k * SNOW_STRIP, 480) / 2.0
 		var deep := SNOW_STRIP / 2.0
 		ci.draw_texture_rect_region(groomed, Rect2((mid - half) / 2.0, y, half, deep), Rect2((320.0 - half) / 2.0, row, half, deep), tint)
-		for s in 2:
-			var edge := mid + (half if s == 1 else -half)
-			ci.draw_texture_rect_region(berm, Rect2((edge - 20.0) / 2.0, y, 20, deep), Rect2(s * 20.0, row, 20, deep), tint)
+		edges.append(Vector3(mid - half, y, row))
+		edges.append(Vector3(mid + half, y, row))
+	# (after the run, so the renderer can draw each in one go)
+	for i in edges.size():
+		var e := edges[i]
+		ci.draw_texture_rect_region(berm, Rect2((e.x - 20.0) / 2.0, e.y, 20, SNOW_STRIP / 2.0), Rect2((i % 2) * 20.0, e.z, 20, SNOW_STRIP / 2.0), tint)
 
 
 ## Glints and little pocks in the snow, fixed to the hill.
