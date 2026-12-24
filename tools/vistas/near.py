@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """What stands close by in the story's pictures (StoryVista): Lamon's apple
 trees, Camp Curry's tent cabins, the pines round the witness, the old Model A
-in the grass at El Portal. Each is a strip as wide as the screen, put together
+in the grass at El Portal, and the bow of a rental raft out on the Merced
+(RaftSights). Each is a strip as wide as the screen, put together
 from the game's own trees, tents and car, standing in grass or on the forest
 floor painted here, one art pixel to a game pixel. It is written in full
 daylight to assets/vistas/near/<name>.webp; StoryVista tints it for the hour
@@ -253,7 +254,118 @@ def field() -> Strip:
 		[(244, 236, 206), (226, 150, 60)], 0.03)
 
 
-STRIPS = {"orchard": orchard, "tents": tents, "pines": pines, "field": field}
+def river() -> Strip:
+	"""From the raft: the far bank, the river between, and the bow of the raft
+	with a paddle laid across it."""
+	sys.path.insert(0, os.path.join(ROOT, "tools", "art32", "vehicles32"))
+	from draw import CREAM, INK, SHADOW, WOOD, ramp  # noqa: E402
+	h, shore = 262, 46
+	s = Strip(h, h - shore + 12, GREEN, 31, tall=0.5)
+	x = np.arange(W)
+	# the bank: sedge and willow over a line of sand
+	bank = shore - 12 + np.round(5.0 * vnoise(x / 120.0, 0.0, 3) - 2.5 + 2.0 * vnoise(x / 30.0, 0.0, 4)).astype(int)
+	for i in range(W):
+		s.im[bank[i]:shore + 2, i, :3] = (104, 146, 70)
+		s.im[bank[i]:shore + 2, i, 3] = 255
+		s.im[shore - 5 + int(2 * vnoise(i / 40.0, 2.0, 8)):shore + 2, i, :3] = (214, 186, 124)
+	for _ in range(420):
+		i = int(s.rng.integers(0, W))
+		up = int(s.rng.integers(5, 17) * (0.6 + vnoise(i / 70.0, 1.0, 12)))
+		lit = s.rng.random()
+		col = (146, 182, 84) if lit > 0.6 else ((78, 122, 60) if lit > 0.25 else (52, 92, 54))
+		for k in range(up):
+			s.dot(i + int(round(k * k * 0.02 * (1 if lit > 0.5 else -1))), int(bank[i]) + 6 - k, col)
+	# the water: the bank and its trees dark in it far off, green and clear near by
+	tones = np.array(((34, 92, 104), (44, 116, 126), (66, 146, 150), (128, 190, 186), (222, 240, 228)), float)
+	for r in range(shore, h):
+		t = (r - shore) / (h - shore)
+		# (the ripples open out toward you from straight ahead)
+		away = x - 520.0
+		n = 0.6 * vnoise(away / (15.0 + 62.0 * t) + 60.0, r / (1.3 + 5.0 * t), 15) + 0.4 * vnoise(away / (6.0 + 26.0 * t) + 90.0, r / (0.9 + 2.6 * t), 16)
+		n = n + (((x + 2 * r) % 4) / 4.0 - 0.4) * 0.04
+		step = np.select([n < 0.36, n < 0.6, n < 0.79, n < 0.86], [0, 1, 2, 3], 4)
+		row = tones[step]
+		mirror = np.clip(1.0 - t * 4.2 + 0.25 * (vnoise(x / 26.0, 0.0, 19) - 0.5), 0.0, 1.0)[:, None] * 0.62
+		row = row * (1 - mirror) + np.array((36, 78, 62), float) * mirror
+		s.im[r, :, :3] = np.clip(row, 0, 255).astype(np.uint8)
+		s.im[r, :, 3] = 255
+	s.im[shore, :, :3] = (232, 240, 222)
+	# the raft: the front of its tube bends across the bottom
+	rubber = np.array([c[:3] for c in ramp("e0782c")], float)
+	cx, cy, rx, ry, inside = 500.0, h + 96.0, 372.0, 232.0, 0.76
+	yy, xx = np.mgrid[0:h, 0:W].astype(float)
+	d = np.hypot((xx - cx) / rx, (yy - cy) / ry)
+	turn = np.arctan2((yy - cy) / ry, (xx - cx) / rx)
+	u = (d - inside) / (1.0 - inside)
+	round_it = np.sqrt(np.clip(1.0 - (2.0 * u - 1.0) ** 2, 0.0, 1.0))
+	# lit from the upper left: the outer side of the tube's left half, its top all along
+	facing = (2.0 * u - 1.0) * (np.cos(turn) * -0.55 + np.sin(turn) * -0.45) + round_it * 0.72
+	shade = facing + (((xx + 2 * yy) % 4) / 4.0 - 0.4) * 0.05
+	step = np.select([shade < 0.16, shade < 0.44, shade < 0.76, shade < 0.97], [0, 1, 2, 3], 4)
+	tube = (u >= 0.0) & (u <= 1.0)
+	wet = (d > 1.0) & (d < 1.035)
+	s.im[wet, :3] = (214, 236, 228)
+	s.im[(d > 1.035) & (d < 1.07), :3] = (30, 80, 92)
+	floor = d < inside
+	s.im[floor, :3] = np.array(((58, 60, 82)), np.uint8)
+	s.im[floor & (((yy * 0.7 + xx * 0.06) % 22) < 2), :3] = (44, 44, 64)
+	s.im[floor & (d > inside - 0.05), :3] = (32, 30, 46)
+	s.im[tube, :3] = rubber[step][tube].astype(np.uint8)
+	edge = tube & ((u < 0.03) | (u > 0.975))
+	s.im[edge, :3] = INK[:3]
+	# seams across it, and the line laced along it through its rings
+	for a in np.arange(-168.0, -12.0, 26.0):
+		seam = tube & (np.abs(np.degrees(turn) - a) < 0.28)
+		s.im[seam, :3] = rubber[1].astype(np.uint8)
+	last = None
+	for k, a in enumerate(np.arange(-172.0, -8.0, 6.5)):
+		at = inside + (1.0 - inside) * (0.56 if k % 2 else 0.86)
+		p = (cx + rx * at * np.cos(np.radians(a)), cy + ry * at * np.sin(np.radians(a)))
+		if last is not None:
+			n = int(max(abs(p[0] - last[0]), abs(p[1] - last[1]))) + 1
+			for i in range(n + 1):
+				q = (last[0] + (p[0] - last[0]) * i / n, last[1] + (p[1] - last[1]) * i / n)
+				for dy, col in ((3, rubber[0]), (0, np.array(CREAM[4][:3])), (1, np.array(CREAM[3][:3])), (2, np.array(CREAM[1][:3]))):
+					s.dot(int(q[0]), int(q[1]) + dy, col)
+		last = p
+		if k % 2 == 0:
+			for dy in range(-3, 5):
+				for dx in range(-4, 5):
+					if dx * dx + dy * dy <= 14:
+						s.dot(int(p[0]) + dx, int(p[1]) + dy, (60, 66, 84) if dx * dx + dy * dy > 6 else (150, 160, 172))
+	# a paddle across the bow
+	a, b = np.array((250.0, h + 6.0)), np.array((742.0, 148.0))
+	along = (b - a) / np.hypot(*(b - a))
+	side = np.array((-along[1], along[0]))
+	length = float(np.hypot(*(b - a)))
+	ys, xs = np.nonzero((yy > 90) & (np.abs((xx - a[0]) * side[0] + (yy - a[1]) * side[1]) < 30))
+	for y0, x0 in zip(ys, xs):
+		rel = np.array((x0, y0), float) - a
+		run, off = float(rel @ along), float(rel @ side)
+		left = length - run
+		blade = 118.0
+		if run < 0 or left < 0:
+			continue
+		half = 4.0
+		if left < blade:
+			half = 4.0 + 13.0 * min(1.0, (blade - left) / 26.0) * min(1.0, (left / 16.0) ** 0.5)
+		if abs(off) > half + 1.5:
+			if 0 < off - half < 9 and s.im[y0, x0, 3]:
+				s.im[y0, x0, :3] = (s.im[y0, x0, :3] * 0.72).astype(np.uint8)
+			continue
+		if abs(off) > half:
+			col = INK[:3]
+		elif left < blade:
+			col = (246, 216, 118) if off < -half + 5 else ((168, 120, 36) if off > half - 4 else (226, 178, 66))
+			if abs(off) < 1.2:
+				col = (198, 148, 46)
+		else:
+			col = WOOD[4][:3] if off < -1 else (WOOD[3][:3] if off < 2 else WOOD[1][:3])
+		s.im[y0, x0, :3] = col
+	return s
+
+
+STRIPS = {"orchard": orchard, "tents": tents, "pines": pines, "field": field, "river": river}
 
 
 if __name__ == "__main__":

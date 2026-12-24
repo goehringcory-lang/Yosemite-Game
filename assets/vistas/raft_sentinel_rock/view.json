@@ -1,0 +1,38 @@
+{
+	"title": "From the river at Sentinel Beach",
+	"az0": 76,
+	"az1": 176,
+	"hpx": 12.0,
+	"vpx": 18.0,
+	"top": 52.0,
+	"bottom": -6.0,
+	"knee": -14.0,
+	"squeeze": 0.5,
+	"size": [
+		1200,
+		1044
+	],
+	"horizon_row": 936.0,
+	"eye": {
+		"lon": -119.60704,
+		"lat": 37.73581,
+		"elevation_m": 1207
+	},
+	"top_land": false,
+	"anchors": {
+		"sentinel_rock": [
+			670.0,
+			369.0,
+			1578,
+			127.9,
+			0
+		],
+		"half_dome": [
+			72.0,
+			708.0,
+			6601,
+			81.8,
+			0
+		]
+	}
+}

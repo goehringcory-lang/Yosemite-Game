@@ -1,0 +1,31 @@
+{
+	"title": "From the river at Swinging Bridge",
+	"az0": -40,
+	"az1": 60,
+	"hpx": 12.0,
+	"vpx": 18.0,
+	"top": 40.0,
+	"bottom": -6.0,
+	"knee": -14.0,
+	"squeeze": 0.5,
+	"size": [
+		1200,
+		828
+	],
+	"horizon_row": 720.0,
+	"eye": {
+		"lon": -119.60027,
+		"lat": 37.73771,
+		"elevation_m": 1206
+	},
+	"top_land": false,
+	"anchors": {
+		"yosemite_falls": [
+			599.8,
+			454.8,
+			2329,
+			12.7,
+			0
+		]
+	}
+}

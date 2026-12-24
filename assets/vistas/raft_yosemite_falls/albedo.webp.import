@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b46oiqwc2p2ly"
-path="res://.godot/imported/raft.png-124605c6bb382fe58df67c59cf35a265.ctex"
+uid="uid://bu5p2dimx8u76"
+path="res://.godot/imported/albedo.webp-88ce270953c0dca51e1c44884b5c8178.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/normals/boats/raft.png"
-dest_files=["res://.godot/imported/raft.png-124605c6bb382fe58df67c59cf35a265.ctex"]
+source_file="res://assets/vistas/raft_yosemite_falls/albedo.webp"
+dest_files=["res://.godot/imported/albedo.webp-88ce270953c0dca51e1c44884b5c8178.ctex"]
 
 [params]
 

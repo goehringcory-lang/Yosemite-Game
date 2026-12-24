@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dt6tna3lwhs8"
-path="res://.godot/imported/raft.png-decad5a8fb6226bdd9f4dd3812908659.ctex"
+uid="uid://g77kdlfpi6ee"
+path="res://.godot/imported/housekeeping_bar.png-f0407905c898a04233a7f26d6b47a41d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/boats/raft.png"
-dest_files=["res://.godot/imported/raft.png-decad5a8fb6226bdd9f4dd3812908659.ctex"]
+source_file="res://assets/sprites/raft/river/housekeeping_bar.png"
+dest_files=["res://.godot/imported/housekeeping_bar.png-f0407905c898a04233a7f26d6b47a41d.ctex"]
 
 [params]
 
