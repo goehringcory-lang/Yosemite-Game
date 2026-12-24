@@ -11,6 +11,7 @@ sets that studio up for things lying on the water: how flat the ground is drawn
 | `rafts.py` | the raft at 32 headings, the one waiting on the sand, the stack |
 | `stand.py` | the rental's canopy and counter (two pictures, with Wade between them), paddles, the slate, the landing's board, a towel |
 | `river.py` | the fallen trees, gravel bars and bridge piers in `data/raft/river.json`, each to its own length and width |
+| `crew.py` | whoever sits in a raft and the swimmer, as layers (`crew_kit/`, `swim_kit/`) that `FigurePainter32.paint_posed` dresses in anyone's look |
 
     python tools/blender/raft/bake.py                  # everything, about 2 minutes on 4 cores
     python tools/blender/raft/bake.py raft park_log    # by name (raft: the 32 headings)
@@ -19,6 +20,16 @@ sets that studio up for things lying on the water: how flat the ground is drawn
     python3 tools/raft/card_art.py                     # the River Card shows these too
     godot --headless --path . --import
 
+The people need the setup in `../people/README.md` instead of the props':
+
+    python tools/blender/raft/crew.py                      # everything, about 5 minutes
+    python tools/blender/raft/crew.py crew/top_plaid       # by name; --out DIR works too
+    godot --headless --path . --import
+    godot --headless --path . -s res://tools/raft/crew_sheets.gd   # those who aren't you
+    godot --headless --path . --import
+
+- **A new stroke, or an arm that misses the paddle?** The joints and the paddle
+  are in `data/raft/crew_poses.json`, for the bake and for `RaftCrew` alike.
 - **People sit by the raft's measure.** `STRAIGHT`, `TURN`, `FAT` and `TALL`
   go with `RaftSprite.TUBE_OUT` and `TUBE_UP`, and with the hull `RaftBody`
   bumps by. `raft_front` is the near tube again, drawn over the feet of whoever

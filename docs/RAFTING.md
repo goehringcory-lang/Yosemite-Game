@@ -53,7 +53,7 @@ Every place on the river is in the Valley's one frame (`ValleyAtlas`: an area's 
 - **A new hole in the River Card:** `RiverCard.SPOTS` and a picture in `tools/raft/card_art.py`, then `Rafting.stamp(id)` where it's earned. The page is laid out for twelve.
 - **Another thing to ride:** extend `PlayerRide`. `World` ends any ride before a trip, a sleep or a load.
 
-Art: [tools/blender/raft](../tools/blender/raft/README.md) models the raft, the stand, the landing and what stands in the river. `tools/raft/` paints the people (`crew_sheets.gd`), what swims and floats (`river_life_art.py`) and the River Card (`card_art.py`). The three views are baked by `tools/vistas/bake.py raft`. The sounds are in `tools/audio/build_sounds.gd`.
+Art: [tools/blender/raft](../tools/blender/raft/README.md) models the raft, the stand, the landing, what stands in the river, and the paddling and swimming figures. `tools/raft/` dresses the people in the rafts (`crew_sheets.gd`), and paints what swims and floats (`river_life_art.py`) and the River Card (`card_art.py`). The three views are baked by `tools/vistas/bake.py raft`. The sounds are in `tools/audio/build_sounds.gd`.
 
 ## Known gotchas
 

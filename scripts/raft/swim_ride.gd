@@ -308,7 +308,8 @@ func _draw() -> void:
 
 ## Seen from above through the water, stretched out the way you're going.
 func _draw_under() -> void:
-	var kick := SwimSheet.Pose.UNDER_A if int(_time * 5.0) % 2 == 0 else SwimSheet.Pose.UNDER_B
+	# a frog kick, then a glide
+	var kick := SwimSheet.Pose.UNDER_B if fmod(_time, 0.9) < 0.32 else SwimSheet.Pose.UNDER_A
 	var from := SwimSheet.region(kick, FigurePainter32.Facing.UP)
 	var turn: float = {FigurePainter32.Facing.UP: 0.0, FigurePainter32.Facing.DOWN: PI, FigurePainter32.Facing.LEFT: -PI / 2.0, FigurePainter32.Facing.RIGHT: PI / 2.0}[_facing]
 	draw_set_transform(Vector2(0, -2), turn)

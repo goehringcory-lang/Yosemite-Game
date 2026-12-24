@@ -3,8 +3,8 @@ extends SceneTree
 ## along (the guide, Greg, Jennie Curry, John Muir) and the visitors in the
 ## other rafts, into assets/sprites/raft/crew/<id>.png (RaftCrew's sheet, a
 ## column a pose, a row a facing). Your own is painted in the game from the
-## look you chose. Run it again after changing FigurePainter32, RaftCrew or a
-## look below:
+## look you chose. Run it again after changing FigurePainter32, RaftCrew, its
+## baked layers (tools/blender/raft/crew.py) or a look below:
 ##
 ##   godot --headless --path . -s res://tools/raft/crew_sheets.gd
 ##   godot --headless --path . --import

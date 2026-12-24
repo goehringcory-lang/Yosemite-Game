@@ -1,9 +1,9 @@
 class_name RaftCrew
 extends RefCounted
 ## The people in a raft: sat up on its side tubes in life jackets, paddles in
-## their hands. Their sheet is painted from the same look their walking sheet
-## is (FigurePainter32), with the paddle over it, so whatever you're wearing
-## comes along.
+## their hands. Their sheet is put together from the same look their walking
+## sheet is (FigurePainter32), with the paddle over it, so whatever you're
+## wearing comes along.
 ##
 ## A sheet is FRAME px frames: a column for each of POSES, a row for each way
 ## they can face (FigurePainter32.Facing's order). A paddler keeps to the side of
@@ -28,42 +28,16 @@ const BLADE_LIT := Color("f4d670")
 const BLADE_DARK := Color("a87824")
 const INK := Color("2a1c26")
 
-## The shoulders the painter draws arms from: facing you, and from the side.
-const S := Vector2(8.6, 24.6)
-const SR := Vector2(22.4, 24.6)
-const SS := Vector2(16.8, 25)
+## The tops and legs baked for these poses (tools/blender/raft/crew.py): on the
+## left side of a raft, then on the right.
+const KIT := "res://assets/sprites/raft/crew_kit/"
+## The joints they were posed by, and where the paddle goes (its first line
+## says how to read it).
+const TABLES := "res://data/raft/crew_poses.json"
+## How far the body comes down to sit on the tube.
+const BENCH := 4
 
-## Each stroke's hands. For a paddler on the raft's port (their left) side:
-## "front" is facing you, [the arm on the picture's left, the right one, the
-## paddle's grip, its blade's tip]; "near" and "far" are facing left with the
-## paddle on the side toward you or away, [near arm, far arm, grip, tip].
-const STROKES := {
-	"raft_rest": {
-		"front": [[S, Vector2(7.6, 28.6), Vector2(12.4, 31)], [SR, Vector2(24, 28.6), Vector2(22, 30.6)], Vector2(9, 31.4), Vector2(38, 33)],
-		"near": [[SS, Vector2(16, 29), Vector2(11, 31)], [SS, Vector2(13, 28.4), Vector2(9, 29.4)], Vector2(11.6, 29), Vector2(9, 49)],
-		"far": [[SS, Vector2(16, 29), Vector2(11, 31)], [SS, Vector2(12.4, 28.4), Vector2(8.6, 29.4)], Vector2(12, 32.4), Vector2(3, 24)],
-	},
-	"raft_catch": {
-		"front": [[S, Vector2(9.4, 22.6), Vector2(18.6, 21.6)], [SR, Vector2(25.4, 27.6), Vector2(24.6, 31)], Vector2(18.6, 20.6), Vector2(34, 52)],
-		"near": [[SS, Vector2(13, 28), Vector2(7, 30)], [SS, Vector2(12, 23), Vector2(8, 20)], Vector2(8.2, 19), Vector2(4, 53)],
-		"far": [[SS, Vector2(12, 24), Vector2(7.6, 21)], [SS, Vector2(12, 28), Vector2(6.4, 28)], Vector2(7.8, 20), Vector2(2, 43)],
-	},
-	"raft_pull": {
-		"front": [[S, Vector2(9.4, 22), Vector2(18.6, 19.6)], [SR, Vector2(26, 27), Vector2(25.6, 29)], Vector2(18.6, 18.6), Vector2(38, 48)],
-		"near": [[SS, Vector2(16, 29.4), Vector2(12, 31.6)], [SS, Vector2(12.4, 23.4), Vector2(9, 21)], Vector2(9, 20), Vector2(15.6, 54)],
-		"far": [[SS, Vector2(12.4, 24.4), Vector2(8.6, 22)], [SS, Vector2(13, 28.4), Vector2(9.4, 29.4)], Vector2(8.6, 21), Vector2(11, 44)],
-	},
-	"raft_exit": {
-		"front": [[S, Vector2(9, 23.6), Vector2(17.4, 22)], [SR, Vector2(26, 26), Vector2(26.4, 26.6)], Vector2(16.4, 21), Vector2(43, 41)],
-		"near": [[SS, Vector2(20, 28.4), Vector2(18.6, 31)], [SS, Vector2(13.6, 26), Vector2(11, 24.6)], Vector2(10.4, 23.6), Vector2(32, 49)],
-		"far": [[SS, Vector2(14, 26.4), Vector2(10.4, 24.6)], [SS, Vector2(19, 28), Vector2(17, 30)], Vector2(10, 23.6), Vector2(27, 42)],
-	},
-	"raft_point": {
-		"front": [[S, Vector2(5, 22.6), Vector2(1.6, 18.6)], [SR, Vector2(24, 28.6), Vector2(22, 30.6)], Vector2(9, 31.4), Vector2(38, 33)],
-		"near": [[SS, Vector2(16, 29), Vector2(11, 31)], [SS, Vector2(10.4, 22.6), Vector2(3.6, 18.4)], Vector2(11.6, 29), Vector2(9, 49)],
-		"far": [[SS, Vector2(10.6, 23), Vector2(4, 18.4)], [SS, Vector2(12.4, 28.4), Vector2(8.6, 29.4)], Vector2(12, 32.4), Vector2(3, 24)],
-	},
-}
+static var _strokes: Dictionary
 
 
 ## Paints the sheet for someone with [param look] (the painters' own keys)
@@ -72,22 +46,14 @@ static func paint(look: Dictionary, side: Seat, jacket := JACKET) -> Image:
 	var sat := look.duplicate()
 	for left_ashore: String in ["carry", "pack"]:
 		sat.erase(left_ashore)
-	sat["bench"] = true
-	sat["life_jacket"] = jacket
-	var arms := {}
-	for pose: String in STROKES:
-		var stroke: Dictionary = STROKES[pose]
-		var front: Array = [stroke.front[0], stroke.front[1]]
-		if side == Seat.STARBOARD:
-			front = [_flip_arm(front[1]), _flip_arm(front[0])]
-		var near: Array = [stroke.near[0], stroke.near[1]]
-		var far: Array = [stroke.far[0], stroke.far[1]]
-		arms[pose] = [front, near, far] if side == Seat.PORT else [front, far, near]
-	sat["arms"] = arms
-	var figures := FigurePainter32.paint_poses(sat, POSES.map(func(pose: String) -> Array: return [pose, 0]))
+	sat["pack_color"] = jacket
+	var figures := FigurePainter32.paint_posed(sat, KIT, range(POSES.size()).map(func(i: int) -> Array:
+		return [i + POSES.size() * int(side), 0, Vector2i(0, BENCH), Vector2i(1, BENCH)]), "life_jacket")
+	if _strokes.is_empty():
+		_strokes = (JSON.parse_string(FileAccess.get_file_as_string(TABLES)) as Dictionary).raft
 	var out := Image.create_empty(FRAME.x * POSES.size(), FRAME.y * 4, false, Image.FORMAT_RGBA8)
 	for column in POSES.size():
-		var stroke: Dictionary = STROKES.get(POSES[column], {})
+		var stroke: Dictionary = _strokes.get(POSES[column], {})
 		for facing in 4:
 			var figure := figures.get_region(Rect2i(column * FigurePainter32.FW, facing * FigurePainter32.FH, FigurePainter32.FW, FigurePainter32.FH))
 			var at := Vector2i(column, facing) * FRAME
@@ -105,15 +71,15 @@ static func _frame(out: Image, at: Vector2i, figure: Image, stroke: Dictionary, 
 	var sideways := facing == FigurePainter32.Facing.LEFT or facing == FigurePainter32.Facing.RIGHT
 	var mirrored := facing == FigurePainter32.Facing.RIGHT
 	var far := (facing == FigurePainter32.Facing.LEFT) == (side == Seat.STARBOARD)
-	var drop := Vector2(1.0 if sideways else 0.0, FigurePainter32.BENCH)
+	var drop := Vector2(1.0 if sideways else 0.0, BENCH)
 	var hold: Array = stroke.front
 	if sideways:
 		hold = stroke.far if far else stroke.near
 	else:
 		# facing you their left is on the picture's right; from behind, its left
 		mirrored = (facing == FigurePainter32.Facing.UP) != (side == Seat.STARBOARD)
-	var place := func(p: Vector2) -> Vector2:
-		var q := p + drop
+	var place := func(p: Array) -> Vector2:
+		var q := Vector2(p[0], p[1]) + drop
 		if mirrored:
 			q.x = FigurePainter32.LAST - q.x
 		return q + Vector2(FIGURE_AT)
@@ -128,7 +94,7 @@ static func _frame(out: Image, at: Vector2i, figure: Image, stroke: Dictionary, 
 	_paddle(out, at, grip, tip)
 	# the fists over the shaft
 	for arm: Array in [hold[0], hold[1]]:
-		var hand := Vector2i((place.call(arm[2]) as Vector2).round()) - FIGURE_AT
+		var hand := Vector2i((place.call(arm[0]) as Vector2).lerp(place.call(arm[1]), 0.92).round()) - FIGURE_AT
 		if _off_shaft(Vector2(hand + FIGURE_AT), grip, tip) > 3.0:
 			continue
 		for y in range(hand.y - 1, hand.y + 2):
@@ -139,10 +105,6 @@ static func _frame(out: Image, at: Vector2i, figure: Image, stroke: Dictionary, 
 
 static func _off_shaft(p: Vector2, grip: Vector2, tip: Vector2) -> float:
 	return p.distance_to(Geometry2D.get_closest_point_to_segment(p, grip, tip))
-
-
-static func _flip_arm(arm: Array) -> Array:
-	return arm.map(func(p: Vector2) -> Vector2: return Vector2(FigurePainter32.LAST - p.x, p.y))
 
 
 ## A paddle from [param grip] to [param tip] in the frame at [param at]: a
