@@ -1,49 +1,57 @@
-"""Models one pitch of climbing granite in Blender, lights it, and renders it.
+"""Models a pitch of climbing granite in Blender, lights it, and renders it.
 
-The render is not used as-is: tools/blender/climb_wall_pixels.py turns it into
-the tone numbers ClimbWall paints with (one art pixel to a game pixel, the
-rock's own colour ramp), and the game still draws the line you climb (cracks,
-holds, ledges, chalk) on top by hand.
+The render is not used as it is: climb_wall_pixels.py turns it into the tone
+numbers ClimbWall paints with, and the game still draws the line you climb
+(cracks, holds, ledges, chalk) on top. bake_all.py runs the two together.
 
 What Blender gives the wall that flat noise can't: granite broken into real
 planes that each catch the light at their own angle, joints and exfoliation
 shells with cast shadows under their lips, and loose flakes standing off the
-face, all lit by one sun from the upper left like the rest of the game.
+face, all lit by one sun.
 
-Scale: 1 cm = 1 picture pixel, so a 644 x 1104 pitch is a 6.44 m x 11.04 m wall.
-The middle band of the picture, where the hold grid sits, is kept low relief so
-the holds stay easy to read.
-
-Run with Blender's Python (Blender 5.x, or `pip install bpy`):
-  python tools/blender/climb_wall_model.py --route nutcracker --pitch 1 \
-      --seed 7 --out /tmp/nut_1.png [--blend /tmp/nut_1.blend]
+Scale: 1 cm = 1 picture pixel, so a 644 x 1104 pitch is a 6.44 m x 11.04 m
+wall. The hold grid in the middle of the picture is kept low relief so the
+holds stay easy to read.
 """
 
-import argparse
 import math
-import sys
 
 import bpy
+import mathutils
 import numpy as np
+from PIL import Image
 
-W, H = 644, 1104
 # The hold grid in picture pixels (ClimbLayout.GRID_X * 2 .. + 5 columns).
 GRID_L, GRID_R = 236, 536
-LEDGES = (422, 806)
+
+# How each rock breaks. cell: picture area of a block; tall: how much taller
+# than wide it is; ax, ay: how far blocks lean across and down; off: how far
+# they stand proud of each other (cm); joints, shells, flakes: how many in a
+# 1100 px pitch; span, thick: size of a shell (px, cm); bulge: slow swells (cm).
+SAMPLE = {"cell": 26000, "tall": 3.3, "ax": 0.30, "ay": 0.08, "off": 4.0, "joints": 6, "shells": 5,
+          "span": (90, 260), "thick": (8, 16), "flakes": 4, "bulge": 0.0}
+ROCKS = {
+    "golden": {},
+    "orange": {"cell": 20000, "tall": 2.6, "ay": 0.11, "flakes": 6, "shells": 3},
+    "dark": {"cell": 17000, "tall": 3.0, "off": 5.5, "joints": 9, "flakes": 5, "shells": 3},
+    "pale": {"cell": 32000, "tall": 4.6, "ax": 0.26, "ay": 0.05, "joints": 7, "flakes": 3, "shells": 3},
+    "elcap": {"cell": 46000, "tall": 5.0, "ax": 0.24, "ay": 0.05, "joints": 5, "flakes": 2, "shells": 3, "span": (160, 380)},
+    "arches": {"cell": 48000, "tall": 2.4, "ax": 0.17, "joints": 3, "flakes": 1, "shells": 9, "span": (200, 480), "thick": (10, 20)},
+    "apron": {"cell": 62000, "tall": 2.6, "ax": 0.15, "ay": 0.06, "joints": 3, "flakes": 1, "shells": 4, "span": (180, 420), "bulge": 7.0},
+    "polished": {"cell": 90000, "tall": 2.0, "ax": 0.11, "ay": 0.05, "off": 2.0, "joints": 2, "flakes": 0, "shells": 3, "span": (200, 460), "thick": (5, 9), "bulge": 10.0},
+    "dome": {"cell": 90000, "tall": 2.2, "ax": 0.12, "ay": 0.05, "off": 2.0, "joints": 2, "flakes": 0, "shells": 5, "span": (240, 520), "thick": (6, 11), "bulge": 9.0},
+    "knobby": {"cell": 48000, "tall": 2.0, "ax": 0.18, "joints": 4, "flakes": 1, "shells": 2, "bulge": 5.0, "knobs": 46},
+    "columbia": {"cell": 60000, "tall": 1.2, "ax": 0.2, "ay": 0.14, "off": 3.0, "joints": 1, "flakes": 0, "shells": 4, "span": (120, 300), "bulge": 16.0},
+    "roof": {"cell": 20000, "tall": 0.7, "ax": 0.14, "ay": 0.2, "joints": 4, "flakes": 0, "shells": 2},
+}
 
 
-def args():
-    p = argparse.ArgumentParser()
-    p.add_argument("--route", default="nutcracker")
-    p.add_argument("--pitch", type=int, default=1)
-    p.add_argument("--seed", type=int, default=7)
-    p.add_argument("--w", type=int, default=W)
-    p.add_argument("--h", type=int, default=H)
-    p.add_argument("--samples", type=int, default=24)
-    p.add_argument("--out", required=True)
-    p.add_argument("--blend", default="")
-    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
-    return p.parse_args(argv)
+def character(pitch):
+    c = {**SAMPLE, **ROCKS.get(pitch["rock"], {})}
+    if pitch["style"] in ("slab", "dike") and pitch["rock"] in ("golden", "orange", "dark", "pale", "elcap", "arches"):
+        # lower angled than the rest of its route: broader, smoother planes
+        c.update(cell=c["cell"] * 1.8, ax=c["ax"] * 0.6, joints=c["joints"] // 2, flakes=0, bulge=6.0)
+    return c
 
 
 # --------------------------------------------------------------- the rock
@@ -51,224 +59,228 @@ def args():
 def calm(xs):
     """How much relief is allowed at picture x: low over the hold grid."""
     t = np.clip(np.minimum(xs - (GRID_L - 70), (GRID_R + 70) - xs) / 100.0, 0.0, 1.0)
-    t = t * t * (3 - 2 * t)
-    return 1.0 - 0.45 * t
+    return 1.0 - 0.45 * t * t * (3 - 2 * t)
 
 
-def heightfield(w, h, rng):
-    """Height of the face in cm at every pixel, as granite planes, joints and
-    exfoliation shells."""
-    gw, gh = w + 1, h + 1
-    ys, xs = np.mgrid[0:gh, 0:gw].astype(np.float32)
-    z = np.zeros((gh, gw), np.float32)
+def noise(shape, across, down, rng):
+    """Smooth noise, about -1..1, with swells [across] x [down] px."""
+    h, w = shape
+    small = rng.normal(0, 0.5, (int(h / down) + 4, int(w / across) + 4)).astype(np.float32)
+    big = Image.fromarray(small).resize((int(small.shape[1] * across), int(small.shape[0] * down)), Image.BICUBIC)
+    y0, x0 = int(down), int(across)
+    return np.asarray(big)[y0:y0 + h, x0:x0 + w]
 
-    # Planes: blocks cut by mostly vertical joints. Cell centres stretched up
-    # the wall, each cell a tilted plane, so the edges between them are crisp.
-    n = int(w * h / 26000)
-    cx = rng.uniform(-40, w + 40, n)
-    cy = rng.uniform(-60, h + 60, n)
-    sx, sy = 1.0, 0.3  # cells taller than wide
-    best = np.full((gh, gw), 1e9, np.float32)
-    owner = np.zeros((gh, gw), np.int32)
+
+def blocks(xs, ys, w, h, c, rng):
+    """Blocks cut by joints, each a plane leaning its own way. The lines they
+    meet on wander and chip, as broken stone does."""
+    shape = xs.shape
+    wx = xs + noise(shape, 90, 130, rng) * 9 + noise(shape, 14, 18, rng) * 2.4
+    wy = ys + noise(shape, 130, 90, rng) * 12 + noise(shape, 18, 14, rng) * 3
+    n = max(int(w * h / c["cell"]), 6)
+    cx, cy = rng.uniform(-40, w + 40, n), rng.uniform(-60, h + 60, n)
+    best = np.full(shape, 1e12, np.float32)
+    owner = np.zeros(shape, np.int32)
     for i in range(n):
-        d = ((xs - cx[i]) * sx) ** 2 + ((ys - cy[i]) * sy) ** 2
-        closer = d < best
-        owner = np.where(closer, i, owner)
-        best = np.where(closer, d, best)
-    # each block leans its own way (cm of depth per px across / down) and sits
-    # proud of or behind its neighbours
-    ax = rng.normal(0.0, 0.3, n)
-    ay = rng.normal(0.0, 0.08, n)
-    off = rng.normal(0.0, 4.0, n)
-    z += (ax[owner] * (xs - cx[owner]) + ay[owner] * (ys - cy[owner]) + off[owner])
+        d = (wx - cx[i]) ** 2 + ((wy - cy[i]) / c["tall"]) ** 2
+        near = d < best
+        owner[near] = i
+        best[near] = d[near]
+    ax, ay = rng.normal(0, c["ax"], n), rng.normal(0, c["ay"], n)
+    off = rng.normal(0, c["off"], n)
+    z = ax[owner] * (xs - cx[owner]) + ay[owner] * (ys - cy[owner]) + off[owner]
+    # no step is so tall that its shadow swallows the face beside it
+    return 24.0 * np.tanh(z / 24.0)
 
-    # Joints: long wandering cracks, a V a few cm deep. Few and shallow over
-    # the hold grid so they aren't mistaken for the line.
-    for _ in range(int(w * h / 110000)):
+
+def joints(z, xs, ys, w, h, count, rng):
+    """Long wandering cracks a few cm deep, mostly clear of the hold grid so
+    they aren't mistaken for the line."""
+    for _ in range(count):
         x0 = rng.uniform(10, w - 60)
-        if GRID_L - 20 < x0 < GRID_R + 20 and rng.random() < 0.7:
+        if w < 1000 and GRID_L - 20 < x0 < GRID_R + 20 and rng.random() < 0.7:
             x0 = rng.choice([rng.uniform(10, GRID_L - 30), rng.uniform(GRID_R + 30, w - 50)])
-        y0 = rng.uniform(-100, h)
-        long = rng.uniform(120, 520)
-        drift = rng.normal(0, 0.12)
-        deep = rng.uniform(3, 8)
-        ky = (ys - y0) / long
-        inside = (ky > 0) & (ky < 1)
-        path = x0 + drift * (ys - y0) + 6 * np.sin((ys - y0) * 0.02 + x0)
-        d = np.abs(xs - path)
-        fade = np.clip(np.sin(np.clip(ky, 0, 1) * math.pi), 0, 1) ** 0.5
-        z -= np.where(inside, np.clip(1 - d / 3.0, 0, 1) * deep * fade, 0)
-
-    # Exfoliation shells: an arch-shaped sheet a few cm thick; under its lip the
-    # face steps back, which casts the shadow line granite domes are known for.
-    for _ in range(int(h / 230)):
-        cxs = rng.choice([rng.uniform(20, GRID_L), rng.uniform(GRID_R - 40, w - 70), rng.uniform(0, w)])
-        cys = rng.uniform(40, h - 40)
-        span = rng.uniform(90, 260)
-        rise = span * rng.uniform(0.15, 0.32)
-        thick = rng.uniform(8, 16)
-        t = (xs - cxs) / span + 0.5
-        arc = cys - np.sin(np.clip(t, 0, 1) * math.pi) * rise
-        under = (t > 0) & (t < 1) & (ys > arc) & (ys < arc + rng.uniform(140, 320))
-        soft = np.clip((ys - arc) / 4.0, 0, 1)
-        z += np.where(under, -thick * soft * np.sin(np.clip(t, 0, 1) * math.pi) ** 0.4, 0)
-
-    # Keep the broad tilt of the face gentle overall and calm over the grid.
-    z -= z.mean()
-    z *= calm(xs)
-    return xs, ys, z
+        y0, long = rng.uniform(-100, h), rng.uniform(120, 520)
+        k = (ys - y0) / long
+        path = x0 + rng.normal(0, 0.12) * (ys - y0) + 6 * np.sin((ys - y0) * 0.02 + x0)
+        fade = np.sqrt(np.clip(np.sin(np.clip(k, 0, 1) * math.pi), 0, 1))
+        z -= np.clip(1 - np.abs(xs - path) / 3.0, 0, 1) * rng.uniform(3, 8) * fade
 
 
-HEIGHT = None
-# Rounded blocks sitting on the face. Off: at this size they read as lumps.
-BLOCKS = False
+def shells(z, xs, ys, w, h, c, count, rng):
+    """Exfoliation: under an arch-shaped lip the face steps back, then comes
+    out again slowly, so only the lip shows."""
+    for _ in range(count):
+        span = rng.uniform(*c["span"])
+        cx, cy = rng.uniform(0, w), rng.uniform(40, h - 40)
+        rise = span * rng.uniform(0.18, 0.36)
+        thick, long = rng.uniform(*c["thick"]), rng.uniform(140, 320)
+        t = (xs - cx) / span + 0.5
+        arch = np.sin(np.clip(t, 0, 1) * math.pi)
+        d = ys - (cy - arch * rise + (t - 0.5) * span * rng.uniform(-0.2, 0.2))
+        z -= np.where(d > 0, thick * np.clip(d / 3.0, 0, 1) * np.clip(1 - d / long, 0, 1) * arch ** 2, 0)
 
 
-def face_at(x, y, rx, ry):
-    """The highest point of the face (cm) round picture pixel (x, y)."""
-    gh, gw = HEIGHT.shape
-    x0, x1 = int(max(x - rx, 0)), int(min(x + rx, gw - 1)) + 1
-    y0, y1 = int(max(y - ry, 0)), int(min(y + ry, gh - 1)) + 1
-    return float(HEIGHT[y0:y1, x0:x1].max())
+def knobs(z, xs, ys, w, h, count, rng):
+    """Feldspar knobs, in loose clusters."""
+    for _ in range(count):
+        gx, gy = rng.uniform(20, w - 80), rng.uniform(20, h - 20)
+        for _ in range(rng.integers(1, 5)):
+            x, y, r = gx + rng.normal(0, 26), gy + rng.normal(0, 20), rng.uniform(4, 10)
+            x0, x1, y0, y1 = (int(max(v, 0)) for v in (x - r, x + r + 1, y - r, y + r + 1))
+            d = ((xs[y0:y1, x0:x1] - x) / r) ** 2 + ((ys[y0:y1, x0:x1] - y) / (r * 0.8)) ** 2
+            z[y0:y1, x0:x1] += np.sqrt(np.clip(1 - d, 0, 1)) * r * 0.9
 
 
-def wall_mesh(w, h, rng):
-    global HEIGHT
-    xs, ys, z = heightfield(w, h, rng)
-    HEIGHT = z
+def snow(z, xs, ys, w, h, cups, rng):
+    """Wind-packed drifts; with [cups], the bowls the summer sun melts."""
+    z += noise(z.shape, 210, 90, rng) * 15 + noise(z.shape, 90, 26, rng) * 4
+    if not cups:
+        return
+    bowl = np.full(z.shape, 1.0, np.float32)
+    step = 84
+    for gy in range(-step, h + step, int(step * 0.62)):
+        for gx in range(-step, w + step, step):
+            x, y, r = gx + rng.uniform(-40, 40), gy + rng.uniform(-24, 24), step * rng.uniform(0.8, 1.3)
+            x0, x1, y0, y1 = (int(max(v, 0)) for v in (x - r, x + r, y - r, y + r))
+            d = ((xs[y0:y1, x0:x1] - x) / r) ** 2 + ((ys[y0:y1, x0:x1] - y) / (r * 0.62)) ** 2
+            bowl[y0:y1, x0:x1] = np.minimum(bowl[y0:y1, x0:x1], d)
+    z += np.minimum(bowl, 0.7) * 24 * calm(xs) ** 1.6
+
+
+def heightfield(pitch, rng):
+    """Height of the face in cm at every pixel."""
+    w, h = pitch["w"], pitch["h"]
+    ys, xs = np.mgrid[0:h + 1, 0:w + 1].astype(np.float32)
+    z = np.zeros(xs.shape, np.float32)
+    many = w * h / (644 * 1104)
+    if pitch["style"] == "snow":
+        snow(z, xs, ys, w, h, "suncups" in pitch["deco"], rng)
+    elif pitch["style"] == "ice":
+        c = {"cell": 24000, "tall": 0.9, "ax": 0.2, "ay": 0.16, "off": 4.0}
+        z += blocks(xs, ys, w, h, c, rng) + noise(z.shape, 60, 40, rng) * 4
+        joints(z, xs, ys, w, h, 5, rng)
+    else:
+        c = character(pitch)
+        z += blocks(xs, ys, w, h, c, rng) + noise(z.shape, 170, 230, rng) * c["bulge"]
+        joints(z, xs, ys, w, h, round(c["joints"] * many), rng)
+        shells(z, xs, ys, w, h, c, round(c["shells"] * many), rng)
+        z -= z.mean()
+        if w < 1000:
+            z *= calm(xs)
+        knobs(z, xs, ys, w, h, c.get("knobs", 0), rng)
+    return z - z.mean()
+
+
+def mesh(name, verts, faces):
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(ob)
+    return ob
+
+
+def displace(ob, kind, scale, strength):
+    tex = bpy.data.textures.new(kind, kind)
+    tex.noise_scale = scale
+    mod = ob.modifiers.new(kind, "DISPLACE")
+    mod.texture = tex
+    mod.strength = strength
+    mod.texture_coords = "GLOBAL"
+
+
+def wall(z):
     gh, gw = z.shape
-    verts = np.stack([xs.ravel() * 0.01, -ys.ravel() * 0.01, z.ravel() * 0.01], 1)
-    idx = np.arange(gh * gw).reshape(gh, gw)
-    a = idx[:-1, :-1].ravel()
-    b = idx[:-1, 1:].ravel()
-    c = idx[1:, 1:].ravel()
-    d = idx[1:, :-1].ravel()
-    faces = np.stack([a, d, c, b], 1)
+    ys, xs = np.mgrid[0:gh, 0:gw].astype(np.float32)
+    verts = np.stack([xs.ravel(), -ys.ravel(), z.ravel()], 1).astype(np.float32) * 0.01
+    idx = np.arange(gh * gw, dtype=np.int32).reshape(gh, gw)
+    faces = np.stack([idx[:-1, :-1], idx[1:, :-1], idx[1:, 1:], idx[:-1, 1:]], -1).reshape(-1, 4)
     me = bpy.data.meshes.new("wall")
     me.vertices.add(len(verts))
-    me.vertices.foreach_set("co", verts.astype(np.float32).ravel())
+    me.vertices.foreach_set("co", verts.ravel())
     me.loops.add(faces.size)
-    me.loops.foreach_set("vertex_index", faces.astype(np.int32).ravel())
+    me.loops.foreach_set("vertex_index", faces.ravel())
     me.polygons.add(len(faces))
-    me.polygons.foreach_set("loop_start", (np.arange(len(faces)) * 4).astype(np.int32))
-    me.polygons.foreach_set("loop_total", np.full(len(faces), 4, np.int32))
+    me.polygons.foreach_set("loop_start", np.arange(len(faces), dtype=np.int32) * 4)
     me.update(calc_edges=True)
-    me.validate()
     ob = bpy.data.objects.new("wall", me)
     bpy.context.collection.objects.link(ob)
-    # Blender's own textures for the stone's grain: soft clouds for the
-    # weathered surface and Voronoi pits for the feldspar crystals.
-    clouds = bpy.data.textures.new("grain", "CLOUDS")
-    clouds.noise_scale = 0.09
-    clouds.noise_depth = 3
-    dis = ob.modifiers.new("grain", "DISPLACE")
-    dis.texture = clouds
-    dis.strength = 0.002
-    dis.texture_coords = "GLOBAL"
-    vor = bpy.data.textures.new("crystals", "VORONOI")
-    vor.noise_scale = 0.035
-    vor.distance_metric = "DISTANCE"
-    dis2 = ob.modifiers.new("crystals", "DISPLACE")
-    dis2.texture = vor
-    dis2.strength = 0.0015
-    dis2.texture_coords = "GLOBAL"
-    for p in me.polygons:
-        p.use_smooth = False
-    return ob
+    # the stone's grain, from Blender's own textures: weathering and crystals
+    displace(ob, "CLOUDS", 0.09, 0.002)
+    displace(ob, "VORONOI", 0.035, 0.0015)
 
 
-def flake(x, y, wide, tall, lean, thick, rng):
-    """A loose flake standing off the face: a thin slab, its top edge free."""
-    bpy.ops.mesh.primitive_cube_add(size=1)
-    ob = bpy.context.active_object
-    ob.name = "flake"
-    ob.scale = (wide * 0.01, tall * 0.01, thick * 0.01)
-    ob.location = (x * 0.01, -y * 0.01, (face_at(x, y, wide / 2, tall / 2) + thick * 0.4) * 0.01)
-    ob.rotation_euler = (math.radians(rng.uniform(-14, -4)), math.radians(rng.uniform(-6, 6)), lean)
+def flake(z, x, y, rng):
+    """A loose flake: a tapering plate with broken edges, standing off the
+    face at its foot."""
+    tall, wide, thick = rng.uniform(80, 180), rng.uniform(16, 34), rng.uniform(5, 9)
+    gh, gw = z.shape
+    side = []
+    for k in range(9):
+        t = k / 8
+        half = wide * (math.sin(min(t * 1.15 + 0.06, 1.0) * math.pi * 0.62) ** 0.8) * rng.uniform(0.82, 1.1) * min(1.0, (1.12 - t) * 3.2)
+        side.append((t, half))
+    lean = rng.normal(0, 0.1) * tall
+    ring = [(x - half + lean * t, y - tall / 2 + tall * t) for t, half in side]
+    ring += [(x + half + lean * t, y - tall / 2 + tall * t) for t, half in reversed(side)]
+    def ground(px, py):
+        return float(z[int(np.clip(py, 0, gh - 1)), int(np.clip(px, 0, gw - 1))])
+    base = np.mean([ground(*p) for p in ring])
+    n = len(ring)
+    front = [(px * 0.01, -py * 0.01, (base + thick * (0.7 + 0.7 * (py - y + tall / 2) / tall)) * 0.01) for px, py in ring]
+    back = [(px, py, (base - 30) * 0.01) for px, py, _ in front]
+    faces = [list(range(n))] + [[i, i + n, (i + 1) % n + n, (i + 1) % n] for i in range(n)]
+    ob = mesh("flake", front + back, faces)
     bev = ob.modifiers.new("bevel", "BEVEL")
-    bev.width = 0.012
-    bev.segments = 2
-    # break the edges so it isn't a box
-    tex = bpy.data.textures.new("chips", "CLOUDS")
-    tex.noise_scale = 0.06
-    sub = ob.modifiers.new("subdiv", "SUBSURF")
-    sub.levels = sub.render_levels = 3
-    sub.subdivision_type = "SIMPLE"
-    dis = ob.modifiers.new("chips", "DISPLACE")
-    dis.texture = tex
-    dis.strength = 0.03
-    return ob
-
-
-def block(x, y, size, rng):
-    """A chunky block sitting proud of the face, away from the line."""
-    bpy.ops.mesh.primitive_cube_add(size=1)
-    ob = bpy.context.active_object
-    ob.name = "block"
-    ob.scale = (size * rng.uniform(0.8, 1.5) * 0.01, size * rng.uniform(0.5, 1.0) * 0.01, size * 0.4 * 0.01)
-    ob.location = (x * 0.01, -y * 0.01, face_at(x, y, size / 2, size / 3) * 0.01)
-    ob.rotation_euler = (math.radians(rng.uniform(-10, 10)), math.radians(rng.uniform(-10, 10)), rng.uniform(-0.3, 0.3))
-    # rounded like a weathered block, not a box
-    sub = ob.modifiers.new("round", "SUBSURF")
-    sub.levels = sub.render_levels = 2
-    tex = bpy.data.textures.new("lumps", "CLOUDS")
-    tex.noise_scale = 0.12
-    dis = ob.modifiers.new("lumps", "DISPLACE")
-    dis.texture = tex
-    dis.strength = 0.05
-    return ob
+    bev.width = 0.015
 
 
 # --------------------------------------------------------------- the scene
 
-def scene(w, h, samples):
+def build(pitch, rng):
+    """The pitch's whole scene, all but where the sun is."""
+    w, h = pitch["w"], pitch["h"]
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    z = heightfield(pitch, rng)
+    wall(z)
+    if pitch["style"] not in ("snow", "ice"):
+        top = pitch["top"]
+        ledges = [(top + 8.5) * 48 + 14, 8.5 * 48 + 14]
+        for _ in range(character(pitch)["flakes"]):
+            # beside the line and clear of the ledges
+            x = rng.uniform(30, GRID_L - 50) if rng.random() < 0.85 else rng.uniform(GRID_R, GRID_R + 20)
+            y = rng.uniform(60, h - 60)
+            if min(abs(y - l) for l in ledges) > 95:
+                flake(z, x, y, rng)
+
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     sc.cycles.device = "CPU"
-    sc.cycles.samples = samples
+    sc.cycles.samples = 12
     sc.cycles.use_denoising = True
-    sc.render.resolution_x = w
-    sc.render.resolution_y = h
-    sc.render.resolution_percentage = 100
-    sc.render.film_transparent = False
+    sc.render.resolution_x, sc.render.resolution_y = w, h
     sc.view_settings.view_transform = "Standard"
-    sc.view_settings.look = "None"
     sc.render.image_settings.file_format = "PNG"
     sc.render.image_settings.color_depth = "16"
     sc.render.image_settings.color_mode = "BW"
-
-    # one plain granite material: the colour comes later from the game's ramp
+    # one plain granite: the colour comes later, from the game's own ramp
     mat = bpy.data.materials.new("granite")
     mat.use_nodes = True
-    bsdf = mat.node_tree.nodes.get("Principled BSDF")
+    bsdf = mat.node_tree.nodes["Principled BSDF"]
     bsdf.inputs["Base Color"].default_value = (0.6, 0.6, 0.6, 1)
     bsdf.inputs["Roughness"].default_value = 0.95
     for ob in sc.objects:
-        if ob.type == "MESH":
-            ob.data.materials.append(mat)
-
-    cam_data = bpy.data.cameras.new("cam")
-    cam_data.type = "ORTHO"
-    cam_data.ortho_scale = max(w, h) * 0.01
-    cam = bpy.data.objects.new("cam", cam_data)
+        ob.data.materials.append(mat)
+    cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
+    cam.data.type = "ORTHO"
+    cam.data.ortho_scale = max(w, h) * 0.01
     cam.location = (w * 0.005, -h * 0.005, 5.0)
     sc.collection.objects.link(cam)
     sc.camera = cam
-
-    # The game's light: the sun from the upper left and a little in front,
-    # small enough to give crisp shadows; the sky fills the shade.
-    sun_data = bpy.data.lights.new("sun", "SUN")
-    sun_data.energy = 3.6
-    sun_data.angle = math.radians(1.5)
-    sun = bpy.data.objects.new("sun", sun_data)
+    sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
+    sun.data.energy = 3.6
+    sun.data.angle = math.radians(1.5)
     sc.collection.objects.link(sun)
-    # point the sun's -Z along the light's travel: from upper left, toward
-    # lower right and into the wall
-    d = np.array([0.66, -0.5, -0.56])
-    d /= np.linalg.norm(d)
-    import mathutils
-    sun.rotation_euler = mathutils.Vector(-d).to_track_quat("Z", "Y").to_euler()
-
     world = bpy.data.worlds.new("sky")
     world.use_nodes = True
     world.node_tree.nodes["Background"].inputs["Color"].default_value = (1, 1, 1, 1)
@@ -276,32 +288,9 @@ def scene(w, h, samples):
     sc.world = world
 
 
-def main():
-    a = args()
-    rng = np.random.default_rng(a.seed * 1000 + a.pitch)
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    w, h = a.w, a.h
-    wall_mesh(w, h, rng)
-    # flakes and blocks off to the sides of the line, never on a ledge
-    for _ in range(int(h / 260)):
-        # the arete leaves little room right of the grid, so mostly left
-        x = rng.uniform(30, GRID_L - 50) if rng.random() < 0.8 else rng.uniform(GRID_R - 10, GRID_R + 20)
-        y = rng.uniform(60, h - 60)
-        if min(abs(y - l) for l in LEDGES) < 70:
-            continue
-        flake(x, y, rng.uniform(22, 60), rng.uniform(70, 170), rng.normal(0, 0.12), rng.uniform(5, 9), rng)
-    for _ in range(int(h / 300) if BLOCKS else 0):
-        x = rng.uniform(20, GRID_L - 60)
-        y = rng.uniform(40, h - 40)
-        if min(abs(y - l) for l in LEDGES) < 50:
-            continue
-        block(x, y, rng.uniform(26, 60), rng)
-    scene(w, h, a.samples)
-    if a.blend:
-        bpy.ops.wm.save_as_mainfile(filepath=a.blend)
-    bpy.context.scene.render.filepath = a.out
+def render(path, from_right=False):
+    """The sun stands high on the left, or on the right for the morning."""
+    toward = mathutils.Vector((0.66 if from_right else -0.66, 0.5, 0.62))
+    bpy.data.objects["sun"].rotation_euler = toward.to_track_quat("Z", "Y").to_euler()
+    bpy.context.scene.render.filepath = path
     bpy.ops.render.render(write_still=True)
-    print("rendered", a.out)
-
-
-main()
