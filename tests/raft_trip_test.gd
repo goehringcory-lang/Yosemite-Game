@@ -294,9 +294,14 @@ func test_saved_ashore() -> void:
 	var player: Player = world.player
 	var foot := RaftRide.step_out(player, Rafting.raft_at, -RiverChart.off_bank(Rafting.raft_at), ValleyAtlas.pos(world.region.region_id))
 	player.global_position = foot
-	player.facing = Vector2i.UP
-	player.interaction_area.position = Vector2(0, -24)
-	await _until(func() -> bool: return _use() == "Get back in the raft", 1.0)
+	# (the sand slopes any which way there, so it may be off to one side)
+	for i in 60:
+		await get_tree().physics_frame
+		if _use() == "Get back in the raft":
+			break
+		var way := player.global_position.direction_to(Rafting._beached.global_position)
+		player.move_and_collide(way)
+		player.interaction_area.position = way * 24.0
 	check(_use() == "Get back in the raft", "walk up to it and Use gets you back in (%s)" % _use())
 	_press("interact")
 	check(await _until(func() -> bool: return Rafting.aboard and player.can_act, 4.0), "and off you go")

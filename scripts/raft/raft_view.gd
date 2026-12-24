@@ -9,28 +9,36 @@ const FAINT := 0.36
 const HULL := Rect2(-38, -44, 76, 54)
 ## Things shorter than this never hide it.
 const TALL := 88.0
+## Every area is looked over this often, one of them at a time.
 const LOOK_EVERY := 0.1
+## The most things measured in one look, so that an area just laid out doesn't
+## make a long frame.
+const MEASURE := 160
 
-## Region -> [[node, its picture from its foot]], and how many things it held then.
+## Region -> [[node, its picture from its foot]] of what's tall in it, the groups
+## its wild plants stand in, and how many things it and they held then.
 var _tall := {}
+var _groups := {}
+var _own := {}
 var _count := {}
+## What has been measured (instance id -> true).
+var _seen := {}
 var _faded := {}
 var _next := 0.0
+var _turn := 0
 
 
 ## Looks round [param at] (px in [param areas]' shared frame).
 func tick(delta: float, areas: Array[Region], at: Vector2) -> void:
+	if _seen.is_empty():
+		# setting off: nothing's moving yet, so all of it at once
+		for area in areas:
+			_look(area, at, 1 << 30)
 	_next -= delta
 	if _next <= 0.0:
-		_next = LOOK_EVERY
-		var raft := Rect2(HULL.position + at, HULL.size)
-		for area in areas:
-			for thing: Array in _things(area):
-				var node: Node2D = thing[0] if is_instance_valid(thing[0]) else null
-				if node == null or node.global_position.y < at.y + 6.0 or node.global_position.y > at.y + 300.0:
-					continue
-				if (thing[1] as Rect2).has_area() and Rect2((thing[1] as Rect2).position + node.global_position, (thing[1] as Rect2).size).intersects(raft):
-					_faded[node] = true
+		_next = maxf(_next + LOOK_EVERY / areas.size(), 0.0)
+		_turn = (_turn + 1) % areas.size()
+		_look(areas[_turn], at, MEASURE)
 	for node: Variant in _faded.keys():
 		if not is_instance_valid(node):
 			_faded.erase(node)
@@ -52,27 +60,57 @@ func clear() -> void:
 	_faded.clear()
 
 
-## [param area]'s tall things, found again as more of it is laid out. (Its wild
-## plants stand in groups of their own.)
-func _things(area: Region) -> Array:
+## Finds what in [param area] stands over the raft at [param at].
+func _look(area: Region, at: Vector2, most: int) -> void:
+	var raft := Rect2(HULL.position + at, HULL.size)
+	for thing: Array in _things(area, most):
+		if not is_instance_valid(thing[0]):
+			continue
+		var foot := (thing[0] as Node2D).global_position
+		if foot.y < at.y + 6.0 or foot.y > at.y + 300.0:
+			continue
+		var box: Rect2 = thing[1]
+		box.position += foot
+		if box.intersects(raft):
+			_faded[thing[0]] = true
+
+
+## [param area]'s tall things. What has been laid out in it since the last look
+## is measured now, [param most] of it.
+func _things(area: Region, most: int) -> Array:
+	var own := area.entities.get_child_count()
+	if int(_own.get(area, -1)) != own:
+		_own[area] = own
+		_groups[area] = area.entities.get_children().filter(func(child: Node) -> bool: return child.get_class() == "Node2D" and child.get_script() == null)
 	var from: Array[Node] = [area.entities]
-	for child in area.entities.get_children():
-		if child.get_class() == "Node2D" and child.get_script() == null and child.get_child_count() > 0:
-			from.append(child)
+	for group: Variant in _groups[area]:
+		if is_instance_valid(group):
+			from.append(group)
 	var count := 0
 	for group in from:
 		count += group.get_child_count()
+	var found: Array = _tall.get_or_add(area, [])
 	if int(_count.get(area, -1)) != count:
-		_count[area] = count
-		var found := []
 		for group in from:
-			for child in group.get_children():
-				if child is Node2D:
-					var box := _rect_of(child)
-					if box.size.y >= TALL:
-						found.append([child, box])
-		_tall[area] = found
-	return _tall[area]
+			most = _measure(group, found, most)
+		if most > 0:
+			_count[area] = count
+	return found
+
+
+## Adds [param group]'s tall things to [param found], and says how many more of
+## [param most] there's time for.
+func _measure(group: Node, found: Array, most: int) -> int:
+	for child in group.get_children():
+		if most <= 0:
+			break
+		if child is Node2D and not _seen.has(child.get_instance_id()):
+			_seen[child.get_instance_id()] = true
+			most -= 1
+			var box := _rect_of(child)
+			if box.size.y >= TALL:
+				found.append([child, box])
+	return most
 
 
 ## What of the picture [param thing] has covers what's behind it, from its foot.

@@ -33,6 +33,7 @@ func _ready() -> void:
 	test_talk()
 	test_people()
 	test_card()
+	test_view()
 	River.pinned_gage = -1.0
 	Weather.shape_off = false
 	Weather._today_key = ""
@@ -63,6 +64,52 @@ func test_chart() -> void:
 	check(RiverChart.sand(RiverLife.shore(RaftLanding.RAFT_AT.x, true, 0.0)) > 0.5, "Sentinel Beach is sand where the rafts come in")
 
 
+## A tree that stands over the raft goes faint and comes back, wherever it's kept
+## in its area, and a crowd of things laid out on the way is measured bit by bit.
+func test_view() -> void:
+	var view := RaftView.new()
+	var area := Region.new()
+	area.entities = Node2D.new()
+	add_child(area.entities)
+	var wild := Node2D.new()
+	area.entities.add_child(wild)
+	var thing := func(to: Node2D, at: Vector2, tall: float) -> Node2D:
+		var node := StaticBody2D.new()
+		node.position = at
+		var picture := Sprite2D.new()
+		picture.name = "Sprite"
+		picture.texture = PlaceholderTexture2D.new()
+		(picture.texture as PlaceholderTexture2D).size = Vector2(80, tall)
+		picture.position = Vector2(0, -tall / 2.0)
+		node.add_child(picture)
+		to.add_child(node)
+		return node
+	var by: Node2D = thing.call(area.entities, Vector2(0, 60), 140.0)
+	var behind: Node2D = thing.call(area.entities, Vector2(0, -20), 140.0)
+	var low: Node2D = thing.call(area.entities, Vector2(10, 40), 50.0)
+	var pine: Node2D = thing.call(wild, Vector2(20, 70), 140.0)
+	var look := func(at: Vector2, ticks: int) -> void:
+		for i in ticks:
+			view.tick(DT, [area] as Array[Region], at)
+	look.call(Vector2.ZERO, 30)
+	check(is_equal_approx(by.modulate.a, RaftView.FAINT) and is_equal_approx(pine.modulate.a, RaftView.FAINT), "trees that stand over the raft go faint")
+	check(behind.modulate.a == 1.0 and low.modulate.a == 1.0, "and what's behind it or lower stays as it is")
+	look.call(Vector2(-400, 0), 30)
+	check(by.modulate.a == 1.0 and pine.modulate.a == 1.0, "and they come back once you're by")
+	for i in RaftView.MEASURE * 3:
+		thing.call(wild, Vector2(900 + i, 0), 30.0)
+	var late: Node2D = thing.call(area.entities, Vector2(-400, 60), 140.0)
+	var known := view._seen.size()
+	look.call(Vector2(-400, 0), 1)
+	check(view._seen.size() - known <= RaftView.MEASURE, "an area just laid out isn't measured all in one frame")
+	look.call(Vector2(-400, 0), 60)
+	check(is_equal_approx(late.modulate.a, RaftView.FAINT), "but its trees are found before you're under them")
+	view.clear()
+	check(late.modulate.a == 1.0, "and they stand as they did when you get out")
+	area.entities.queue_free()
+	area.free()
+
+
 ## Rocks, logs and piers stand in the water, clear of the launch, and at any
 ## level there's a way by them wide enough for a raft.
 func test_snags() -> void:
@@ -71,6 +118,10 @@ func test_snags() -> void:
 		if maxf(RiverChart.to_bank(snag.at), RiverChart.to_bank(snag.to)) < -snag.r:
 			dry.append("%s %s" % [snag.id, snag.at])
 	check(dry.is_empty(), "everything in the river is in the river %s" % str(dry))
+	var put := 0
+	for id: String in ValleyAtlas.ids():
+		put += River.snags_in(id).size()
+	check(put == River.all_snags().size(), "and each stands in one area of the Valley (%d of %d)" % [put, River.all_snags().size()])
 	check(River.all_snags().all(func(snag: River.Snag) -> bool: return snag.nearest(Rafting.LAUNCH).distance_to(Rafting.LAUNCH) > snag.r + 60.0),
 		"nothing stands at the launch")
 	River.pinned_gage = 6.6

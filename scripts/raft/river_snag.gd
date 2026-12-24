@@ -137,7 +137,7 @@ func _draw_foam() -> void:
 
 ## [member River.Snag.at] or, for a rock, its middle: where this node stands.
 func _placed_at() -> Vector2:
-	return (snag.at + snag.to) * 0.5 if snag.kind == River.Kind.ROCK else snag.at
+	return snag.middle() if snag.kind == River.Kind.ROCK else snag.at
 
 
 ## A dash of [param wide] whole pixels at [param p] (this node's parent's px).

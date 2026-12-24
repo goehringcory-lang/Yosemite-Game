@@ -13,13 +13,10 @@ static func dress(region: Region) -> void:
 	if not enabled or region.indoors or region.entities == null or not ValleyAtlas.has(region.region_id):
 		return
 	var corner := ValleyAtlas.pos(region.region_id)
-	for snag in River.all_snags():
-		var middle := (snag.at + snag.to) * 0.5
-		if River.home_of(middle) != region.region_id:
-			continue
+	for snag: River.Snag in River.snags_in(region.region_id):
 		var node := RiverSnag.new(snag)
 		# a rock stands on its waterline, like the areas' own
-		node.position = (middle + Vector2(0, 3) if snag.kind == River.Kind.ROCK else snag.at) - corner
+		node.position = (snag.middle() + Vector2(0, 3) if snag.kind == River.Kind.ROCK else snag.at) - corner
 		region.entities.add_child(node)
 	if region.region_id == RaftStand.REGION:
 		RaftStand.put_up(region)

@@ -46,12 +46,17 @@ class Snag:
 	## Its picture (RiverDressing), if it has one of its own.
 	var art := ""
 
+	func middle() -> Vector2:
+		return (at + to) * 0.5
+
 	## The point of it nearest [param p].
 	func nearest(p: Vector2) -> Vector2:
 		return at if at == to else Geometry2D.get_closest_point_to_segment(p, at, to)
 
 
 static var _snags: Array[Snag] = []
+## Area -> its part of [member _snags].
+static var _snags_by_area := {}
 static var _data := {}
 ## The channel worked out so far: column -> y, for the snags of _lane_gage.
 static var _lane := {}
@@ -113,6 +118,15 @@ static func snags() -> Array[Snag]:
 static func all_snags() -> Array[Snag]:
 	_load()
 	return _snags
+
+
+## The ones that stand in [param region_id].
+static func snags_in(region_id: String) -> Array:
+	_load()
+	if _snags_by_area.is_empty():
+		for snag in _snags:
+			(_snags_by_area.get_or_add(home_of(snag.middle()), []) as Array).append(snag)
+	return _snags_by_area.get(region_id, [])
 
 
 ## The Valley area [param at] belongs to: the one it lies deepest in, where
