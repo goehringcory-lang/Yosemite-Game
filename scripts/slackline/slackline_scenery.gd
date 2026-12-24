@@ -11,7 +11,8 @@ extends RefCounted
 ## boulders by [method things], the tufts, cones and stones of the ground by
 ## [method litter]. SlackStage draws each at its own distance. Their pictures
 ## are the park's own sprites, and the boughs and litter that
-## tools/slackline/paint_woods.py paints. SlacklineLife adds what moves.
+## tools/slackline/paint_woods.py paints and tools/blender/slack_woods.py
+## models. SlacklineLife adds what moves.
 
 const P := preload("res://scripts/climb/art/climb_paint.gd")
 const M := preload("res://scripts/ui/mini_art.gd")
