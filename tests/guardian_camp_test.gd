@@ -39,6 +39,7 @@ func _ready() -> void:
 	test_snowed_in()
 	await test_rest(world)
 	test_gap()
+	test_yard_plants()
 	await test_feast(world)
 
 	SaveManager.delete_save()
@@ -267,6 +268,14 @@ func test_gap() -> void:
 	check(GuardianGap.stage() == 2, "the full press puts frost on it")
 	QuestLog.active[QuestLog.FINALE_QUEST] = 0
 	check(GuardianGap.stage() == 3, "and it opens for the finale")
+
+
+func test_yard_plants() -> void:
+	for id: String in YardPlant.LOOKS:
+		for season in 4:
+			for ripe: bool in [true, false]:
+				check(ResourceLoader.exists(YardPlant.art(id, season, ripe)), "%s has a picture for season %d" % [id, season])
+	check(YardPlant.art("apple_tree", 1, true) != YardPlant.art("apple_tree", 1, false), "a picked apple tree shows no apples")
 
 
 func test_feast(world: Node) -> void:

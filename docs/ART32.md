@@ -115,6 +115,11 @@ Shaders and tests read some of those colours exactly (`seasonal_ground.gdshader`
 
 ## The real park
 
+The trees, shrubs, ferns, wildflowers, logs and ground litter are grown and lit in
+Blender, then cut to pixel art, by `tools/blender/plants/` (its README says how).
+`tools/art32/trees32/` holds the older painters: their palettes are still what
+the Blender art is coloured from, but they paint nothing in place any more.
+
 The trees are painted as their real species by `tools/art32/trees32/`, at game
 resolution (one art pixel to one game pixel, like the people: the painters
 think in units of two pixels and `kit.S` lays a canvas under them at full size), in the clean look of `LOOK_TEST.md` (`kit.CLEAN`: no dither, five-colour ramps, broad planes of light, a fold of shade under each overhanging clump, a plum-tinted outline). The cliff walls, Tuolumne's domes and Cathedral Peak, and the landmarks on the
