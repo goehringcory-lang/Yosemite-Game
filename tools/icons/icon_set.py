@@ -74,7 +74,7 @@ def main() -> int:
     if "--only" in args:
         keys = set(args[args.index("--only") + 1].split(","))
         targets = [t for t in every if t["key"] in keys]
-    built = {t["key"]: painter.paint(specs[t["key"]]()) for t in targets}
+    built = {t["key"]: painter.paint(specs[t["key"]](), 32, t["key"]) for t in targets}
     problems = {k: check(a) for k, a in built.items()}
     for k, p in problems.items():
         if p:
@@ -110,7 +110,7 @@ def main() -> int:
         atlas = np.zeros((rows * size, COLS * size, 4), np.uint8)
         for i, t in enumerate(every):
             x, y = (i % COLS) * size, (i // COLS) * size
-            atlas[y:y + size, x:x + size] = painter.paint(specs[t["key"]](), size)
+            atlas[y:y + size, x:x + size] = painter.paint(specs[t["key"]](), size, t["key"])
         Image.fromarray(atlas, "RGBA").save(os.path.join(ROOT, src))
     os.makedirs(os.path.dirname(CELLS_JSON), exist_ok=True)
     with open(CELLS_JSON, "w") as f:

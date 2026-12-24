@@ -48,9 +48,11 @@ uniform vec3 season_tint : source_color = vec3(1.0);
 uniform float season_amount : hint_range(0.0, 1.0) = 0.0;
 uniform float season_desaturate : hint_range(0.0, 1.0) = 0.0;
 uniform float snow : hint_range(0.0, 1.0) = 0.0;
-// On High graphics: adds shallow underwater caustics, lapping shoreline foam,
-// and richer golden-hour sun-path glints.
+// On High graphics: adds lapping shoreline foam and richer golden-hour
+// sun-path glints.
 uniform bool high_quality = false;
+// The small waves on it (see water_light_at).
+uniform sampler2D water_light : filter_nearest, repeat_disable, hint_default_black;
 
 // Rain falling on the water now (0..1): rings where the drops land.
 uniform float rain : hint_range(0.0, 1.0) = 0.0;
@@ -110,14 +112,6 @@ float vnoise(vec2 p) {
 	vec2 f = fract(p);
 	f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(hash2(i), hash2(i + vec2(1.0, 0.0)), f.x), mix(hash2(i + vec2(0.0, 1.0)), hash2(i + vec2(1.0, 1.0)), f.x), f.y);
-}
-
-// Crisp dual-wave underwater caustic web in art-pixel space.
-float caustic_web(vec2 p, float t) {
-	float a = sin(p.x * 0.24 + p.y * 0.18 + t * 1.35) + sin(p.x * 0.17 - p.y * 0.27 - t * 1.05);
-	float b = sin(p.x * 0.31 - p.y * 0.14 + t * 0.92 + 1.7) + sin(p.x * 0.13 + p.y * 0.33 - t * 1.48);
-	float ridge = 1.0 - abs(a * 0.25 + b * 0.25);
-	return pow(clamp(ridge, 0.0, 1.0), 4.0);
 }
 
 // The painted water: waterness, water_rich.
@@ -386,7 +380,7 @@ void fragment() {
 		vec4 off = flow_slide(flow.xy, run_speed(flow.z) * 1.4, TIME, 1.8, w0);
 		float v = tongues(ap - off.xy, flow.xy) * w0 + tongues(ap - off.zw + 43.0, flow.xy) * (1.0 - w0);
 		v += (run_flow - 0.5) * 0.12;
-		vec3 c = v > 0.62 ? vec3(0.95, 1.0, 0.99) : (v > 0.53 ? vec3(0.62, 0.89, 0.91) : (v > 0.42 ? vec3(0.17, 0.66, 0.71) : vec3(0.07, 0.48, 0.58)));
+		vec3 c = v > 0.62 ? vec3(0.95, 1.0, 0.99) : (v > 0.53 ? vec3(0.66, 0.87, 0.88) : (v > 0.42 ? vec3(0.20, 0.54, 0.58) : vec3(0.09, 0.39, 0.46)));
 		COLOR = vec4(c / (1.0 + sun_light * 0.7), 1.0);
 	} else if (white) {
 		// White water: the painted rapids churn, carried down the stream,
@@ -471,6 +465,16 @@ void fragment() {
 			float open_k = found ? smoothstep(3.0, reach * 0.8, d) : 1.0;
 			c = mix(c, c * 0.35 + cloud_color * 0.72, cloud * cloud_amount * open_k * (1.0 - crest * 0.5) * (1.0 - 0.6 * run));
 		}
+		// Small waves: their near faces lean away and show the dark of the
+		// water, their far ones lean to the sky and take its light. Gusts
+		// ruffle them up in one place and leave the water slick in the next;
+		// close under a bank it lies sheltered, and a stream is smoother.
+		float lean = water_light_at(water_light, wp, t).y * 2.0 - 1.0;
+		float gusty = smoothstep(0.3, 0.62, vnoise(ap / vec2(70.0, 34.0) + vec2(-t * 0.05, 3.0)));
+		float choppy = mix(0.35, 1.0, gusty) * (found ? smoothstep(1.0, 12.0, d) : 1.0) * (1.0 - 0.45 * run);
+		float up = max(lean, 0.0) * choppy;
+		c *= 1.0 - 0.17 * max(-lean, 0.0) * choppy;
+		c = mix(c, mix(sky, sun, 0.25 + 0.4 * glow), up * mix(0.1, 0.24, clear * daylight));
 		if (found) {
 			// the reflection: the bank's own pixels mirrored about the waterline,
 			// row for row (mirrored two rows at a time, every pair came out
@@ -509,14 +513,14 @@ void fragment() {
 			float shade = step(l, mix(0.24, 0.27, fast)) * run;
 			vec3 light_c = mix(vec3(0.84, 0.94, 0.98), sun, 0.3 + glow * 0.4);
 			c = mix(c, c * vec3(0.78, 0.86, 0.92), shade * mix(0.35, 0.75, fast));
-			c = mix(c, c + (light_c - c) * mix(0.26, 0.6, fast), lit * mix(0.45, 1.0, daylight) * mix(0.6, 1.0, clear));
+			c = mix(c, c + (light_c - c) * mix(0.2, 0.55, fast), lit * mix(0.45, 1.0, daylight) * mix(0.6, 1.0, clear));
 			float riffle = fast * run;
 			if (riffle > 0.0) {
 				float r = lanes((ap - off.xy) * vec2(2.3, 1.0) + 7.0, flow.xy, 12.0) * w0 + lanes((ap - off.zw) * vec2(2.3, 1.0) + 19.0, flow.xy, 12.0) * (1.0 - w0);
 				c = mix(c, vec3(0.93, 0.97, 1.0), step(0.76 - 0.08 * run_flow, r) * riffle * 0.6);
 			}
 		}
-		c += sun * (sheen * 0.10 + smoothstep(0.8, 0.99, sheen) * (0.15 + glow * 0.19)) * clear * daylight * mix(0.35, 1.0, lake);
+		c += sun * (sheen * 0.04 + smoothstep(0.8, 0.99, sheen) * (0.08 + glow * 0.22)) * clear * daylight * mix(0.35, 1.0, lake);
 		// Sparkles: here and there on open water a glint of sun swells from a
 		// pixel to a little white star and fades again, each on its own beat
 		// (crisp, a few whole pixels, as drawn sparkles are).
@@ -544,17 +548,12 @@ void fragment() {
 			}
 		}
 		if (high_quality) {
-			// Sunlit underwater caustics dancing in the shallows near banks.
-			float shallow = found ? (1.0 - smoothstep(2.0, 18.0, d)) : 0.18;
-			float caust = caustic_web(ap + vec2(bend * 1.5, wave * 0.8), t);
-			vec3 caust_col = mix(vec3(0.75, 0.95, 0.98), sun, 0.45 + glow * 0.4);
-			c += caust_col * caust * shallow * clear * daylight * 0.24 * lake;
 			// Lapping shoreline foam line modulated by the arriving wave crest.
 			if (found && d < 3.0) {
 				float lap = 1.0 - smoothstep(0.8, 3.0, d + wave * 0.55);
 				float foam_break = smoothstep(0.15, 0.85, sin(ap.x * 0.28 + t * 0.9) * 0.5 + 0.5);
 				vec3 foam_col = mix(vec3(0.86, 0.95, 0.96), sun * 1.05, glow * 0.45);
-				c = mix(c, foam_col, lap * (0.22 + 0.24 * foam_break) * mix(0.4, 1.0, daylight) * mix(0.45, 1.0, lake));
+				c = mix(c, foam_col, lap * (0.08 + 0.2 * foam_break) * mix(0.4, 1.0, daylight) * mix(0.45, 1.0, lake));
 			}
 			// Extra golden-hour Fresnel shimmer streaks across open water.
 			float open_k = found ? smoothstep(2.0, 12.0, d) : 1.0;

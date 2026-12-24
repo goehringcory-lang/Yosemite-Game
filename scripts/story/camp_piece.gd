@@ -71,7 +71,7 @@ const WALL_WIDTH := {"fish_board": 30.0, "press_frames": 32.0}
 ## Pixels from a new thing you walk within for it to count as seen.
 const SEEN_REACH := 72.0
 ## How high over each thing its "new" twinkle hangs.
-const TWINKLE_HEIGHT := {"apple_tree": 70.0, "redbud": 54.0, "food_pole": 62.0, "drying_line": 40.0, "kitchen_garden": 34.0,
+const TWINKLE_HEIGHT := {"apple_tree": 76.0, "redbud": 64.0, "lily_bed": 58.0, "food_pole": 62.0, "drying_line": 40.0, "kitchen_garden": 34.0,
 	"snow_stake": 52.0, "old_skis": 52.0, "trail_post": 40.0, "cider_press": 40.0}
 
 
@@ -112,6 +112,8 @@ func _ready() -> void:
 		light.set("strength", 0.95 if piece.id == "string_lights" else 0.9)
 		light.set("flicker", 0.05 if piece.id == "string_lights" else 0.12)
 		add_child(light)
+	if YardPlant.LOOKS.has(piece.id):
+		add_child(YardPlant.make(piece.id))
 	Camp.changed.connect(_refresh)
 	QuestLog.changed.connect(_refresh)
 	GameClock.day_started.connect(queue_redraw.unbind(3))
@@ -587,12 +589,9 @@ func _draw() -> void:
 		"workbench": _draw_workbench()
 		"hearth_kettle": _draw_hearth_kettle()
 		"hill_study": _draw_hill_study()
-		"apple_tree": _draw_apple_tree()
 		"kitchen_garden": _draw_kitchen_garden()
 		"rock_garden": _draw_rock_garden()
-		"lily_bed": _draw_lily_bed()
 		"sedge_trough": _draw_sedge_trough()
-		"redbud": _draw_redbud()
 		"food_pole": _draw_food_pole()
 		"root_cellar": _draw_root_cellar()
 		"rope_hooks": _draw_rope_hooks()
@@ -1255,13 +1254,9 @@ func _draw_hearth_kettle() -> void:
 const LEAF := Color("4f7a34")
 const LEAF_HI := Color("78a24a")
 const LEAF_DARK := Color("33521f")
-const BARK := Color("6a4a30")
-const APPLE := Color("c23a2a")
 const SOIL := Color("5a3e28")
 const SOIL_HI := Color("7a5636")
 const PICKET := Color("e4dccb")
-const REDBUD := Color("c8458a")
-const REDBUD_HI := Color("e47ab0")
 
 
 ## A leafy blob: a rimmed circle, lit from the upper left.
@@ -1269,28 +1264,6 @@ func _leaves(at: Vector2, r: float, fill := LEAF, hi := LEAF_HI) -> void:
 	draw_circle(at, r + 1.0, INK)
 	draw_circle(at, r, fill)
 	draw_circle(at + Vector2(-r * 0.3, -r * 0.3), r * 0.55, hi)
-
-
-func _draw_apple_tree() -> void:
-	_shadow(46, 10)
-	# trunk and the stake it's tied to
-	draw_rect(Rect2(-3, -34, 6, 34).grow(1), INK)
-	draw_rect(Rect2(-3, -34, 6, 34), BARK)
-	draw_rect(Rect2(-3, -34, 2, 34), WOOD_HI)
-	draw_rect(Rect2(7, -26, 2, 26), WOOD_DARK)
-	draw_line(Vector2(3, -18), Vector2(7, -18), PICKET, 1.0)
-	# the crown
-	_leaves(Vector2(-13, -46), 14.0, LEAF_DARK, LEAF)
-	_leaves(Vector2(13, -48), 14.0, LEAF_DARK, LEAF)
-	_leaves(Vector2(0, -58), 16.0)
-	var ripe := GameClock.season in [GameClock.Season.SUMMER, GameClock.Season.FALL]
-	if ripe and Camp.can_harvest(piece.id):
-		for at: Vector2 in [Vector2(-16, -44), Vector2(-4, -52), Vector2(10, -46), Vector2(16, -54), Vector2(2, -64), Vector2(-9, -38), Vector2(20, -42)]:
-			draw_rect(Rect2(at - Vector2(1, 1), Vector2(4, 4)), INK)
-			draw_rect(Rect2(at, Vector2(2, 2)), APPLE)
-	elif GameClock.season == GameClock.Season.SPRING:
-		for at: Vector2 in [Vector2(-12, -48), Vector2(-2, -58), Vector2(9, -50), Vector2(14, -44)]:
-			draw_rect(Rect2(at, Vector2(2, 2)), Color("f4dde6"))
 
 
 func _draw_kitchen_garden() -> void:
@@ -1343,25 +1316,6 @@ func _draw_rock_garden() -> void:
 		draw_rect(Rect2(at + Vector2(-1, -2), Vector2(1, 1)), plant[1])
 		draw_rect(Rect2(at + Vector2(1, -1), Vector2(1, 1)), plant[1])
 		draw_rect(Rect2(at + Vector2(-2, 0), Vector2(1, 1)), plant[1])
-
-
-func _draw_redbud() -> void:
-	_shadow(26, 6)
-	draw_rect(Rect2(-1, -30, 3, 30).grow(1), INK)
-	draw_rect(Rect2(-1, -30, 3, 30), BARK)
-	draw_line(Vector2(0, -22), Vector2(-8, -32), BARK, 1.0)
-	draw_line(Vector2(1, -26), Vector2(9, -36), BARK, 1.0)
-	var spring := GameClock.season == GameClock.Season.SPRING
-	var fall := GameClock.season == GameClock.Season.FALL
-	var fill := REDBUD if spring else (Color("c88a3a") if fall else LEAF)
-	var hi := REDBUD_HI if spring else (Color("e8b45a") if fall else LEAF_HI)
-	if GameClock.season != GameClock.Season.WINTER:
-		_leaves(Vector2(-8, -36), 7.0, fill, hi)
-		_leaves(Vector2(9, -40), 7.0, fill, hi)
-		_leaves(Vector2(0, -46), 8.0, fill, hi)
-	# its freight tag
-	draw_rect(Rect2(3, -14, 5, 4), PAPER)
-	draw_rect(Rect2(4, -13, 3, 1), INK)
 
 
 func _draw_food_pole() -> void:
@@ -1693,35 +1647,6 @@ func _draw_drying_line() -> void:
 	draw_rect(Rect2(8, -34, 8, 7).grow(1), INK)
 	draw_rect(Rect2(8, -34, 8, 7), Color("b83a3a"))
 	draw_rect(Rect2(10, -31, 1, 1), PAPER)
-
-
-## Leopard lilies (John Muir's, from the meadow work): tall stalks of
-## nodding orange flowers, freckled, in summer; green stalks in spring and
-## seed heads in fall; cut back in winter.
-func _draw_lily_bed() -> void:
-	_shadow(26, 6)
-	if GameClock.season == GameClock.Season.WINTER:
-		for x in [-6, 0, 6]:
-			draw_rect(Rect2(x, -5, 2, 5), BARK)
-		return
-	var orange := Color("e8742a")
-	for stalk: Array in [[-8.0, -38.0], [-2.0, -46.0], [5.0, -40.0], [10.0, -32.0]]:
-		var x: float = stalk[0]
-		var top: float = stalk[1]
-		draw_line(Vector2(x, 0), Vector2(x, top), LEAF_DARK, 2.0)
-		for y in range(int(top) + 8, -4, 7):
-			draw_line(Vector2(x, y), Vector2(x - 4, y - 2), LEAF, 1.0)
-			draw_line(Vector2(x, y + 3), Vector2(x + 4, y + 1), LEAF, 1.0)
-		if GameClock.season == GameClock.Season.SUMMER:
-			for f: Vector2 in [Vector2(-3, 2), Vector2(3, 4)]:
-				var at := Vector2(x, top) + f
-				draw_rect(Rect2(at + Vector2(-2, 0), Vector2(5, 3)).grow(1), INK)
-				draw_rect(Rect2(at + Vector2(-2, 0), Vector2(5, 3)), orange)
-				draw_rect(Rect2(at + Vector2(-3, -1), Vector2(1, 2)), orange)
-				draw_rect(Rect2(at + Vector2(3, -1), Vector2(1, 2)), orange)
-				draw_rect(Rect2(at + Vector2(0, 1), Vector2(1, 1)), Color("5a1a10"))
-		elif GameClock.season == GameClock.Season.FALL:
-			draw_rect(Rect2(Vector2(x - 1, top - 2), Vector2(3, 5)), Color("a08a5a"))
 
 
 ## Enid Michael's sedge nursery: a wooden trough of wet soil and rows of

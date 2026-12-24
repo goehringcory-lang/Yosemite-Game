@@ -597,7 +597,7 @@ script = ExtResource("4_oga67")
 y_sort_enabled = true
 
 [node name="OldVillageSign" type="StaticBody2D" parent="Entities" unique_id=1186769829]
-position = Vector2(1200, 384)
+position = Vector2(1200, 368)
 collision_mask = 0
 script = ExtResource("5_veumf")
 title = "The Old Village"

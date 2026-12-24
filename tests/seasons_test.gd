@@ -69,6 +69,11 @@ func test_looks_follow_snow() -> void:
 	check(SeasonalDressing.pick("tree_red_fir_a", SUMMER, 0.0) == fir, "and in summer")
 	check(SeasonalDressing.pick("plant_lupine", SPRING, 1.0) == null and SeasonalDressing.pick("plant_lupine", SPRING, 0.0) != null,
 			"lupine waits under deep snow and blooms once it's gone")
+	for i in 4:
+		var tub := "%s%d.png" % [SeasonalDressing.TUBS, i]
+		check(SeasonalDressing.tub_art(tub, SUMMER, 0.0) == load(tub) and SeasonalDressing.tub_art(tub, FALL, 0.0) != load(tub), "flower barrel %d blooms in summer and turns in fall" % i)
+		check(SeasonalDressing.tub_art(tub, WINTER, 0.0) == SeasonalDressing.tub_art(tub, SPRING, 0.3) and SeasonalDressing.tub_art(tub, SPRING, 0.3) != load(tub),
+				"and is cut back in winter and under late snow")
 	check(SeasonalDressing.pick("tree_black_oak_a", SPRING, 1.0) == SeasonalDressing._look_for("tree_black_oak_a")[3], "an oak stays bare under late snow")
 	set_date(SUMMER, 10)
 	check(SeasonalDressing.snow_on_branches(0.3, "may_lake", "") == 0.0 and SeasonalDressing.snow_on_branches(1.0, "may_lake", "") > 0.9,

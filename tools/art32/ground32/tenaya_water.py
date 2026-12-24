@@ -10,6 +10,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 import field as F
+import tiles as TI
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools/perf"))
@@ -22,25 +23,6 @@ WATER = np.array([F.hexrgb(color) for color in (
     "163e5d", "194861", "1d536d", "205d75", "24697e", "2b7686",
     "36858e", "449597", "58a4a0", "6cb4ab", "83c2b6", "9ecfc1",
 )])
-
-# Tone steps on a submerged granite block, from its sunward lip to the
-# shadow in the sand beneath it. One stamp pixel is one game pixel.
-FACETS = {"h": 1.8, "t": 0.8, "f": -0.7, "s": -1.6}
-BLOCK = F.Stamp([
-    "........hhhhhhh.......",
-    "......hhttttttthh.....",
-    "....hhtttttttttttf....",
-    "..hhttttttttftttttf...",
-    ".hhttttttttfttttttff..",
-    ".httttttttfttttttfff..",
-    "htttttttttftttttffff..",
-    "httttttttttttfffffff..",
-    ".fttttttfffffffffffs..",
-    "..ffffffffffffffssss..",
-    "....ffffffffssssss....",
-    "......ssssssssss......",
-], FACETS)
-PEBBLE = F.Stamp(["..hhh..", ".httttf", "httttff", ".fffss.", "..sss.."], FACETS)
 
 
 def paint(path: Path) -> None:
@@ -67,14 +49,14 @@ def paint(path: Path) -> None:
     # into irregular patches before the shelves disappear into deep water.
     bedding = np.sin(x * 0.0265 + y * 0.055 + relief * 11.0 + grain * 0.65)
     tone += shelf * ((bedding > 0.42) * 0.7 - (bedding < -0.7) * 0.5)
-    shoal = wet & (shelf > 0.19)
-    for stamp, spacing, density, seed in [(BLOCK, 32, 0.46, 64), (PEBBLE, 12, 0.76, 65)]:
-        ys, xs, _ = F.scatter(h, w, spacing, density * shelf * relief, seed, shoal)
-        F.apply_tone(tone, wet, ys, xs, stamp)
-    # A little sand grain at the margins. In the open lake, keep broad,
-    # quiet shapes for the moving reflections and the fishing line.
-    tone += shelf * (grain - 0.5) * 1.3
-    index = np.clip(np.floor(tone + F.bayer(h, w) * 0.22), 0, len(WATER) - 1).astype(np.intp)
+    # The bed modelled in Blender: cobbles, and blocks of granite on the
+    # ledges, fading into the deep (where they only break up its edges).
+    clear = np.clip((shelf - 0.05) / 0.5, 0.18, 1.0)
+    ledge = np.clip((relief - 0.5) * 9.0, 0.0, 1.0)
+    cobbles = TI.square("cobbles", h, w, 1871)[1]
+    blocks = TI.square("talus", h, w, 1872)[1]
+    tone += np.where(ledge > grain * 0.9, blocks * 0.8, cobbles * 0.9) * clear
+    index = np.clip(np.floor(tone), 0, len(WATER) - 1).astype(np.intp)
     color = WATER[index]
     ground = np.array(Image.open(path).convert("RGBA"))
     ground[lake, :3] = color[lake]

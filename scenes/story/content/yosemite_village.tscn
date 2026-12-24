@@ -129,7 +129,7 @@ offset = Vector2(-108, -14)
 [node name="VisitorDirtbag" parent="." instance=ExtResource("1_r")]
 character = ExtResource("9_r")
 spot = "camp_4"
-offset = Vector2(18, 20)
+offset = Vector2(26, 20)
 wander_radius = 64
 timetable = PackedStringArray("7:00 camp_4", "9:00 lower_yosemite_fall", "12:30 village_store", "13:30 degnans_bakery", "15:00 camp_4", "18:30 camp_4_fire")
 
