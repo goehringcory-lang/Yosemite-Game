@@ -17,6 +17,7 @@ const SPRITE_DIR := "res://assets/sprites/ahwahnee/"
 const SEASON_DIR := SPRITE_DIR + "seasons/"
 const SEASON_NAMES := ["spring", "summer", "fall", "winter"]
 const GROUND_SHADER := preload("res://assets/shaders/seasonal_ground.gdshader")
+const WATER_LIGHT := preload("res://assets/sprites/valley/water_light.png")
 const SNOW_CAP_SHADER := preload("res://assets/shaders/snow_cap.gdshader")
 
 ## Sprite folders whose pictures can hold snow on top: buildings, cars, camp
@@ -203,6 +204,7 @@ func _ready() -> void:
 					if basins.size() > 1:
 						mat.set_shader_parameter("second_basin", basins[1])
 			(ground.material as ShaderMaterial).set_shader_parameter("water_shimmer", 1.0)
+			(ground.material as ShaderMaterial).set_shader_parameter("water_light", WATER_LIGHT)
 			_grounds.append(ground)
 	# The needles and slabs lying on the ground (tools/hubs/dress_wilds.gd)
 	# turn with it: each sprite uses its parent's material. So does the ground

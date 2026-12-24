@@ -96,6 +96,15 @@ with in-between steps, so a meadow or a river reads as one calm surface.
 Shaders and tests read some of those colours exactly (`seasonal_ground.gdshader`,
 `RoadClear`, `river_pools`, `water_cells.py`), so change them together.
 
+- **What it is made of.** Blades, needles, leaves, grit, gravel, talus and the
+  river's cobbles are modelled and lit in Blender: `tools/blender/ground_kinds.py`
+  builds a square of each kind that wraps, `ground_tiles.py` cuts the render
+  into flat tones (`ground32/tiles/`), and the painter lays those over each
+  material's own ramp. To change how a ground looks, change its kind there, run
+  `python tools/blender/ground_tiles.py KIND`, and paint the areas again.
+- **Water.** The bed and the depth are painted. The sun's net of light on the
+  bed and the small waves on top are pictures worked out once
+  (`tools/blender/water_light.py`) and played by the shaders.
 - **Grain.** Edges, motifs and lines are 1px; nothing is painted small and
   doubled. Tone lies in broad calm pools with the motifs gathered in clumps.
 - **Edges.** `finish.py` runs at the end of `paint.py`: a lit lip and a dark
@@ -139,7 +148,7 @@ Which tool paints which rock, all from the lidar in the calm style of
 | the Valley's north wall under Eagle Peak, Yosemite Point and North Dome, the Lost Arrow, and the walls beside the falls trail | `north_rim.py`, summer and winter |
 | O'Shaughnessy Dam's gorge, its curb, and the Wapama tunnel | `dam.py` |
 | the rims of the other overlooks, and the mist under them | `tools/art32/views32.py` |
-| Crow's Camp's overhang and the boulders | `tools/art32/rocks32.py NAME` |
+| Crow's Camp's overhang and the boulders | `tools/art32/rocks32.py NAME`, from tones modelled by `tools/blender/rock_model.py` |
 | the leafy boughs and the forest floor on the slackline screen (one texel to a game pixel) | `tools/slackline/paint_woods.py` |
 | the mini-game screens, and the conifers on the slackline (modelled in Blender) | `tools/blender/mini_bake.py` |
 
