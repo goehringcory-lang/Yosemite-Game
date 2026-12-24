@@ -3068,7 +3068,7 @@ position = Vector2(0, -16)
 shape = SubResource("RectangleShape2D_4n40d")
 
 [node name="CemeterySign" type="StaticBody2D" parent="Entities" unique_id=432578547]
-position = Vector2(1808, 888)
+position = Vector2(1840, 880)
 collision_mask = 0
 script = ExtResource("5_u8m40")
 title = "Yosemite Cemetery"

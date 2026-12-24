@@ -2115,7 +2115,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_qljro")
 
 [node name="CloudsRestViewSign" type="StaticBody2D" parent="Entities" unique_id=1050897652]
-position = Vector2(1680, 1568)
+position = Vector2(1688, 1576)
 collision_mask = 0
 script = ExtResource("11_vi33y")
 title = "The view south"
