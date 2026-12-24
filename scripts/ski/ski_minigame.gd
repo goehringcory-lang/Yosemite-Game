@@ -31,6 +31,9 @@ const SCREEN := Vector2(480, 270)
 ## Screen pixels per meter on the hill, and where the skier sits on screen
 ## (high up, so you see what's coming).
 const PX := 6.0
+## How many rows of the groomed snow bend together (480 is a whole number of
+## them).
+const SNOW_STRIP := 4
 const SKIER_AT := Vector2(240, 84)
 ## Seconds the ride up takes on screen (interact hurries it).
 const LIFT_TIME := 7.0
@@ -41,8 +44,6 @@ const LAST_CHAIR := 16 * 60
 const OUTLINE := Color("15141c")
 const SNOW := Color("eef3f6")
 const SNOW_SHADE := Color("cdd9e4")
-const SNOW_DEEP := Color("dfe8ef")
-const FIR := [Color("16271f"), Color("1f3a2c"), Color("2c4f38"), Color("3f6a48")]
 const STEEL := Color("6a7078")
 const JACKET := Color("c8402a")
 const SKI_COL := Color("23567a")
@@ -133,7 +134,7 @@ func _ready() -> void:
 		_rng.randomize()
 	_start_minutes = GameClock.minutes
 	_pal = MiniArt.palette(GameClock.minutes / 60.0)
-	_hill_tex = MiniArt.texture(_paint_slope())
+	_hill_tex = MiniArt.texture(_snow_art("ski_slope"))
 	_chosen = _first_choice()
 	state = SkiState.new(_seed, SkiState.RUNS[_chosen].id)
 	ride_up()
@@ -488,39 +489,27 @@ func _lit_snow(col: Color) -> Color:
 	return Color(t.r * lum, t.g * lum, minf(t.b * lum * 1.02, 1.0))
 
 
-## The snow slope under the chair, rising to the right (menu y = 250 - 0.42x):
-## wind-packed swells, lit along their tops, with the firs' blue shade
-## lying down the hill.
-func _paint_slope() -> Image:
-	var im := Image.create_empty(960, 540, false, Image.FORMAT_RGBA8)
-	var bright := _lit_snow(Color("fbfdff"))
-	var snow := _lit_snow(Color("eaf2fb"))
-	var shade := _lit_snow(Color("d3e1f2"))
-	var deep := _lit_snow(Color("b4c8e2"))
-	for x in 960:
-		var top := 500.0 - x * 0.42 + sin(x / 38.0) * 5.0 + (ClimbPaint.smooth_noise(x * 0.04, 0.0, 9) - 0.5) * 10.0
-		for y in range(maxi(int(top), 0), 540):
-			var d := y - top
-			# along the slope, and down into it
-			var u := x * 0.92 - y * 0.39
-			var v := d + sin(u * 0.021 + 1.7) * 9.0
-			var n := ClimbPaint.smooth_noise(u * 0.011, v * 0.042, 21)
-			var c := snow
-			if d < 2.0:
-				c = bright
-			elif n < 0.33:
-				c = shade
-			elif n > 0.66:
-				c = bright
-			im.set_pixel(x, y, c)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 17
-	for i in 150:
-		var x := rng.randi_range(0, 956)
-		var y := rng.randi_range(int(506.0 - x * 0.42) + 10, 560)
-		if y < 539:
-			im.fill_rect(Rect2i(x, y, 1 + i % 3, 1), deep)
+## The baked picture [param name] (tools/blender/mini_ski.py) in the snow's light.
+func _snow_art(name: String) -> Image:
+	var im := MiniArt.baked(name).duplicate() as Image
+	var made := {}
+	for y in im.get_height():
+		for x in im.get_width():
+			var c := im.get_pixel(x, y)
+			if c.a > 0.0:
+				if not made.has(c):
+					made[c] = _lit_snow(c)
+				im.set_pixel(x, y, made[c])
 	return im
+
+
+## A baked picture as it is (the hill tints it for the hour as it draws), or
+## with [param light], in the light of the hour, for the ride up.
+func _baked(name: String, light := false) -> Texture2D:
+	var key := ("lit:" if light else "baked:") + name
+	if not _art.has(key):
+		_art[key] = MiniArt.texture(MiniArt.baked(name, _pal if light else {}))
+	return _art[key]
 
 
 ## A park sprite as it is (the hill tints it for the hour as it draws).
@@ -573,13 +562,7 @@ func _draw_lift(ci: CanvasItem) -> void:
 	for i in 3:
 		var t := fposmod(i * 0.42 - _lift_t * 0.9, 1.2) - 0.1
 		var top := ((a.lerp(b, t)) * 2.0).round() / 2.0
-		MiniArt.box(ci, Rect2(top.x - 1.5, top.y, 3, 90), STEEL.darkened(0.2), OUTLINE)
-		ci.draw_rect(Rect2(top.x - 1, top.y, 0.5, 90), STEEL.lightened(0.25))
-		for k in 8:
-			ci.draw_rect(Rect2(top.x - 0.5, top.y + 6 + k * 10, 1.5, 0.5), OUTLINE)
-		MiniArt.box(ci, Rect2(top.x - 9, top.y - 2.5, 18, 2.5), STEEL, OUTLINE)
-		for wx: float in [-7.0, -2.0, 3.0]:
-			MiniArt.box(ci, Rect2(top.x + wx, top.y - 1, 3, 2), Color("23567a"), OUTLINE)
+		ci.draw_texture(_baked("ski_tower", true), top - Vector2(16, 5))
 	for i in 6:
 		var t := fposmod(i * 0.19 - _lift_t * 0.9, 1.14)
 		if absf(t - 0.5) < 0.05:
@@ -593,33 +576,28 @@ func _draw_lift(ci: CanvasItem) -> void:
 func _chair(ci: CanvasItem, grip: Vector2, you: bool) -> void:
 	grip = (grip * 2.0).round() / 2.0
 	var swing := roundf(sin(_time * 1.6 + grip.x * 0.05) * 3.0) / 2.0
-	var seat := grip + Vector2(swing, 22)
-	MiniArt.box(ci, Rect2(grip.x - 2, grip.y - 1, 4, 3), STEEL, OUTLINE)
-	ci.draw_line(grip, seat + Vector2(-5, -9), OUTLINE, 1.5)
-	ci.draw_line(grip, seat + Vector2(-5, -9), STEEL, 0.5)
-	MiniArt.box(ci, Rect2(seat.x - 10.5, seat.y - 11, 3, 12), Color("23567a"), OUTLINE)
-	ci.draw_rect(Rect2(seat.x - 10, seat.y - 10.5, 0.5, 11), Color("3a86a8"))
+	var at := grip + Vector2(swing, 0) - Vector2(15.5, 2.5)
+	var chair := _baked("ski_chair", true)
+	ci.draw_texture_rect_region(chair, Rect2(at, Vector2(31, 39)), Rect2(0, 0, 31, 39))
 	if you:
-		var sheet := _sheet(-1)
-		# you, in profile: the head and coat off your own sheet, legs out ahead
-		var at := seat + Vector2(-11, -24.5)
-		ci.draw_texture_rect_region(sheet, Rect2(at, Vector2(16, 17)), Rect2(0, 3 * 48, 32, 34))
-		var legs := PlayerLook.look()
-		var cloth := Color(str(legs.get("bottom", "3b4660")))
-		MiniArt.box(ci, Rect2(seat.x - 4, seat.y - 8, 11, 4.5), cloth, OUTLINE)
-		MiniArt.box(ci, Rect2(seat.x + 4.5, seat.y - 4, 4, 11), cloth.darkened(0.12), OUTLINE)
-		ci.draw_rect(Rect2(seat.x - 3.5, seat.y - 7.5, 10, 0.5), cloth.lightened(0.3))
-		MiniArt.box(ci, Rect2(seat.x + 4.5, seat.y + 6, 6, 3), Color("3a2a20"), OUTLINE)
-		var tip := roundf(swing) * 0.5
-		ci.draw_line(seat + Vector2(-4, 12), seat + Vector2(21, 8 + tip), OUTLINE, 2.5)
-		ci.draw_line(seat + Vector2(-4, 12), seat + Vector2(21, 8 + tip), SKI_COL.lightened(0.15), 1.0)
-		ci.draw_line(seat + Vector2(21, 8 + tip), seat + Vector2(23, 5 + tip), Color("e8c040"), 1.0)
-		ci.draw_line(seat + Vector2(-8, -5), seat + Vector2(14, -9), OUTLINE, 1.5)
-		ci.draw_line(seat + Vector2(-8, -5), seat + Vector2(14, -9), STEEL.lightened(0.3), 0.5)
-	MiniArt.box(ci, Rect2(seat.x - 10, seat.y, 19, 3), Color("23567a"), OUTLINE)
-	ci.draw_rect(Rect2(seat.x - 9.5, seat.y + 0.5, 18, 0.5), Color("3a86a8"))
-	ci.draw_line(seat + Vector2(-10, -13), seat + Vector2(9, -13), OUTLINE, 1.5) # the safety bar
-	ci.draw_line(seat + Vector2(-10, -13), seat + Vector2(9, -13), STEEL, 0.5)
+		# you, in profile: the head and coat off your own sheet, then the legs
+		# in your own trousers over the seat, and the skis hanging off them
+		var hips := at + Vector2(13, 28)
+		ci.draw_texture_rect_region(_sheet(-1), Rect2(hips + Vector2(-9, -15.5), Vector2(16, 17)), Rect2(0, 3 * 48, 32, 34))
+		var foot := hips + Vector2(6.5, 12 + swing * 0.25)
+		ci.draw_texture(_baked("ski_skis", true), ((foot - Vector2(13, 4.5)) * 2.0).round() / 2.0)
+		if not _art.has("legs"):
+			var cloth := Color(str(PlayerLook.look().get("bottom", "3b4660")))
+			var im := MiniArt.baked("ski_legs").duplicate() as Image
+			for y in im.get_height():
+				for x in im.get_width():
+					var c := im.get_pixel(x, y)
+					if c.a > 0.0 and c.get_luminance() > 0.15:
+						im.set_pixel(x, y, Color(cloth * minf(c.r * 1.35, 1.4), c.a))
+			_art["legs"] = MiniArt.texture(MiniArt.lit(im, _pal))
+		ci.draw_texture(_art["legs"], hips - Vector2(4, 4))
+	# the safety bar, down across the lap
+	ci.draw_texture_rect_region(chair, Rect2(at, Vector2(31, 39)), Rect2(31, 0, 31, 39))
 
 
 func _draw_lift_card(ci: CanvasItem) -> void:
@@ -687,30 +665,8 @@ func _skier_screen() -> Vector2:
 func _draw_hill(ci: CanvasItem) -> void:
 	var lum: float = clampf(_pal.lum, 0.55, 1.0)
 	var tint := Color(lum, lum, lum * 1.03)
-	ci.draw_rect(Rect2(Vector2.ZERO, SCREEN), SNOW_DEEP * tint)
-	# the groomed run with soft edges, and corduroy from the groomer
 	var top_m := _cam.y - SKIER_AT.y / PX
-	var left := PackedVector2Array()
-	var right := PackedVector2Array()
-	for sy in range(-6, int(SCREEN.y) + 12, 6):
-		var wy := top_m + sy / PX
-		var c := state.center(wy)
-		var hw := state.half_width(wy)
-		left.append(Vector2(_to_screen(Vector2(c - hw, wy)).x, sy))
-		right.append(Vector2(_to_screen(Vector2(c + hw, wy)).x, sy))
-	var run_poly := left.duplicate()
-	var back := right.duplicate()
-	back.reverse()
-	run_poly.append_array(back)
-	ci.draw_colored_polygon(run_poly, SNOW * tint)
-	for side: PackedVector2Array in [left, right]:
-		ci.draw_polyline(side, SNOW_SHADE * tint, 2.0)
-	for k in range(-10, 11):
-		var pts := PackedVector2Array()
-		for sy in range(0, int(SCREEN.y) + 9, 9):
-			var wy := top_m + sy / PX
-			pts.append(Vector2(_to_screen(Vector2(state.center(wy) + k * 2.0, wy)).x, sy))
-		ci.draw_polyline(pts, Color(SNOW_SHADE.r, SNOW_SHADE.g, SNOW_SHADE.b, 0.45) * tint, 0.5)
+	_draw_snow(ci, tint)
 	_draw_sparkle(ci, tint)
 	# the base area and the lodge's sundeck at the bottom of the run
 	var bottom := _to_screen(Vector2(state.center(state.run.length), state.run.length + 6.0))
@@ -741,6 +697,34 @@ func _draw_hill(ci: CanvasItem) -> void:
 		_draw_thing(ci, t, lum)
 	if not drew_you:
 		_draw_skier(ci)
+
+
+## The snow itself, still on the hill as it goes by: deep powder either side,
+## and the groomed run between its berms, its corduroy following the run round
+## its bends a few rows at a time (whole game pixels, like everything else).
+func _draw_snow(ci: CanvasItem, tint: Color) -> void:
+	var origin := ((SKIER_AT - _cam * PX) * 2.0).round()
+	var powder := _baked("ski_powder")
+	var size := Vector2(512, 480)
+	var from := Vector2(fposmod(origin.x, size.x), fposmod(origin.y, size.y)) - size
+	for j in 4:
+		for i in 3:
+			ci.draw_texture_rect(powder, Rect2((from + Vector2(i, j) * size) / 2.0, size / 2.0), false, tint)
+	var groomed := _baked("ski_groomed")
+	var berm := _baked("ski_berm")
+	# strips of the hill four rows deep, on rows that move with it
+	var first := int(floorf(-origin.y / SNOW_STRIP))
+	for k in range(first, first + 540 / SNOW_STRIP + 2):
+		var wy := (k + 0.5) * SNOW_STRIP / (PX * 2.0)
+		var y := (origin.y + k * SNOW_STRIP) / 2.0
+		var mid := roundf(origin.x + state.center(wy) * PX * 2.0)
+		var half := roundf(minf(state.half_width(wy) * PX * 2.0, 320.0))
+		var row := posmod(k * SNOW_STRIP, 480) / 2.0
+		var deep := SNOW_STRIP / 2.0
+		ci.draw_texture_rect_region(groomed, Rect2((mid - half) / 2.0, y, half, deep), Rect2((320.0 - half) / 2.0, row, half, deep), tint)
+		for s in 2:
+			var edge := mid + (half if s == 1 else -half)
+			ci.draw_texture_rect_region(berm, Rect2((edge - 20.0) / 2.0, y, 20, deep), Rect2(s * 20.0, row, 20, deep), tint)
 
 
 ## Glints and little pocks in the snow, fixed to the hill.
@@ -828,13 +812,13 @@ func _draw_lift_line(ci: CanvasItem, _lum: float) -> void:
 	var top := _to_screen(Vector2(towers[0].x, towers[0].y))
 	var bot := _to_screen(Vector2(towers[-1].x, towers[-1].y))
 	for s: float in [-9.0, 9.0]:
-		ci.draw_line(top + Vector2(s, -37), bot + Vector2(s, -37), Color(0.1, 0.1, 0.12, 0.85), 0.5)
+		ci.draw_line(top + Vector2(s, -40), bot + Vector2(s, -40), Color(0.1, 0.1, 0.12, 0.85), 0.5)
 		# the cable's shadow on the snow
 		ci.draw_line(top + Vector2(s + 8, 4), bot + Vector2(s + 8, 4), Color(0.3, 0.38, 0.5, 0.2), 1.0)
 	# chairs going up the right-hand cable, coming down empty on the left
 	for i in 12:
 		var f := fposmod(i / 12.0 + (_time * 0.03 if i % 2 == 0 else -_time * 0.03), 1.0)
-		var p := bot.lerp(top, f) + Vector2(9.0 if i % 2 == 0 else -9.0, -33)
+		var p := bot.lerp(top, f) + Vector2(9.0 if i % 2 == 0 else -9.0, -36)
 		if p.y < -12 or p.y > SCREEN.y + 12:
 			continue
 		p = (p * 2.0).round() / 2.0
@@ -853,35 +837,19 @@ func _draw_thing(ci: CanvasItem, t: Dictionary, lum: float) -> void:
 			_stand(ci, _plant(_fir_path(kind)), p + Vector2(0, 3), tint)
 		"tower":
 			_shade(ci, p + Vector2(10, 1), 12.0, 2.5)
-			_stand(ci, _plant("badger_pass/lift_tower.png"), p + Vector2(0, 3), tint)
+			ci.draw_texture(_baked("ski_tower_above"), p + Vector2(-18, -46), tint)
 		"roller":
-			# a soft mound: lit on its uphill side, shadowed below
-			var w := float(t.r) * PX
-			var lit := PackedVector2Array()
-			var shade := PackedVector2Array()
-			for i in 13:
-				var a := PI + i * PI / 12.0
-				lit.append(p + Vector2(cos(a) * w, sin(a) * 4.0))
-				shade.append(p + Vector2(cos(a) * w, -sin(a) * 4.0 + 1.0))
-			ci.draw_colored_polygon(shade, SNOW_SHADE * tint)
-			ci.draw_colored_polygon(lit, Color("f5eee0") * tint)
-			lit.remove_at(12)
-			ci.draw_polyline(lit, Color.WHITE * tint, 0.5)
+			ci.draw_texture(_baked("ski_roller"), p - Vector2(20, 10), tint)
 		"slow_zone":
 			var hw := state.half_width(t.y) * PX
 			for s: float in [-1.0, 1.0]:
 				for k in 5:
-					var q := p + Vector2(s * (hw - 6), -60 + k * 30)
+					var q := ((p + Vector2(s * (hw - 6), -60 + k * 30)) * 2.0).round() / 2.0
 					_shade(ci, q + Vector2(3, 0), 4.0, 1.5)
-					MiniArt.box(ci, Rect2(q.x - 0.5, q.y - 10, 1.5, 10), Color("e07a20"), OUTLINE)
-					var flag := Rect2(q.x + (1.0 if s < 0.0 else -6.5), q.y - 10, 6, 4)
-					MiniArt.box(ci, flag, Color("e07a20"), OUTLINE)
-					ci.draw_rect(Rect2(flag.position, Vector2(6, 0.5)), Color("f4a850"))
-			var sign := p + Vector2(-hw + 2, -70)
-			ci.draw_rect(Rect2(sign.x + 13, sign.y + 11, 2, 8), Color("5a3a22"))
-			MiniArt.box(ci, Rect2(sign.x, sign.y, 28, 11), Color("e8c040"), OUTLINE)
-			ci.draw_rect(Rect2(sign.x + 0.5, sign.y + 0.5, 27, 0.5), Color("f8e090"))
-			UI.ink(ci, sign + Vector2(14, 9), "SLOW", Color("1a1a1a"), 8, -1, HORIZONTAL_ALIGNMENT_CENTER)
+					ci.draw_texture_rect_region(_baked("ski_flag"), Rect2(q - Vector2(5.5, 14.5), Vector2(11, 16)), Rect2(0 if s > 0.0 else 11, 0, 11, 16), tint)
+			var sign := ((p + Vector2(-hw + 2, -72)) * 2.0).round() / 2.0
+			ci.draw_texture(_baked("ski_sign"), sign, tint)
+			UI.ink(ci, sign + Vector2(15, 11), "SLOW", Color("1a1a1a"), 8, -1, HORIZONTAL_ALIGNMENT_CENTER)
 		"skier":
 			var dir := Vector2(cos(float(t.phase)) * 0.8, 1.0).normalized()
 			_skis(ci, p, dir, Color("444a52"), false)

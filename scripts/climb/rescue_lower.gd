@@ -41,7 +41,6 @@ const LOCK_TIME := 1.4
 ## The face's snags, as [top, bottom] down the rope (0 to 1).
 const SNAGS := [[0.22, 0.3], [0.48, 0.56], [0.74, 0.82]]
 const L := preload("res://scripts/climb/art/climb_layout.gd")
-const P := preload("res://scripts/climb/art/climb_paint.gd")
 const SCREEN := Vector2(480, 270)
 ## The rope hangs down this line of the wall (screen x), and the view keeps
 ## them this far down the screen as they go.
@@ -56,7 +55,6 @@ const OUTLINE := Color("15141c")
 const STEEL := Color("bdb8ae")
 ## How far a snag stands out from the face (picture px), and how wide it is.
 const SNAG_W := 70
-const SNAG_LIP := 9
 
 ## How far down they are, and how fast they're going.
 var depth := 0.0
@@ -86,6 +84,7 @@ var _canvas: Control
 ## the wall picture (menu units).
 var _pal := {}
 var _sky_tex: Texture2D
+var _country: VistaPicture
 var _layers: Array[Texture2D] = []
 var _clouds: Array[Texture2D] = []
 var _wall_tex: Texture2D
@@ -237,13 +236,7 @@ func _paint(route: RouteData, who: Texture2D) -> void:
 	var profile := ClimbProfiles.get_profile(route.id)
 	_pal = MiniArt.palette(GameClock.minutes / 60.0)
 	var seed_value := hash(route.id)
-	_sky_tex = MiniArt.texture(MiniArt.sky(_pal))
-	_layers.clear()
-	for layer: Image in MiniArt.skyline(_pal, profile.get("view", []), seed_value):
-		_layers.append(MiniArt.texture(layer))
-	_clouds.clear()
-	for i in 3:
-		_clouds.append(MiniArt.texture(VistaArt.cloud(_pal, seed_value + i)))
+	_open_view(route, profile, seed_value)
 	# the face is the climbing screen's own wall
 	var state := ClimbState.new(route, 0, absi(seed_value))
 	var rock: String = profile.get("rock", "apron")
@@ -252,11 +245,14 @@ func _paint(route: RouteData, who: Texture2D) -> void:
 	_ground_y = L.wall_px(state.top_row, 0, 0).y + 7.0
 	var colors := ClimbRock.colors(rock, _pal)
 	var im := Image.create_empty(maxi(face.get_width(), 960), face.get_height(), false, Image.FORMAT_RGBA8)
-	_paint_valley(im, int(_ground_y * 2.0), seed_value)
+	_paint_valley(im, int(_ground_y * 2.0))
 	im.blend_rect(face, Rect2i(Vector2i.ZERO, face.get_size()), Vector2i.ZERO)
-	_paint_ledge(im, colors, int(_anchor_y * 2.0), seed_value)
+	# the ledge you're braced on, then the flakes in the way
+	var ledge := _in_rock("rescue_ledge", colors)
+	im.blend_rect(ledge, Rect2i(Vector2i.ZERO, ledge.get_size()), Vector2i(int(ROPE_X * 2.0) - 54, int(_anchor_y * 2.0) - 14))
+	var flakes := _in_rock("rescue_snags", colors)
 	for i in SNAGS.size():
-		_paint_snag(im, colors, int(_rope_y(SNAGS[i][0]) * 2.0), int((_rope_y(SNAGS[i][1]) - _rope_y(SNAGS[i][0])) * 2.0), seed_value + i)
+		_paint_snag(im, flakes, i, int(_rope_y(SNAGS[i][0]) * 2.0), absi(seed_value))
 	_paint_floor(im, int(_ground_y * 2.0), seed_value)
 	_wall_tex = MiniArt.texture(im)
 	_people.add("you", PlayerLook.belayer_look(YOU_LOOK))
@@ -266,105 +262,71 @@ func _paint(route: RouteData, who: Texture2D) -> void:
 	_kit = Gear.carried_all()
 
 
-## A bulge of rock across the rope's line, [param tall] px high from [param
-## top] (game pixels): lit along its top, its underside in shadow, a dark seam
-## where it leaves the face and a shadow cast on the wall under it.
-func _paint_snag(im: Image, c: Dictionary, top: int, tall: int, seed_value: int) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_value
-	var wide := SNAG_W * 2
-	var left := int(ROPE_X * 2.0) - wide / 2 + rng.randi_range(-12, 12)
-	var lip := SNAG_LIP * 2
-	for x in wide:
-		# a rounded outline: thin at the ends, standing out most in the middle
-		var t := float(x) / (wide - 1)
-		var stand := int(roundf(sin(t * PI) * lip + P.smooth_noise(x * 0.11, 0.0, seed_value) * 5.0)) - 2
-		var y0 := top + lip - stand
-		var y1 := top + tall + int(P.smooth_noise(x * 0.09, 3.0, seed_value) * 4.0)
-		# a dark seam where it parts from the face above, a lit crest, then
-		# its body turning from the light into shade underneath
-		P.rect(im, left + x, y0 - 2, 1, 2, c.seam)
-		P.rect(im, left + x, y0, 1, 2, ClimbRock.tone(c, 3.8 - t * 0.6))
-		var body := maxi(y1 - y0 - 2, 1)
-		for k in body:
-			var f := float(k) / body
-			var v := lerpf(2.9, 0.9, f) - t * 0.5 + (0.5 if P.noise(left + x, k, seed_value) > 0.9 else 0.0)
-			P.px(im, left + x, y0 + 2 + k, ClimbRock.tone(c, floorf(v * 3.0) / 3.0))
-		P.rect(im, left + x, y1, 1, 2, c.deep)
-		# the shadow it throws on the face below, longer under the middle
-		var drop := maxi(stand, 0) + 6
-		for k in drop:
-			var at := Vector2i(left + x, y1 + 2 + k)
-			if at.y < im.get_height() and im.get_pixelv(at).a > 0.5:
-				im.set_pixelv(at, im.get_pixelv(at).darkened(0.45 * (1.0 - float(k) / drop)))
-	# cracks where it's come away a little from the wall
-	for i in 2:
-		var cx := left + rng.randi_range(16, wide - 16)
-		P.rect(im, cx, top + lip, 1, maxi(tall - lip - 6, 1), c.seam)
+## What's out beyond the face: the climb's own view of the park
+## ([VistaPicture], as the climbing screen has it), or a painted skyline on a
+## route with none.
+func _open_view(route: RouteData, profile: Dictionary, seed_value: int) -> void:
+	if _country:
+		_country.queue_free()
+		_country = null
+	_layers.clear()
+	_clouds.clear()
+	var id := "wall_" + route.id
+	if VistaPicture.has_view(id):
+		_country = VistaPicture.new()
+		UiScale.fit(_country)
+		_country.size = SCREEN
+		add_child(_country)
+		move_child(_country, _canvas.get_index())
+		_country.show_view(id)
+		_country.set_light(fmod(GameClock.minutes / 60.0, 24.0), GameClock.season, Weather.today())
+		return
+	_sky_tex = MiniArt.texture(MiniArt.sky(_pal))
+	for layer: Image in MiniArt.skyline(_pal, profile.get("view", []), seed_value):
+		_layers.append(MiniArt.texture(layer))
+	for i in 3:
+		_clouds.append(MiniArt.texture(VistaArt.cloud(_pal, seed_value + i)))
 
 
-## The meadow and the far pines beyond the face, down to the ground.
-func _paint_valley(im: Image, ground: int, seed_value: int) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_value + 3
-	var air := (_pal.low as Color).lerp(_pal.mid, 0.45)
-	var grass: Array[Color] = []
-	for hex: String in ["3f7a3a", "55904a", "74a858"]:
-		grass.append(ClimbProps._lit(Color(hex), _pal).lerp(air, 0.2))
-	var top := ground - 130
-	for y in range(maxi(top, 0), mini(ground + 8, im.get_height())):
-		for x in range(400, im.get_width()):
-			var n := P.smooth_noise(x * 0.025, y * 0.12, seed_value) + (P.noise(x, y, 7) - 0.5) * 0.2
-			im.set_pixel(x, y, grass[0] if n < 0.36 else (grass[2] if n > 0.7 else grass[1]))
-	for row in 2:
-		var x := 400 + rng.randi_range(0, 10)
-		while x < im.get_width() + 8:
-			MiniArt.far_pine(im, x, top + 14 + row * 46 + rng.randi_range(-8, 8), rng.randi_range(34, 62) + row * 18, rng, _pal, 0.4 - row * 0.2)
-			x += rng.randi_range(14, 30) + row * 22
+## The baked picture [param name] (tools/blender/mini_rescue.py: its light in
+## eight greys) in the colours of this wall's rock.
+static func _in_rock(name: String, c: Dictionary) -> Image:
+	var im := MiniArt.baked(name).duplicate() as Image
+	for y in im.get_height():
+		for x in im.get_width():
+			var p := im.get_pixel(x, y)
+			if p.a > 0.99:
+				im.set_pixel(x, y, ClimbRock.tone(c, 0.8 + roundf((p.r8 - 16) / 32.0) / 7.0 * 3.2))
+	return im
 
 
-## The ledge you're braced on, at row [param y] (game pixels).
-func _paint_ledge(im: Image, c: Dictionary, y: int, seed_value: int) -> void:
-	var left := int(ROPE_X * 2.0) - 40
-	var wide := 148
-	for x in wide:
-		var t := float(x) / (wide - 1)
-		var top := y - 6 + int(P.smooth_noise(x * 0.14, 9.0, seed_value) * 3.0)
-		var deep := int(8.0 + sin(t * PI) * 10.0 + P.smooth_noise(x * 0.1, 5.0, seed_value) * 8.0)
-		P.rect(im, left + x, top, 1, 2, ClimbRock.tone(c, 4.0))
-		for k in deep:
-			var v := lerpf(3.0, 0.8, float(k) / deep) + (0.5 if P.noise(x, k, seed_value) > 0.9 else 0.0)
-			P.px(im, left + x, top + 2 + k, ClimbRock.tone(c, floorf(v * 3.0) / 3.0))
-		P.rect(im, left + x, top + 2 + deep, 1, 2, c.deep)
-		for k in 6:
-			var at := Vector2i(left + x, top + 4 + deep + k)
-			if im.get_pixelv(at).a > 0.5:
-				im.set_pixelv(at, im.get_pixelv(at).darkened(0.4 * (1.0 - k / 6.0)))
+## Flake [param i] across the rope's line from row [param top] (game pixels):
+## its lit top, its underside turning into shade and the shadow it throws on
+## the face below. Three were modelled, [param rock] having all of them.
+func _paint_snag(im: Image, rock: Image, i: int, top: int, seed_value: int) -> void:
+	var wide := rock.get_width() / 3
+	var left := int(ROPE_X * 2.0) - wide / 2 + posmod(seed_value, 17) - 8
+	im.blend_rect(rock, Rect2i(posmod(seed_value + i, 3) * wide, 0, wide, rock.get_height()), Vector2i(left, top - 8))
+
+
+## The woods beyond the face, down to the ground.
+func _paint_valley(im: Image, ground: int) -> void:
+	var woods := MiniArt.baked("woods_0", _pal)
+	im.blend_rect(woods, Rect2i(Vector2i.ZERO, woods.get_size()), Vector2i(0, ground - SlacklineArt.WOODS_FOOT))
 
 
 ## The forest floor at the foot (from row [param ground], game pixels): duff
-## and needles, talus blocks, and the park's own trees and ferns at the sides.
+## and talus off the wall, and the park's own trees at the sides.
 func _paint_floor(im: Image, ground: int, seed_value: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value + 9
-	var cols: Array[Color] = []
-	for hex: String in ["5e4a2a", "7a6236", "96804a", "3a5a30"]:
-		cols.append(ClimbProps._lit(Color(hex), _pal))
-	for x in im.get_width():
-		var edge := ground + int(P.smooth_noise(x * 0.05, 0.0, seed_value) * 6.0)
-		for y in range(edge, im.get_height()):
-			var n := P.smooth_noise(x * 0.05, y * 0.11, seed_value + 1) + (P.noise(x, y, 4) - 0.5) * 0.3
-			im.set_pixel(x, y, cols[0] if n < 0.34 or y - edge < 2 else (cols[2] if n > 0.72 else cols[1]))
-	for i in 500:
-		var y := ground + 4 + rng.randi_range(0, maxi(im.get_height() - ground - 6, 1))
-		var x := rng.randi_range(0, im.get_width() - 6)
-		P.rect(im, x, y, rng.randi_range(2, 4), 1, cols[0] if i % 3 != 0 else cols[3])
 	var deep := im.get_height() - ground
-	for i in 9:
-		MiniArt.stamp(im, "ahwahnee/rock_granite_%s.png" % ["a", "b", "c", "d"][i % 4], rng.randi_range(20, im.get_width() - 20),
-				ground + rng.randi_range(6, maxi(deep - 6, 8)), _pal)
-	for at: Array in [[36, "tree_incense_cedar_a"], [104, "tree_ponderosa_b"], [900, "tree_ponderosa_c"], [770, "tree_incense_cedar_a"], [590, "tree_ponderosa_a"], [648, "tree_incense_cedar_b"]]:
-		MiniArt.stamp(im, "ahwahnee/%s.png" % at[1], at[0], ground + rng.randi_range(12, maxi(deep - 4, 16)), _pal)
+	var under := ClimbProps._lit(Color("5e4a2a"), _pal)
+	im.fill_rect(Rect2i(0, ground + 8, im.get_width(), maxi(deep - 8, 0)), under)
+	var trees := [[36, "tree_incense_cedar_a"], [104, "tree_ponderosa_b"], [900, "tree_ponderosa_c"], [770, "tree_incense_cedar_a"], [590, "tree_ponderosa_a"], [648, "tree_incense_cedar_b"]]
+	for at: Array in trees:
+		MiniArt.stamp(im, "ahwahnee/%s.png" % at[1], at[0], ground + rng.randi_range(8, 14), _pal)
+	MiniArt.lay(im, "rescue_talus", 0, ground - 34, _pal)
 
 
 ## A look for the climbing screen's figure painter from someone's sprite
@@ -405,10 +367,17 @@ func _draw() -> void:
 	if _wall_tex == null:
 		_draw_plain()
 	else:
-		ci.draw_rect(Rect2(Vector2.ZERO, SCREEN), Color("1d3f2b"))
 		var top := _view_top()
 		var height := clampf(-top / maxf(float(_wall_tex.get_height()) - SCREEN.y, 1.0), 0.0, 1.0)
-		ci.draw_texture(_sky_tex, Vector2.ZERO)
+		if _country:
+			# the far walls rise over them as they come down
+			var facts := _country.meta
+			_country.set_lower(height * float(facts.climb_m))
+			var level := lerpf(float(facts.level[0]), float(facts.level[1]), sqrt(1.0 - height))
+			_country.set_camera(Vector2(0.0, roundf((level - VistaPicture.horizon_of(facts)) * 2.0) / 2.0), 1.0)
+		else:
+			ci.draw_rect(Rect2(Vector2.ZERO, SCREEN), Color("1d3f2b"))
+			ci.draw_texture(_sky_tex, Vector2.ZERO)
 		for i in _clouds.size():
 			var x := fposmod(160.0 + i * 151.0 + _time * (3.0 + i * 1.7), SCREEN.x + 140.0) - 70.0
 			ci.draw_texture(_clouds[i], Vector2(roundf(x * 2.0) / 2.0, 24.0 + i * 29.0 + roundf(height * 10.0)), Color(1, 1, 1, 0.35 if _pal.get("night", false) else 0.95))
