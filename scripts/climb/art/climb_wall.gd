@@ -34,6 +34,8 @@ const BOLT := EXTRA + 8
 const BOLT_D := EXTRA + 9
 const SAND := EXTRA + 10
 const COLORS := 64
+## Where pitches baked in Blender are kept (tools/blender/README.md).
+const BAKED := "res://assets/climb/blender"
 
 ## Tones by name.
 const SEAM := 1
@@ -116,19 +118,23 @@ func _paint(p_state: ClimbState, rock_key: String, pal: Dictionary, seed_value: 
 	sun_right = Sun.direction(hour).x > 0.2 and Sun.daylight(hour) > 0.3
 	var icy := style in ["snow", "ice"]
 	_make_edge()
-	_face(seed_value, wet)
+	var baked := _baked_face()
+	if not baked:
+		_face(seed_value, wet)
 	var gap := Rect2i()
 	if icy:
 		_glacier()
 	else:
-		_mottle(FACES[rock].mottle)
+		if not baked:
+			_mottle(FACES[rock].mottle)
 		if style == "chimney":
 			gap = _chimney()
-		else:
+		elif not baked:
 			_planes()
 			_big_marks()
 		_streaks(wet)
-		_cracks()
+		if not baked:
+			_cracks()
 		_lichen()
 	_side_face()
 	if not icy and style != "chimney":
@@ -276,6 +282,32 @@ func _face(seed_value: int, wet: float) -> void:
 	px = PackedByteArray()
 	for part: PackedByteArray in parts:
 		px.append_array(part)
+
+
+## A pitch modelled and lit in Blender (tools/blender/): its planes, joints,
+## shells and flakes already worked into tone numbers, one per pixel, so it
+## stands in for the face, the mottling, the planes, the shells and the joints.
+## The climb itself (cracks, holds, ledges) is still drawn on top. False when
+## the pitch has no bake or the bake is not this picture's size.
+func _baked_face() -> bool:
+	if state.route == null:
+		return false
+	var path := "%s/%s_%d.png" % [BAKED, state.route.id, state.pitch]
+	if not ResourceLoader.exists(path):
+		return false
+	var im := (load(path) as Texture2D).get_image()
+	if im.get_width() != w or im.get_height() != h:
+		return false
+	if im.get_format() != Image.FORMAT_L8:
+		im.convert(Image.FORMAT_L8)
+	var src := im.get_data()
+	px = PackedByteArray()
+	px.resize(w * h)
+	for y in h:
+		var row := y * w
+		for x in outline[y]:
+			px[row + x] = clampi(src[row + x], 1, STEPS)
+	return true
 
 
 ## The stone's own texture: soft mottled patches a tone up or down, in drifts,
