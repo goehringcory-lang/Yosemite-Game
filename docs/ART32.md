@@ -295,6 +295,16 @@ of the 32 px slot, palette colours only. Gear icons that were 64 px are now
 32 px like the rest. `python3 tools/icons/icon_set.py` writes the set;
 `tests/icon_set_test` checks it. Before/after: `docs/icon_set_before_after.png`.
 
+## Buildings, tents and camps (`tools/blender/buildings/`)
+
+Every building, tent and camp structure outdoors, with the player's cabin and
+yard, is modelled and lit in Blender, then painted at one art pixel to one
+game pixel in the game's own ramps. This replaces what `facades32.py`,
+`snow_roofs.py` and `buildings32` (`paint.py`, `structures.py`,
+`dev_house_snow.py`) drew for these files, so don't rerun those on them. The
+specs in `buildings32` still say where doors, windows and signs go. See
+`tools/blender/buildings/README.md`.
+
 ## Outdoor props, camp gear and signs (`tools/art32/outdoor32/`)
 
 These are painted one cell per game pixel, never doubled:
