@@ -97,8 +97,8 @@ static func palette(look: Dictionary, small := false) -> Array:
 		sleeve = [skin, 0]
 	var hat: int = cloth.call("hat_color", "5a4a3a")
 	var band: Array = [cloth.call("hat_band", ""), 0] if look.has("hat_band") else [hat, -3]
-	if small and look.get("hat", "") == "cap" and not look.has("hat_band"):
-		band = [hat, 1]
+	if look.get("hat", "") == "cap" and not look.has("hat_band"):
+		band = [hat, 1 if small else -2]
 	var bottom: int = cloth.call("bottom", "4a4a52")
 	if look.get("bottom_style", "pants") == "dress":
 		bottom = top

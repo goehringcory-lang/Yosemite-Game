@@ -504,13 +504,13 @@ def hat(kind):
         band(0.27, 0.52)
         brim(0.36, droop=-0.04, bend=lambda a, k, p: p + np.outer(np.abs(np.sin(a)) * 0.10 * min(k, 11 - k) / 5, UP))
     elif kind in ("cap", "painter_cap"):
-        puff = 1.08 if kind == "cap" else 1.02
-        add(lathe(_round_top(W * 1.02, Z * 1.02, 0.16, puff, 9, 3.0) + [(W * 1.01, Z * 1.01, 0.05)]))
+        puff = 1.0
+        add(lathe(_round_top(W * 1.02, Z * 1.02, 0.16, puff, 9, 3.0 if kind != "cap" else 3.8) + [(W * 1.01, Z * 1.01, 0.05)]))
         # the bill, curved over the brow
         a, t = np.linspace(-1.05, 1.05, 15), np.linspace(0, 1, 7)
         A, T = np.meshgrid(a, t, indexing="ij")
         reach = (0.62 if kind == "cap" else 0.46) * np.sqrt(np.clip(1 - (A / 1.12) ** 2, 0, 1)) * T
-        p = np.stack([np.sin(A) * (W + reach * 0.35), 0.14 - (0.27 if kind == "cap" else 0.16) * T - 0.12 * (A / 1.05) ** 2 * T, np.cos(A) * Z + reach], -1).reshape(-1, 3)
+        p = np.stack([np.sin(A) * (W + reach * 0.35), 0.14 - (0.13 if kind == "cap" else 0.16) * T - 0.12 * (A / 1.05) ** 2 * T, np.cos(A) * Z + reach], -1).reshape(-1, 3)
         q = p - [0, 0.05, 0]
         i = np.arange(15 * 7).reshape(15, 7)
         f = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4)
@@ -518,6 +518,12 @@ def hat(kind):
         add((np.concatenate([p, q]) @ rot + SKULL, f.tolist() + (f[:, ::-1] + len(p)).tolist()), BAND if kind == "cap" else HAT)
         if kind == "cap":
             add(ball(np.array([0, puff + 0.01, 0]) @ rot + SKULL, 0.06, (1, 0.5, 1), 8), HAT, 0)
+            # the seams between its panels
+            u = np.linspace(0.12, 1, 14)
+            for turn in (-1.05, 0.0, 1.05):
+                r = np.sin(np.arccos(np.clip(1 - u, 0, 1)))
+                line = np.stack([np.sin(turn) * W * 1.03 * r, 0.16 + (puff - 0.16) * (1 - r ** 3.8), np.cos(turn) * Z * 1.03 * r], 1)
+                add(tubes((line @ rot + SKULL)[:, None], [0.022], 0.2), BAND, 0)
     elif kind in ("beanie", "toboggan"):
         rib = lambda a, k, p: p * (1 + 0.022 * np.cos(26 * a) * (k > 1))[:, None] ** np.array([1, 0, 1])
         add(lathe(_round_top(W * 1.05, Z * 1.03, 0.22, 1.10 if kind == "beanie" else 1.16, 10, 2.1), 104, rib))
