@@ -433,7 +433,7 @@ def rug(M):
     k = 0
     while 26 - r * 0.5 > 1 and 57 - r > 2:
         rx, ry = 57 - r, 26 - r * 26 / 57
-        pts = [(math.cos(a) * rx, 2 - 0 + math.sin(a) * ry - 2, 0.6) for a in np.linspace(0, 2 * math.pi * 1.03, 74)]
+        pts = [(math.cos(a) * rx, 2 - 0 + math.sin(a) * ry - 2, 0.6) for a in np.linspace(0, 2 * math.pi, 73)]
         m = mat(cols[k % 10], "cloth")
         M.tube(pts, 2.6, m, seg=8)
         n = int((rx + ry) * 1.1)
