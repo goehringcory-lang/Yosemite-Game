@@ -158,6 +158,8 @@ static func work_region(quest: QuestData) -> String:
 	var step := Stewardship.next_work_step(quest)
 	if step.is_empty():
 		return ""
+	if str(step.task) in Bikes.ERRANDS:
+		return str(Bikes.errand_place(str(step.task)).get("region", ""))
 	for spot: Dictionary in Stewardship.spots_for(str(step.task)):
 		if not Stewardship.is_done(spot.id):
 			return str(spot.region)

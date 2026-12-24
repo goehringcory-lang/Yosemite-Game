@@ -47,6 +47,7 @@ const WAIT := {
 	"nic_fiore": "Come back with the daylight, my friend. I show you something.",
 	"cobble": "Come back when there's light. Got something to show you.",
 	"dara_whitlow": "Come find me by day, or after dark. Between is for supper.",
+	"tina": "Come back while it's light out. I want to show you something.",
 	"joseph_grinnell": "Return by daylight. There is something to record.",
 }
 
@@ -308,6 +309,12 @@ const STAGES := {
 			"do": ["up", "reach", "up"], "react": ["up,reach,you_up,sparkle", "up,surprised,you_up", "reach,you_reach,glad"]},
 		5: {"invite": "Come on out to the grass with me. Let's lie low a while.", "go": ["cooks_meadow", Vector2(60, 40)], "look": Vector2.UP, "sit": true,
 			"do": ["up", "", "thinking"], "react": ["you_wave,glad", "pause,glad", "up,you_up,sparkle"]},
+	},
+	"tina": {
+		3: {"invite": "Walk with me a second? I think better when I'm moving.", "go": Vector2(20, 100), "look": Vector2.DOWN,
+			"do": ["arms", "wave", ""], "react": ["reach,glad", "crouch,you_crouch,glad", "arms,you_arms,glad"]},
+		5: {"invite": "Come and sit where you can see them go by.", "go": ["orchard", Vector2(-60, 60)], "look": Vector2.DOWN, "sit": true,
+			"do": ["thinking", "", "reach"], "react": ["up,you_up,pause", "arms,glad", "surprised,glad,sparkle"]},
 	},
 	"joseph_grinnell": {
 		3: {"invite": "Come. Quietly. We may see something worth a page.", "go": Vector2(140, 60), "look": Vector2.LEFT,

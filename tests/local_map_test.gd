@@ -86,6 +86,8 @@ func _ready() -> void:
 	check(map._tab == ParkMap.Tab.AREA, "in the Valley M still opens the Valley map")
 	check(map._tabs() == [ParkMap.Tab.LOCAL, ParkMap.Tab.AREA, ParkMap.Tab.PARK], "with Here, Valley and Park tabs")
 	check(map.next_tab_name() == "Park", "[Tab] from the Valley map goes out to the Park")
+	var hubs := local.markers.filter(func(m: Dictionary) -> bool: return m.kind == "bikes")
+	check(hubs.size() == 2 and hubs.all(func(m: Dictionary) -> bool: return Rect2(Vector2.ZERO, local._canvas.size).has_point(m.at)), "Here marks both of the Village's Bike Share hubs")
 	map.close()
 
 	# --- trips from a trailhead, planned on the park map

@@ -200,6 +200,15 @@ func _build_markers() -> void:
 			continue
 		markers.append({"kind": "stop", "at": to_picture(stop_pos), "name": "%s shuttle stop" % stop_name,
 				"note": "The free Valley shuttle stops here.", "follow": _follow("place", "stop:" + stop_name, stop_name + " shuttle stop", stop_pos)})
+	# the Bike Share's hubs
+	for id: String in Bikes.racks():
+		var rack: Dictionary = Bikes.racks()[id]
+		if rack.region != region.region_id or not rack.get("hub", false):
+			continue
+		var rack_pos := _v2(rack.at)
+		markers.append({"kind": "bikes", "at": to_picture(rack_pos), "name": "Bike Share",
+				"note": "Yosemite Conservancy's bikes, free to borrow till the snow.",
+				"follow": _follow("bikes", id, "Bike Share, " + str(rack.name), rack_pos)})
 	var named := {}
 	for marker: Dictionary in markers:
 		named[str(marker.name)] = true
@@ -522,7 +531,7 @@ func _rank(marker: Dictionary) -> int:
 			return 1
 		"exit":
 			return 2
-		"trailhead", "stop":
+		"trailhead", "stop", "bikes":
 			return 3
 	return 4
 
@@ -582,6 +591,8 @@ func _draw_icon(marker: Dictionary, selected: bool) -> void:
 			_draw_post(at, selected)
 		"stop":
 			host._draw_stop(c, at, 1.0)
+		"bikes":
+			MapMarkers.draw_badge(c, at, "bikes")
 		"place":
 			host._draw_marker_dot(c, at, 1.0, selected)
 		"quest":

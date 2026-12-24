@@ -62,7 +62,7 @@ const FOOTPRINT := {
 	"glacier_chart": Vector2(28, 8),
 	"candle_lantern": Vector2(6, 6), "canyon_staff": Vector2(6, 6), "smoke_rack": Vector2(26, 8), "dip_net": Vector2(6, 6),
 	"scope_log": Vector2(12, 6), "rim_compass": Vector2(8, 6), "polish_slate": Vector2(16, 8),
-	"lily_bed": Vector2(20, 6), "sedge_trough": Vector2(50, 10),
+	"lily_bed": Vector2(20, 6), "sedge_trough": Vector2(50, 10), "bike_rack": Vector2(34, 10),
 	"snow_stake": Vector2(6, 6), "cider_press": Vector2(24, 8), "grafted_row": Vector2(44, 6), "long_table": Vector2(52, 8),
 	"old_skis": Vector2(10, 6), "second_chair": Vector2(16, 6), "trail_post": Vector2(8, 6),
 }
@@ -188,6 +188,8 @@ func get_prompt() -> String:
 		return "Pack your gear bag"
 	if piece.id == "hearth_kettle" and Camp.can_pour_kettle():
 		return "Pour hot spiced wassail"
+	if piece.id == "bike_rack":
+		return "Paint your bike"
 	return "Look at the %s" % str(piece.name).to_lower() if piece.id != "guardian_sign" else "Read the sign"
 
 
@@ -209,11 +211,63 @@ func interact(player: Player) -> void:
 	if piece.id == "gear_rack":
 		await open_rack(player)
 		return
+	if piece.id == "bike_rack":
+		await open_paints(player)
+		return
 	if piece.id == "hearth_kettle" and Camp.pour_kettle():
 		Sound.play("item_get", -6.0, 0.05)
 		get_tree().call_group("hud", "show_message", "Poured a steaming mug of Bracebridge Spiced Wassail from the hearth kettle.")
 		return
 	get_tree().call_group("hud", "show_info", piece.name, Camp.describe(piece.id))
+
+
+# ------------------------------------------------------------- the paint cans
+
+## Tina's paint cans: pick a color, and the bike in the rack beside them is
+## that color.
+func open_paints(player: Player) -> void:
+	if not Bikes.own_at_home():
+		get_tree().call_group("hud", "show_message", "Your bike isn't here. Ride it home and you can paint it.")
+		return
+	_busy = true
+	player.can_act = false
+	var box := DialogueBox.open(player)
+	var paints: Array = Bikes.PAINTS.keys()
+	var cursor := paints.find(Bikes.own_paint)
+	while true:
+		var menu := paint_menu()
+		var choice := await box.choose("What color should your bike be?", menu.options, "", menu.icons, menu.details, cursor)
+		if choice < 0 or choice >= paints.size():
+			break
+		cursor = choice
+		if paints[choice] != Bikes.own_paint:
+			Bikes.repaint(paints[choice])
+			Sound.play("bike_paint", -2.0, 0.08)
+	box.close()
+	player.can_act = true
+	_busy = false
+
+
+## The menu of paints: {"options", "icons", "details"}, the one it's in now
+## marked, and Done last.
+static func paint_menu() -> Dictionary:
+	var options := []
+	var icons := []
+	var details := []
+	var can := 0
+	for paint: String in Bikes.PAINTS:
+		var words: Array = Bikes.PAINTS[paint]
+		options.append(str(words[0]) + (" (on it now)" if paint == Bikes.own_paint else ""))
+		var icon := AtlasTexture.new()
+		icon.atlas = PAINT_CANS
+		icon.region = Rect2(can * 32, 0, 32, 32)
+		icons.append(icon)
+		details.append({"title": words[0], "rows": [], "picture": ParkedBike.portrait(BikePainter.PAINTS[paint]), "note": words[1]})
+		can += 1
+	options.append("Done")
+	icons.append(null)
+	details.append(null)
+	return {"options": options, "icons": icons, "details": details}
 
 
 # ------------------------------------------------------------------ the chest
@@ -557,6 +611,8 @@ const GLASS := Color("cfe4ea")
 const FLAME := Color("f5a33a")
 const FLAME_HI := Color("fbe08a")
 const SHADOW := Color(0, 0, 0, 0.25)
+const PAINTS := preload("res://assets/sprites/bikes/paints.png")
+const PAINT_CANS := preload("res://assets/sprites/bikes/paint_cans.png")
 
 
 func _draw() -> void:
@@ -624,7 +680,20 @@ func _draw() -> void:
 		"old_skis": _draw_old_skis()
 		"second_chair": _draw_second_chair()
 		"trail_post": _draw_trail_post()
+		"bike_rack": _draw_paints()
 	_draw_twinkle()
+
+
+## Tina's paint cans on their crate, your bike's color in the open one.
+func _draw_paints() -> void:
+	_shadow(34, 7)
+	draw_texture(PAINTS, Vector2(-18, -28))
+	var color := Color(BikePainter.PAINTS[Bikes.own_paint].color)
+	draw_rect(Rect2(7, -9, 8, 2), color)
+	draw_rect(Rect2(6, -6, 9, 5), color)
+	draw_rect(Rect2(6, -6, 1, 5), color.lightened(0.2))
+	draw_rect(Rect2(14, -6, 1, 5), color.darkened(0.2))
+	draw_rect(Rect2(8, -7, 1, 3), color.lightened(0.2))
 
 
 func _draw_snow_stake() -> void:

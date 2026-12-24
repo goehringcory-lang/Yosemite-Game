@@ -70,6 +70,10 @@ const SWAP_FADE := 0.4
 ## EXTRA_FAR.
 const EXTRA_NEAR := 240.0
 const EXTRA_FAR := 400.0
+## On a bike the ground goes by faster than on foot, so all of the areas
+## above are read, set up and laid out this many pixels sooner (some two
+## seconds' ride).
+const BIKE_AHEAD := 720.0
 ## Where the player was when the limits were last fitted (see _fit_limits).
 var _limits_from := Vector2.INF
 
@@ -971,6 +975,8 @@ func _show_bear_tracks() -> void:
 ## [param staged_seams] a region beside the spot that isn't set up yet is
 ## left for _settle_seams to lay out over the next frames.
 func _enter_region(id: String, spawn_name := "", staged_seams := false) -> void:
+	# whatever you were riding stays here
+	player.end_ride()
 	# the fires and falls here fade out instead of stopping dead
 	Sound.let_go(region)
 	var left := region.region_id if region else ""
@@ -1368,11 +1374,12 @@ func _update_seam(now := false, busy_ok := false) -> void:
 	var at := region.to_local(player.global_position)
 	var bounds := region.get_bounds()
 	var best: Seam = null
-	var best_gap := SEAM_NEAR
+	var far := SEAM_FAR + _ahead()
+	var best_gap := SEAM_NEAR + _ahead()
 	var made := false
 	for exit in _seam_exits(region):
 		# a rough guide first: is the player near that edge at all?
-		if Seam.edge_gap(bounds, region.to_local(exit.global_position), at) >= SEAM_FAR:
+		if Seam.edge_gap(bounds, region.to_local(exit.global_position), at) >= far:
 			continue
 		if not (now or _region_ready(exit.target_region)):
 			# Heading for an edge whose area hasn't loaded yet (the loads
@@ -1396,7 +1403,7 @@ func _update_seam(now := false, busy_ok := false) -> void:
 		# The one laid out now stays until the player is well away from it
 		# (SEAM_FAR), or clearly at another stretch of the same edge.
 		if _same_seam(found, seam):
-			gap = _sticky_gap(gap)
+			gap = _sticky_gap(gap, far)
 		if gap < best_gap:
 			best = found
 			best_gap = gap
@@ -1420,13 +1427,18 @@ func _update_seam(now := false, busy_ok := false) -> void:
 			continue
 		var gap := found.gap_to(at)
 		if _same_seam(found, seam):
-			gap = _sticky_gap(gap)
+			gap = _sticky_gap(gap, far)
 		if gap < best_gap:
 			best = found
 			best_gap = gap
 	if _same_seam(best, seam):
 		return
 	_lay_seam(best, not now)
+
+
+## How much sooner than on foot the next areas are wanted, in pixels.
+func _ahead() -> float:
+	return BIKE_AHEAD if player and player.ride is BikeRide else 0.0
 
 
 ## How near the seam laid out now counts as, against the others, so one
@@ -1436,8 +1448,8 @@ func _update_seam(now := false, busy_ok := false) -> void:
 ## off left it unbeatable: the player stood at the trail's exit with the
 ## wrong area laid out. So a seam is never counted nearer than the smaller
 ## of its real gap and half of SEAM_SWAP.
-static func _sticky_gap(gap: float) -> float:
-	if gap >= SEAM_FAR:
+static func _sticky_gap(gap: float, far := SEAM_FAR) -> float:
+	if gap >= far:
 		return INF
 	return maxf(gap - SEAM_SWAP, minf(gap, SEAM_SWAP * 0.5))
 
@@ -1658,7 +1670,7 @@ func _update_extras(now := false) -> void:
 		if not is_instance_valid(kept) or not _keeps_as_extra(kept, view):
 			_take_extra(id)
 			changed = true
-	var near := view.grow(EXTRA_NEAR)
+	var near := view.grow(EXTRA_NEAR + _ahead())
 	for id: String in ValleyAtlas.ids():
 		if id == region.region_id or _extras.has(id) or (seam and seam.neighbor.region_id == id):
 			continue
@@ -1698,7 +1710,7 @@ func _extra_fits(id: String, rect: Rect2) -> bool:
 	for exit: RegionExit in _seam_exits(region):
 		if ValleyAtlas.has(exit.target_region) or not _regions.has(exit.target_region):
 			continue
-		if Seam.edge_gap(bounds, region.to_local(exit.global_position), here) >= SEAM_FAR:
+		if Seam.edge_gap(bounds, region.to_local(exit.global_position), here) >= SEAM_FAR + _ahead():
 			continue
 		var other := _seam_for(exit)
 		if other and at.intersects(other.neighbor_bounds().grow(-Seam.OVERLAP)):
@@ -1714,7 +1726,7 @@ func _keeps_as_extra(r: Region, view := Rect2()) -> bool:
 		return false
 	if not view.has_area():
 		view = _view_rect()
-	return _extra_fits(r.region_id, view.grow(EXTRA_FAR))
+	return _extra_fits(r.region_id, view.grow(EXTRA_FAR + _ahead()))
 
 
 ## What the camera sees now, in this region's coordinates.

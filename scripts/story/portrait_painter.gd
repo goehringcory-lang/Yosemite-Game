@@ -248,7 +248,9 @@ func paint(look: Dictionary, id: String, mood := "neutral", frame := STILL) -> I
 		look["beard_color"] = PersonPass.colors()[FigurePainter32.hair_tone(look.beard_color)]
 	var style: String = look.get("hair_style", "short")
 	var hat: String = look.get("hat", "")
-	if style == "long" or style == "braid":
+	if look.get("waves", false):
+		_waves_back(hair)
+	elif style == "long" or style == "braid":
 		_hair_back(hair, style)
 	_torso(look)
 	_weave(col(look.get("top", "6a6a6a")), 56, 80)
@@ -261,7 +263,10 @@ func paint(look: Dictionary, id: String, mood := "neutral", frame := STILL) -> I
 		_bandana(col(look.bandana))
 	_head(skin)
 	_face(look, skin, mood, frame)
-	_hair_front(hair, style, hat not in OPEN_HATS)
+	if look.get("waves", false):
+		_waves_front(hair)
+	else:
+		_hair_front(hair, style, hat not in OPEN_HATS)
 	if look.get("beard", "none") != "none":
 		_beard(look.beard, col(look.get("beard_color", hair)))
 	_cast_shadows(skin)
@@ -273,7 +278,11 @@ func paint(look: Dictionary, id: String, mood := "neutral", frame := STILL) -> I
 		_glasses(col(look.shades) if look.has("shades") else Color(0, 0, 0, 0))
 	if look.has("aviators"):
 		_aviators(col(look.aviators))
-	_mouth("happy" if mood == "neutral" and look.get("grin", false) else mood, skin, frame)
+	var shown := "happy" if mood == "neutral" and look.get("grin", false) else mood
+	if look.has("lips") and shown in ["neutral", "happy", "laugh"]:
+		_full_lips(shown, col(look.lips), skin, frame)
+	else:
+		_mouth(shown, skin, frame)
 	_rim_light()
 	outline()
 	return im
@@ -619,8 +628,10 @@ func _face(look: Dictionary, skin: Color, mood: String, frame := STILL) -> void:
 	var brow := darker(hair, 0.15)
 	if look.get("hair_style", "") == "bald" or hair.get_luminance() > 0.6:
 		brow = darker(skin, 0.35)
+	if look.has("brows"):
+		brow = col(look.brows)
 	for side: int in [-1, 1]:
-		_eyebrow(side, mood, brow)
+		_eyebrow(side, mood, brow, look.has("brows"))
 		var cx := 40 + side * 8
 		# shut, mid-blink (glad eyes are creased shut already)
 		if frame == BLINK and mood not in ["happy", "laugh"]:
@@ -649,17 +660,29 @@ func _face(look: Dictionary, skin: Color, mood: String, frame := STILL) -> void:
 				rect(cx - 4, 35, 9, 2, darker(skin, 0.25))
 			_:
 				_eye(cx, side, 35, 6, 0, eyes, skin)
+		if look.get("lashes", false) and mood not in ["happy", "laugh"]:
+			_long_lashes(cx, side, {"surprised": 33, "sad": 36, "stern": 37}.get(mood, 35))
 	# the nose: its shaded side, the lit tip and a nostril either side
 	var soft := darker(skin, 0.15)
 	var firm := darker(skin, 0.32)
 	var low: int = [43, 44, 42][_nose]
+	if look.get("small_nose", false):
+		curve(Vector2(41.5, 38), Vector2(42, 40), Vector2(41.5, 42), soft)
+		curve(Vector2(38, 43), Vector2(40, 44.5), Vector2(42, 43), firm)
+		rect(39, 40, 2, 2, lighter(skin, 0.14))
+		_blush(skin, mood)
+		return
 	line(41 + (1 if _nose == 1 else 0), 38, 42 + (1 if _nose == 1 else 0), low - 2, soft)
 	curve(Vector2(38 - _nose % 2, low), Vector2(40, low + 2), Vector2(43 + _nose % 2, low - 1), firm)
 	rect(39, low - 3, 2, 2, lighter(skin, 0.14))
 	px(37 - _nose % 2, low - 1, soft)
 	# the line from the nose to the lip
 	px(39, low + 3, soft)
-	# a blush when glad; the mouth comes last (see _mouth)
+	_blush(skin, mood)
+
+
+## A blush when glad; the mouth comes last (see _mouth).
+func _blush(skin: Color, mood: String) -> void:
 	var blush := skin.lerp(BLUSH, 0.45 if mood in ["happy", "laugh"] else 0.2)
 	for side: int in [-1, 1]:
 		var cx := 40 + side * 11
@@ -671,7 +694,8 @@ func _face(look: Dictionary, skin: Color, mood: String, frame := STILL) -> void:
 ## One brow, shaped by the mood: easy (happy and laughing too), tilted up in
 ## the middle (sad), lifted (surprised), one up (thinking), or drawn down to
 ## the nose (stern).
-func _eyebrow(side: int, mood: String, c: Color) -> void:
+## (A look with its own "brows" color has them thin.)
+func _eyebrow(side: int, mood: String, c: Color, thin := false) -> void:
 	var cx := 40 + side * 8
 	# the outer end, the arch and the inner end
 	var h := [31.0, 29.0, 30.0]
@@ -689,6 +713,10 @@ func _eyebrow(side: int, mood: String, c: Color) -> void:
 	var out := Vector2(cx + side * 6, h[0])
 	var inner := Vector2(cx - side * 4, h[2])
 	var arch := Vector2(cx + side, h[1] - 0.5)
+	if thin:
+		curve(out + Vector2(0, 0.5), arch, inner, c)
+		curve(out.lerp(arch, 0.5), arch + Vector2(0, 0.5), inner + Vector2(0, 0.5), c)
+		return
 	curve(out, arch, inner, c, 2)
 	curve(out + Vector2(-side * 3, 0), Vector2(cx, h[1] + 0.5), inner + Vector2(0, 0.5), c, 2 if _brow == 2 or mood == "stern" else 1)
 	# single hairs off the top of it
@@ -735,6 +763,14 @@ func _eye(cx: int, side: int, y: int, tall: int, aside: int, eyes: Color, skin: 
 	line(cx + side * 4.5, y0 + 0.5, cx + side * 5.5, y0 - 0.5, OUTLINE)
 	curve(Vector2(cx - 4, top / 2.0 - 1.0), Vector2(cx, top / 2.0 - 3.0), Vector2(cx + 4, top / 2.0 - 1.0), darker(skin, 0.17))
 	curve(Vector2(cx - 3.5, y + tall), Vector2(cx, y + tall + 1.2), Vector2(cx + 3.5, y + tall), darker(skin, 0.25))
+
+
+## Long lashes swept out from the far corner of an eye whose lid is at row
+## [param y] (look key "lashes").
+func _long_lashes(cx: int, side: int, y: int) -> void:
+	line(cx + side * 3.0, y - 1.0, cx + side * 4.6, y - 2.6, OUTLINE)
+	line(cx + side * 4.0, y - 0.5, cx + side * 6.2, y - 1.8, OUTLINE)
+	line(cx + side * 4.5, y + 0.5, cx + side * 6.6, y - 0.4, OUTLINE)
 
 
 ## The shadow that hair and a hat brim cast on the face just under them: a
@@ -810,6 +846,44 @@ func _mouth(mood: String, skin: Color, frame := STILL) -> void:
 					rect(38, 51, 4, 1, lower)
 			px(34, 47, soft)
 			px(46, 47, soft)
+
+
+## A full mouth in [param color] (look key "lips"), drawn picture pixel by
+## picture pixel: a bowed upper lip over a rounder lower one, closed in an
+## easy smile, or parted over the teeth.
+func _full_lips(mood: String, color: Color, skin: Color, frame := STILL) -> void:
+	var line_color := darker(color, 0.34)
+	var light := lighter(color, 0.17)
+	var half := 10.0 if mood == "neutral" else 12.0
+	# how far the corners lift, and how far the lips part in the middle
+	var lift := 2.6 if mood == "neutral" else 4.0
+	var part: float = {"neutral": 0.0, "happy": 3.4, "laugh": 7.5}[mood] + (3.0 if frame == TALK else 0.0)
+	for x in range(ceili(80 - half), floori(80 + half) + 1):
+		var t := (x - 80) / half
+		var bow := 1.0 - t * t
+		# the lower edge of the upper lip, and the upper edge of the lower one
+		var smile := 97.0 + lift * bow
+		var under := smile + part * bow
+		var top := smile - 2.6 * pow(bow, 0.8) + 1.0 * exp(-t * t * 36.0)
+		var bottom := under + 3.4 * pow(bow, 0.7)
+		for y in range(roundi(top), roundi(bottom) + 1):
+			var c := color
+			if y > roundi(smile) and y < roundi(under):
+				c = TEETH if y < smile + 4.5 else MOUTH.darkened(0.45)
+				if mood == "laugh" and y > smile + 5.5 and absf(t) < 0.5:
+					c = TONGUE
+			elif part <= 0.0 and y == roundi(smile):
+				c = line_color
+			elif y <= roundi(smile):
+				c = darker(color, 0.17)
+			elif y == roundi(under) + 1 and absf(t + 0.12) < 0.36:
+				c = light
+			dot(x, y, c)
+	# the corners, tucked into the cheeks
+	for side: int in [-1, 1]:
+		var corner := roundi(80 + side * (half + 0.5))
+		dot(corner, 97, line_color)
+		dot(corner + side, 96, darker(skin, 0.2))
 
 
 ## An open mouth from grid column x0 to 80 - x0, its top at [param y] curving
@@ -914,6 +988,93 @@ func _hair_front(hair: Color, style: String, under_hat: bool) -> void:
 				shaded(40, 11, 8, 6.8, hair)
 				curve(Vector2(34, 11), Vector2(40, 6), Vector2(45, 12), light)
 				curve(Vector2(35, 13), Vector2(40, 16), Vector2(45, 12), darker(hair, 0.34))
+
+
+# ------------------------------------------------------------ loose waves
+
+## Where the hair is parted, and the forehead's edge under it at grid column
+## [param x]: the hair sweeps down from the part to either temple.
+const PART := 46.5
+
+static func _hairline(x: float) -> float:
+	if x < PART:
+		return 18.0 + 15.0 * pow(clampf((PART - x) / 25.0, 0.0, 1.0), 1.7)
+	return 18.0 + 14.0 * pow(clampf((x - PART) / 11.5, 0.0, 1.0), 1.5)
+
+
+## Long, loose waves (look key "waves"), behind the neck and shoulders.
+func _waves_back(hair: Color) -> void:
+	var back := darker(hair, 0.17)
+	shaded(40, 44, 21.5, 29, back, 20, 72)
+	for x: int in [30, 34, 46, 50]:
+		curve(Vector2(x, 50), Vector2(x + 2, 58), Vector2(x - 1, 70), darker(hair, 0.34))
+
+
+## The same in front: swept from a side part to the temples, and falling past
+## the shoulders in a wavy lock on either side.
+func _waves_front(hair: Color) -> void:
+	var dark := darker(hair, 0.17)
+	var deep := darker(hair, 0.34)
+	var light := lighter(hair, 0.17)
+	for y in range(11 * U, 36 * U):
+		for x in range(19 * U, 61 * U):
+			var gx := (x + 0.5) / U
+			var gy := (y + 0.5) / U
+			var d := Vector2((gx - 40.0) / 20.0, (minf(gy, 29.0) - 29.0) / 16.0).length()
+			if d > 1.0 or gy > _hairline(gx):
+				continue
+			var lit := -(gx - 40.0) / 20.0 * 0.6 - (gy - 29.0) / 16.0 * 0.6
+			var tone := hair
+			if gy > _hairline(gx) - 1.0:
+				tone = dark
+			elif gx > 55.0 or lit < -0.25:
+				tone = dark
+			elif lit > 0.62 and d < 0.93:
+				tone = light
+			im.set_pixel(x, y, tone)
+	# strands out of the part, combed over and down
+	var part_at := Vector2(PART, 14.0)
+	for i in 9:
+		var end := Vector2(24.0 + i * 2.4, 0.0)
+		end.y = _hairline(end.x) - 1.0
+		var via := Vector2(lerpf(part_at.x, end.x, 0.5) - 1.5, minf(part_at.y, end.y) + 0.5 + (end.y - 14.0) * 0.18)
+		curve(part_at + Vector2(-0.4 * i * 0.2, 1.0), via, end, [dark, light, dark, hair, deep][i % 5])
+	for i in 4:
+		var end := Vector2(57.5 - i * 2.2, 0.0)
+		end.y = _hairline(end.x) - 1.0
+		curve(part_at + Vector2(0.6, 1.0), Vector2(lerpf(part_at.x, end.x, 0.6) + 1.0, part_at.y + 2.0), end, [deep, dark, light, dark][i])
+	line(PART, 13.5, PART - 0.5, 17.5, deep)
+	for side: int in [-1, 1]:
+		_wavy_lock(side, hair)
+
+
+## The hair on one side, from the temple down over the shoulder: strands that
+## swing in and out together and taper to a point, the ones nearer the face on
+## top, each lit where a wave turns to the light.
+func _wavy_lock(side: int, hair: Color) -> void:
+	var base := hair if side < 0 else darker(hair, 0.17)
+	# out from the face: where each starts and ends across, its last row and width
+	var strands := [[14.6, 21.6, 66.0, 3.6], [15.8, 17.4, 74.0, 4.4], [15.2, 13.0, 70.0, 3.9], [14.0, 16.4, 61.0, 2.8]]
+	for n in strands.size():
+		var strand: Array = strands[n]
+		var tall: float = strand[2] - 26.0
+		for row in roundi(tall * U):
+			var t := row / (tall * U)
+			var swing := sin(t * PI * 3.2 + 0.4 + n * 0.55)
+			var x: float = 40.0 + side * (lerpf(strand[0], strand[1], t * t) + 2.4 * smoothstep(0.0, 0.28, t) + swing * lerpf(0.0, 1.7, t))
+			var r: float = strand[3] * minf(1.0, 0.8 + t * 1.2) * pow(1.0 - t, 0.42 if t > 0.6 else 0.0) * (1.0 if t <= 0.6 else 1.47)
+			# where the wave turns out it catches the light, and turning in it's in shade
+			var turn := cos(t * PI * 3.2 + 0.4 + n * 0.55)
+			for px_x in range(roundi((x - r) * U), roundi((x + r) * U) + 1):
+				var across := ((px_x + 0.5) / U - x) / maxf(r, 0.1)
+				var tone := base
+				if across > 0.55 + 0.25 * turn:
+					tone = darker(base, 0.17)
+				elif across < -0.1 and across > -0.75 and turn * -side > 0.25:
+					tone = lighter(base, 0.17)
+				if n > 0 and across * side < -0.86:
+					tone = darker(base, 0.34)
+				dot(px_x, 52 + row, tone)
 
 
 func _beard(kind: String, c: Color) -> void:

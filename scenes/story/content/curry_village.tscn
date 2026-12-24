@@ -20,6 +20,7 @@
 [ext_resource type="Resource" path="res://data/shops/greg_flies.tres" id="16_r"]
 [ext_resource type="Script" path="res://scripts/fishing/fishing_water.gd" id="fw_script"]
 [ext_resource type="Script" path="res://scripts/objects/festival_stash.gd" id="stash_script"]
+[ext_resource type="Resource" path="res://data/characters/staff/tina.tres" id="17_r"]
 
 [node name="CurryVillageStory" type="Node2D"]
 
@@ -109,6 +110,13 @@ offset = Vector2(72, -20)
 wander_radius = 120
 walk_speed = 44.0
 shop = ExtResource("16_r")
+
+[node name="bike_share" type="Marker2D" parent="."]
+position = Vector2(2384, 1190)
+
+[node name="Tina" parent="." instance=ExtResource("1_r")]
+character = ExtResource("17_r")
+spot = "bike_share"
 
 [node name="GregFlyBox" parent="." instance=ExtResource("12_r")]
 position = Vector2(2032, 528)

@@ -19,7 +19,9 @@ const USED := ["amb_day", "amb_night", "amb_wind", "amb_rain", "waterfall", "cam
 	"call_chickadee", "call_jay", "call_robin", "call_warbler", "call_woodpecker", "call_raven",
 	"call_owl", "call_frogs", "call_swift", "call_coyote", "thunder", "shutter", "huff_party",
 	"step_rock", "step_grass", "step_gravel", "step_paved", "step_splash", "lake", "door", "sleep", "trade",
-	"bear_huff", "deer_snort", "bird_dive", "amb_murmur", "ball_hit", "disc_catch", "tent_pitch", "pot_boil"]
+	"bear_huff", "deer_snort", "bird_dive", "amb_murmur", "ball_hit", "disc_catch", "tent_pitch", "pot_boil",
+	"bike_bell", "bike_brake", "bike_chain", "bike_freewheel", "bike_lock", "bike_paint", "bike_planks",
+	"bike_stand", "bike_tires", "bike_wind"]
 
 var failures := 0
 var world: Node

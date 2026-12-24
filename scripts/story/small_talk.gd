@@ -705,6 +705,35 @@ const LINES := {
 		},
 		"loved": "Oh, for the thermos. You know what a night on the field takes. Thank you.",
 	},
+	"tina": {
+		"spring": "First warm week, and everybody remembers they've got legs. I've pumped so many tires my arms are doing it without me.",
+		"summer": "In July the cars on the loop don't move. The bikes do. I don't even have to point it out.",
+		"fall": "Best riding there is. The oaks go gold, the road goes quiet, and the leaves crunch under your tires.",
+		"winter": "The bikes are sitting out the winter in pieces. Bearings, cables, and one bell that won't stop ringing.",
+		"rain": "Wet brakes take longer to grab. Ride slow today, or sit in here with me and listen to it on the canvas.",
+		"snow": "They're put away till this melts. Snow and grit eat a chain in a week. I miss them already.",
+		"morning": "Morning! Air, brakes, chain, bell. I check every one of them first thing. The bell's the fun part.",
+		"evening": "The racks never come out even. Everybody rides to supper and nobody rides back. I'll be hauling bikes tonight.",
+		"places": {
+			"pavilion_door": "Quick supper, and then I'm back at it. There's always a flat waiting. It's always the back wheel.",
+		},
+		"friend": "You ring before you pass. I've heard you do it. You'd be surprised how few people bother.",
+		"close": "You bring them back with the seat wiped dry. I noticed the first time. I didn't say anything, but I noticed.",
+		"news": {
+			"climb": "You climbed %s? And then you rode home? My legs ache from hearing about it.",
+			"rescue": "Jo told me about %s. If I ever need finding, I'd like you to be the one who comes looking.",
+			"fish": "You caught %s? Please tell me it didn't ride home in one of my baskets.",
+			"sighting": "You saw %s? From the path? I've nearly ridden into a tree for less.",
+		},
+		"after": {
+			"tina_borrowed_wheels": "Where'd you ride today? People come back and tell me, and I put it on the map in my head.",
+			"tina_strays": "How's the old cruiser? If she squeaks, that's just her talking. If she clunks, come and see me.",
+		},
+		"wearing": {
+			"climbing_helmet": "That helmet's for rocks falling on you. Mine are for you falling on rocks. You're covered either way.",
+		},
+		"loved": "For me? Oh, this is going right in my basket, where I can look at it. Thank you!",
+	},
 	"joseph_grinnell": {
 		"spring": "Spring down here, winter up there. The juncos know it: they nest on the Valley floor now and in the lodgepoles in July.",
 		"summer": "Summer's for the high country. My crews are camped along the whole line, trapping and writing, writing and trapping.",

@@ -168,7 +168,7 @@ const BINDINGS := [
 	{"id": "run", "name": "Run, climb aid", "actions": ["run", "assist"], "key": KEY_SHIFT, "pad": "B or RT, Y"},
 	{"id": "interact", "name": "Talk, read, eat", "actions": ["interact"], "key": KEY_E, "pad": "A"},
 	{"id": "use", "name": "Use, place a cam", "actions": ["use_tool"], "key": KEY_SPACE, "pad": "X"},
-	{"id": "gift", "name": "Give a gift", "actions": ["gift"], "key": KEY_G, "pad": "LB"},
+	{"id": "gift", "name": "Gift, bike bell", "actions": ["gift"], "key": KEY_G, "pad": "LB"},
 	{"id": "map", "name": "Map", "actions": ["map"], "key": KEY_M, "pad": "Back"},
 	{"id": "journal", "name": "Journal", "actions": ["journal"], "key": KEY_J, "pad": "Y"},
 	{"id": "quests", "name": "Quests", "actions": ["quests"], "key": KEY_Q, "pad": "Y, then RB"},

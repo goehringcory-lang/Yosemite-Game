@@ -1188,6 +1188,42 @@ const SCENES := {
 			"saved": "Saved you a cup from the field thermos. Still warm, almost.",
 		},
 	},
+	"tina": {
+		3: {
+			"lines": [
+				"My first bike was my brother's, and it was three sizes too big. I rode it standing up for two whole summers.",
+				"My dad ran along behind me, holding the seat, all the way down our street. Then I heard him laughing, a long way back.",
+				"He'd let go at the first mailbox. I think about that whenever somebody wobbles out of my rack.",
+			],
+			"ask": "Who taught you to ride?",
+			"options": ["Somebody ran behind me", "I taught myself", "I'm still learning"],
+			"replies": [
+				"Then you know. You never catch them letting go. You only find out later that you've been doing it on your own.",
+				"How many skinned knees? I keep bandages under the counter. They're nearly all for grown-ups.",
+				"So's everybody. Look where you want to go, not at your front wheel. It works for bikes, anyway.",
+			],
+			"end": "Here, for your basket. You always get hungry about a mile before you notice.",
+			"gift": {"trail_mix": 2},
+		},
+		5: {
+			"lines": [
+				"People ask me why it's free. It's a present, that's why. Thousands of people give what they can, and it turns into bikes.",
+				"Most of them will never ride one. They'll never hear about the girl last week who'd never had a road without cars on it.",
+				"So I keep a list of things like that, for them. On a bad day I get it out and read it.",
+			],
+			"ask": "What should I write down for today?",
+			"options": ["The wind in the trees", "Coasting all the way home", "Having a friend to ride with"],
+			"replies": [
+				"That's on here about forty times. I'm writing it down again.",
+				"Feet still, wheels ticking over. It's the nicest thing a bike ever says to you.",
+				"Oh. Well, that one's going at the top.",
+			],
+			"end": "I'll leave something in the toolbox for you now and then. Look under the patches.",
+			"gift": {"chocolate_bar": 1, "dried_apricots": 1},
+			"saves": ["trail_mix", "dried_apricots", "chocolate_bar"],
+			"saved": "From the toolbox. That's chain grease on the wrapper, not on the food. I checked.",
+		},
+	},
 	"joseph_grinnell": {
 		3: {
 			"lines": [

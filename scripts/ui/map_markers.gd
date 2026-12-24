@@ -41,6 +41,7 @@ const KINDS := [
 	{"kind": "parking", "name": "Parking", "icon": 4, "zoom": 2},
 	{"kind": "climb", "name": "Climbs", "icon": 6, "zoom": 3},
 	{"kind": "shop", "name": "Shops", "icon": 8, "zoom": 3},
+	{"kind": "bikes", "name": "Bike Share racks", "icon": 10, "zoom": 3},
 	{"kind": "blaze", "name": "Old blazes", "icon": 9, "zoom": 2},
 	{"kind": "shuttle", "name": "Shuttle stops", "icon": 5, "zoom": 4, "on": false},
 	{"kind": "stamp", "name": "Your stamps", "icon": -1, "zoom": 1},
@@ -148,7 +149,7 @@ static func collect() -> Array[Dictionary]:
 					continue
 				climbs_done[place.id] = true
 				out.append(_marker("climb", place, QuestLog.has_climbed(str(place.id))))
-			"shop", "shuttle":
+			"shop", "shuttle", "bikes":
 				if _walked(place):
 					out.append(_marker(str(place.kind), place, false))
 	out.append_array(_givers())

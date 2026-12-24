@@ -98,7 +98,8 @@ func _may_show() -> bool:
 ## one card at a time in the corner, and this one waits.
 func _corner_taken() -> bool:
 	var mine := Rect2(position, size)
-	for card: Node in get_parent().get_children():
+	# (a lesson's card is on a layer of its own, over the activity screens)
+	for card: Node in get_parent().get_children() + get_tree().get_nodes_in_group("hud_keep_clear"):
 		if card == self or not (card is PanelContainer):
 			continue
 		var other := card as Control

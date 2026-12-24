@@ -1,6 +1,9 @@
 {
-	"_note": "Written by tools/map/place_map_markers.tscn. Run it again after moving or adding a climb start, counter, shuttle stop or person.",
+	"_note": "Written by tools/map/place_map_markers.tscn. Run it again after moving or adding a climb start, counter, shuttle stop, Bike Share hub or person.",
 	"markers": [
+		{"id":"camp_4","kind":"bikes","lonlat":[-119.59341,37.74735],"name":"Bike Share, Camp 4","region":"yosemite_village"},
+		{"id":"curry","kind":"bikes","lonlat":[-119.56919,37.73912],"name":"Bike Share, Curry Village","region":"curry_village"},
+		{"id":"village","kind":"bikes","lonlat":[-119.57883,37.74628],"name":"Bike Share, Yosemite Village parking","region":"yosemite_village"},
 		{"id":"astroman","kind":"climb","lonlat":[-119.55193,37.74699],"name":"Astroman","region":"mirror_lake"},
 		{"id":"cathedral_peak","kind":"climb","lonlat":[-119.36766,37.86862],"name":"Cathedral Peak","region":"tuolumne_meadows"},
 		{"id":"firefall_slab","kind":"climb","lonlat":[-119.56915,37.734],"name":"Firefall Slab","region":"curry_village"},
@@ -60,6 +63,7 @@
 		{"id":"switchback","kind":"person","lonlat":[-119.35032,37.8778],"name":"Switchback","region":"tuolumne_meadows","stays":0},
 		{"id":"tenaya","kind":"person","lonlat":[-119.54741,37.74487],"name":"Tenaya","region":"mirror_lake","stays":0},
 		{"id":"thomas_hill","kind":"person","lonlat":[-119.6555,37.5366],"name":"Thomas Hill","parent":"wawona","region":"hill_studio","stays":0},
+		{"id":"tina","kind":"person","lonlat":[-119.57264,37.73568],"name":"Tina","region":"curry_village","stays":0},
 		{"id":"visitor_angler","kind":"person","lonlat":[-119.59763,37.73968],"name":"Angler","region":"leidig_meadow","stays":0},
 		{"id":"visitor_angler","kind":"person","lonlat":[-119.46715,37.82469],"name":"Angler","region":"tenaya_lake","stays":0},
 		{"id":"visitor_angler","kind":"person","lonlat":[-119.6524,37.87587],"name":"Angler","region":"white_wolf","stays":0},
@@ -125,7 +129,7 @@
 		{"id":"lamon_homestead_(curry_orchard)","kind":"shuttle","lonlat":[-119.57053,37.73624],"name":"Lamon Homestead (Curry orchard)","region":"lamon_homestead"},
 		{"id":"lower_pines_campground","kind":"shuttle","lonlat":[-119.56492,37.73482],"name":"Lower Pines Campground","region":"upper_pines"},
 		{"id":"lower_yosemite_fall","kind":"shuttle","lonlat":[-119.59023,37.74674],"name":"Lower Yosemite Fall","region":"yosemite_village"},
-		{"id":"mirror_lake_trailhead","kind":"shuttle","lonlat":[-119.55293,37.74401],"name":"Mirror Lake Trailhead","region":"mirror_lake"},
+		{"id":"mirror_lake_trailhead","kind":"shuttle","lonlat":[-119.55274,37.74419],"name":"Mirror Lake Trailhead","region":"mirror_lake"},
 		{"id":"north_pines_and_the_stables","kind":"shuttle","lonlat":[-119.56485,37.74141],"name":"North Pines and the stables","region":"tenaya_creek"},
 		{"id":"the_ahwahnee","kind":"shuttle","lonlat":[-119.57391,37.74442],"name":"The Ahwahnee","region":"the_ahwahnee"},
 		{"id":"upper_pines_campground","kind":"shuttle","lonlat":[-119.56701,37.73407],"name":"Upper Pines Campground","region":"upper_pines"},

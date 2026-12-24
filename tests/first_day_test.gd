@@ -165,6 +165,8 @@ func _ready() -> void:
 func _check_objective_card(hud: HUD) -> void:
 	var card := hud.find_child("ObjectiveLine", true, false) as ObjectiveLine
 	Settings.wayfinding = true
+	# (it waits for a lesson's tip in that corner: lessons_test looks at that)
+	Settings.tips = false
 	hud.show_info("Trail sign", "Camp 4", false)
 	# Between quests, the story points to Tabuce before Warren will take you on.
 	MapFog.untrack()
@@ -189,6 +191,7 @@ func _check_objective_card(hud: HUD) -> void:
 	QuestLog.changed.emit()
 	await _seconds(0.6)
 	check(card.modulate.a == 1.0 and card._title.text == "The Nose", "a new step under the same title brings the card back")
+	Settings.tips = true
 
 
 func _frames(n: int) -> void:

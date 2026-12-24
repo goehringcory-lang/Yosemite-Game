@@ -14,6 +14,7 @@ open_world_test,54
 seams_test,50
 exit_access_test,46
 reach_everything_test,38
+bikes_test,37
 trail_signs_test,34
 road_seams_test,34
 finds_test,34
