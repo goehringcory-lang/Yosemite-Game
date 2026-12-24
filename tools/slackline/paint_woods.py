@@ -7,7 +7,8 @@
   assets/sprites/slackline/litter_<kind>.png   what lies and grows on the
       ground there: tufts, ferns, cones, twigs, pebbles, flowers
 
-Each kind comes in the same five-step ramps as the park's own trees
+The conifers' boughs are modelled instead (tools/blender/slack_woods.py), to
+the same cells. Each kind comes in the same five-step ramps as the park's own trees
 (docs/ART32.md): a dark that isn't black, broad planes of light from the
 upper right, and no speckle. SlacklineScenery.BOUGHS and LITTER hold the
 cells' sizes: keep them the same as here.
@@ -32,10 +33,7 @@ BIT = (40, 40)
 
 WOOD = ["2a1b18", "4a3022", "744a30"]
 LEAVES = {
-    # outline, shade, body, light, sunlit, and what's under snow
-    "pine": ["12241f", "1d4030", "2f6638", "57923f", "9cc04e"],
-    "fir": ["10222a", "1a3c3a", "27604a", "3f8a58", "7cb872"],
-    "cedar": ["17261c", "2a4a28", "447034", "6f9a3e", "b0c654"],
+    # outline, shade, body, light, sunlit
     "leaf": ["1c2a1c", "2c5228", "4a7e30", "7cac3c", "c2d860"],
     "leaf_fall": ["3a1c1a", "7a3a1e", "b8641f", "e0982c", "ffd65c"],
     "aspen": ["243420", "446e30", "6a9a3c", "9cc850", "dcec84"],
@@ -96,88 +94,28 @@ class Art:
             for i in np.argsort(up):
                 self.put(shape[i] < 1, ramp[1 if up[i] < -0.34 else (2 if up[i] < 0.14 else (3 if up[i] < 0.6 else 4))])
 
-    def puff(self, x, y, rx, ry, ramp, rng, droop=0.0, snow=False):
-        """A tuft of needles, its edge a burst of points, lit from the upper
-        right in flat planes."""
-        dx, dy = (self.xx - x) / rx, (self.yy - y - droop * np.abs(self.xx - x)) / ry
-        r = np.hypot(dx, dy)
-        turn = (np.arctan2(dy, dx) / math.tau) % 1.0
-        n = int(max(rx, ry) * 1.7)
-        spike = lattice(rng, n)(turn)
-        edge = 0.74 + 0.36 * spike
-        streak = (lattice(rng, n)(turn) - 0.5) * 0.5
-        inside = r < edge
-        # one dark pixel round it
-        px = 1.0 / min(rx, ry)
-        rim = (r < edge + px * 1.35) & ~inside
-        self.put(rim, ramp[0])
-        up = -dy * 0.82 + dx * 0.34 + streak
-        for low, col in [(-9, 1), (-0.28, 2), (0.22, 3), (0.66, 4)]:
-            self.put(inside & (up > low), ramp[col])
-        if snow:
-            top = inside & (-dy * 0.95 + dx * 0.1 + streak * 0.35 > 0.12)
-            self.put(top, SNOW[2])
-            self.put(top & (-dy + streak * 0.35 < 0.34), SNOW[1])
 
-
-def bough(kind, ramp, rng, snow):
+def bough(kind, ramp, rng):
     w, h = CELL
     a = Art(w, h)
     x0, y0 = ROOT
     long = rng.integers(158, 184)
-    if kind == "pine":
-        # up from the trunk and out, all its needles in brushes toward the end
-        lift = rng.uniform(16, 34)
-        pts = [(x0 + long * t, y0 - lift * math.sin(t * 1.7) + 8 * t) for t in np.linspace(0, 1, 9)]
-        side = [(0.42, 20), (0.58, -22), (0.74, 18), (0.86, -16)]
-        a.limb(pts, 7)
-        tufts = []
-        for t, dy in side:
-            p = pts[int(t * 8)]
-            q = (p[0] + rng.uniform(16, 26), p[1] + dy)
-            a.limb([p, ((p[0] + q[0]) / 2, p[1] + dy * 0.7), q], 4)
-            tufts.append((q[0], q[1], rng.uniform(17, 22)))
-        for t in np.linspace(0.36, 1.0, 7):
-            p = pts[min(int(round(t * 8)), 8)]
-            tufts.append((p[0] + rng.uniform(-6, 6), p[1] - rng.uniform(2, 12), rng.uniform(19, 26)))
-        tufts.sort(key=lambda s: -s[1])
-        for x, y, r in tufts:
-            a.puff(min(x, w - r - 8), y, r, r * 0.74, ramp, rng, snow=snow)
-    elif kind in ("fir", "cedar"):
-        # a flat spray, drooping a little (a cedar's hangs), feathered to a point
-        fall = rng.uniform(10, 18) if kind == "fir" else rng.uniform(26, 38)
-        pts = [(x0 + long * t, y0 - 26 + fall * t * t) for t in np.linspace(0, 1, 9)]
-        a.limb(pts, 5)
-        sprays = []
-        for i in range(12):
-            t = 0.1 + 0.9 * i / 11
-            p = pts[min(int(round(t * 8)), 8)]
-            r = (25 - 11 * t) * rng.uniform(0.8, 1.2)
-            sprays.append((x0 + long * t + rng.uniform(-6, 6), p[1] - r * 0.1, r, -1))
-            if i % 2 == 0:
-                # the twigs that hang off its underside
-                hang = rng.uniform(0.5, 1.25) * (1.0 if kind == "fir" else 1.35)
-                sprays.append((x0 + long * t + rng.uniform(-4, 8), p[1] + r * hang, r * 0.92, 1))
-        sprays.sort(key=lambda s: -s[1])
-        for x, y, r, s in sprays:
-            a.puff(min(x, w - r - 8), y, r, r * (0.46 if kind == "fir" else 0.6), ramp, rng, droop=0.12, snow=snow and s < 0)
-    else:
-        lift = rng.uniform(18, 36)
-        pts = [(x0 + long * 0.92 * t, y0 - lift * t + 10 * math.sin(t * 5)) for t in np.linspace(0, 1, 9)]
-        a.limb(pts, 8)
-        clumps = []
-        small = kind == "aspen"
-        for i in range(12 if small else 10):
-            t = rng.uniform(0.28, 1.0)
-            p = pts[int(t * 8)]
-            r = rng.uniform(15, 21) if small else rng.uniform(21, 30)
-            clumps.append((np.clip(p[0] + rng.uniform(-8, 8), 34, w - r * 1.2 - 8), np.clip(p[1] + rng.uniform(-26, 20), r + 4, h - r - 4), r))
-        clumps.sort(key=lambda s: -s[1])
-        a.leaves(clumps, ramp, rng, 3.0 if small else 4.0)
+    lift = rng.uniform(18, 36)
+    pts = [(x0 + long * 0.92 * t, y0 - lift * t + 10 * math.sin(t * 5)) for t in np.linspace(0, 1, 9)]
+    a.limb(pts, 8)
+    clumps = []
+    small = kind == "aspen"
+    for i in range(12 if small else 10):
+        t = rng.uniform(0.28, 1.0)
+        p = pts[int(t * 8)]
+        r = rng.uniform(15, 21) if small else rng.uniform(21, 30)
+        clumps.append((np.clip(p[0] + rng.uniform(-8, 8), 34, w - r * 1.2 - 8), np.clip(p[1] + rng.uniform(-26, 20), r + 4, h - r - 4), r))
+    clumps.sort(key=lambda s: -s[1])
+    a.leaves(clumps, ramp, rng, 3.0 if small else 4.0)
     return a.a
 
 
-def clump(kind, ramp, rng, snow):
+def clump(kind, ramp, rng):
     """A limb coming at you: foliage with a bit of wood behind it."""
     w, h = CELL
     a = Art(w, h)
@@ -187,13 +125,9 @@ def clump(kind, ramp, rng, snow):
         t = rng.uniform(0, math.tau)
         d = math.sqrt(rng.random())
         r = rng.uniform(19, 27)
-        spots.append((cx + math.cos(t) * d * 46, cy + math.sin(t) * d * (20 if kind in ("fir", "cedar") else 30), r))
+        spots.append((cx + math.cos(t) * d * 46, cy + math.sin(t) * d * 30, r))
     spots.sort(key=lambda s: -s[1])
-    if kind in ("leaf", "aspen"):
-        a.leaves(spots, ramp, rng, 3.0 if kind == "aspen" else 4.0)
-        return a.a
-    for x, y, r in spots:
-        a.puff(x, y, r, r * (0.76 if kind == "pine" else 0.55), ramp, rng, snow=snow)
+    a.leaves(spots, ramp, rng, 3.0 if kind == "aspen" else 4.0)
     return a.a
 
 
@@ -214,11 +148,10 @@ def bare(rng):
 
 def boughs():
     rng_of = lambda name: np.random.default_rng(sum(map(ord, name)) * 7)
-    sets = {k: (k.split("_")[0], LEAVES[k], False) for k in LEAVES}
-    sets |= {k + "_winter": (k, LEAVES[k], True) for k in ("pine", "fir", "cedar")}
-    for name, (kind, ramp, snow) in sets.items():
-        rng = rng_of(name.replace("_winter", "").replace("_fall", ""))
-        cells = [bough(kind, ramp, rng, snow) for _ in range(BOUGHS)] + [clump(kind, ramp, rng, snow) for _ in range(CLUMPS)]
+    for name, ramp in LEAVES.items():
+        kind = name.split("_")[0]
+        rng = rng_of(name.replace("_fall", ""))
+        cells = [bough(kind, ramp, rng) for _ in range(BOUGHS)] + [clump(kind, ramp, rng) for _ in range(CLUMPS)]
         save(cells, "boughs_" + name)
     rng = rng_of("bare")
     save([bare(rng) for _ in range(BOUGHS + CLUMPS)], "boughs_bare")
