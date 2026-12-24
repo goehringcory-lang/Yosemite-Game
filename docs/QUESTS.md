@@ -83,6 +83,17 @@ Dara Whitlow's two quests (`dara_star_party`, `dara_dark_sky`) are side stories 
 
 Facts in the lore and quests were checked against NASA, NPS (Night Skies program, Yosemite's dark night sky and stargazing pages), EarthSky and Sky & Telescope pages: Vega about 25 light-years, Arcturus about 37, Altair about 17, Deneb "well over a thousand" (estimates run 1,400 to 2,600), Antares about 550, M13 about 25,000, the galactic center about 26,000, Andromeda about 2.5 million; the Moon about 239,000 miles; the Perseids peak about August 12 to 13 (game summer day 22 to 24); dark adaptation takes 20 to 30 minutes and red light spares it; SQM readings are in mag/arcsec², higher is darker, 22.0 is pristine, a full moon brings a dark site to about 18; Yosemite is not a certified International Dark Sky Park (Death Valley and Joshua Tree are); green pointers are 532 nm and aiming one at an aircraft is a federal crime (18 U.S.C. 39A). The five sites' values are plausible, not published measurements.
 
+## The Bike Share line
+
+Tina's two errands (`tina_borrowed_wheels`, `tina_strays`; spring to fall) are `work` steps that a ride finishes instead of a press of Use:
+
+- **Borrowed Wheels** opens the Bike Share itself as it starts (`start_unlocks = ["bike_share"]`, the ability `Bikes.ABILITY`), then waits on the `bike_delivery` task, which `Bikes` finishes when a Bike Share bike goes into the Village's hub. A game where you never take the errand has no bikes in it.
+- **Strays** waits on `bike_strays`: three `Stewardship.SPOTS` of kind `bike`, where `Bikes` stands a bike (`"stray:<spot id>"`) while the errand wants it. Each counts when it goes into any hub. It's `yearly`, and `again_items` pays in food after the first time, when the reward is your own bike (`Camp.PIECES`, `bike_rack`).
+- **Where the pin points** moves as you go, so these two don't use a step's `place`: `Bikes.errand_place` gives the bike to fetch or, once you're on it, the rack it goes in, to `QuestTarget` and `Tracker`.
+- `Bikes.closed_reason` stops a ride on a snow day, but never an errand: it stays on the list until the snow melts.
+
+See [BIKES.md](BIKES.md).
+
 ## Known gotchas
 
 - Duplicate keys in a big `const` dictionary break every test with a parse error. When merging two PRs that both edit `QuestLog`, `perks.gd`, or `project.godot` autoloads, keep both sets and check for duplicates.

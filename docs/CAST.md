@@ -89,6 +89,7 @@ Two invented people work at the Curry Village Mountain Shop. They're not histori
 ### Yosemite Conservancy
 
 - **Dara Whitlow** (2020s, invented, `data/characters/staff/dara_whitlow.tres`), a Conservancy naturalist. She keeps the Valley Welcome Center by day (from 1 PM out front) and leads the night sky program after dark: 9 PM at the Welcome Center, the walk to the Valley School field in Ahwahnee Meadow, the telescopes until 11 (`AstronomyProgram`, `Stargazing`). She walks as a Traveler, not from a story overlay (`QuestTarget.COUNTER_PEOPLE` names her area for the map). Quests: *Look Up* (attend a program; red headlamp filter) and *Darker Than You Think* (five sky-quality readings; the green laser and a planisphere). Everyday talk, 3- and 5-heart scenes (a Fresno childhood with ten stars; lying on the infield after the group's gone), loves yerba buena tea and chocolate, a seat at the Guardian's supper and a line in the mirror scene. Voice: unhurried, turns numbers into time and distance, "please" on light etiquette, never "amazing". Sources: the Conservancy's Yosemite Valley Stargazing program (Welcome Center, 9 to 11 PM), NPS Night Skies and Yosemite's dark night sky pages.
+- **Tina** (2020s, invented, `data/characters/staff/tina.tres`; the name and the look, a beautiful blonde woman, are Cory's), who runs the Conservancy's free Bike Share from its blue canopy at Curry Village (`scenes/story/content/curry_village.tscn`, marker `bike_share`; her day is in `routines.json`). No surname. Long blonde hair, the Bike Share's blue shirt, and always a snack within reach. Quests: *Borrowed Wheels* (a bike to the Village hub; signs you up, a riding cap) and *Strays* (three bikes ridden in; your own bike, comes round each year). Everyday talk, 3- and 5-heart scenes (her dad letting go of the seat at the first mailbox; the list she keeps of what the free bikes have done, for the people who gave them), a seat at the Guardian's supper and a line in the mirror scene. Voice: see [WRITING.md](WRITING.md).
 
 ### Visitors
 
@@ -415,6 +416,12 @@ The night sky (Dara Whitlow, Yosemite Conservancy; mid-spring to mid-fall; `test
   Dara Whitlow: Darker Than You Think .. (after Look Up) five sky-quality readings at night, clear sky, moon
                                      down or thin: Village, Glacier Point, Ostrander Lake, Tuolumne, Vogelsang;
                                      bring them to the field during a program → green laser pointer (gear), planisphere, keep the meter
+The Bike Share (Tina, Yosemite Conservancy; spring to fall; `tests/bikes_test.tscn`):
+  Tina: Borrowed Wheels ............ she signs you up (free), then ride a bike from Curry Village to the hub at
+                                     Yosemite Village parking → Bike Share cap, 2 trail mix, chocolate bar
+  Tina: Strays ..................... (after Borrowed Wheels; comes round each year) ride in the bikes left at
+                                     Happy Isles, Swinging Bridge and the foot of Mirror Lake Road
+                                     → your own bike and its rack at the cabin, with paint
 Seasonal festivities and natural events (`tests/seasonal_events_test.tscn`):
   Enid Michael: Moonbow and High Water .. (spring only; after Dawn Chorus) 3 miner's lettuce, check spring
                                           runoff with Hodges, witness the full-moon moonbow at Lower Yosemite Fall

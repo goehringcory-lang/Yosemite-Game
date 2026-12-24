@@ -317,6 +317,15 @@ Dara Whitlow, a Yosemite Conservancy naturalist (invented, present day), keeps t
 
 It touches the Guardian's question from the other side: nobody owns the dark, so somebody has to look after it. Dara sits at the Guardian's supper and stands in the cave with her headlamp off. Mateo Reyes's old Search and Rescue scope already carries Space Camp at Vogelsang; Dara's readings send the player up to the same dark.
 
+### On two wheels
+
+Tina (invented, present day) runs Yosemite Conservancy's Bike Share from a blue canopy at Curry Village. The bikes are free, as the real program's are, because people who love the place paid for them. It's the lightest story in the Valley, and it's about the same thing as the heavy ones: a thing nobody owns only works if everybody brings it back.
+
+- **Borrowed Wheels.** Tina signs the player up and asks for one favor: people are waiting at Yosemite Village and all the bikes are here. Ride one over and leave it for them. The first ride in the game is for somebody else.
+- **Strays.** Three bikes got left where somebody's legs gave out. The player walks to each and rides it in. Tina kept back the best bike of the retired fleet, and it goes home to the player's cabin with six cans of paint. It happens again every year.
+
+Tina sits at the Guardian's supper, and keeps a list of small things people did on the bikes, for the donors who'll never see them.
+
 ### The High Sierra Camps
 
 Out of Tuolumne Meadows, five canvas camps stand a day's walk apart on a loop: **Glen Aulin** (7,800 ft) beside White Cascade, **May Lake** (9,270 ft) under Mount Hoffmann, **Sunrise** (9,400 ft) above Long Meadow, **Merced Lake** (7,150 ft), the lowest, and **Vogelsang** (10,300 ft), the highest. Mule strings out of the Tuolumne stables bring in everything they cook and sleep on, and crews keep them every summer. They let people walk the high country for a week "without carrying a pack". In the story they belong to the same idea as Curry's tents and Degnan's bread: places that let ordinary people come and stay, kept by people whose names nobody writes down. Five side stories, offered in summer once the Tioga Road is open (after the Nose), send the player to one camp each, in any order (`HighSierraStory`, `data/quests/`):
