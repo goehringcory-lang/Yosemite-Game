@@ -1200,10 +1200,12 @@ func _draw_people(ci: CanvasItem) -> void:
 			_draw_seat(ci, at, units)
 		# painting somebody afresh is work, and twenty times a second is plenty
 		# for people sitting about: they take turns
-		if (_crowd_turn + i) % CROWD_TURNS != 0 and not _people.figure(p.id).joints.is_empty():
+		var big := units / SlackView.BODY
+		var was: SlackFigure = _people.figure(p.id)
+		if (_crowd_turn + i) % CROWD_TURNS != 0 and not was.joints.is_empty() and absf(was.zoom - big) < big * 0.03:
 			_people.draw(ci, p.id, at)
 			continue
-		_people.figure(p.id).set_zoom(units / SlackView.BODY, ROOM)
+		was.set_zoom(big, ROOM)
 		var pose := MiniPeople.pose(p.mode, _time * (0.6 if p.mode == "run" else 1.0) + float(p.along), p.facing)
 		if p.mode in ["cheer", "look_up"]:
 			# standing square on the ground, big enough here to see it
