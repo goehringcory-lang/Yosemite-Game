@@ -4,17 +4,22 @@ extends Sprite2D
 ## [member summer] picture in summer and fall, the [member winter] one (deep
 ## snow above the trees) in winter and spring. Only the picture in use is
 ## loaded. Tuolumne Meadows' High Sierra skyline
-## (scenes/world/tuolumne_skyline.tscn, painted by
-## tools/hubs/tuolumne_skyline.py).
+## (scenes/world/tuolumne_skyline.tscn), and the others baked by
+## tools/blender/bake_backdrops.py.
 
 @export_file("*.png") var summer := ""
 @export_file("*.png") var winter := ""
+## The area whose own snow decides, as it does for the cliffs of its map
+## (SeasonalDressing), where the season alone would be wrong: down in the
+## Valley the snow comes and goes all winter.
+@export var snow_of := ""
 ## Areas that lie where this backdrop hangs (Glen Aulin, beside Tuolumne's
 ## north edge): while one is laid out beside the map (WorldStream), the far
 ## mountains fade away so they don't stand on its ground.
 @export var gives_way_to: PackedStringArray = []
 ## How fast it fades out and back, in alpha per second.
 const GIVE_WAY_RATE := 2.5
+const Dressing := preload("res://scripts/world/seasonal_dressing.gd")
 
 var _showing := ""
 var _world: Node
@@ -46,6 +51,8 @@ func neighbor_laid() -> bool:
 
 func _dress() -> void:
 	var snowy := GameClock.season == GameClock.Season.WINTER or GameClock.season == GameClock.Season.SPRING
+	if snow_of != "":
+		snowy = Seasons.snow_cover(-1, -1, -1, snow_of) >= Dressing.ROOF_SNOW
 	var want := winter if snowy else summer
 	if want == _showing or want == "":
 		return

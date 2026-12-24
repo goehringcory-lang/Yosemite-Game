@@ -25,7 +25,8 @@ const SNOW_CAP_SHADER := preload("res://assets/shaders/snow_cap.gdshader")
 ## bare on white ground in winter.)
 const CAP_DIRS := ["buildings", "cars", "curry", "wawona", "el_portal", "glacier", "tuolumne", "ahwahnee", "lamon",
 	"badger_pass", "crane_flat", "hub_buildings", "mariposa_grove", "may_lake", "merced_lake", "tioga",
-	"vogelsang", "white_wolf", "lyell", "tuolumne_canyon", "scenery"]
+	"vogelsang", "white_wolf", "lyell", "tuolumne_canyon", "scenery",
+	"echo_creek", "fletcher_creek", "long_meadow", "mcgee_lake", "merced_river", "north_rim", "sunrise_lakes"]
 ## Pictures that never hold snow: lit windows, shadows, the falls and walls,
 ## the painted ground, and the trees and plants.
 const NO_CAP := ["glow", "shadow", "light", "window", "_fall_", "_mist_", "_wall", "ground_", "water", "pool", "rink",

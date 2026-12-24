@@ -43,6 +43,7 @@
 [ext_resource type="Script" path="res://scripts/world/landmark_view.gd" id="lv_script"]
 [ext_resource type="Script" path="res://scripts/world/backdrop_fall.gd" id="bf_script"]
 [ext_resource type="Texture2D" path="res://assets/sprites/buildings/upper_falls_backdrop.png" id="uf_backdrop"]
+[ext_resource type="Script" path="res://scripts/world/seasonal_backdrop.gd" id="uf_season"]
 [ext_resource type="Texture2D" path="res://assets/sprites/buildings/upper_yosemite_fall_0.png" id="uf_0"]
 [ext_resource type="Texture2D" path="res://assets/sprites/buildings/upper_yosemite_fall_1.png" id="uf_1"]
 [ext_resource type="Texture2D" path="res://assets/sprites/buildings/upper_yosemite_fall_2.png" id="uf_2"]
@@ -424,6 +425,10 @@ z_index = -9
 position = Vector2(0, -204)
 texture = ExtResource("uf_backdrop")
 centered = false
+script = ExtResource("uf_season")
+summer = "res://assets/sprites/buildings/upper_falls_backdrop.png"
+winter = "res://assets/sprites/buildings/seasons/upper_falls_backdrop_snow.png"
+snow_of = "yosemite_village"
 
 [node name="UpperYosemiteFall" type="AnimatedSprite2D" parent="."]
 z_index = -9

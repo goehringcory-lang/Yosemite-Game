@@ -73,6 +73,8 @@ class Peak:
     trees: float = 1.0
     eye_up: float = 250.0  # the eye's height above [floor]: a little up, as if from the next rise
     flank: float = 0.10  # share of the width at either end over which the outline runs down to the ground
+    flare: float = 0.0  # 0: that run is steep at the foot, a dome's; 1 and up: it spreads out there, a peak's
+    most: float = 9.0  # never drawn more than this many times taller than life
     seed: int = 1
 
 
@@ -82,55 +84,55 @@ def _p(*a, **k):
 
 PEAKS: dict[str, Peak] = {
     # the highest peak in the park over its glacier, from the north
-    "mount_lyell": _p("lyell/mount_lyell", "donohue_pass", "MountLyell", (37.7393, -119.2712), 185, 2100, 3330, snow=0.8, trees=0, reach=1100, seed=11),
-    "mount_maclure": _p("lyell/mount_maclure", "donohue_pass", "MountMaclure", (37.7437, -119.2804), 200, 1300, 3380, snow=0.7, trees=0, seed=12),
-    "donohue_peak": _p("lyell/donohue_peak", "donohue_pass", "DonohuePeak", (37.7749, -119.2327), 60, 1700, 3330, rock="tawny", snow=0.25, trees=0.3, flank=0.13, seed=13),
-    "amelia_earhart_peak": _p("lyell/amelia_earhart_peak", "lyell_canyon", "AmeliaEarhartPeak", (37.7862, -119.2882), 240, 1700, 3100, snow=0.3, seed=14),
-    "kuna_crest": _p("lyell/kuna_crest", "lyell_canyon", "KunaCrest", (37.8130, -119.2110), 70, 2800, 3200, rock="tawny", snow=0.4, reach=1100, seed=15),
-    "lyell_mammoth_peak": _p("lyell/mammoth_peak", "lyell_canyon", "MammothPeak", (37.8556, -119.2635), 60, 2100, 3000, rock="tawny", snow=0.2, seed=16),
-    "tioga_mammoth_peak": _p("tioga/mammoth_peak", "tioga_pass", "MammothPeak", (37.8556, -119.2635), 170, 2300, 3050, snow=0.4, seed=17),
-    "mount_dana": _p("tioga/mount_dana", "tioga_pass", "MountDana", (37.8990, -119.2235), 100, 3300, 3100, rock="rust", snow=0.35, reach=1300, dist=5000, seed=18),
-    "mount_gibbs": _p("tioga/mount_gibbs", "tioga_pass", "MountGibbs", (37.8771, -119.2135), 85, 3000, 3100, rock="rust", snow=0.3, reach=1200, dist=5000, seed=19),
-    "mount_lewis": _p("tioga/mount_lewis", "mono_pass", "MountLewis", (37.8426, -119.1915), 110, 2000, 3250, rock="rust", snow=0.3, trees=0.4, seed=20),
-    "gaylor_peak": _p("tioga/gaylor_peak", "gaylor_lakes", "GaylorPeak", (37.9187, -119.2654), 60, 1500, 3060, rock="rust", trees=0.7, seed=21),
+    "mount_lyell": _p("lyell/mount_lyell", "donohue_pass", "MountLyell", (37.7393, -119.2712), 185, 2100, 3330, snow=0.8, trees=0, reach=1100, most=1.8, seed=11),
+    "mount_maclure": _p("lyell/mount_maclure", "donohue_pass", "MountMaclure", (37.7437, -119.2804), 200, 1300, 3380, snow=0.7, trees=0, most=1.8, seed=12),
+    "donohue_peak": _p("lyell/donohue_peak", "donohue_pass", "DonohuePeak", (37.7749, -119.2327), 60, 1150, 3330, rock="tawny", snow=0.25, trees=0.3, flank=0.13, most=2.2, seed=13),
+    "amelia_earhart_peak": _p("lyell/amelia_earhart_peak", "lyell_canyon", "AmeliaEarhartPeak", (37.7862, -119.2882), 240, 1400, 3100, snow=0.3, most=2.0, seed=14),
+    "kuna_crest": _p("lyell/kuna_crest", "lyell_canyon", "KunaCrest", (37.8130, -119.2110), 70, 2800, 3200, rock="tawny", snow=0.4, reach=1100, most=1.8, seed=15),
+    "lyell_mammoth_peak": _p("lyell/mammoth_peak", "lyell_canyon", "MammothPeak", (37.8556, -119.2635), 60, 2100, 3000, rock="tawny", snow=0.2, most=1.8, seed=16),
+    "tioga_mammoth_peak": _p("tioga/mammoth_peak", "tioga_pass", "MammothPeak", (37.8556, -119.2635), 170, 2300, 3050, snow=0.4, most=1.8, seed=17),
+    "mount_dana": _p("tioga/mount_dana", "tioga_pass", "MountDana", (37.8990, -119.2235), 100, 3300, 3100, rock="rust", snow=0.35, reach=1300, dist=5000, most=1.8, seed=18),
+    "mount_gibbs": _p("tioga/mount_gibbs", "tioga_pass", "MountGibbs", (37.8771, -119.2135), 85, 3000, 3100, rock="rust", snow=0.3, reach=1200, dist=5000, most=1.8, seed=19),
+    "mount_lewis": _p("tioga/mount_lewis", "mono_pass", "MountLewis", (37.8426, -119.1915), 110, 2000, 3250, rock="rust", snow=0.3, trees=0.4, most=1.8, seed=20),
+    "gaylor_peak": _p("tioga/gaylor_peak", "gaylor_lakes", "GaylorPeak", (37.9187, -119.2654), 60, 1200, 3060, rock="rust", trees=0.7, most=2.2, seed=21),
     # the climbers' teeth above Cathedral Lakes and Long Meadow
-    "echo_peaks": _p("long_meadow/echo_peaks", "upper_long_meadow", "EchoPeaks", (37.8345, -119.3975), 20, 1500, 3050, reach=600, seed=22),
-    "matthes_crest": _p("long_meadow/matthes_crest", "upper_long_meadow", "MatthesCrest", (37.8215, -119.3985), 110, 1900, 3020, reach=420, seed=23),
-    "tresidder_peak": _p("long_meadow/tresidder_peak", "upper_long_meadow", "TresidderPeak", (37.8299, -119.4223), 300, 1700, 2930, reach=600, seed=24),
-    "columbia_finger": _p("long_meadow/columbia_finger", "upper_long_meadow", "ColumbiaFinger", (37.8198, -119.4234), 300, 620, 2950, reach=300, seed=25),
-    "clark_range": _p("echo_creek/clark_range", "echo_creek", "ClarkRange", (37.6800, -119.4210), 190, 5600, 2700, dist=9000, reach=4200, snow=0.6, seed=26),
-    "sugarloaf_dome": _p("echo_creek/sugarloaf_dome", "echo_creek", "SugarloafDome", (37.7411, -119.4793), 330, 900, 2000, dist=2200, reach=450, seed=27),
-    "vogelsang_peak": _p("vogelsang/vogelsang_peak", "vogelsang", "VogelsangPeak", (37.7772, -119.3497), 200, 1500, 3080, snow=0.4, trees=0.5, reach=700, seed=28),
-    "fletcher_peak": _p("vogelsang/fletcher_peak", "vogelsang", "FletcherPeak", (37.7915, -119.3345), 140, 1700, 3090, snow=0.3, trees=0.5, reach=1000, seed=29),
-    "mount_hoffmann": _p("mcgee_lake/mount_hoffmann", "mcgee_lake", "MountHoffmann", (37.8468, -119.5095), 200, 2000, 2800, snow=0.35, reach=800, seed=30),
-    "tuolumne_peak": _p("mcgee_lake/tuolumne_peak", "mcgee_lake", "TuolumnePeak", (37.8751, -119.4849), 235, 1900, 2800, snow=0.2, reach=800, seed=31),
-    "polly_dome": _p("mcgee_lake/polly_dome", "mcgee_lake", "PollyDome", (37.8545, -119.4500), 340, 1900, 2560, reach=800, seed=32),
-    "mcgee_dome": _p("mcgee_lake/mcgee_dome", "mcgee_lake", "McgeeDome", (37.8475, -119.4527), 330, 800, 2720, dist=2500, reach=350, seed=33),
-    "fletcher_dome": _p("fletcher_creek/fletcher_dome", "fletcher_creek", "FletcherDome", (37.7739, -119.4132), 60, 1100, 2570, dist=2500, reach=450, seed=34),
-    "moraine_dome": _p("merced_river/moraine_dome", "merced_river", "MoraineDome", (37.7432, -119.4899), 350, 1400, 2130, dist=2800, reach=600, seed=35),
-    # round Tuolumne Meadows: Cathedral Peak from the south-east, the side
-    # its climbers know, and the domes from the road
-    "cathedral_peak": _p("tuolumne/cathedral_peak", "tuolumne_meadows", "CathedralPeak", (37.8479, -119.4056), 330, 850, 2930, reach=350, apron=600, dist=2500, seed=36),
-    "lembert_dome": _p("tuolumne/lembert_dome", "tuolumne_meadows", "LembertDome", (37.8815, -119.3470), 30, 1500, 2640, reach=600, seed=37),
-    "fairview_dome": _p("tuolumne/fairview_dome", "tuolumne_meadows", "FairviewDome", (37.8713, -119.4040), 160, 1200, 2650, dist=2600, reach=500, seed=38),
+    "echo_peaks": _p("long_meadow/echo_peaks", "upper_long_meadow", "EchoPeaks", (37.8345, -119.3975), 20, 1300, 3050, reach=600, most=2.0, seed=22),
+    "matthes_crest": _p("long_meadow/matthes_crest", "upper_long_meadow", "MatthesCrest", (37.8215, -119.3985), 110, 1900, 3020, reach=420, most=1.8, seed=23),
+    "tresidder_peak": _p("long_meadow/tresidder_peak", "upper_long_meadow", "TresidderPeak", (37.8299, -119.4223), 300, 1000, 2930, reach=600, most=2.0, seed=24),
+    "columbia_finger": _p("long_meadow/columbia_finger", "upper_long_meadow", "ColumbiaFinger", (37.8198, -119.4234), 20, 450, 2950, reach=300, most=1.9, seed=25),
+    "clark_range": _p("echo_creek/clark_range", "echo_creek", "ClarkRange", (37.6800, -119.4210), 190, 5600, 2700, dist=9000, reach=4200, snow=0.6, most=2.0, seed=26),
+    "sugarloaf_dome": _p("echo_creek/sugarloaf_dome", "echo_creek", "SugarloafDome", (37.7411, -119.4793), 330, 900, 2000, dist=2200, reach=450, most=1.8, seed=27),
+    "vogelsang_peak": _p("vogelsang/vogelsang_peak", "vogelsang", "VogelsangPeak", (37.7772, -119.3497), 200, 1200, 3080, snow=0.4, trees=0.5, reach=700, most=2.0, seed=28),
+    "fletcher_peak": _p("vogelsang/fletcher_peak", "vogelsang", "FletcherPeak", (37.7915, -119.3345), 140, 1700, 3090, snow=0.3, trees=0.5, reach=1000, most=1.8, seed=29),
+    "mount_hoffmann": _p("mcgee_lake/mount_hoffmann", "mcgee_lake", "MountHoffmann", (37.8468, -119.5095), 200, 2000, 2800, snow=0.35, reach=800, most=1.8, seed=30),
+    "tuolumne_peak": _p("mcgee_lake/tuolumne_peak", "mcgee_lake", "TuolumnePeak", (37.8751, -119.4849), 235, 1900, 2800, snow=0.2, reach=800, most=1.8, seed=31),
+    "polly_dome": _p("mcgee_lake/polly_dome", "mcgee_lake", "PollyDome", (37.8545, -119.4500), 340, 1900, 2560, reach=800, most=1.8, seed=32),
+    "mcgee_dome": _p("mcgee_lake/mcgee_dome", "mcgee_lake", "McgeeDome", (37.8475, -119.4527), 240, 800, 2720, dist=2500, reach=350, most=1.8, seed=33),
+    "fletcher_dome": _p("fletcher_creek/fletcher_dome", "fletcher_creek", "FletcherDome", (37.7739, -119.4132), 300, 900, 2570, dist=2500, reach=450, most=1.8, seed=34),
+    "moraine_dome": _p("merced_river/moraine_dome", "merced_river", "MoraineDome", (37.7432, -119.4899), 350, 1400, 2130, dist=2800, reach=600, most=1.8, seed=35),
+    # round Tuolumne Meadows: Cathedral Peak from the lakes, its spire at the
+    # end of the long ridge, and the domes from the road
+    "cathedral_peak": _p("tuolumne/cathedral_peak", "tuolumne_meadows", "CathedralPeak", (37.8479, -119.4056), 60, 760, 2930, reach=350, apron=600, dist=2500, most=1.8, seed=36),
+    "lembert_dome": _p("tuolumne/lembert_dome", "tuolumne_meadows", "LembertDome", (37.8815, -119.3470), 30, 1000, 2640, reach=600, most=1.7, seed=37),
+    "fairview_dome": _p("tuolumne/fairview_dome", "tuolumne_meadows", "FairviewDome", (37.8713, -119.4040), 160, 850, 2650, dist=2600, reach=500, most=2.0, seed=38),
     # Unicorn Peak's horn over the meadows, from the north
-    "unicorn_peak": _p("tuolumne/unicorn_peak", "", "", (37.8497, -119.3813), 230, 700, 3040, reach=350, apron=500, dist=2500, trees=1.0, flank=0.08, seed=40),
+    "unicorn_peak": _p("tuolumne/unicorn_peak", "", "", (37.8497, -119.3813), 215, 800, 3040, reach=350, apron=500, dist=2500, trees=1.0, flank=0.08, most=2.0, seed=40),
     # the granite domes south and west of Sunrise High Sierra Camp
-    "sunrise_dome_south": _p("tuolumne/sunrise_dome_south", "sunrise_camp", "SunriseDomeSouth", (37.7826, -119.4370), 165, 650, 2850, dist=1800, reach=300, apron=400, trees=0.4, seed=41),
-    "sunrise_dome_west": _p("tuolumne/sunrise_dome_west", "sunrise_camp", "SunriseDomeWest", (37.7932, -119.4466), 290, 600, 2820, dist=1800, reach=300, apron=400, trees=0.4, seed=42),
+    "sunrise_dome_south": _p("tuolumne/sunrise_dome_south", "sunrise_camp", "SunriseDomeSouth", (37.7826, -119.4370), 165, 500, 2850, dist=1800, reach=300, apron=400, trees=0.4, most=2.0, seed=41),
+    "sunrise_dome_west": _p("tuolumne/sunrise_dome_west", "sunrise_camp", "SunriseDomeWest", (37.7932, -119.4466), 290, 600, 2820, dist=1800, reach=300, apron=400, trees=0.4, most=1.8, seed=42),
     # the headwall over the Sunrise Lakes, under Sunrise Mountain
-    "lake_cliffs": _p("sunrise_lakes/lake_cliffs", "sunrise_lakes", "LakeCliffs", (37.7925, -119.4468), 160, 800, 2850, dist=2000, reach=350, apron=400, trees=0.5, seed=43),
+    "lake_cliffs": _p("sunrise_lakes/lake_cliffs", "sunrise_lakes", "LakeCliffs", (37.7925, -119.4468), 160, 800, 2850, dist=2000, reach=350, apron=400, trees=0.5, most=1.8, seed=43),
     # the north wall of the Merced's canyon above Little Yosemite Valley
-    "canyon_wall": _p("merced_river/canyon_wall", "merced_river", "CanyonWall", (37.7420, -119.4700), 20, 1500, 2000, dist=2800, reach=500, apron=600, seed=44),
+    "canyon_wall": _p("merced_river/canyon_wall", "merced_river", "CanyonWall", (37.7420, -119.4700), 20, 1500, 2000, dist=2800, reach=500, apron=600, most=1.8, seed=44),
     # over the Sunrise Lakes, from their shore
-    "sunrise_mountain": _p("sunrise_lakes/sunrise_mountain", "sunrise_lakes", "SunriseMountain", (37.8002, -119.4380), 75, 1900, 2830, dist=3000, reach=500, apron=700, snow=0.2, trees=0.7, seed=45),
+    "sunrise_mountain": _p("sunrise_lakes/sunrise_mountain", "sunrise_lakes", "SunriseMountain", (37.8002, -119.4380), 75, 1900, 2830, dist=3000, reach=500, apron=700, snow=0.2, trees=0.7, most=2.2, seed=45),
     # on the west side of Lyell Canyon, where Ireland Creek comes in
-    "potter_point": _p("lyell/potter_point", "lyell_canyon", "PotterPoint", (37.8109, -119.2803), 235, 1250, 2760, dist=3000, reach=600, apron=700, snow=0.15, seed=46),
+    "potter_point": _p("lyell/potter_point", "lyell_canyon", "PotterPoint", (37.8109, -119.2803), 235, 1250, 2760, dist=3000, reach=600, apron=700, snow=0.15, most=1.8, seed=46),
     # the south wall of the Merced's canyon above Merced Lake, from the north
-    "bunnell_point": _p("echo_creek/bunnell_point", "echo_creek", "BunnellPoint", (37.7390, -119.4674), 195, 1300, 2050, dist=3000, reach=500, apron=700, seed=47),
+    "bunnell_point": _p("echo_creek/bunnell_point", "echo_creek", "BunnellPoint", (37.7390, -119.4674), 195, 1300, 2050, dist=3000, reach=500, apron=700, most=1.8, seed=47),
     # Matthes Crest end on, from the head of Echo Creek
-    "matthes_south": _p("echo_creek/matthes_south", "echo_creek", "MatthesSouth", (37.8215, -119.3985), 350, 900, 2980, dist=2600, reach=500, apron=600, trees=0.6, seed=48),
-    "pothole_dome": _p("tuolumne/pothole_dome", "tuolumne_meadows", "PotholeDome", (37.8806, -119.3940), 10, 800, 2610, dist=2000, reach=350, seed=39),
+    "matthes_south": _p("echo_creek/matthes_south", "echo_creek", "MatthesSouth", (37.8215, -119.3985), 350, 900, 2980, dist=2600, reach=500, apron=600, trees=0.6, most=1.8, seed=48),
+    "pothole_dome": _p("tuolumne/pothole_dome", "tuolumne_meadows", "PotholeDome", (37.8806, -119.3940), 20, 600, 2610, dist=2000, reach=350, most=2.2, seed=39),
 }
 
 
@@ -205,16 +207,17 @@ def view_of(pk: Peak, W: int, H: int):
     # highest thing in the picture stands [pad] rows down
     per = math.degrees(pk.width / W / pk.dist)
     az_at = lambda c: pk.look + (c - W / 2.0) * per  # noqa: E731
-    sq = (peak - pk.floor) / (foot - pad)
+    least = pk.width / W / pk.most
+    sq = max(least, (peak - pk.floor) / (foot - pad))
     for _ in range(4):
         v = EV.camera(dm, e=ee, n=en, eye=0.0, eye_abs=eye, W=W, H=H, az_at=az_at, base_z=pk.floor, base_row=base_row,
                       d0=pk.dist, fit=[], depth=pk.dist + pk.reach + 50.0, near=pk.dist - front - 50.0, curve=False, squash=sq)
         v.hit &= v.z > pk.floor - 60.0
         top = np.nonzero(v.hit.any(axis=1))[0][0]
         err = (foot - top) / (foot - pad)
-        if abs(err - 1) < 0.006 and top > 1:
+        if (abs(err - 1) < 0.006 and top > 1) or (sq <= least and err < 1):
             break
-        sq *= err if top > 1 else 1.12
+        sq = max(least, sq * (err if top > 1 else 1.12))
     ex = pk.width / W / sq
     v.slope = np.maximum(v.slope, dm.sample(v.e, v.n, raw) * 0.8)
     return v, ex, foot, dm
@@ -230,7 +233,7 @@ def outline_of(pk: Peak, v, fp: np.ndarray, foot: float) -> np.ndarray:
     # a real shoulder's fall: steep high up, easing out at the foot, ragged
     rag = ndi.gaussian_filter1d(np.random.default_rng(pk.seed).normal(size=W), 5.0) * 9.0
     t = np.clip((edge + rag * np.clip(edge / 20.0, 0, 1)) / (W * pk.flank * 2.6), 0, 1)
-    ease = 1.0 - (1.0 - t) ** 1.5
+    ease = t ** pk.flare if pk.flare > 0 else 1.0 - (1.0 - t) ** 1.5
     line = foot - (foot - np.minimum(top, foot)) * ease
     need = np.where(fp < H, fp, 1e6)
     # come down off the tiles at a slope, not a step
@@ -244,7 +247,12 @@ def outline_of(pk: Peak, v, fp: np.ndarray, foot: float) -> np.ndarray:
     # room for a slope
     lump = (calm.fold(W, 1, 17, 1, pk.seed + 9)[0] - 0.5) * 30 + (calm.fold(W, 1, 6, 1, pk.seed + 10)[0] - 0.5) * 12
     env = np.maximum(env, foot - np.maximum(edge + lump * np.clip(edge / 24.0, 0, 1), 0) * 3.0)
-    return np.clip(np.minimum(line, env), 2, H - 2)
+    out = np.clip(np.minimum(line, env), 2, H - 2)
+    # below its shoulders, the slot between the mountain and a far ridge, or a
+    # knoll over the tiles, would leave that standing up as a horn
+    high = foot - out
+    filled = ndi.grey_closing(np.pad(high, 60), 60)[60:-60] - 4.0 * calm.fold(W, 1, 19, 1, pk.seed + 11)[0]
+    return np.where(high < 0.66 * high.max(), foot - np.maximum(high, filled), out)
 
 
 def paint(pk: Peak, dump: dict) -> np.ndarray:
