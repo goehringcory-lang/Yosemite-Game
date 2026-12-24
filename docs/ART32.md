@@ -244,6 +244,9 @@ rails, lamps, woodpiles and the smaller picnic tables keep their drawing.
   furniture are painted natively at 32px in the palette by
   `tools/hubs/ahwahnee32/`, and every other room, the Camp Curry Store, the
   Mountain Shop and the furniture they share by `tools/hubs/interiors32/`.
+  Those pictures are the plan; the game shows the same rooms modelled and lit
+  in Blender over them (`tools/blender/rooms/README.md`), with the cabin's
+  inside and the Guardian's cave.
 
 ## Scale next to a person
 

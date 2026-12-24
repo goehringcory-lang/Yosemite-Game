@@ -1,7 +1,7 @@
 class_name CabinRoom
 extends Node2D
 ## The inside of your cabin (the guardian_cabin region): log walls, a plank
-## floor, two windows and the door, drawn here so the room can change as
+## floor, two windows and the door. Its pictures (CabinArt) change as
 ## keepers fix it up and furnish it (Camp.CABIN). The scene itself
 ## (tools/hubs/build_cabin.gd) only holds the walls' tiles, the way out and
 ## the spots; Camp.dress calls [method furnish] to add this, the furniture
@@ -31,34 +31,10 @@ const CANDLE_AT := Vector2(136, 236)
 ## Where you wake after sleeping in the bed (a marker in the scene).
 const BED_SPOT := "bed"
 
-const INK := CampPiece.INK
-const LOG := Cabin.LOG
-const LOG_HI := Cabin.LOG_HI
-const LOG_DARK := Cabin.LOG_DARK
-const LOG_END := Cabin.LOG_END
-const CHINK := Cabin.CHINK
-const GAP := Cabin.GAP
-const FLOOR := Color("ad7a48")
-const FLOOR_HI := Color("c69560")
-const FLOOR_DARK := Color("6f4228")
-## The boards' own tones, honey fir weathered a little unevenly, picked board
-## by board. Close to one another, so the floor stays calm under the furniture
-## (the park's rooms are laid the same way: tools/hubs/interiors32).
-const BOARDS := [Color("ad7a48"), Color("a67445"), Color("ad7a48"), Color("9f6e41")]
-## The soft line between two boards.
-const SEAM := Color("835433")
-## A back-wall log from its sunlit top to its shaded underside.
-const LOG_RAMP := [Color("c08a54"), Color("a06a40"), Color("865432"), Color("6c4027"), Color("4f2c1a")]
-## The log ends at the room's corners: bark, sapwood and the rings.
-const END_BARK := Color("4a2812")
-const END_WOOD := Color("e0b070")
-const END_RING := Color("b8844a")
-## The walls' tops seen from above.
-const TOP_INK := Color("1e0e06")
-const TOP_BODY := Color("53301a")
-const TOP_LIT := Color("8a5230")
-
 var _doorway: StaticBody2D
+## The room's pictures (CabinArt) by name: the shell under what is drawn here,
+## the window frames and the loft's edge over it.
+var _art := {}
 var _bed: StaticBody2D
 
 
@@ -100,6 +76,7 @@ static func _make_candle() -> StaticBody2D:
 	solid.shape = rect
 	solid.position = Vector2(0, -4)
 	crate.add_child(solid)
+	crate.add_child(CabinArt.sprite("crate"))
 	var art := CandleCrate.new()
 	art.name = "Art"
 	crate.add_child(art)
@@ -151,10 +128,45 @@ func _ready() -> void:
 	shape.position = DOORWAY.get_center()
 	_doorway.add_child(shape)
 	add_child(_doorway)
+	_hang("shell", "", Vector2.ZERO, true)
+	_hang("rug", "rug", Vector2(256, 176), true)
+	_hang("bedroll", "bedroll", Camp.get_piece("rope_bed").pos, true)
+	_hang("crocks", "crocks", Vector2(576, 34), true)
+	_hang("dry_sink", "dry_sink", Vector2(680, 100), true)
+	for x: float in WINDOWS:
+		_hang("window%d" % int(x), "window", Vector2(x, 20), false)
+	_hang("kitchen_window", "window_kitchen", Vector2(KITCHEN_WINDOW, 20), false)
+	_hang("loft", "loft_edge", Vector2(436, 0), false)
 	Camp.changed.connect(_refresh)
 	QuestLog.changed.connect(_refresh)
 	GameClock.time_changed.connect(queue_redraw.unbind(2))
 	_refresh()
+
+
+## Adds one of the room's pictures, under what this node draws or over it.
+func _hang(key: String, id: String, foot: Vector2, under: bool) -> void:
+	var sprite := Sprite2D.new() if id == "" else CabinArt.sprite(id, foot)
+	sprite.name = key.capitalize().replace(" ", "")
+	sprite.centered = false
+	sprite.show_behind_parent = under
+	_art[key] = sprite
+	add_child(sprite)
+
+
+## The pictures for what the cabin has by now.
+func _show_art() -> void:
+	var kitchen := Camp.has("kitchen")
+	var boards := "" if Camp.has("glass_windows") else "_boards"
+	_art.shell.texture = CabinArt.texture("shell_%s_%s" % ["kitchen" if kitchen else "room", "chinked" if Camp.has("shake_roof") else "gaps"])
+	_art.rug.visible = Camp.has("hearth")
+	_art.bedroll.visible = not Camp.has("rope_bed")
+	_art.crocks.visible = kitchen
+	_art.dry_sink.visible = kitchen
+	for x: float in WINDOWS:
+		_art["window%d" % int(x)].texture = CabinArt.texture("window" + boards)
+	_art.kitchen_window.texture = CabinArt.texture("window_kitchen" + boards)
+	_art.kitchen_window.visible = kitchen
+	_art.loft.visible = Camp.has("loft")
 
 
 ## The bed you sleep in (a bedroll, then the rope bed).
@@ -175,142 +187,38 @@ func _refresh() -> void:
 			region.set_meta("view_bounds", Rect2(0, 0, DOORWAY.end.x, 384))
 	for child in _doorway.get_children():
 		(child as CollisionShape2D).set_deferred("disabled", kitchen)
+	_show_art()
 	queue_redraw()
 
 
 # ------------------------------------------------------------------ drawing
 
 func _draw() -> void:
-	var kitchen := Camp.has("kitchen")
-	_draw_back_wall(Rect2(32, 0, 448, 96))
-	_draw_floor(MAIN)
 	_draw_worn_path()
 	_draw_dust_outlines()
-	if kitchen:
-		_draw_back_wall(Rect2(512, 0, 224, 96))
-		_draw_floor(KITCHEN)
-		_draw_floor(DOORWAY)
-		_draw_kitchen_things()
-	for x: float in WINDOWS:
-		_draw_window(x, 40.0)
-	if kitchen:
-		_draw_window(KITCHEN_WINDOW, 32.0)
+	if Camp.has("glass_windows"):
+		for x: float in WINDOWS:
+			_draw_outlook(x, 40.0)
+		if Camp.has("kitchen"):
+			_draw_outlook(KITCHEN_WINDOW, 32.0)
+	if not Camp.has("shake_roof"):
+		_draw_daylight_gaps()
 	if not Camp.has("roof_patch") and not Camp.has("shake_roof"):
 		_draw_leaks()
 		_draw_cobwebs()
-	_draw_wall_shade(MAIN)
-	if Camp.has("hearth"):
-		_draw_rug(Vector2(256, 176))
-	if Camp.has("loft"):
-		_draw_loft()
-	if not Camp.has("rope_bed"):
-		_draw_bedroll(Camp.get_piece("rope_bed").pos)
-	# the walls' tops: west, east (or the partition), the kitchen's east,
-	# and the front wall with the door's gap
-	_draw_wall_top(Rect2(0, 0, 32, 384))
-	if kitchen:
-		_draw_wall_top(Rect2(480, 0, 32, DOORWAY.position.y))
-		_draw_wall_top(Rect2(480, DOORWAY.end.y, 32, 384 - DOORWAY.end.y))
-		_draw_wall_top(Rect2(736, 0, 32, 384))
-		_draw_wall_top(Rect2(DOOR_X.y, 352, 768 - DOOR_X.y, 32))
-	else:
-		_draw_wall_top(Rect2(480, 0, 32, 384))
-		_draw_wall_top(Rect2(DOOR_X.y, 352, 512 - DOOR_X.y, 32))
-	_draw_wall_top(Rect2(0, 352, DOOR_X.x, 32))
-	# the threshold
-	draw_rect(Rect2(DOOR_X.x, 352, DOOR_X.y - DOOR_X.x, 32), FLOOR_DARK)
-	draw_rect(Rect2(DOOR_X.x, 352, DOOR_X.y - DOOR_X.x, 3), FLOOR_HI)
 
 
-func _draw_back_wall(r: Rect2) -> void:
-	var chinked := Camp.has("shake_roof")
-	var logs := 8
-	var h := r.size.y / logs
-	for i in logs:
-		var y := r.position.y + i * h
-		# a round log: lit along its top, falling into shade underneath
-		var bands := [1.0, 2.0, 3.0, 3.0, 1.0]
-		var by := y
-		for k in LOG_RAMP.size():
-			var bh: float = bands[k] * (h - 2.0) / 10.0
-			draw_rect(Rect2(r.position.x, by, r.size.x, bh + 0.5), LOG_RAMP[k])
-			by += bh
-		# a gap under it, or white chinking once the roof is fixed
-		draw_rect(Rect2(r.position.x, y + h - 2, r.size.x, 2), CHINK if chinked else GAP)
-		if chinked:
-			draw_rect(Rect2(r.position.x, y + h - 1, r.size.x, 1), CHINK.darkened(0.2))
-		# the grain: a long streak here and there
-		for x in range(int(r.position.x) + 20 + (i * 67) % 110, int(r.end.x) - 30, 151):
-			draw_rect(Rect2(x, y + 5, 22, 1), LOG_RAMP[3])
-		# a knot now and then
-		for x in range(int(r.position.x) + 30 + (i * 61) % 90, int(r.end.x) - 10, 197):
-			draw_rect(Rect2(x, y + 4, 4, 3), LOG_RAMP[4])
-			draw_rect(Rect2(x + 1, y + 5, 2, 1), LOG_RAMP[1])
-		if not chinked and i % 2 == 1:
-			# daylight through the gaps
-			for x in range(int(r.position.x) + 20 + i * 13, int(r.end.x) - 20, 97):
-				draw_rect(Rect2(x, y + h - 2, 10, 1), Color("ffe8a8"))
-		# the log ends where the walls cross, at both corners
-		for ex: float in [r.position.x, r.end.x - h]:
-			_draw_log_end(Vector2(ex + h / 2.0, y + (h - 2.0) / 2.0), (h - 2.0) / 2.0)
-	# the wall's foot: a dark sill log
-	draw_rect(Rect2(r.position.x, r.end.y - 6, r.size.x, 6), LOG_RAMP[4])
-	draw_rect(Rect2(r.position.x, r.end.y - 6, r.size.x, 1), LOG_RAMP[2])
-	draw_rect(Rect2(r.position.x, r.end.y - 1, r.size.x, 1), TOP_INK)
-
-
-## A sawn log end: bark round the outside, pale sapwood and two growth rings.
-func _draw_log_end(c: Vector2, radius: float) -> void:
-	draw_circle(c, radius + 0.5, END_BARK)
-	draw_circle(c, radius - 1.0, END_WOOD)
-	draw_arc(c, radius * 0.6, 0.0, TAU, 12, END_RING, 1.0)
-	draw_rect(Rect2(c - Vector2(0.5, 0.5), Vector2(1, 1)), END_RING)
-
-
-func _draw_floor(r: Rect2) -> void:
-	draw_rect(r, FLOOR)
-	var row := 0
-	var y := r.position.y
-	while y < r.end.y:
-		var x := r.position.x + float((row * 71) % 96)
-		var start := r.position.x
-		var board := 0
-		while start < r.end.x:
-			var end := minf(x, r.end.x)
-			var n := fposmod(sin(row * 12.9898 + board * 78.233) * 43758.5453, 1.0)
-			var tone: Color = BOARDS[int(n * 997.0) % BOARDS.size()]
-			draw_rect(Rect2(start, y, end - start, 16), tone)
-			# each board rounded by the light: a lit upper edge, a shaded lower
-			draw_rect(Rect2(start, y + 1, end - start, 1), tone.lerp(FLOOR_HI, 0.55))
-			draw_rect(Rect2(start, y + 15, end - start, 1), tone.darkened(0.1))
-			# a long streak of grain on every other board
-			if n < 0.5 and end - start > 40.0:
-				draw_rect(Rect2(start + 10.0 + roundf(n * 40.0), y + 6 + int(n * 8.0), 26, 1), tone.darkened(0.1))
-			if n > 0.88 and end - start > 30.0:
-				var kx := start + (end - start) * n * 0.7
-				draw_rect(Rect2(roundf(kx), y + 7, 6, 3), tone.darkened(0.14))
-				draw_rect(Rect2(roundf(kx) + 2, y + 8, 2, 1), FLOOR_DARK)
-			if x < r.end.x:
-				draw_rect(Rect2(x, y, 1, 16), SEAM)
-				draw_rect(Rect2(x + 1, y + 1, 1, 14), tone.lerp(FLOOR_HI, 0.55))
-			start = x
-			x += 96.0
-			board += 1
-		# the seam between rows
-		draw_rect(Rect2(r.position.x, y, r.size.x, 1), SEAM)
-		y += 16.0
-		row += 1
-	# shade under the back wall
-	draw_rect(Rect2(r.position.x, r.position.y, r.size.x, 4), Color(0.1, 0.04, 0.01, 0.3))
-	draw_rect(Rect2(r.position.x, r.position.y + 4, r.size.x, 6), Color(0.1, 0.04, 0.01, 0.14))
-
-
-func _draw_wall_top(r: Rect2) -> void:
-	draw_rect(r, TOP_INK)
-	draw_rect(r.grow(-2), TOP_BODY)
-	draw_rect(Rect2(r.position + Vector2(2, 2), Vector2(r.size.x - 4, 2)), TOP_LIT)
-	draw_rect(Rect2(r.position + Vector2(2, 2), Vector2(2, r.size.y - 4)), TOP_LIT.darkened(0.15))
-	draw_rect(Rect2(r.position.x + 2, r.end.y - 4, r.size.x - 4, 2), TOP_BODY.darkened(0.3))
+## Daylight showing between the logs, until the walls are chinked.
+func _draw_daylight_gaps() -> void:
+	if GameClock.hour < 7 or GameClock.hour >= 18:
+		return
+	for i in [1, 3, 5]:
+		for x in range(52 + i * 13, 460, 97):
+			var behind := false
+			for at: float in WINDOWS:
+				behind = behind or absf(x + 5 - at) < 34.0
+			if not behind:
+				draw_rect(Rect2(x, i * 12 + 11, 10, 1), Color("ffe8a8"))
 
 
 ## The sky outside at this hour.
@@ -325,39 +233,25 @@ func _sky() -> Color:
 	return Color("a8d4ec")
 
 
-func _draw_window(x: float, width: float) -> void:
+## What shows through a glass window (its frame is a sprite over this), and
+## the day it lets in.
+func _draw_outlook(x: float, width: float) -> void:
 	var r := Rect2(x - width / 2.0, 20, width, 46)
-	draw_rect(r.grow(3), INK)
-	draw_rect(r.grow(2), LOG_END)
-	if Camp.has("glass_windows"):
-		var sky := _sky()
-		draw_rect(r, sky)
-		# the far wall of the valley and the treetops
-		draw_rect(Rect2(r.position.x, r.position.y + 22, r.size.x, 10), sky.darkened(0.25).lerp(Color("8c877c"), 0.5))
-		for i in int(width / 8.0):
-			var tx := r.position.x + 4 + i * 8
-			draw_colored_polygon(PackedVector2Array([Vector2(tx - 4, r.end.y), Vector2(tx, r.end.y - 14 - (i % 2) * 4), Vector2(tx + 4, r.end.y)]), Color("2f5a34").lerp(sky, 0.15))
-		if sky == Color("1c2848"):
-			for i in 4:
-				draw_rect(Rect2(r.position.x + 5 + i * 9, r.position.y + 4 + (i % 2) * 7, 1, 1), Color("f4f0d0"))
-		draw_rect(Rect2(x - 1, r.position.y, 2, r.size.y), LOG_DARK)
-		for k in 2:
-			draw_rect(Rect2(r.position.x, r.position.y + 15 + k * 15, r.size.x, 2), LOG_DARK)
-		draw_line(r.position + Vector2(4, 12), r.position + Vector2(10, 4), Color(1, 1, 1, 0.6), 1.0)
-		# a pale shaft of day on the floor below
-		if GameClock.hour >= 7 and GameClock.hour < 18:
-			draw_colored_polygon(PackedVector2Array([Vector2(r.position.x, 96), Vector2(r.end.x, 96),
-				Vector2(r.end.x + 18, 150), Vector2(r.position.x + 18, 150)]), Color(1.0, 0.95, 0.8, 0.12))
-	else:
-		# shutters, light at the cracks by day
-		draw_rect(r, Color("5a3e28"))
-		for i in 5:
-			draw_rect(Rect2(r.position.x + i * width / 5.0, r.position.y, 1, r.size.y), Color("3a2818"))
-		if GameClock.hour >= 7 and GameClock.hour < 18:
-			draw_rect(Rect2(x - 1, r.position.y, 1, r.size.y), Color("f0e0b0"))
-		draw_rect(Rect2(r.position.x, r.position.y + 10, r.size.x, 3), Color("6a4a30"))
-		draw_rect(Rect2(r.position.x, r.end.y - 13, r.size.x, 3), Color("6a4a30"))
-	draw_rect(Rect2(r.position.x - 4, r.end.y + 2, r.size.x + 8, 4), LOG_END)
+	var sky := _sky()
+	draw_rect(r, sky)
+	# the far wall of the valley and the treetops
+	draw_rect(Rect2(r.position.x, r.position.y + 22, r.size.x, 10), sky.darkened(0.25).lerp(Color("8c877c"), 0.5))
+	for i in int(width / 8.0):
+		var tx := r.position.x + 4 + i * 8
+		draw_colored_polygon(PackedVector2Array([Vector2(tx - 4, r.end.y), Vector2(tx, r.end.y - 14 - (i % 2) * 4), Vector2(tx + 4, r.end.y)]), Color("2f5a34").lerp(sky, 0.15))
+	if sky == Color("1c2848"):
+		for i in 4:
+			draw_rect(Rect2(r.position.x + 5 + i * 9, r.position.y + 4 + (i % 2) * 7, 1, 1), Color("f4f0d0"))
+	draw_line(r.position + Vector2(4, 12), r.position + Vector2(10, 4), Color(1, 1, 1, 0.6), 1.0)
+	# a pale shaft of day on the floor below
+	if GameClock.hour >= 7 and GameClock.hour < 18:
+		draw_colored_polygon(PackedVector2Array([Vector2(r.position.x, 96), Vector2(r.end.x, 96),
+			Vector2(r.end.x + 18, 150), Vector2(r.position.x + 18, 150)]), Color(1.0, 0.95, 0.8, 0.12))
 
 
 func _draw_leaks() -> void:
@@ -373,78 +267,6 @@ func _draw_leaks() -> void:
 	for leaf: Vector2 in [Vector2(80, 300), Vector2(96, 312), Vector2(200, 130), Vector2(420, 320), Vector2(300, 200), Vector2(440, 140)]:
 		draw_rect(Rect2(leaf, Vector2(4, 2)), Color("b8862e"))
 		draw_rect(Rect2(leaf + Vector2(1, 1), Vector2(2, 2)), Color("8a5a22"))
-
-
-## A braided rag rug before the hearth: rings of red, mustard, teal and
-## cream wound round an oval, each ring stitched with darker flecks.
-func _draw_rug(at: Vector2) -> void:
-	var rings := [Color("2a160a"), Color("b8402e"), Color("e0a83a"), Color("2f6a5e"),
-		Color("e8d4a8"), Color("b8402e"), Color("7a3a2a"), Color("e0a83a"), Color("2f6a5e")]
-	var squash := 0.45
-	# a soft shadow under the edge
-	draw_set_transform(at + Vector2(2, 3), 0.0, Vector2(1.0, squash))
-	draw_circle(Vector2.ZERO, 58.0, Color(0.1, 0.04, 0.01, 0.25))
-	for i in rings.size():
-		var radius := 58.0 - i * 6.0
-		draw_set_transform(at, 0.0, Vector2(1.0, squash))
-		draw_circle(Vector2.ZERO, radius, rings[i])
-		if i > 0:
-			# the braid: flecks round the ring
-			var count := int(radius * 0.7)
-			var fleck: Color = (rings[i] as Color).darkened(0.25)
-			for k in count:
-				var a := TAU * (float(k) + 0.5 * (i % 2)) / float(count)
-				var p := Vector2(cos(a), sin(a)) * (radius - 3.0)
-				draw_set_transform(at, 0.0, Vector2.ONE)
-				draw_rect(Rect2(Vector2(p.x, p.y * squash).round() - Vector2(1, 0), Vector2(2, 1)), fleck)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-
-## Your bedroll on the floor where the rope bed will go: a canvas ground
-## sheet, a rolled jacket for a pillow and a wool blanket.
-func _draw_bedroll(at: Vector2) -> void:
-	draw_set_transform(at, 0.0, Vector2(1.0, 0.4))
-	draw_circle(Vector2(0, -2), 34.0, Color(0, 0, 0, 0.18))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	draw_rect(Rect2(at + Vector2(-31, -27), Vector2(60, 24)).grow(1), INK)
-	draw_rect(Rect2(at + Vector2(-31, -27), Vector2(60, 24)), Color("8a7a52"))
-	draw_rect(Rect2(at + Vector2(-28, -24), Vector2(12, 18)), Color("5a6a4a"))
-	draw_rect(Rect2(at + Vector2(-28, -24), Vector2(12, 3)), Color("7a8a62"))
-	draw_rect(Rect2(at + Vector2(-13, -26), Vector2(40, 22)).grow(1), INK)
-	draw_rect(Rect2(at + Vector2(-13, -26), Vector2(40, 22)), Color("4a5a7a"))
-	draw_rect(Rect2(at + Vector2(-13, -26), Vector2(40, 2)), Color("6a7a9a"))
-	for x in [-1.0, 13.0]:
-		draw_rect(Rect2(at + Vector2(x, -26), Vector2(2, 22)), Color("c8b070"))
-
-
-func _draw_loft() -> void:
-	# the loft's edge across the top of the back wall, a bedroll showing
-	var r := Rect2(392, 0, 88, 30)
-	draw_rect(r, LOG_DARK)
-	draw_rect(Rect2(r.position.x, r.end.y - 8, r.size.x, 8), Color("9a6c40"))
-	draw_rect(Rect2(r.position.x, r.end.y - 8, r.size.x, 1), FLOOR_HI)
-	draw_rect(Rect2(404, 8, 36, 12), Color("3f6fa8"))
-	draw_rect(Rect2(404, 8, 36, 2), Color("6c98cc"))
-	for x in range(396, 480, 12):
-		draw_rect(Rect2(x, r.end.y - 18, 2, 10), LOG_END)
-	draw_rect(Rect2(r.position.x, r.end.y - 20, r.size.x, 3), LOG_END)
-
-
-func _draw_kitchen_things() -> void:
-	# a dry sink and a shelf of crocks along the back wall
-	var sink := Rect2(648, 70, 64, 30)
-	draw_rect(sink.grow(1), INK)
-	draw_rect(sink, Color("7a5434"))
-	draw_rect(Rect2(652, 72, 56, 8), Color("5a6a70"))
-	draw_rect(Rect2(652, 72, 56, 2), Color("8a9aa0"))
-	draw_rect(Rect2(540, 34, 72, 4), Color("7a5434"))
-	for i in 5:
-		var c := Rect2(544 + i * 14, 22, 10, 12)
-		draw_rect(c.grow(1), INK)
-		draw_rect(c, [Color("d8ccb0"), Color("8a5a3a"), Color("c8b890")][i % 3])
-	# strings of drying apples and chilies
-	for i in 6:
-		draw_rect(Rect2(540 + i * 4, 44 + (i % 2) * 2, 3, 3), Color("b83a2a") if i % 2 else Color("e0b040"))
 
 
 ## Lamon's dust: a paler patch of floor where each of his old things stood,
@@ -493,17 +315,7 @@ func _draw_worn_path() -> void:
 			draw_rect(Rect2(p.x - w / 2.0, p.y - 4, w, 8), Color(1.0, 0.9, 0.7, 0.035 * (1.0 - t * 0.6)))
 
 
-## Darker boards along the foot of every wall, where the light doesn't reach.
-func _draw_wall_shade(r: Rect2) -> void:
-	for i in 4:
-		var a := 0.12 - i * 0.03
-		draw_rect(Rect2(r.position.x, r.position.y + i * 4, r.size.x, 4), Color(0, 0, 0, a))
-		draw_rect(Rect2(r.position.x + i * 4, r.position.y, 4, r.size.y), Color(0, 0, 0, a))
-		draw_rect(Rect2(r.end.x - 4 - i * 4, r.position.y, 4, r.size.y), Color(0, 0, 0, a))
-		draw_rect(Rect2(r.position.x, r.end.y - 4 - i * 4, r.size.x, 4), Color(0, 0, 0, a * 0.6))
-
-
-## The crate and its candle (drawn by CabinRoom._make_candle's piece).
+## The flame of the crate's candle (the crate is CabinRoom._make_candle's).
 class CandleCrate extends Node2D:
 	var _t := 0.0
 
@@ -513,23 +325,6 @@ class CandleCrate extends Node2D:
 			queue_redraw()
 
 	func _draw() -> void:
-		# shadow, the crate, its slats and the stencil on its side
-		draw_set_transform(Vector2(0, -1), 0.0, Vector2(1.0, 0.35))
-		draw_circle(Vector2.ZERO, 16.0, Color(0, 0, 0, 0.22))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		var box := Rect2(-12, -20, 24, 20)
-		draw_rect(box.grow(1), CampPiece.INK)
-		draw_rect(box, Color("9a7048"))
-		draw_rect(Rect2(-12, -20, 24, 4), Color("b8895a"))
-		for y in [-13.0, -6.0]:
-			draw_rect(Rect2(-12, y, 24, 1), Color("6a4a2e"))
-		draw_rect(Rect2(-6, -11, 12, 3), Color("5a3a22", 0.6))
-		# the candle in a tin holder, wax run down its side
-		draw_rect(Rect2(-6, -22, 12, 2), Color("8a9098"))
-		draw_rect(Rect2(-3, -30, 6, 8), Color("efe6cc"))
-		draw_rect(Rect2(-3, -30, 1, 8), Color("fffaf0"))
-		draw_rect(Rect2(2, -26, 1, 4), Color("e0d6b8"))
-		draw_rect(Rect2(0, -32, 1, 2), CampPiece.INK)
 		if RoomLight.level > 0.05 or not LitSprites.active():
 			var lean := 1.0 if fmod(_t, 0.6) < 0.3 else 0.0
 			draw_rect(Rect2(-1 + lean, -37, 3, 5), Color("f7a64a"))
