@@ -112,6 +112,8 @@ var _routine_date := -1
 ## The clock at the last routine check, to catch a jump (a night's sleep, a
 ## trip) and put them where the new hour has them.
 var _checked_minutes := -1
+## The frame somebody last set off on (see _may_set_off).
+static var _set_off_frame := -1
 ## False until their first look at the clock, which puts them properly at
 ## their stop: when they're made, the doors laid over the region after them
 ## (and their doorsteps, see _off_doorsteps) aren't there yet.
@@ -183,8 +185,6 @@ const SIDESTEP_PACE := 0.6
 ## A jump this long (a night's sleep, a long trip) puts them at their stop
 ## even in sight: you weren't watching the hours go by.
 const LONG_JUMP := 120
-## How many frames the doors found in an area are kept (see _doorsteps_of).
-const DOORSTEPS_KEEP_FRAMES := 1
 ## How far people keep from a doorstep when they stop by a building.
 const KEEP_OFF_DOOR := 52.0
 const DOORSTEP_DEPTH := 80.0
@@ -773,8 +773,9 @@ func _process(delta: float) -> void:
 		return
 	if not out and _out and not _heading_home:
 		# home time: walk back to the first stop, then go in (see _arrive)
-		_heading_home = true
-		_go_to(_stops[0][1])
+		if _may_set_off():
+			_heading_home = true
+			_go_to(_stops[0][1])
 	elif out and _out and _heading_home:
 		# the clock's gone back (a test, or a load) before they got home
 		_heading_home = false
@@ -789,9 +790,22 @@ func _process(delta: float) -> void:
 		_set_out(true)
 	if out and not _heading_home:
 		var now := stop_index(GameClock.minutes)
-		if now != _stop:
+		if now != _stop and _may_set_off():
 			_stop = now
 			_go_to(_stops[now][1])
+
+
+## One person sets off a frame, and the rest look again the next: finding the
+## way there takes a few ms, and on the hour half the people of a town go
+## somewhere at once. And nobody does while where they can walk is still being
+## worked out (WalkGrid.warm: the area was laid out just now).
+func _may_set_off() -> bool:
+	var region := _find_region()
+	if _set_off_frame == Engine.get_process_frames() or region and WalkGrid.warming(region):
+		_routine_check = 0.0
+		return false
+	_set_off_frame = Engine.get_process_frames()
+	return true
 
 
 ## A new day may be a wet one or a festival (Routines): today's stops then.
@@ -941,27 +955,21 @@ static func _off_doorsteps(region: Region, at: Vector2) -> Vector2:
 ## door, or a story door laid over the map (the Village's Museum and Welcome
 ## Center), whose step you come out onto.
 static func _doorsteps_of(region: Region) -> PackedVector2Array:
-	# every person in an area asks this the frame it loads, and each walk of
-	# the whole tree was 5-20 ms: the doors are kept (area pixels) for the
-	# frame and shared (never longer: doors come and go as areas dress)
-	var now := Engine.get_process_frames()
-	var nodes := region.get_tree().get_node_count() if region.is_inside_tree() else -1
-	var kept: Dictionary = region.get_meta("doorsteps", {})
-	# (the same frame and no node added or freed since: no door came either)
-	if not kept.is_empty() and now - int(kept.at) < DOORSTEPS_KEEP_FRAMES and int(kept.nodes) == nodes and nodes >= 0:
-		var out := PackedVector2Array()
-		for local: Vector2 in kept.steps:
-			out.append(region.to_global(local))
-		return out
+	# (from the doors' own group: looking through the thousand nodes of an area
+	# for them was 5-20 ms, whenever somebody there set off)
+	var doors: Array[Node] = []
+	if region.is_inside_tree():
+		doors = region.get_tree().get_nodes_in_group(RegionDoor.GROUP).filter(func(door: Node) -> bool: return region.is_ancestor_of(door))
+	else:
+		doors = region.find_children("*", "RegionDoor", true, false)
+	# the buildings' first, then every one, so a spot moved off one step onto
+	# another's is moved off that too
 	var steps := PackedVector2Array()
-	var local_steps := PackedVector2Array()
-	for door: Node2D in region.find_children("*", "BuildingDoor", true, false):
+	for door: Node2D in doors:
+		if door is BuildingDoor:
+			steps.append(door.global_position)
+	for door: Node2D in doors:
 		steps.append(door.global_position)
-		local_steps.append(region.to_local(door.global_position))
-	for door: Node2D in region.find_children("*", "RegionDoor", true, false):
-		steps.append(door.global_position)
-		local_steps.append(region.to_local(door.global_position))
-	region.set_meta("doorsteps", {"at": now, "nodes": nodes, "steps": local_steps})
 	return steps
 
 
@@ -1160,7 +1168,8 @@ func _physics_process(delta: float) -> void:
 		_wait = 0.0
 	if _wait > 0.0:
 		# they don't stroll off mid-chat, or while they're looking at you
-		if _chat_with == null and not _noticing:
+		# (nor before it's worked out where they can, see _may_set_off)
+		if _chat_with == null and not _noticing and not (_wait <= delta and _find_region() and WalkGrid.warming(_find_region())):
 			_wait -= delta
 		if _wait <= 0.0:
 			_target = _home + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(0.3, 1.0) * radius

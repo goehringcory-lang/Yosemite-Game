@@ -30,7 +30,7 @@ No crash, and nothing that blocks the story, was found.
 | 12 | Night window and lamp glows were drawn over you, people and trees | Fixed, tested |
 | 13 | Flags jittered and lost half their pole | Fixed (picture redrawn) |
 | 14 | The woods past the map edges were finished in one long frame when they ran late | Fixed. At 30 frames a second the worst slice was 76 ms and is now 11 ms. At 60 it never ran late, so nothing changes there |
-| 15 | Those woods are laid out again each time a neighbouring area comes or goes, as you pace about the Village | **Open.** Keeping areas longer was tried. It cut hitches in the Village but doubled the hitch on the Four Mile Trailhead seam (about 40 to 80-100 ms), so it was taken out |
+| 15 | Those woods are laid out again each time a neighbouring area comes or goes, as you pace about the Village | Fixed, tested. The last eight sets are kept and brought back (a walk round the Village makes seven). With the other hitches found there spread out too, the worst frame pacing the Village went from about 100 to about 20 ms. Keeping areas longer was tried first. It doubled the hitch on the Four Mile Trailhead seam, so it was taken out |
 | 16 | Foothill foods (blackberry, cattail, toyon, blue dicks) can grow at 9,000 to 11,000 ft | **Open, for Cory.** See the facts below |
 
 ## Low
@@ -51,6 +51,7 @@ No crash, and nothing that blocks the story, was found.
 | 28 | 40-60 ms frames when the clock jumps by whole hours | Open, unconfirmed |
 | 29 | Four paid tricks in one spot can still beat the gold score on the slackline | Open: a difficulty choice. Seen before PR #574 merged, not tried again since |
 | 30 | A wrong type inside one of the smaller parts of a save (not quests, friends, press book or pack) still loses that part | Open: needs a file edited by hand |
+| 31 | People in an area you first saw from beside it planned their walks straight through its walls and river (2,848 spots in the Village), for the rest of the game (found later, fixing 15) | Fixed, tested |
 
 ## Facts for Cory to check
 

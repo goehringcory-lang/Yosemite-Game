@@ -59,8 +59,8 @@ var _rng := RandomNumberGenerator.new()
 var _generation := 0
 ## Habitat -> cells, from _find_habitats(); empty until the first spawn.
 var _habitats := {}
-## A warm() under way.
-var _warming := false
+## The scan warm() is at, a slice a frame, or null.
+var _scan: HabitatScan = null
 
 
 func _ready() -> void:
@@ -68,17 +68,26 @@ func _ready() -> void:
 	_rng.randomize()
 
 
-## Respawns if the forage is from an earlier day. Call when the player arrives.
-func refresh() -> void:
+## Physics frames until the forage is up when you walk in from the area next
+## door: that frame and the next have the whole area to change over, and the
+## plants to grow.
+const WALKED_IN := 4
+
+
+## Respawns if the forage is from an earlier day. Call when the player arrives
+## ([param walking] over a seam, not by a door).
+func refresh(walking := false) -> void:
 	if spawned_day != _today():
-		await respawn()
+		await respawn(WALKED_IN if walking else 1)
 
 
-## Clears yesterday's forage and spawns today's. Await it before saving.
-func respawn() -> void:
+## Clears yesterday's forage and spawns today's, [param wait] physics frames
+## on. Await it before saving.
+func respawn(wait := 1) -> void:
 	clear()
 	var generation := _generation
-	await get_tree().physics_frame # let the physics space see every obstacle
+	for i in wait:
+		await get_tree().physics_frame # let the physics space see every obstacle
 	# Give way if a newer respawn or a loaded save took over, or the player
 	# left before this finished (the next visit will spawn instead).
 	if generation != _generation or not is_inside_tree():
@@ -270,30 +279,30 @@ func is_unblocked(cell: Vector2i) -> bool:
 ## [method warm] works it out ahead of time, a slice a frame.
 func _find_habitats() -> Dictionary:
 	if _habitats.is_empty():
-		var scan := HabitatScan.new(self)
+		var scan := _scan if _scan else HabitatScan.new(self)
 		scan.step(-1)
 		_habitats = scan.result
 	return _habitats
 
 
 ## Works the habitats out ahead of the first spawn, a slice of
-## [param budget_usec] a frame, so walking into the region over a seam
+## [param budget_usec] a frame (as much of that as there is, see
+## SpareTime), so walking into the region over a seam
 ## doesn't stall a frame on it (25-60 ms in a big hub). World starts it as
 ## the region is laid out beside the one you're in. Safe to call again; a
-## spawn that wants them before it's done works them out at once.
+## spawn that wants them before it's done works the rest out at once.
 func warm(budget_usec := 2500) -> void:
-	if not _habitats.is_empty() or _warming or not is_inside_tree():
+	if not _habitats.is_empty() or _scan or not is_inside_tree():
 		return
-	_warming = true
-	var scan := HabitatScan.new(self)
-	while not scan.step(Time.get_ticks_usec() + budget_usec):
+	_scan = HabitatScan.new(self)
+	while not _scan.step(SpareTime.until(budget_usec, true)):
 		await get_tree().process_frame
 		# worked out meanwhile, or the region went (the next lay starts over)
 		if not _habitats.is_empty() or not is_inside_tree():
-			_warming = false
+			_scan = null
 			return
-	_habitats = scan.result
-	_warming = false
+	_habitats = _scan.result
+	_scan = null
 
 
 ## The habitat scan (see _find_habitats) as a job that can stop part way and
@@ -318,6 +327,11 @@ class HabitatScan:
 	# the walk out from the spawns (see ForageSpawner.reachable_cells)
 	var _queue: Array[Vector2i] = []
 	var _seen := {}
+	## The region, and its walls and edge. They're solid like anything else, but
+	## an area laid out round the one you're in has them off (World._set_solid),
+	## and what this finds is kept for when you're there.
+	var _region: Region
+	var _walls: TileMapLayer
 
 	func _init(owner_spawner: ForageSpawner) -> void:
 		spawner = owner_spawner
@@ -350,7 +364,7 @@ class HabitatScan:
 		return true
 
 	func _over(deadline: int, count: int) -> bool:
-		return deadline >= 0 and count & 255 == 0 and Time.get_ticks_usec() >= deadline
+		return deadline >= 0 and count & 31 == 0 and Time.get_ticks_usec() >= deadline
 
 	func _start() -> void:
 		var oak_cells := {}
@@ -443,6 +457,10 @@ class HabitatScan:
 		var region := spawner._region()
 		if region == null:
 			return
+		_region = region
+		for walls_path in ["Blocker", "Map/Blocker"]:
+			if region.has_node(walls_path):
+				_walls = region.get_node(walls_path) as TileMapLayer
 		var ground := spawner.ground
 		for parent_path in ["Markers", "Map/Spawns", "Spawns"]:
 			var parent := region.get_node_or_null(parent_path)
@@ -455,7 +473,7 @@ class HabitatScan:
 				# a spawn can sit on a doorstep or a road's edge: start from the
 				# nearest open cell beside it
 				for start: Vector2i in [cell, cell + Vector2i.DOWN, cell + Vector2i.UP, cell + Vector2i.LEFT, cell + Vector2i.RIGHT]:
-					if not _seen.has(start) and ground.get_cell_source_id(start) != -1 and spawner._is_unblocked(start):
+					if not _seen.has(start) and ground.get_cell_source_id(start) != -1 and _is_open(start):
 						_seen[start] = true
 						_queue.append(start)
 						break
@@ -473,11 +491,16 @@ class HabitatScan:
 				if _seen.has(next) or ground.get_cell_source_id(next) == -1:
 					continue
 				_seen[next] = true
-				if spawner._is_unblocked(next):
+				if _is_open(next):
 					_queue.append(next)
 				else:
 					_seen[next] = false
 		return true
+
+	## Can the player stand on [param cell], as far as the region itself goes?
+	## (Where two maps overlap, the edge of the one next door is no part of it.)
+	func _is_open(cell: Vector2i) -> bool:
+		return (_walls == null or _walls.get_cell_source_id(cell) == -1) and spawner._is_unblocked(cell, _region)
 
 	## [member result]: the habitats, with only the cells the player can
 	## walk to from one of the region's spawns. A far riverbank with no
@@ -523,13 +546,20 @@ static func _mark_around(cells: Dictionary, cell: Vector2i) -> void:
 ## the player could stand on it: a body the player's size fits at its middle.
 ## (A bare point test let forage land in a slot by a cliff foot too narrow to
 ## walk into, out of reach: walk_everywhere_test found El Portal's and Tunnel
-## View's.)
-func _is_unblocked(cell: Vector2i) -> bool:
+## View's.) With [param own], only what belongs to that region counts.
+func _is_unblocked(cell: Vector2i, own: Region = null) -> bool:
 	var query := PhysicsShapeQueryParameters2D.new()
 	query.shape = _body_shape()
 	query.transform = Transform2D(0.0, ground.to_global(ground.map_to_local(cell)))
 	query.collision_mask = 1
-	return get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
+	var space := get_world_2d().direct_space_state
+	var hits := space.intersect_shape(query, 1)
+	if hits.is_empty() or own == null or own.is_ancestor_of(hits[0].collider):
+		return hits.is_empty()
+	for hit: Dictionary in space.intersect_shape(query, 16):
+		if own.is_ancestor_of(hit.collider):
+			return false
+	return true
 
 
 ## The player's body (scenes/player/player.tscn's Collision, 20 x 12).

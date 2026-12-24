@@ -27,6 +27,7 @@ wayfinding_test,29
 road_clear_test,29
 player_anim_test,27
 hidden_spots_test,27
+smooth_village_test,27
 polish_test,26
 closet_test,26
 climb_v2_hands_test,8

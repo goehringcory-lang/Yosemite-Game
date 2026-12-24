@@ -364,7 +364,6 @@ func _process(delta: float) -> void:
 	if not outdoors:
 		return
 	_view = _camera_view()
-	_check_crowns()
 	var dark_flag := 1 if _darkness() > 0.35 else 0
 	var motes_flag := 1 if _motes_on() else 0
 	# the place (up high it snows when it rains below) and any passing storm
@@ -571,6 +570,8 @@ func _color_for(kind_name: String, rng: RandomNumberGenerator) -> Color:
 
 
 func _draw() -> void:
+	if _kind.has(0) or _kind.has(1):
+		_check_crowns()
 	for i in _pos.size():
 		var p := _pos[i].floor()
 		var c := _color[i]
@@ -677,6 +678,8 @@ func _draw_fireflies() -> void:
 		_fireflies.draw_rect(Rect2(p, Vector2.ONE), Color(0.95, 1.0, 0.52, blink))
 
 
+## Finds the crowns of the area you're in, once, the first time it rains or
+## snows there: going through all that's in it is a few ms, and most days are dry.
 func _check_crowns() -> void:
 	var world := get_parent()
 	var region = world.get("region") if world else null

@@ -146,6 +146,9 @@ var _hashes := PackedFloat32Array()
 ## last dressed for, so the snow builds and the season turns as you watch.
 var _snow := -1.0
 var _hour_key := -1
+## The day, its days left, its snow and the branches' that the trees and plants
+## were last put in their looks for.
+var _worn := []
 ## 0 bare, 1 capped, 2 whole roofs: what the snow-holding sprites wear now.
 var _cap_state := -1
 var _grounds: Array[CanvasItem] = []
@@ -269,6 +272,7 @@ func apply() -> void:
 	_season = clampi(GameClock.season, 0, 3)
 	_wet_wait = 0.0
 	_cap_state = -1
+	_worn = []
 	_lay_ice()
 	_dress(_snow_here())
 
@@ -322,19 +326,12 @@ func _dress(snow: float) -> void:
 	var day_snow := Seasons.snow_cover(-1, -1, -1, region_id, hub_id)
 	var day_left := days_left(float(GameClock.DAY_START_HOUR))
 	var branch_snow := snow_on_branches(day_snow, region_id, hub_id)
-	for i in _sprites.size():
-		var sprite := _sprites[i]
-		if not is_instance_valid(sprite):
-			continue
-		var h := _hashes[i]
-		var tex := pick(_names[i], season_for(h, day_left), day_snow, h, branch_snow)
-		# (not what the Valley School field put away: SchoolField)
-		sprite.visible = tex != null and not sprite.has_meta("put_away")
-		if tex and sprite.texture != tex:
-			sprite.texture = tex
-			if sprite.has_meta("lit"):
-				LitSprites.attach_sprite(sprite)
-			Wind.attach_sprite(sprite)
+	# (so they're gone through once a day: a hub has hundreds, and an area is
+	# dressed every hour, and again when it's laid out after one)
+	var worn := [_date_key_int, day_left, day_snow, branch_snow]
+	if worn != _worn:
+		_worn = worn
+		_dress_sprites(day_left, day_snow, branch_snow)
 	var g := ground_look(left)
 	for ground in _grounds:
 		var mat := ground.material as ShaderMaterial
@@ -378,6 +375,23 @@ func _dress(snow: float) -> void:
 			if sprite.material == _cap_material or sprite.material in _lit_caps.values():
 				sprite.material = null
 				LitSprites.attach_sprite(sprite)
+
+
+## Puts each tree and plant in its look for the day (see _dress).
+func _dress_sprites(day_left: float, day_snow: float, branch_snow: float) -> void:
+	for i in _sprites.size():
+		var sprite := _sprites[i]
+		if not is_instance_valid(sprite):
+			continue
+		var h := _hashes[i]
+		var tex := pick(_names[i], season_for(h, day_left), day_snow, h, branch_snow)
+		# (not what the Valley School field put away: SchoolField)
+		sprite.visible = tex != null and not sprite.has_meta("put_away")
+		if tex and sprite.texture != tex:
+			sprite.texture = tex
+			if sprite.has_meta("lit"):
+				LitSprites.attach_sprite(sprite)
+			Wind.attach_sprite(sprite)
 
 
 ## Days left in the season, counting the hours of today (TURN_DAYS..0

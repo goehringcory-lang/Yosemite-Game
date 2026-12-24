@@ -159,7 +159,7 @@ const SHAKE_HZ := 18.0
 var _region: Node = null
 var _walls: Array[float] = []
 ## The pictures of the peaks standing in a region, in its own pixels, by the
-## region's instance id (see [method _peaks_in]).
+## region's instance id (see [method peaks_in]).
 var _peaks := {}
 var _last_at := Vector2.INF
 ## The cliff feet of the region laid out across the seam, by region.
@@ -669,7 +669,7 @@ func _view_in(region: Node, walls: Array[float], at: Vector2) -> Dictionary:
 		var w := 1.0 - clampf((below - WALL_FULL) / WALL_FADE, 0.0, 1.0)
 		if w > best.weight:
 			best = {"top": 0.0, "weight": w, "margin": -1.0, "landmark": ""}
-	for peak: Rect2 in _peaks_in(region):
+	for peak: Rect2 in peaks_in(region):
 		var w := peak_weight(peak, at)
 		if w > best.weight:
 			best = {"top": peak.position.y, "weight": w, "margin": -1.0, "landmark": ""}
@@ -696,7 +696,8 @@ static func peak_weight(peak: Rect2, at: Vector2) -> float:
 
 ## The peaks (see [constant PEAKS]) standing in [param region], as the
 ## rectangles their pictures cover in its own pixels.
-func _peaks_in(region: Node) -> Array:
+## Worked out once (World asks for them as it sets the area up), and kept.
+func peaks_in(region: Node) -> Array:
 	if not is_instance_valid(region):
 		return []
 	var id := region.get_instance_id()

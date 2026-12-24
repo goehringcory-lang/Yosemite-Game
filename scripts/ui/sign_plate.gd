@@ -93,7 +93,7 @@ func _nearest() -> Fingerpost:
 		var seam: Variant = _world.get("seam")
 		if not _world.region.has_meta("fingerposts"):
 			Fingerposts.place(_world.region)
-		elif seam and seam.get("neighbor"):
+		elif seam and seam.get("neighbor") and not SpareTime.busy():
 			Fingerposts.place(seam.neighbor)
 	var at: Vector2 = (_world.player as Node2D).global_position
 	var best: Fingerpost = null

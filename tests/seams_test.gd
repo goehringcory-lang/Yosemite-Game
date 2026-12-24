@@ -546,9 +546,10 @@ func _check_backdrop() -> void:
 
 
 ## Hiding the woods (no seam open) keeps them, so the same seam laid again
-## (walking off and back) brings them back without working them out again;
-## walking up to a new seam they're worked out a few rows a frame, and come
-## out the same as all at once.
+## (walking off and back) brings them back without working them out again, and
+## so are the last few sets of them; walking up to a new seam they're worked
+## out a few rows a frame, the last ones standing till then, and come out the
+## same as all at once.
 func _check_backdrop_moves(woods: SeamBackdrop, merged: Rect2, maps: Array[Rect2]) -> void:
 	woods.cover(merged, maps)
 	var laid := woods.layouts
@@ -564,11 +565,27 @@ func _check_backdrop_moves(woods: SeamBackdrop, merged: Rect2, maps: Array[Rect2
 	var other_rect := other[0].merge(other[1])
 	woods.cover(other_rect, other)
 	var whole := woods._under.duplicate()
-	woods.cover(Rect2())
-	woods.cover(Rect2(other_rect.position, other_rect.size + Vector2(2, 0)), other)
-	# a row a frame, so a fast computer still takes more than one
+	# the ones before are kept a while: walking back they're there at once
+	laid = woods.layouts
+	woods.cover(merged, maps, [], [], true)
+	check(woods.layouts == laid and woods._job.is_empty() and woods._under == under and woods._last == null,
+			"the woods laid before those stand again at once, too")
+	# laid for the first time (a row a frame, so a fast computer still takes
+	# more than one)
+	woods._kept.clear()
 	woods.layout_budget_usec = 0
 	woods.cover(other_rect, other, [], [], true)
+	laid = woods.layouts
+	while not woods._job.is_empty() and woods._job.under.size() < whole.size() / 2:
+		woods._process(0.0)
+	check(not woods._job.is_empty() and woods._last.standing and not woods._drawn.standing, "until new ones are done, the last woods stand")
+	# turning back before they are: the last ones stand on, and the new ones
+	# are gone on with the next time, not begun again
+	var half: int = woods._job.under.size()
+	woods.cover(merged, maps, [], [], true)
+	check(woods._job.is_empty() and woods._under == under and woods._drawn.standing and woods._drawn.ground_on, "turning back halfway, the last woods are still there")
+	woods.cover(other_rect, other, [], [], true)
+	check(woods.layouts == laid and half > 0 and woods._job.under.size() == half and woods._last.standing, "and the new ones are gone on with the next time (%d of %d trees)" % [half, whole.size()])
 	var frames := 0
 	var worst := 0.0
 	while not woods._job.is_empty() and frames < 1000:
@@ -577,6 +594,7 @@ func _check_backdrop_moves(woods: SeamBackdrop, merged: Rect2, maps: Array[Rect2
 		worst = maxf(worst, (Time.get_ticks_usec() - t) / 1000.0)
 		frames += 1
 	check(frames > 1 and woods._under == whole, "walking up to a new seam its woods are worked out over %d frames (slowest %.1f ms), the same as all at once" % [frames, worst])
+	check(woods._last == null and woods._drawn.standing and woods._drawn.ground_on, "and then they stand and the last ones are gone")
 
 
 ## The birds and squirrels keep to the ground: none out in the woods or the

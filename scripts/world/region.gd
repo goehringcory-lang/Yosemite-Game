@@ -45,6 +45,7 @@ var _bounds_valid := false
 
 
 func _ready() -> void:
+	_rest_ground()
 	# World sets a region up a piece a frame (see World._set_up_step): it
 	# adds these itself, one by one, through dress()
 	if has_meta("dress_later"):
@@ -130,6 +131,44 @@ func _add_scenery() -> void:
 
 func get_ground() -> TileMapLayer:
 	return map.get_node("Ground") if map else get_node_or_null("Ground")
+
+
+## Under a painted ground (GroundArt) the ground's tiles are never drawn: they
+## tell what grows where, and can be read all the same with their layer off.
+## Left on, the engine went over every one of them each time the area was put
+## in the world or taken out of it (2 to 5 ms, as neighbours come and go
+## while you walk). Only a hidden ground that blocks nothing: some of the
+## homestead's does.
+func _rest_ground() -> void:
+	var ground := get_ground()
+	if ground == null or ground.visible or ground.tile_set == null:
+		return
+	for tile: Array in _solid_tiles(ground.tile_set):
+		if not ground.get_used_cells_by_id(tile[0], tile[1]).is_empty():
+			return
+	ground.enabled = false
+
+
+## The tiles of [param tiles] that block: [source id, atlas coords] each.
+static var _solid := {}
+static func _solid_tiles(tiles: TileSet) -> Array:
+	if _solid.has(tiles):
+		return _solid[tiles]
+	var found := []
+	for i in tiles.get_source_count():
+		var id := tiles.get_source_id(i)
+		var atlas := tiles.get_source(id) as TileSetAtlasSource
+		if atlas == null:
+			continue
+		for t in atlas.get_tiles_count():
+			var at := atlas.get_tile_id(t)
+			for a in atlas.get_alternative_tiles_count(at):
+				var data := atlas.get_tile_data(at, atlas.get_alternative_tile_id(at, a))
+				if range(tiles.get_physics_layers_count()).any(func(layer: int) -> bool: return data.get_collision_polygons_count(layer) > 0):
+					found.append([id, at])
+					break
+	_solid[tiles] = found
+	return found
 
 
 ## A named spot: a Marker2D in Markers (checked first, so hand-placed

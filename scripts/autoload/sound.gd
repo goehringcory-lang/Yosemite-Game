@@ -200,6 +200,8 @@ var _next := 0
 var _beds: Dictionary = {}
 var _mode := ""
 var _streams: Dictionary = {}
+## The sounds being read in the background, by id (see _read_ahead).
+var _reading := {}
 var _music: AudioStreamPlayer
 ## The wall's own music, on a roped climb.
 var climb_music: ClimbMusic
@@ -310,6 +312,9 @@ func _exit_tree() -> void:
 		(tail[0] as AudioStreamPlayer).stop()
 		(tail[0] as AudioStreamPlayer).stream = null
 	_tails.clear()
+	for path: String in _reading.values():
+		ResourceLoader.load_threaded_get(path)
+	_reading.clear()
 	_streams.clear()
 	# The audio thread lets go of a stopped sound on its next mix; give it time
 	# for one before the engine checks for leaks (40 ms wasn't always enough).
@@ -568,8 +573,9 @@ func scored() -> String:
 	return _score
 
 
-## The piece that fits now, or "" for quiet.
-func music_choice() -> String:
+## The piece that fits now (or at [param hour], the way things are now), or ""
+## for quiet.
+func music_choice(hour := GameClock.hour) -> String:
 	if _score != "":
 		return _score
 	var mode := _mode
@@ -581,13 +587,13 @@ func music_choice() -> String:
 		"world":
 			if Weather.today().rain > 0.4:
 				return ""
-			if GameClock.hour >= NIGHT_FROM or GameClock.hour < NIGHT_UNTIL:
+			if hour >= NIGHT_FROM or hour < NIGHT_UNTIL:
 				return NIGHT_MUSIC
-			if GameClock.hour < DAWN_UNTIL:
+			if hour < DAWN_UNTIL:
 				return DAWN_MUSIC
-			if GameClock.hour >= EVENING_FROM:
+			if hour >= EVENING_FROM:
 				return DUSK_MUSIC
-			if GameClock.hour >= AFTERNOON_FROM:
+			if hour >= AFTERNOON_FROM:
 				return SEASON_MUSIC_AFTERNOON[GameClock.season]
 			return SEASON_MUSIC[GameClock.season]
 	return ""
@@ -639,6 +645,11 @@ func _update_music(delta: float) -> void:
 		_music_window = want
 		_music_wait = 0.0
 		_fade_in = MUSIC_FADE
+	# the next hour's piece takes over from this one at once: it's read by then
+	if GameClock.minute >= 60 - GameClock.MINUTES_PER_TICK:
+		var next := music_choice((GameClock.hour + 1) % 24)
+		if next != "":
+			_read_ahead(area_piece(next))
 	if _music.playing:
 		var fits := want == _music_window
 		var target := _music_level() if fits else 0.0
@@ -659,6 +670,8 @@ func _update_music(delta: float) -> void:
 		return
 	_music_wait -= delta
 	if _music_wait > 0.0:
+		if _music_wait < MUSIC_START:
+			_read_ahead(area_piece(want))
 		return
 	var piece := area_piece(want)
 	_music.stream = loop_stream(piece) if piece in LOOPED else _stream(piece)
@@ -1110,10 +1123,21 @@ func _pick(id: String) -> String:
 	return "%s_%d" % [id, randi_range(1, takes)] if takes > 0 else id
 
 
+## Reads sound [param id] in the background, for soon: a piece of music is some
+## 3 MB, and held the frame it was first played in for 5 to 15 ms.
+func _read_ahead(id: String) -> void:
+	var path := DIR + id + ".wav"
+	if not (_streams.has(id) or _reading.has(id)) and ResourceLoader.exists(path) and ResourceLoader.load_threaded_request(path) == OK:
+		_reading[id] = path
+
+
 func _stream(id: String) -> AudioStreamWAV:
 	if not _streams.has(id):
 		var path := DIR + id + ".wav"
-		_streams[id] = load(path) if ResourceLoader.exists(path) else null
+		if _reading.erase(id):
+			_streams[id] = ResourceLoader.load_threaded_get(path)
+		else:
+			_streams[id] = load(path) if ResourceLoader.exists(path) else null
 		if _streams[id] == null:
 			push_warning("No sound named %s" % id)
 	return _streams[id]

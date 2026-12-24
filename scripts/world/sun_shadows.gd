@@ -19,6 +19,13 @@ extends Node2D
 ## of them changes (hidden, freed, new art). Only the people walking about
 ## (and anything else seen to move) are painted every frame.
 ##
+## The sun swings that far about twice a second, for each area laid out, and
+## painting a hub's few hundred still shadows takes 3 to 5 ms: a hitch as
+## regular as a clock. So they're painted a slice a frame, out of sight, and
+## take the place of the last ones when they're done (see _work_bake). At once
+## only where the old ones won't do: on arriving, or when the clock or the
+## view jumps.
+##
 ## The still shadows are baked into a picture (a SubViewport at the window's
 ## own resolution, rendered only when they're painted again) and laid on the
 ## ground as one sprite, so a frame draws one picture, not every tree's
@@ -41,9 +48,17 @@ const MIN_HEIGHT := 20.0
 ## How far the still shadows are painted past the view, in world pixels, so
 ## walking about doesn't paint them again every step.
 const MARGIN := 192.0
+## Within this of the edge of what was painted, they're painted again further
+## on: time for a run to the edge while that's worked on.
+const AHEAD := 64.0
+## The time for painting them a frame (usec), as much of it as there is (see
+## SpareTime); twice that when one of them has changed.
+const BAKE_SLICE_USEC := 1500
 ## How much the lean may change before the still shadows are painted again:
 ## the tip of a 200 pixel tall tree's shadow moves half a pixel.
 const LEAN_STEP := 0.0025
+## A lean this far from the one they're painted for shows: the clock was put on.
+const LEAN_JUMP := 0.02
 ## Widest the baked still shadows get, in pixels (a texture any graphics card
 ## takes).
 const MAX_BAKE := 4096
@@ -54,8 +69,9 @@ var _casters: Array[CanvasItem] = []
 ## scan), painted every frame; the rest are painted by _still_painter.
 var _movers: Array[CanvasItem] = []
 var _still: Array[CanvasItem] = []
-## Both the contact and cast passes draw the same set on each rebake.
-var _baked_casters: Array[CanvasItem] = []
+## Movers that have come to rest: painted with the rest of those until the
+## still ones that show have been painted with them.
+var _resting: Array[CanvasItem] = []
 ## Where each caster stood in the region at the last scan (instance id ->
 ## Transform2D), to notice still ones that moved.
 var _placed := {}
@@ -65,6 +81,13 @@ var _still_painter: Node2D
 ## The baked still shadows (white where a shadow lies), its picture on the
 ## ground, and the group the movers' shadows are drawn in.
 var _bake: SubViewport
+## The canvas items the still shadows are painted in: what they cast, in the
+## bake, and the shade at their feet, on the ground here (see _shade_foot).
+var _cast_item := RID()
+var _foot_item := RID()
+## The still shadows being painted again, a slice a frame: what for, the two
+## new items, and how far it has got. {} when they aren't.
+var _bake_job := {}
 var _still_sprite: Sprite2D
 var _still_mat: ShaderMaterial
 var _movers_group: CanvasGroup
@@ -121,7 +144,6 @@ func _ready() -> void:
 	_bake.size = Vector2i(2, 2)
 	add_child(_bake)
 	_still_painter = Node2D.new()
-	_still_painter.draw.connect(_paint_still)
 	_bake.add_child(_still_painter)
 	_still_sprite = Sprite2D.new()
 	_still_sprite.centered = false
@@ -160,13 +182,14 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	if not was_visible:
+		_drop_bake()
 		_dirty = true
 	var hq := LitSprites.active()
 	var hq_int := 1 if hq else 0
 	if hq_int != _last_hq:
 		_last_hq = hq_int
 		_still_mat.set_shader_parameter("high_quality", hq)
-		queue_redraw()
+		_dirty = true
 	if hq:
 		# Soften penumbra as the sun drops low; cool-cobalt shade at golden hour.
 		var low := 1.0 - clampf((Sun.height() - 6.0) / 36.0, 0.0, 1.0)
@@ -206,24 +229,26 @@ func _process(delta: float) -> void:
 	if not reg_bounds.grow(400.0).intersects(_view):
 		return
 	var scale_now := _window_scale_for(vp, camera)
-	if global_position != _painted_at and _painted_view.has_area() and not _dirty:
+	if global_position != _painted_at and _painted_view.has_area():
 		# Crossing a seam, World shifts everything: the baked shadows shift
 		# with their region, painted as they were (painting them again
 		# stalled the crossing frame, both regions' at once).
 		_move_bake(global_position - _painted_at)
-	if (_lean - _painted_lean).length() > LEAN_STEP or not _painted_view.encloses(_view) \
-			or global_position != _painted_at or scale_now != _bake_scale:
+	if not _bake_job.is_empty() and _bake_job.at != global_position:
+		_drop_bake()
 		_dirty = true
-	if _dirty:
-		_dirty = false
-		_painted_lean = _lean
-		# whole world pixels, so the baked picture lies on the art's grid
-		var grown := _view.grow(MARGIN)
-		_painted_view = Rect2(grown.position.floor(), grown.size.ceil())
-		_painted_at = global_position
-		_bake_scale = scale_now
-		_rebake()
-	if not _movers.is_empty():
+	if reg_bounds.intersects(_view) and not _will_do(_painted_view, _painted_lean, _bake_scale, scale_now):
+		# on screen, and the ones painted won't do
+		if _bake_job.is_empty() or not _will_do(_bake_job.view, _bake_job.lean, _bake_job.scale, scale_now):
+			_start_bake(scale_now)
+		_work_bake(1 << 62)
+	else:
+		if _bake_job.is_empty() and (_dirty or (_lean - _painted_lean).length() > LEAN_STEP \
+				or not _painted_view.encloses(_view.grow(AHEAD)) or global_position != _painted_at or scale_now != _bake_scale):
+			_start_bake(scale_now)
+		if not _bake_job.is_empty():
+			_work_bake(SpareTime.until(BAKE_SLICE_USEC * (2 if _bake_job.changed else 1)))
+	if not (_movers.is_empty() and _resting.is_empty()):
 		_had_movers = true
 		_painter.queue_redraw()
 	elif _had_movers:
@@ -246,8 +271,76 @@ func _window_scale_for(vp: Viewport, camera: Camera2D) -> float:
 	return clampf(k, 0.25, 8.0)
 
 
-## Paints the still shadows again into the bake, and lays it where they lie.
-func _rebake() -> void:
+## Whether still shadows painted over [param view] for the sun leaning them
+## [param lean], at [param at_scale], will do for now.
+func _will_do(view: Rect2, lean: Vector2, at_scale: float, scale_now: float) -> bool:
+	return view.encloses(_view) and (_lean - lean).length() <= LEAN_JUMP and at_scale == scale_now
+
+
+## Starts painting the still shadows again, for the view and the sun as they
+## are now, in items of their own that don't show yet.
+func _start_bake(scale_now: float) -> void:
+	_drop_bake()
+	# whole world pixels, so the baked picture lies on the art's grid
+	var grown := _view.grow(MARGIN)
+	var view := Rect2(grown.position.floor(), grown.size.ceil())
+	_bake_job = {"view": view, "lean": _lean, "across": _across, "at": global_position, "scale": scale_now, "changed": _dirty,
+			"cells": _still_near(view), "cell": 0, "n": 0, "rested": _resting.duplicate(), "cast": _new_item(_still_painter), "foot": RID()}
+	if LitSprites.active():
+		_bake_job.foot = _new_item(self)
+	_dirty = false
+
+
+## Paints on until all of them are, and show, or the clock passes
+## [param until] (usec, Time.get_ticks_usec).
+func _work_bake(until: int) -> void:
+	var job := _bake_job
+	var cells: Array = job.cells
+	var view: Rect2 = job.view
+	var lean: Vector2 = job.lean
+	var across: Vector2 = job.across
+	var cast: RID = job.cast
+	var foot: RID = job.foot
+	var feet := foot.is_valid()
+	var inverse := global_transform.affine_inverse()
+	var near := view.grow(FOOT_MOST)
+	var n: int = job.n
+	while job.cell < cells.size():
+		var casters: Array = cells[job.cell]
+		while n < casters.size():
+			# A caster freed since the last scan (forage picked up, a visitor
+			# gone) is passed over.
+			var caster: Variant = casters[n]
+			n += 1
+			if is_instance_valid(caster) and (caster as CanvasItem).is_visible_in_tree():
+				_cast(cast, caster, Transform2D.IDENTITY, view, lean, across)
+				if feet:
+					_shade_foot(foot, caster, inverse, near)
+			if n % 8 == 0 and Time.get_ticks_usec() >= until:
+				job.n = n
+				return
+		job.cell += 1
+		n = 0
+	_show_bake()
+
+
+## Puts the still shadows just painted in the place of the last ones: into the
+## bake, laid where they lie.
+func _show_bake() -> void:
+	var job := _bake_job
+	_bake_job = {}
+	_free_items([_cast_item, _foot_item])
+	_cast_item = job.cast
+	_foot_item = job.foot
+	for item: RID in [_cast_item, _foot_item]:
+		if item.is_valid():
+			RenderingServer.canvas_item_set_visible(item, true)
+	for caster: Variant in job.rested:
+		_resting.erase(caster)
+	_painted_lean = job.lean
+	_painted_view = job.view
+	_painted_at = job.at
+	_bake_scale = job.scale
 	var k := _bake_scale
 	var size := Vector2i((_painted_view.size * k).ceil())
 	if size.x > MAX_BAKE or size.y > MAX_BAKE:
@@ -262,16 +355,43 @@ func _rebake() -> void:
 	_still_mat.set_shader_parameter("bake_size", world_size)
 	_mover_mat.set_shader_parameter("still_origin", _painted_view.position)
 	_mover_mat.set_shader_parameter("still_size", world_size)
-	_baked_casters = _visible_still()
-	_still_painter.queue_redraw()
-	queue_redraw()
 	_bake.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+## Gives up painting them again: the last ones stay.
+func _drop_bake() -> void:
+	if not _bake_job.is_empty():
+		_free_items([_bake_job.cast, _bake_job.foot])
+		_bake_job = {}
+
+
+## A canvas item to paint in, under what [param in_node] draws itself, that
+## doesn't show yet.
+func _new_item(in_node: CanvasItem) -> RID:
+	var item := RenderingServer.canvas_item_create()
+	RenderingServer.canvas_item_set_parent(item, in_node.get_canvas_item())
+	RenderingServer.canvas_item_set_draw_index(item, -1)
+	RenderingServer.canvas_item_set_visible(item, false)
+	return item
+
+
+static func _free_items(items: Array[RID]) -> void:
+	for item in items:
+		if item.is_valid():
+			RenderingServer.free_rid(item)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		_drop_bake()
+		_free_items([_cast_item, _foot_item])
 
 
 ## Out of the tree (its region left, or laid beside one and dropped), a
 ## bake may never have been drawn: paint it again when it comes back, and
 ## only slide it along while it stays in (a seam crossing).
 func _exit_tree() -> void:
+	_drop_bake()
 	_painted_view = Rect2()
 
 
@@ -326,7 +446,6 @@ func _scan() -> void:
 ## still to look through, and the casters still to place. A big area's scan
 ## was one 10-20 ms frame (more the first time, hooking up each still caster).
 var _scan_job := {}
-var _placed_next := {}
 const SCAN_SLICE_USEC := 2500
 
 
@@ -334,6 +453,7 @@ func _start_scan() -> void:
 	_scan_job = {"stack": [region.entities] if region.entities else [], "found": [] as Array[CanvasItem], "at": 0, "placed": {}, "phase": 0}
 	_scan_job["movers"] = [] as Array[CanvasItem]
 	_scan_job["still"] = [] as Array[CanvasItem]
+	_scan_job["ids"] = PackedInt64Array()
 
 
 ## The clock a scan step may run to: slow while the player is walking about
@@ -344,7 +464,7 @@ func _scan_job_until() -> int:
 		var world := get_tree().get_first_node_in_group("world")
 		if world and world.get("region") == region:
 			return 1 << 62
-	return Time.get_ticks_usec() + SCAN_SLICE_USEC
+	return SpareTime.until(SCAN_SLICE_USEC)
 
 
 ## Works the scan until the clock passes [param until] (usec).
@@ -365,12 +485,16 @@ func _scan_step(until: int) -> void:
 				return
 		job.phase = 1
 		_casters = found
+	if job.phase == 2:
+		_sort_still(job, until)
+		return
 	var reg_xform := region.get_global_transform()
 	var reg_identity := reg_xform == Transform2D.IDENTITY
 	var to_region := Transform2D.IDENTITY if reg_identity else reg_xform.affine_inverse()
 	var placed: Dictionary = job.placed
 	var movers: Array[CanvasItem] = job.movers
 	var still: Array[CanvasItem] = job.still
+	var ids: PackedInt64Array = job.ids
 	var n: int = job.at
 	while n < _casters.size():
 		var caster := _casters[n]
@@ -390,60 +514,114 @@ func _scan_step(until: int) -> void:
 			movers.append(caster)
 		else:
 			still.append(caster)
+			ids.append(id)
 			if not _placed.has(id):
 				# a still caster for the first time: paint again when it changes
 				if not caster.is_connected("visibility_changed", _changed):
 					caster.connect("visibility_changed", _changed)
 				if not caster.is_connected("tree_exiting", _changed):
 					caster.connect("tree_exiting", _changed)
-				if caster.has_signal("texture_changed"):
-					var cb := _animated.bind(caster)
-					if not caster.is_connected("texture_changed", cb):
-						caster.connect("texture_changed", cb, CONNECT_ONE_SHOT)
-				if caster.has_signal("frame_changed"):
-					var cb := _animated.bind(caster)
-					if not caster.is_connected("frame_changed", cb):
-						caster.connect("frame_changed", cb, CONNECT_ONE_SHOT)
-		if n % 64 == 0 and Time.get_ticks_usec() >= until:
+				_watch_picture(caster)
+		if n % 32 == 0 and Time.get_ticks_usec() >= until:
 			job.at = n
+			job.ids = ids
 			return
-	_scan_job = {}
-	_movers = movers
-	_still = still
-	_placed_next = placed
-	# Paint the still ones again only when they've changed: one came or
-	# went, or one moved (and so is a mover now). A change nothing
-	# announced (a flip) shows the next time they're painted.
-	var still_count := _still.size()
-	var ids := PackedInt64Array()
-	ids.resize(still_count)
-	for i in still_count:
-		ids[i] = _still[i].get_instance_id()
-	if ids != _still_ids:
-		_still_ids = ids
-		_rebuild_still_grid(to_region, reg_identity)
-		_dirty = true
-	_placed = _placed_next
+	_placed = placed
 	if _upright_tex.size() > _casters.size() * 3 + 512:
 		_upright_tex.clear()
 		_upright_ok.clear()
 		_moves_cache.clear()
+	if ids == _still_ids:
+		_movers = movers
+		_still = still
+		_scan_job = {}
+		return
+	# Paint the still ones again only when they've changed: one came or
+	# went, or one moved (and so is a mover now). A change nothing
+	# announced (a flip) shows the next time they're painted.
+	job.ids = ids
+	job.phase = 2
+	job.at = 0
+	job["grid"] = {}
+	job["reach"] = 128.0
+	_sort_still(job, until)
+
+
+## Sorts the still casters of a scan by where they stand, until the clock passes
+## [param until] (usec); then they are the ones painted.
+func _sort_still(job: Dictionary, until: int) -> void:
+	var still: Array[CanvasItem] = job.still
+	var grid: Dictionary = job.grid
+	var reach: float = job.reach
+	var to_region := region.get_global_transform().affine_inverse()
+	var n: int = job.at
+	while n < still.size():
+		var caster: Variant = still[n]
+		n += 1
+		if is_instance_valid(caster):
+			var rect := _rect_of(caster)
+			reach = maxf(reach, rect.size.y * MAX_LENGTH + rect.size.x)
+			var key := _still_cell(to_region * (caster as CanvasItem).get_global_transform().origin)
+			var bucket: Variant = grid.get(key)
+			if bucket == null:
+				grid[key] = [caster]
+			else:
+				(bucket as Array).append(caster)
+		if n % 32 == 0 and Time.get_ticks_usec() >= until:
+			job.at = n
+			job.reach = reach
+			return
+	_scan_job = {}
+	var movers: Array[CanvasItem] = job.movers
+	for caster: Variant in _movers:
+		if is_instance_valid(caster) and not movers.has(caster):
+			_resting.append(caster)
+	_movers = movers
+	_still = still
+	_still_ids = job.ids
+	_still_grid = grid
+	_still_max_reach = reach
+	_dirty = true
+
+
+## Tells _animated when still [param caster]'s picture next changes.
+func _watch_picture(caster: CanvasItem) -> void:
+	for change: StringName in [&"texture_changed", &"frame_changed"]:
+		if caster.has_signal(change):
+			var tell := _animated.bind(caster)
+			if not caster.is_connected(change, tell):
+				caster.connect(change, tell, CONNECT_ONE_SHOT)
 
 
 func _changed() -> void:
 	_dirty = true
 
 
-## A still caster changed its picture (a flag waving, a sign turning): from
-## now on it's painted every frame with the people.
+## A still caster changed its picture. One that does so over and over (a flag
+## waving, a sign turning) is painted every frame with the people from now on.
+## A tree turning with the season, or the snow settling on it, does it once: it
+## stands as still as ever, and only needs painting again. (They all counted as
+## moving after that: a year on, most of a hub's trees were painted every
+## frame.)
+const WAVING_MSEC := 1500
+const WAVES := 3
 func _animated(caster: CanvasItem) -> void:
+	_dirty = true
+	var now := Time.get_ticks_msec()
+	var last: Vector2i = caster.get_meta("shadow_waved", Vector2i(-WAVING_MSEC, 0))
+	var waves := last.y + 1 if now - last.x < WAVING_MSEC else 1
+	if waves < WAVES:
+		caster.set_meta("shadow_waved", Vector2i(now, waves))
+		# (the picture before may have had one of the two signals left)
+		_watch_picture(caster)
+		return
 	caster.set_meta("shadow_moves", true)
 	var i := _still.find(caster)
 	if i >= 0:
 		_still.remove_at(i)
 		_movers.append(caster)
-		_still_grid.clear()
-		_dirty = true
+		for bucket: Array in _still_grid.values():
+			bucket.erase(caster)
 
 
 ## People walk about (and anything animated changes shape), so their shadows
@@ -540,142 +718,112 @@ var _still_grid := {}
 var _still_max_reach := 256.0
 
 
-func _rebuild_still_grid(to_region: Transform2D, reg_identity: bool) -> void:
-	_still_grid.clear()
-	_still_max_reach = 128.0
-	for caster in _still:
-		var xform := caster.get_global_transform()
-		var local_foot := xform.origin if reg_identity else (to_region * xform).origin
-		var rect := _rect_of(caster)
-		var reach := rect.size.y * MAX_LENGTH + rect.size.x
-		if reach > _still_max_reach:
-			_still_max_reach = reach
-		var key := Vector2i(floori(local_foot.x / STILL_CELL), floori(local_foot.y / STILL_CELL))
-		var bucket: Variant = _still_grid.get(key)
-		if bucket == null:
-			_still_grid[key] = [caster]
-		else:
-			(bucket as Array).append(caster)
+static func _still_cell(foot: Vector2) -> Vector2i:
+	return Vector2i(floori(foot.x / STILL_CELL), floori(foot.y / STILL_CELL))
+
+
+## The still casters whose shadows could reach [param view] (in the world), as
+## the grid's lists of them.
+func _still_near(view: Rect2) -> Array:
+	if _still_grid.is_empty():
+		return [_still]
+	var local_view := Rect2(view.position - region.global_position, view.size).grow(_still_max_reach)
+	var from := _still_cell(local_view.position)
+	var to := _still_cell(local_view.end)
+	var cells := []
+	for cy in range(from.y, to.y + 1):
+		for cx in range(from.x, to.x + 1):
+			var bucket: Variant = _still_grid.get(Vector2i(cx, cy))
+			if bucket != null:
+				cells.append(bucket)
+	return cells
 
 
 ## The moving casters' shadows, every frame.
 func _paint() -> void:
-	if _movers.is_empty():
-		return
-	_paint_casters(_painter.get_global_transform().affine_inverse(), _painter, _movers, _view, SHADE)
+	var item := _painter.get_canvas_item()
+	var to_item := _painter.get_global_transform().affine_inverse()
+	for casters: Array[CanvasItem] in [_movers, _resting]:
+		for caster: Variant in casters:
+			if is_instance_valid(caster) and (caster as CanvasItem).is_visible_in_tree():
+				_cast(item, caster, to_item, _view, _lean, _across, true)
 
 
-## Still shadow coverage goes into the bake's alpha. The green channel
-## marks tree crowns for filtered sunlight, leaving roofs and cars solid.
-func _paint_still() -> void:
-	_paint_casters(Transform2D.IDENTITY, _still_painter, _baked_casters, _painted_view, Color.WHITE)
+## The shade at a still caster's foot reaches this far to the side at most.
+const FOOT_MOST := 112.0
 
 
 ## Contact occlusion stays at the base even as the projected shadow turns.
 ## Draw commands persist between bakes and move with this region at seams.
 ## Keep this separate from the coverage mask used by moving shadows.
-func _draw() -> void:
-	if not LitSprites.active() or not _painted_view.has_area():
+## [param to_item] takes the world's coordinates to those of [param item], and
+## [param near] is where it's wanted.
+static func _shade_foot(item: RID, caster: CanvasItem, to_item: Transform2D, near: Rect2) -> void:
+	var rect := _rect_of(caster)
+	if rect.size.x < 20.0 or rect.size.y < 22.0:
 		return
-	var patch := HeadlampBeam.round_texture()
-	var inverse := global_transform.affine_inverse()
-	var footprint_box := _painted_view.grow(112.0)
-	for caster in _baked_casters:
-		if not is_instance_valid(caster) or not caster.is_visible_in_tree():
-			continue
-		var rect := _rect_of(caster)
-		if rect.size.x < 20.0 or rect.size.y < 22.0:
-			continue
-		var pose := caster.get_global_transform()
-		if not footprint_box.has_point(pose.origin):
-			continue
-		var xf := inverse * pose
-		var center := xf * Vector2(rect.get_center().x, minf(rect.end.y, 1.0))
-		var width := rect.size.x * xf.x.length()
-		# The base of a tall tree occupies little of its crown width.
-		var broad := smoothstep(0.52, 1.12, rect.size.x / rect.size.y)
-		var radius := clampf(width * lerpf(0.24, 0.58, broad), 7.0, 112.0)
-		var extent := Vector2(radius, clampf(radius * 0.42, 4.0, 14.0))
-		draw_texture_rect(patch, Rect2(center - extent, extent * 2.0), false, Color(0.04, 0.04, 0.09, 0.38))
+	var pose := caster.get_global_transform()
+	if not near.has_point(pose.origin):
+		return
+	var xf := to_item * pose
+	var center := xf * Vector2(rect.get_center().x, minf(rect.end.y, 1.0))
+	var width := rect.size.x * xf.x.length()
+	# The base of a tall tree occupies little of its crown width.
+	var broad := smoothstep(0.52, 1.12, rect.size.x / rect.size.y)
+	var radius := clampf(width * lerpf(0.24, 0.58, broad), 7.0, FOOT_MOST)
+	var extent := Vector2(radius, clampf(radius * 0.42, 4.0, 14.0))
+	HeadlampBeam.round_texture().draw_rect(item, Rect2(center - extent, extent * 2.0), false, Color(0.04, 0.04, 0.09, 0.38))
 
 
-func _visible_still() -> Array[CanvasItem]:
-	if _still_grid.is_empty():
-		return _still
-	var reg_origin := region.global_position
-	var local_view := Rect2(_painted_view.position - reg_origin, _painted_view.size).grow(_still_max_reach)
-	var cx0 := floori(local_view.position.x / STILL_CELL)
-	var cx1 := floori(local_view.end.x / STILL_CELL)
-	var cy0 := floori(local_view.position.y / STILL_CELL)
-	var cy1 := floori(local_view.end.y / STILL_CELL)
-	var visible_still: Array[CanvasItem] = []
-	for cy in range(cy0, cy1 + 1):
-		for cx in range(cx0, cx1 + 1):
-			var bucket: Variant = _still_grid.get(Vector2i(cx, cy))
-			if bucket != null:
-				# A caster freed since the grid was built (forage picked up, a
-				# visitor gone) would make append_array drop the whole cell,
-				# and with it every other still shadow in it.
-				for caster: Variant in bucket as Array:
-					if is_instance_valid(caster):
-						visible_still.append(caster)
-	return visible_still
-
-
-func _paint_casters(to_local: Transform2D, painter: Node2D, casters: Array[CanvasItem], view: Rect2, color: Color) -> void:
-	var vx0 := view.position.x
-	var vy0 := view.position.y
-	var vx1 := view.end.x
-	var vy1 := view.end.y
-	var lean_reach := absf(_lean.x) + absf(_lean.y)
-	var identity_local := to_local == Transform2D.IDENTITY
-	for caster in casters:
-		if not is_instance_valid(caster) or not caster.is_visible_in_tree():
-			continue
-		var tex: Texture2D
-		var src := Rect2()
-		var flip := false
-		if caster is Sprite2D:
-			var sprite := caster as Sprite2D
-			tex = sprite.texture
-			if tex == null:
-				continue
-			var base := sprite.region_rect if sprite.region_enabled else Rect2(Vector2.ZERO, tex.get_size())
-			var cell := base.size / Vector2(sprite.hframes, sprite.vframes)
-			src = Rect2(base.position + cell * Vector2(sprite.frame_coords), cell)
-			flip = sprite.flip_h
-		else:
-			var anim := caster as AnimatedSprite2D
-			tex = _frame_texture(anim)
-			if tex == null:
-				continue
-			src = Rect2(Vector2.ZERO, tex.get_size())
-			flip = anim.flip_h
-		var rect := _rect_of(caster)
-		var xform := caster.get_global_transform()
-		# Skip shadows that can't reach the view.
-		var foot := xform.origin
-		var reach := rect.size.y * lean_reach + rect.size.x
-		if foot.x < vx0 - reach or foot.x > vx1 + reach or foot.y < vy0 - reach or foot.y > vy1 + reach:
-			continue
-		# Lay the sprite on the ground: a point h pixels above the feet lands
-		# h * _lean from them; its width runs square to the shadow if it's
-		# round, east-west if it's a wide, flat-faced thing like a building.
-		var feet := minf(rect.end.y - 2.0, 2.0)
-		var mid := rect.get_center().x
-		var across := Vector2.RIGHT if rect.size.x > rect.size.y * 0.9 else _across
-		var lay := Transform2D(across, -_lean, Vector2(mid, feet) - across * mid + _lean * feet)
-		if flip:
-			lay = lay * Transform2D(Vector2(-1, 0), Vector2(0, 1), Vector2(2.0 * mid, 0))
-		painter.draw_set_transform_matrix(xform * lay if identity_local else to_local * xform * lay)
-		var ink := color
-		if painter == _still_painter:
-			ink = Color.GREEN if Wind.has_canopy(tex.resource_path) else Color.RED
-		if caster is Sprite2D:
-			painter.draw_texture_rect_region(tex, rect, src, ink)
-		else:
-			painter.draw_texture_rect(tex, rect, false, ink)
-	painter.draw_set_transform_matrix(Transform2D.IDENTITY)
+## Lays [param caster]'s shadow on the ground in canvas item [param item], for
+## a sun leaning it [param lean] (and [param across], see _across), if any of
+## it reaches [param view]. [param to_item] takes the world's coordinates to the
+## item's. Still shadow coverage goes into the bake's alpha. The green channel
+## marks tree crowns for filtered sunlight, leaving roofs and cars solid.
+static func _cast(item: RID, caster: CanvasItem, to_item: Transform2D, view: Rect2, lean: Vector2, across: Vector2, moving := false) -> void:
+	var tex: Texture2D
+	var src := Rect2()
+	var flip := false
+	if caster is Sprite2D:
+		var sprite := caster as Sprite2D
+		tex = sprite.texture
+		if tex == null:
+			return
+		var base := sprite.region_rect if sprite.region_enabled else Rect2(Vector2.ZERO, tex.get_size())
+		var cell := base.size / Vector2(sprite.hframes, sprite.vframes)
+		src = Rect2(base.position + cell * Vector2(sprite.frame_coords), cell)
+		flip = sprite.flip_h
+	else:
+		var anim := caster as AnimatedSprite2D
+		tex = _frame_texture(anim)
+		if tex == null:
+			return
+		src = Rect2(Vector2.ZERO, tex.get_size())
+		flip = anim.flip_h
+	var rect := _rect_of(caster)
+	var xform := caster.get_global_transform()
+	# Skip shadows that can't reach the view.
+	var reach := rect.size.y * (absf(lean.x) + absf(lean.y)) + rect.size.x
+	if not view.grow(reach).has_point(xform.origin):
+		return
+	# Lay the sprite on the ground: a point h pixels above the feet lands
+	# h * lean from them; its width runs square to the shadow if it's
+	# round, east-west if it's a wide, flat-faced thing like a building.
+	var feet := minf(rect.end.y - 2.0, 2.0)
+	var mid := rect.get_center().x
+	if rect.size.x > rect.size.y * 0.9:
+		across = Vector2.RIGHT
+	var lay := Transform2D(across, -lean, Vector2(mid, feet) - across * mid + lean * feet)
+	if flip:
+		lay = lay * Transform2D(Vector2(-1, 0), Vector2(0, 1), Vector2(2.0 * mid, 0))
+	RenderingServer.canvas_item_add_set_transform(item, to_item * xform * lay)
+	var ink := SHADE
+	if not moving:
+		ink = Color.GREEN if Wind.has_canopy(tex.resource_path) else Color.RED
+	if caster is Sprite2D:
+		tex.draw_rect_region(item, rect, src, ink)
+	else:
+		tex.draw_rect(item, rect, false, ink)
 
 
 ## Gives [param to] its shadows, drawn just under its Entities. Indoors there

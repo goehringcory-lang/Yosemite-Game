@@ -36,10 +36,9 @@ var _drawn_level := -1.0
 var _was_in_view := false
 var _drops: CPUParticles2D
 var _bow: Node2D
-## The bow and its haze painted once, a pixel a cell (see _lay_out_bow), and
-## the radius it was for.
-var _painted: ImageTexture
-var _cells_for := -1.0
+## The bow and its haze painted once for each radius, a pixel a cell (see
+## _painted_bow).
+static var _painted := {}
 
 
 func _ready() -> void:
@@ -135,18 +134,21 @@ func _process(delta: float) -> void:
 		_bow.queue_redraw()
 
 
-## Paints the bow once for [member radius], a pixel at a time. Every frame
-## only its strength changes, so it is one picture drawn with a fading alpha.
-func _lay_out_bow() -> void:
-	_cells_for = radius
-	var r := radius
+## The bow for radius [param r], painted once a pixel at a time. Every frame
+## only its strength changes, so it is one picture drawn with a fading alpha,
+## and every fall's of that size is the same one.
+static func _painted_bow(r: float) -> ImageTexture:
+	if _painted.has(r):
+		return _painted[r]
 	var reach := int(r) + 8
 	var image := Image.create_empty(reach * 2 + 1, reach + 3, false, Image.FORMAT_RGBA8)
 	var band_count := BANDS.size()
 	# a faint bright haze inside the bow, as in a real one
 	var inner_sq := (r - 8.0) * (r - 8.0)
 	for py in range(-reach, 3):
-		for px in range(-reach, reach + 1):
+		# (only out to where the bow is on this row: it's round)
+		var wide := mini(reach, ceili(sqrt(maxf((r + 8.0) * (r + 8.0) - py * py, 0.0))))
+		for px in range(-wide, wide + 1):
 			var dist := sqrt(float(px * px + py * py))
 			var band := int(floor((r - dist) / 2.0 + 3.0))
 			if band < 0 or band >= band_count:
@@ -164,14 +166,13 @@ func _lay_out_bow() -> void:
 			alpha *= clampf(-float(py) / (r * 0.3), 0.2, 1.0)
 			if alpha > 0.0:
 				image.set_pixel(px + reach, py + reach, Color(BANDS[band], alpha))
-	_painted = ImageTexture.create_from_image(image)
+	_painted[r] = ImageTexture.create_from_image(image)
+	return _painted[r]
 
 
 func _draw_bow() -> void:
 	# The bow is strongest in the thick of the spray and fades toward its feet
 	# and its crown; it breathes as the spray gusts.
-	if _cells_for != radius:
-		_lay_out_bow()
 	var reach := int(radius) + 8
 	var strength := level * lerpf(0.55, 1.0, flow) * (0.75 + 0.25 * sin(_time * 1.3))
-	_bow.draw_texture(_painted, Vector2(-reach, -reach), Color(1, 1, 1, strength))
+	_bow.draw_texture(_painted_bow(radius), Vector2(-reach, -reach), Color(1, 1, 1, strength))

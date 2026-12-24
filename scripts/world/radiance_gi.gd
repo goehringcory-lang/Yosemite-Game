@@ -75,10 +75,13 @@ var _kinds := {}
 ## glows, dynamic, lights} each (see _on_region_changed).
 var _scans := {}
 const KEEP_SCANS := 4
-## Regions being scanned ahead now, and the time for that a frame.
-var _prescanning := {}
+## Regions being looked over now, a slice a frame (by region instance id: see
+## _look_over), and the time for that a frame.
+var _looking := {}
 var _streaming := false
-const PRESCAN_BUDGET_USEC := 1500
+const LOOK_BUDGET_USEC := 1500
+## Has the region the player is in been scanned at all?
+var _scanned := false
 const KIND_NONE := 0
 const KIND_GLOW := 1
 const KIND_STATIC_OCCLUDER := 2
@@ -180,15 +183,21 @@ func _on_region_changed(region: Region) -> void:
 		_tree_dirty = false
 		_scan()
 		return
-	_static_occ_ids = kept.ids
-	_static_grid = kept.grid
-	_glows = kept.glows
-	_dynamic_occluders = kept.dynamic
-	_lights = kept.lights
-	_lights.append_array(_player_lights())
-	_room_windows = null
+	_use(kept)
 	# a look round soon for anything that came or went
 	_tree_dirty = true
+
+
+## Lights and shades the player's region by what a look over it found.
+func _use(found: Dictionary) -> void:
+	_static_occ_ids = found.ids
+	_static_grid = found.grid
+	_glows = found.glows
+	_dynamic_occluders = found.dynamic
+	_lights = found.lights
+	_lights.append_array(_player_lights())
+	_room_windows = _region.get_node_or_null("RoomWindows") as RoomWindows if _region.indoors else null
+	_scanned = true
 
 
 ## Keeps a region's scan by its instance id, the last few only.
@@ -226,15 +235,36 @@ func _player_lights() -> Array[PointLight2D]:
 
 
 ## Scans [param region] (laid out beside the one the player is in) ahead,
-## PRESCAN_BUDGET_USEC a frame, the way _scan would once the player is in
-## it, and keeps what it found for when they cross into it.
+## and keeps what it found for when they cross into it.
 func _prescan(region: Region) -> void:
-	if region == null or region == _region or region.indoors or region.entities == null:
+	if region == null or region == _region or region.indoors or region.entities == null or _scans.has(region.get_instance_id()):
 		return
+	var found: Dictionary = await _look_over(region, false)
+	if not found.is_empty():
+		_keep_scan(region.get_instance_id(), found)
+
+
+## Scans the player's region again for what came or went since. It goes on
+## with what it had till then: all at once this took 5 to 10 ms of a frame
+## in a big hub, every few seconds.
+func _rescan() -> void:
+	if _region.entities == null:
+		return
+	var found: Dictionary = await _look_over(_region, true)
+	if not found.is_empty():
+		_use(found)
+
+
+## Looks [param region] over for what lights and shades the light in it, as
+## _scan does, but LOOK_BUDGET_USEC a frame (as much of that as there is, see
+## SpareTime): {ids, grid, glows, dynamic, lights}. Nothing ({}) if it's being
+## looked over already, or it goes, or the player comes into it or leaves it
+## meanwhile ([param inside]: whether they're in it).
+func _look_over(region: Region, inside: bool) -> Dictionary:
 	var key := region.get_instance_id()
-	if _scans.has(key) or _prescanning.has(key):
-		return
-	_prescanning[key] = true
+	if _looking.has(key):
+		return {}
+	_looking[key] = true
 	var player := _player if is_instance_valid(_player) else null
 	var statics: Array = []
 	var ids := PackedInt64Array()
@@ -247,14 +277,14 @@ func _prescan(region: Region) -> void:
 	var stack: Array[Node] = []
 	for i in range(region.entities.get_child_count() - 1, -1, -1):
 		stack.append(region.entities.get_child(i))
-	var until := Time.get_ticks_usec() + PRESCAN_BUDGET_USEC
+	var until := SpareTime.until(LOOK_BUDGET_USEC, true)
 	while not stack.is_empty():
 		if Time.get_ticks_usec() > until:
 			await get_tree().process_frame
-			until = Time.get_ticks_usec() + PRESCAN_BUDGET_USEC
-			if not is_instance_valid(region) or not region.is_inside_tree() or region == _region:
-				_prescanning.erase(key)
-				return
+			until = SpareTime.until(LOOK_BUDGET_USEC, true)
+			if not is_instance_valid(region) or not region.is_inside_tree() or (region == _region) != inside:
+				_looking.erase(key)
+				return {}
 		# (a child freed since it was put on the stack is skipped)
 		var raw: Variant = stack.pop_back()
 		if not is_instance_valid(raw) or raw == player:
@@ -287,19 +317,23 @@ func _prescan(region: Region) -> void:
 		for i in range(child.get_child_count() - 1, -1, -1):
 			stack.append(child.get_child(i))
 	var grid := {}
+	if inside and ids == _static_occ_ids:
+		# the same things stand in it
+		grid = _static_grid
+		statics.clear()
 	var to_region := region.get_global_transform().affine_inverse()
 	for raw: Variant in statics:
 		if Time.get_ticks_usec() > until:
 			await get_tree().process_frame
-			until = Time.get_ticks_usec() + PRESCAN_BUDGET_USEC
-			if not is_instance_valid(region) or not region.is_inside_tree() or region == _region:
-				_prescanning.erase(key)
-				return
+			until = SpareTime.until(LOOK_BUDGET_USEC, true)
+			if not is_instance_valid(region) or not region.is_inside_tree() or (region == _region) != inside:
+				_looking.erase(key)
+				return {}
 			to_region = region.get_global_transform().affine_inverse()
 		if is_instance_valid(raw):
 			_grid_add(grid, raw as CanvasItem, to_region)
-	_prescanning.erase(key)
-	_keep_scan(key, {"ids": ids, "grid": grid, "glows": glows, "dynamic": dynamic, "lights": lights})
+	_looking.erase(key)
+	return {"ids": ids, "grid": grid, "glows": glows, "dynamic": dynamic, "lights": lights}
 
 
 func _build_pipeline() -> void:
@@ -421,6 +455,7 @@ func _process(delta: float) -> void:
 			_watch_region(_region)
 			_tree_dirty = true
 			_scan_in = 0.0
+			_scanned = false
 	if _region == null:
 		_set_running(false)
 		return
@@ -440,7 +475,10 @@ func _process(delta: float) -> void:
 		if _tree_dirty or _force_scan_in <= 0.0:
 			_tree_dirty = false
 			_force_scan_in = 12.0
-			_scan()
+			if _scanned:
+				_rescan()
+			else:
+				_scan()
 
 	# Align the 256x144 scene buffer to the current camera view.
 	_view = _view_rect()
@@ -570,6 +608,7 @@ func _scan() -> void:
 					_lights.append(sub as PointLight2D)
 	if _region.indoors:
 		_room_windows = _region.get_node_or_null("RoomWindows") as RoomWindows
+	_scanned = true
 
 
 var _draw_stamp := 0

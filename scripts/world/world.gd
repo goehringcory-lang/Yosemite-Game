@@ -129,6 +129,16 @@ var seam: Seam
 ## The other areas laid out around this one besides the seam's, where both
 ## are placed in the ValleyAtlas: by region id (see _update_extras).
 var _extras: Dictionary = {}
+## The frame an area was last put in the world or taken out of it, and how many
+## frames apart they are, walking about (_update_extras): each is a thousand
+## nodes and more.
+var _areas_frame := -AREAS_APART
+const AREAS_APART := 3
+## The frame no set-up step is done in: an area goes in or out (_may_move_area).
+var _no_step_frame := -1
+## The frame areas last came or went in that the camera isn't fitted to yet, or
+## -1 (_fit_to_areas).
+var _fit_due := -1
 ## The regions whose grounds thin out over their edges now (_thin_edges).
 var _edged: Array[Region] = []
 ## The areas whose ground is carried on past its edges now (_lay_aprons).
@@ -1009,6 +1019,7 @@ func _enter_region(id: String, spawn_name := "", staged_seams := false) -> void:
 	_settle_view()
 	_arrive()
 	stream.sync()
+	_warm_up(region)
 
 
 ## Frames the view where the player has just arrived, so it shows settled
@@ -1063,8 +1074,8 @@ func _face_away_from_way_back(left: String) -> void:
 
 
 ## Everything that follows the player into a region, by a door or a fade or
-## across a seam.
-func _arrive() -> void:
+## across a seam ([param walking]).
+func _arrive(walking := false) -> void:
 	# first, so everything below (and every region_changed listener) asks
 	# about the weather and snow of where you are now
 	Climate.arrive(region.region_id, region.hub_id)
@@ -1073,7 +1084,7 @@ func _arrive() -> void:
 	if region.region_id == "mirror_lake" and GameClock.season == GameClock.Season.FALL:
 		QuestLog.mark_event("saw_dry_mirror_lake", "Mirror Lake has dried back to a sandy meadow for the fall.")
 	if forage:
-		forage.refresh()
+		forage.refresh(walking)
 	var plants := PlantSpawner.attach(region)
 	if plants:
 		plants.refresh()
@@ -1102,12 +1113,14 @@ func _get_region(id: String) -> Region:
 ## call, so walking up to a seam never stalls a frame on it: makes it, then
 ## (in [member _staging], see SET_UP_PIECES) its dressing, story, saved
 ## state, sounds and lights a piece a call, then its lit material (a slice
-## of its sprites a call, LIT_BUDGET_USEC long, unless [param all_at_once]).
-## Once done it is in [member _regions].
+## of its sprites a call, LIT_BUDGET_USEC long, unless [param all_at_once]),
+## then what's worked out once about it. Once done it is in [member _regions].
 func _set_up_step(id: String, all_at_once := true) -> void:
 	_stepped_frame = Engine.get_process_frames()
 	var made: Region = _setting_up.get(id)
 	var step: int = made.get_meta("set_up_step", 0) if made else 0
+	if step != 2 and not all_at_once:
+		SpareTime.none()
 	match step:
 		0:
 			made = _load_region_scene(id).instantiate()
@@ -1130,7 +1143,7 @@ func _set_up_step(id: String, all_at_once := true) -> void:
 				made.set_meta("lit_sprites", LitSprites.sprites_in(made))
 			var sprites: Array = made.get_meta("lit_sprites")
 			var from: int = made.get_meta("lit_next", 0)
-			var until := Time.get_ticks_usec() + LIT_BUDGET_USEC
+			var until := SpareTime.until(LIT_BUDGET_USEC)
 			while from < sprites.size() and (all_at_once or Time.get_ticks_usec() < until):
 				var raw: Variant = sprites[from]
 				if is_instance_valid(raw):
@@ -1144,6 +1157,15 @@ func _set_up_step(id: String, all_at_once := true) -> void:
 				return
 			made.remove_meta("lit_sprites")
 			made.remove_meta("lit_next")
+		3:
+			# kept on it: the frame that lays it out would have to stop for
+			# them (its ways out, its peaks, the near trees)
+			_seam_exits(made)
+			framing.peaks_in(made)
+			DepthLayers.near_things(made)
+		4:
+			# (and the frame you walk into it, for which way its water runs)
+			WaterFlow.of(made)
 		_:
 			LitSprites.attach_ground(made)
 			made.remove_meta("set_up_step")
@@ -1385,7 +1407,7 @@ func _update_seam(now := false, busy_ok := false) -> void:
 		# Setting up a region for the first time takes a few frames: a
 		# step a frame, and it's laid out once it's ready.
 		if not _regions.has(exit.target_region) and not now:
-			if not made and not busy_ok:
+			if not made and not busy_ok and _may_step():
 				made = true
 				_set_up_step(exit.target_region, false)
 			continue
@@ -1411,7 +1433,7 @@ func _update_seam(now := false, busy_ok := false) -> void:
 				_want_loaded(id)
 				continue
 			else:
-				if not made and not busy_ok and _stepped_frame != Engine.get_process_frames():
+				if not made and not busy_ok and _stepped_frame != Engine.get_process_frames() and _may_step():
 					made = true
 					_set_up_step(id, false)
 				continue
@@ -1425,6 +1447,10 @@ func _update_seam(now := false, busy_ok := false) -> void:
 			best = found
 			best_gap = gap
 	if _same_seam(best, seam):
+		return
+	# walking up to it or away, an area waits its turn to go in or out: it's
+	# due well out of sight
+	if not (now or busy_ok or best and best.neighbor.get_parent() == self or _may_move_area()):
 		return
 	_lay_seam(best, not now)
 
@@ -1495,9 +1521,13 @@ func _lay_seam(next: Seam, soon := false) -> void:
 	# seam in between, they'd shut and then open again, easing, under a
 	# view looking over the edge)
 	var swapping := soon and next != null and seam != null and next.neighbor != seam.neighbor
-	_drop_seam(next == null, swapping)
+	_drop_seam(next == null and not soon, swapping)
+	if soon:
+		_fit_due = Engine.get_process_frames()
 	if next == null:
 		return
+	# (its walls go up, and the rims between open: work enough for a frame)
+	SpareTime.none(1)
 	seam = next
 	var was_there: bool = seam.neighbor.get_parent() == self
 	seam.neighbor.position = seam.offset
@@ -1509,6 +1539,7 @@ func _lay_seam(next: Seam, soon := false) -> void:
 	_set_solid(seam.neighbor, true)
 	if seam.neighbor.get_parent() != self:
 		add_child(seam.neighbor)
+		_note_area()
 	seam.open(region)
 	# behind the region the player is in, which draws over its own edges
 	move_child(seam.neighbor, 0)
@@ -1516,29 +1547,36 @@ func _lay_seam(next: Seam, soon := false) -> void:
 	# other fades out
 	if swapping and (not was_there or _fading.has(seam.neighbor)):
 		_fade(seam.neighbor, 1.0, seam.neighbor.modulate.a if _fading.has(seam.neighbor) else 0.0)
-	_fit_camera(not _busy, soon)
+	if not soon:
+		_fit_camera(not _busy)
 	stream.sync()
 	_warm_up(seam.neighbor)
 
 
-## Starts working out, a slice a frame, what region [param r] (laid out
-## beside the one the player is in) works out the first time it's needed:
-## where its forage grows (ForageSpawner.warm), spawned as the player walks
-## in over the seam, and where its people can walk (WalkGrid.warm), the
-## first time one sets off. Each held a frame 20-60 ms in a big hub. They
-## start a frame apart, after the frame that laid the region out (itself a
-## heavy one).
+## Starts working out, a slice a frame, what region [param r] (just laid out)
+## works out the first time it's needed: where its people can walk
+## (WalkGrid.warm), the first time one sets off, and where its forage grows
+## (ForageSpawner.warm), spawned as you walk in. Each held a frame 20-60 ms in
+## a big hub. They start a frame apart, after those that laid the region out
+## (heavy ones themselves).
 func _warm_up(r: Region) -> void:
-	for kind in ["forage", "walk"]:
-		await get_tree().process_frame
+	WalkGrid.expect(r)
+	var tree := get_tree()
+	# (what's just been put in the world is there to bump into only once the
+	# physics has had a turn, and frames can come quicker than that)
+	await tree.physics_frame
+	for kind in ["walk", "forage"]:
+		await tree.process_frame
+		while SpareTime.busy():
+			await tree.process_frame
 		if not is_instance_valid(r) or not r.is_inside_tree() or r.get_parent() != self:
 			return
-		if kind == "forage":
+		if kind == "walk":
+			WalkGrid.warm(r)
+		else:
 			for child in r.entities.get_children():
 				if child is ForageSpawner:
 					(child as ForageSpawner).warm()
-		else:
-			WalkGrid.warm(r)
 
 
 ## Do [param a] and [param b] lay out the same neighbor through the same
@@ -1567,6 +1605,8 @@ func _seam_for(exit: RegionExit) -> Seam:
 
 
 ## Takes the neighbor away (it stays in memory with the other visited regions).
+## [param fit]: fits the camera to what is left; walking about, the woods past
+## the edges are worked out over the next few frames.
 func _drop_seam(fit := true, fade := false) -> void:
 	if seam == null:
 		return
@@ -1584,9 +1624,10 @@ func _drop_seam(fit := true, fade := false) -> void:
 		else:
 			remove_child(seam.neighbor)
 			seam.neighbor.position = Vector2.ZERO
+			_note_area()
 	seam = null
 	if region and fit:
-		_fit_camera(not _busy)
+		_fit_camera(not _busy, not _busy)
 	stream.sync()
 
 
@@ -1638,26 +1679,31 @@ func _clear_fades() -> void:
 ## seam's own area is laid out by _update_seam as ever. So at a corner where
 ## three or four areas meet, all of them are there, and walking about one
 ## never goes from the screen for another. Walking, an area set up for the
-## first time is set up a step a frame (never two set-up steps a frame);
-## [param now] (behind a fade) does it at once.
+## first time is set up a step a frame (never two set-up steps a frame), and
+## they go in or out one at a time, a few frames apart (_may_move_area: they
+## are due well out of view, so another can wait); [param now] (behind a fade)
+## does it all at once.
 func _update_extras(now := false) -> void:
 	if region == null or player == null:
 		return
 	if region.indoors or not ValleyAtlas.has(region.region_id):
 		if not _extras.is_empty():
 			_clear_extras()
-			_fit_camera(not _busy)
+			_fit_camera(not _busy, not _busy)
 			stream.sync()
+		_fit_to_areas(now)
 		return
 	if _busy and not now:
 		return
 	var view := _view_rect()
-	var changed := false
 	for id: String in _extras.keys():
 		var kept: Region = _extras[id]
-		if not is_instance_valid(kept) or not _keeps_as_extra(kept, view):
-			_take_extra(id)
-			changed = true
+		if is_instance_valid(kept) and _keeps_as_extra(kept, view):
+			continue
+		if not (now or _may_move_area()):
+			return
+		_take_extra(id)
+		_area_moved()
 	var near := view.grow(EXTRA_NEAR)
 	for id: String in ValleyAtlas.ids():
 		if id == region.region_id or _extras.has(id) or (seam and seam.neighbor.region_id == id):
@@ -1670,16 +1716,57 @@ func _update_extras(now := false) -> void:
 			elif not _region_ready(id):
 				_want_loaded(id)
 				continue
-			elif _stepped_frame == Engine.get_process_frames() or _setting_up.size() > 1:
+			elif _stepped_frame == Engine.get_process_frames() or _setting_up.size() > 1 or not _may_step():
 				continue
 			else:
 				_set_up_step(id, false)
 				continue
+		if not (now or _may_move_area()):
+			return
 		_put_extra(id)
-		changed = true
-	if changed:
+		_area_moved()
+	# once all that were due are in or out
+	_fit_to_areas(now)
+
+
+## May an area be put in the world or taken out of it this frame, walking
+## about? Each takes a good part of a frame, so they go one at a time,
+## AREAS_APART frames apart, and in a frame with no set-up step in it: when
+## this one had one already, the next has none, and it's the area's.
+func _may_move_area() -> bool:
+	var frame := Engine.get_process_frames()
+	if frame - _areas_frame < AREAS_APART:
+		return false
+	if _stepped_frame == frame:
+		_no_step_frame = frame + 1
+		return false
+	return true
+
+
+## May a set-up step be done this frame, walking about (see _may_move_area)?
+func _may_step() -> bool:
+	return _no_step_frame != Engine.get_process_frames()
+
+
+## Fits the camera, and the woods past the maps' edges, to the areas that went
+## in or out: walking about, the frame after (that one has had enough to do,
+## and none of it is in sight yet).
+func _fit_to_areas(now: bool) -> void:
+	if _fit_due >= 0 and (now or not _busy and _fit_due < Engine.get_process_frames()):
 		_fit_camera(not _busy and not now, not now)
-		stream.sync()
+
+
+## An area was put in the world or taken out of it (_update_extras).
+func _area_moved() -> void:
+	_note_area()
+	_fit_due = Engine.get_process_frames()
+	stream.sync()
+
+
+## An area went in or out this frame: enough for it and the next.
+func _note_area() -> void:
+	_areas_frame = Engine.get_process_frames()
+	SpareTime.none(1)
 
 
 ## May atlas area [param id] be laid out around this one, its ground within
@@ -1737,6 +1824,7 @@ func _put_extra(id: String) -> void:
 	move_child(r, 0)
 	_extras[id] = r
 	_set_solid(r, false)
+	_warm_up(r)
 
 
 func _take_extra(id: String) -> void:
@@ -1813,6 +1901,9 @@ func _keep_on_map() -> void:
 ## player is in sits at the origin again, and the player and camera shift
 ## with them, so nothing moves on screen.
 func _cross_seam() -> void:
+	# (all the areas laid out move, and everything that follows you takes up
+	# the new one: work enough for this frame and the next)
+	SpareTime.none(1)
 	var behind := region
 	var back := seam.reversed(behind)
 	# The rims stay open; the seam back is the one that closes them later.
@@ -1872,10 +1963,11 @@ func _cross_seam() -> void:
 	camera.limit_top += roundi(shift.y)
 	camera.limit_bottom += roundi(shift.y)
 	_limits_from += shift
-	_fit_camera(true)
+	backdrop.position += shift
+	_fit_camera(true, true)
 	framing.crossed(region, shift)
 	seam_crossed.emit(shift)
-	_arrive()
+	_arrive(true)
 	stream.sync()
 
 
@@ -2148,6 +2240,7 @@ func _camera() -> Camera2D:
 ## one. Where one is wider than the other, the SeamBackdrop forest fills in.
 ## [param soon]: see _lay_seam.
 func _fit_camera(ease := false, soon := false) -> void:
+	_fit_due = -1
 	var laid := laid_neighbors()
 	_thin_edges(laid)
 	var bounds := region.get_bounds()
@@ -2168,7 +2261,7 @@ func _fit_camera(ease := false, soon := false) -> void:
 		# areas coming and going around the player leave the woods be
 		if all.all(func(r: Region) -> bool: return ValleyAtlas.has(r.region_id)):
 			frame = region.position - ValleyAtlas.pos(region.region_id)
-		backdrop.position = frame
+		backdrop.move_to(frame)
 		var maps: Array[Rect2] = []
 		var skies := []
 		var places := []
