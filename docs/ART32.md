@@ -142,7 +142,8 @@ Which tool paints which rock, all from the lidar in the calm style of
 | O'Shaughnessy Dam's gorge, its curb, and the Wapama tunnel | `dam.py` |
 | the rims of the other overlooks, and the mist under them | `tools/art32/views32.py` |
 | Crow's Camp's overhang and the boulders | `tools/art32/rocks32.py NAME`, from tones modelled by `tools/blender/rock_model.py` |
-| the boughs and the forest floor on the slackline screen (one texel to a game pixel) | `tools/slackline/paint_woods.py` |
+| the leafy boughs and the forest floor on the slackline screen (one texel to a game pixel) | `tools/slackline/paint_woods.py` |
+| the mini-game screens, and the conifers on the slackline (modelled in Blender) | `tools/blender/mini_bake.py` |
 
 Redo the light maps of what you paint (`tools/normals/normals.py FILE...`; all
 of them with `--again`). A light map rounds a picture off at its outline, so a
