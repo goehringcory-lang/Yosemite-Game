@@ -302,7 +302,8 @@ def fountain(w, h):
 
 @prop("ahwahnee/garden_urn_a", ramp="red")
 @prop("ahwahnee/garden_urn_b", ramp="purple", trail=True)
-def urn(w, h, ramp, trail=False):
+@prop("ahwahnee/seasons/garden_urn_a_winter", "ahwahnee/seasons/garden_urn_b_winter", ramp="", winter=True, fit=False)
+def urn(w, h, ramp, trail=False, winter=False):
     x, y, r = w / 2, 10, w / 2 - 2
     z = h * .62
     box(x - 10, 1, 0, 20, 17, 4.6, "stone", .8)
@@ -310,6 +311,11 @@ def urn(w, h, ramp, trail=False):
     for i in range(9):
         a = i / 9 * math.tau
         rod((x + r * .56 * math.cos(a), y + r * .56 * math.sin(a), 14), (x + r * .88 * math.cos(a), y + r * .88 * math.sin(a), z * .62), .9, "stone", sides=6)
+    if winter:                         # cut back, a heap of snow in the bowl
+        ball((x, y - 1, z), (r - 1.6, 8, 5), Mat("snow", "paint", gain=1.25), 24)
+        for dx, dz in ((-9, 9), (-4, 12), (1, 10), (5, 13), (10, 8)):
+            rod((x + dx * .7, y - 6, z + 1), (x + dx, y - 6, z + dz), .7, Mat("darkwood", "matte", thin=1.5), sides=5)
+        return
     for i, (dx, dz) in enumerate(((-9, 3), (9, 3), (0, 8), (-5, 5), (5, 6), (0, 2))):
         bush((x + dx, y - 1, z + dz), (6.6, 6, 6), i, 34)
     for i in range(8):

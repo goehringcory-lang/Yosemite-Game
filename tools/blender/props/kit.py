@@ -32,7 +32,12 @@ def prop(*names, frames=1, rim=1, whole=False, fit=True, view=None, **kw):
     return add
 
 
+# Season pictures that had no old drawing: they take the room of the plain one.
+NEW_SEASONS = {f"ahwahnee/seasons/garden_urn_{k}_winter": f"ahwahnee/garden_urn_{k}" for k in "ab"}
+
+
 def old(name: str) -> np.ndarray:
+    name = NEW_SEASONS.get(name, name)
     data = subprocess.run(["git", "show", f"{SOURCE_REV}:{SPRITES}{name}.png"], cwd=ROOT,
                           capture_output=True, check=True).stdout
     return np.array(Image.open(io.BytesIO(data)).convert("RGBA"))
