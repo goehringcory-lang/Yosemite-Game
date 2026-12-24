@@ -49,3 +49,7 @@ them in the light of the hour. The slackline's sun is on the right, so its
 boughs and bark are lit from there. `MiniArt.texture` shows a picture at half
 its size, so a region of one is given in menu units, not in pixels.
 `bark.png` is data, not a picture, and needs its mipmaps.
+
+## People and animals
+
+See [people/README.md](people/README.md).

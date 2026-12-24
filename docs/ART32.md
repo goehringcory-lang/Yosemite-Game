@@ -236,8 +236,9 @@ rails, lamps, woodpiles and the smaller picnic tables keep their drawing.
 ## Known limits
 
 - People (player.png, npcs/*.png) no longer go through these passes:
-  `tools/npcgen/npcgen.gd` writes them painted at 32px by `FigurePainter32`
-  (scripts/player/figure_painter32.gd). See docs/CAST.md.
+  `tools/npcgen/npcgen.gd` writes them at 32px with `FigurePainter32`
+  (scripts/player/figure_painter32.gd), out of layers modelled and lit in
+  Blender (tools/blender/people/README.md). See docs/CAST.md.
 - The pixel-art generators under `tools/` (npcgen, hubs, mapgen, plants, ui)
   still draw at the old 16px scale. Their output goes through `build.py`'s
   passes, not straight into the game.

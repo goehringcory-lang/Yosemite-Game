@@ -9,22 +9,22 @@ extends SceneTree
 ## of them mid-word (PortraitPainter.FRAMES); the conversation box picks a
 ## mood per line and moves between the three as the words type out.
 ## Also writes docs/cast_portraits.png (every neutral face side by side) and
-## docs/portrait_moods.png (a few people in all four moods).
+## docs/portrait_moods.png (a few people in every mood).
 ##
-##   godot --headless --path . -s res://tools/npcgen/portraits.gd
+## Each face is modelled and lit in Blender first (tools/blender/people/README.md),
+## and only colored here; whoever isn't in FACES_DIR keeps the
+## portrait they have. The player's is put together from layers, as in the
+## game (PortraitPainter).
+##
+##   FACES_DIR=/tmp/people/faces godot --headless --path . -s res://tools/npcgen/portraits.gd
 ##   godot --headless --path . --import
 
 const Looks = preload("res://tools/npcgen/looks.gd")
 
-## The painting itself is PortraitPainter (scripts/story/portrait_painter.gd),
-## which the game uses too for the player's own look.
 const R := PortraitPainter.R
 const OUT_DIR := "res://assets/sprites/portraits/"
 const SHEET_PNG := "res://docs/cast_portraits.png"
 const MOODS := PortraitPainter.MOODS
-
-var _painter := PortraitPainter.new()
-
 
 func _init() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
@@ -34,29 +34,27 @@ func _init() -> void:
 	var strips: Dictionary = {}
 	for id: String in ids:
 		var strip: Image
-		if id in Portraits.REVIEWED:
-			# their looks passed tribal review: the committed portrait stays
+		if id not in Portraits.REVIEWED:
+			strip = PortraitPainter.baked(id, Looks.LOOKS[id])
+		if strip:
+			strip.save_png(OUT_DIR + id + ".png")
+		else:
+			# their looks passed tribal review, or nobody baked them again:
+			# the committed portrait stays
 			strip = Image.load_from_file(ProjectSettings.globalize_path(OUT_DIR + id + ".png"))
 			strip.convert(Image.FORMAT_RGBA8)
-		else:
-			strip = _strip(Looks.LOOKS[id], id)
-			strip.save_png(OUT_DIR + id + ".png")
+			if strip.get_height() < R:
+				# an older, smaller one: doubled, only for the sheet in docs/
+				strip.resize(strip.get_width() * R / strip.get_height(), R, Image.INTERPOLATE_NEAREST)
 		all.append(strip.get_region(Rect2i(0, 0, R, R)))
 		strips[id] = strip
-	var player := _strip(Looks.PLAYER, "player")
+	var player := PortraitPainter.new().strip(Looks.PLAYER, "player")
 	player.save_png(OUT_DIR + "player.png")
 	all.append(player.get_region(Rect2i(0, 0, R, R)))
 	_save_sheet(all)
-	_save_moods([strips.galen_clark, strips.wren_alvarez, strips.maria_lebrado, strips.warren_harding])
+	_save_moods([strips.galen_clark, strips.wren_alvarez, strips.beverly_johnson, strips.warren_harding])
 	print("%d portraits written to %s. Run godot --headless --path . --import next." % [all.size(), OUT_DIR])
 	quit()
-
-
-## Every mood of one person, side by side.
-func _strip(look: Dictionary, id: String) -> Image:
-	# on the game's palette, like every other sprite (and the player's own
-	# face, which PlayerLook snaps the same way)
-	return PersonPass.snap(_painter.strip(look, id))
 
 
 func _save_moods(strips: Array) -> void:

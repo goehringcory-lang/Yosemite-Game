@@ -1,8 +1,8 @@
 extends Node
 ## Paints the sheets and portraits of the people you pass on the trails
 ## (TrailPassers.LOOKS) the way the game paints your own (FigurePainter,
-## then PortraitPainter and PersonPass):
-##   godot --headless --path . res://tools/people/paint_passers.tscn
+## then the face Blender baked for them, see PortraitPainter.baked):
+##   FACES_DIR=/tmp/people/faces godot --headless --path . res://tools/people/paint_passers.tscn
 ## writes assets/sprites/people/trail/<kind>_<n>.png and
 ## assets/sprites/portraits/trail/<kind>_<n>.png. Then make their normal
 ## maps (python3 tools/normals/normals.py assets/sprites/people/trail/*.png)
@@ -25,7 +25,8 @@ func _ready() -> void:
 			var sheet := CharacterSheet.with_breath(FigurePainter.paint(look))
 			var path := TrailPassers.sheet_path(kind, n)
 			sheet.save_png(ProjectSettings.globalize_path(path))
-			var face := PersonPass.snap(PortraitPainter.new().strip(look, "%s_%d" % [kind, n]))
-			face.save_png(ProjectSettings.globalize_path(PORTRAITS + "%s_%d.png" % [kind, n]))
+			var face := PortraitPainter.baked("trail/%s_%d" % [kind, n], look)
+			if face:
+				face.save_png(ProjectSettings.globalize_path(PORTRAITS + "%s_%d.png" % [kind, n]))
 			print("painted ", path)
 	get_tree().quit()
