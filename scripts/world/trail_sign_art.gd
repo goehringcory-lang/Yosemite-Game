@@ -28,15 +28,14 @@ const MAX_CHARS := 15
 
 const PLATE := Color("5f301f")
 const MOTTLE_A := Color("54291a")
-const MOTTLE_B := Color("4a2416")
 const RUST_A := Color("8a4b26")
-const RUST_B := Color("97532a")
 const EDGE_LIGHT := Color("9a5a33")
 const EDGE_DARK := Color("2e170f")
 const CUT := Color("eadfc4")
 const CUT_SHADE := Color("2e170f")
 const POST := Color("3a2a22")
 const POST_LIGHT := Color("5a4032")
+const POST_DARK := Color("2e170f")
 const SHADOW := Color(0.08, 0.05, 0.03, 0.35)
 
 ## Rows of each glyph, top to bottom, 3 bits each (4 = left pixel).
@@ -72,7 +71,10 @@ const SHORT := [
 ## Where the signs baked into areas are (tools/signs/bake_trail_signs.gd).
 const BAKED := "res://assets/sprites/trail_signs/"
 
+const STEEL := "res://assets/sprites/clutter/rust_steel.png"
+
 static var _cache := {}
+static var _steel: Image
 
 
 ## True for a trail, junction or trailhead sign standing in an area: one
@@ -165,23 +167,16 @@ static func image(lines: PackedStringArray, header := "") -> Image:
 	img.fill_rect(Rect2i(mid - 4, h - 2, 9, 2), SHADOW)
 	img.fill_rect(Rect2i(mid - 1, plate_h - 2, 3, POST_BELOW + 1), POST)
 	img.fill_rect(Rect2i(mid - 1, plate_h - 2, 1, POST_BELOW + 1), POST_LIGHT)
+	img.fill_rect(Rect2i(mid + 1, plate_h - 2, 1, POST_BELOW + 1), POST_DARK)
 	img.set_pixel(mid + 1, plate_h + 1, RUST_A)
 	img.set_pixel(mid + 1, plate_h + 2, MOTTLE_A)
 	# the plate: base, weathering, rust, edges
 	var plate := Rect2i(1, 0, plate_w, plate_h)
-	img.fill_rect(plate, PLATE)
+	var steel := _steel_sheet()
 	var seed := plate_w * 31 + plate_h * 17 + lines.size()
-	for y in plate_h:
-		for x in plate_w:
-			var n := _hash(x, y, seed)
-			var px := plate.position + Vector2i(x, y)
-			var near_edge := x < 2 or y < 2 or x >= plate_w - 2 or y >= plate_h - 3
-			if n < 0.03 or (near_edge and n < 0.09):
-				img.set_pixelv(px, RUST_A if n < 0.02 or y >= plate_h - 3 else RUST_B)
-			elif n > 0.86:
-				img.set_pixelv(px, MOTTLE_A)
-			elif n > 0.8 and (y + x) % 3 == 0:
-				img.set_pixelv(px, MOTTLE_B)
+	var room := Vector2i(maxi(steel.get_width() - plate_w, 1), maxi(steel.get_height() - plate_h, 1))
+	img.fill_rect(plate, PLATE)
+	img.blit_rect(steel, Rect2i(Vector2i(seed * 37 % room.x, seed * 53 % room.y), plate.size), plate.position)
 	img.fill_rect(Rect2i(plate.position.x, 0, plate_w, 1), EDGE_LIGHT)
 	img.fill_rect(Rect2i(plate.position.x, 0, 1, plate_h), EDGE_LIGHT)
 	img.fill_rect(Rect2i(plate.position.x, plate_h - 1, plate_w, 1), EDGE_DARK)
@@ -204,6 +199,16 @@ static func image(lines: PackedStringArray, header := "") -> Image:
 			_glyph(img, ARROWS[row.mark], Vector2i(x0, y0 + i * LINE_H))
 		_text(img, row.text, Vector2i(x0 + arrow_w, y0 + i * LINE_H))
 	return img
+
+
+## Weathering steel, modelled and lit in Blender (tools/blender/props/steel.py).
+static func _steel_sheet() -> Image:
+	if _steel == null:
+		_steel = (load(STEEL) as Texture2D).get_image()
+		if _steel.is_compressed():
+			_steel.decompress()
+		_steel.convert(Image.FORMAT_RGBA8)
+	return _steel
 
 
 static func _width(text: String) -> int:
@@ -238,10 +243,3 @@ static func _hiker(img: Image, at: Vector2i) -> void:
 		for x in 5:
 			if int(HIKER[y]) & (16 >> x):
 				img.set_pixelv(at + Vector2i(x, y), CUT)
-
-
-## A steady 0..1 value for a pixel, so a sign looks the same every time.
-static func _hash(x: int, y: int, seed: int) -> float:
-	var n := (x * 374761393 + y * 668265263 + seed * 982451653) & 0x7fffffff
-	n = ((n ^ (n >> 13)) * 1274126177) & 0x7fffffff
-	return float(n % 10007) / 10007.0

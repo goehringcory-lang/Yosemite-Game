@@ -124,7 +124,11 @@ static func is_road(g: Dictionary, p: Vector2) -> bool:
 	var y := int(floor(q.y))
 	if x < 0 or y < 0 or x >= img.get_width() or y >= img.get_height():
 		return false
-	if not road_paint(img.get_pixel(x, y)):
+	var c := img.get_pixel(x, y)
+	if not road_paint(c):
+		return false
+	# the edge line runs on the asphalt; sunlit granite as pale lies off it
+	if c.b8 > 95 and (c.r8 + c.g8 + c.b8) / 3.0 >= 185.0 and not _by_asphalt(img, x, y):
 		return false
 	var ground: TileMapLayer = g["ground"]
 	var cell := ground.local_to_map(g["to_ground"] * p)
@@ -133,8 +137,19 @@ static func is_road(g: Dictionary, p: Vector2) -> bool:
 		return false
 	for dy in range(-1, 2):
 		for dx in range(-1, 2):
-			var c := cell + Vector2i(dx, dy)
-			if ground.get_cell_source_id(c) >= 0 and ground.get_cell_atlas_coords(c).y == Terrain.ROAD:
+			var near := cell + Vector2i(dx, dy)
+			if ground.get_cell_source_id(near) >= 0 and ground.get_cell_atlas_coords(near).y == Terrain.ROAD:
+				return true
+	return false
+
+
+## True if there is asphalt within a few pixels of a pixel of [param img].
+static func _by_asphalt(img: Image, x: int, y: int) -> bool:
+	for d: Vector2i in [Vector2i(0, 5), Vector2i(0, -5), Vector2i(5, 0), Vector2i(-5, 0)]:
+		var q := Vector2i(x, y) + d
+		if q.x >= 0 and q.y >= 0 and q.x < img.get_width() and q.y < img.get_height():
+			var c := img.get_pixelv(q)
+			if (c.r8 + c.g8 + c.b8) / 3.0 <= 95.0 and road_paint(c):
 				return true
 	return false
 
