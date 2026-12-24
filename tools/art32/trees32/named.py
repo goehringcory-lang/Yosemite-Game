@@ -8,6 +8,10 @@ paint.py does the species).
 
 Each keeps its canvas and the row its lowest pixel stood on, so nothing in a
 scene moves.
+
+SUPERSEDED but for the litter (wild_leaves, wild_needles_*, wild_cones,
+wild_twigs, wild_lichen): the rest is now grown in Blender by
+tools/blender/plants/bake.py, so it is only painted here with --out.
 """
 from __future__ import annotations
 
@@ -512,6 +516,9 @@ for _v, _f in zip("abc", (("f_purple", "f_white"), ("f_orange", "f_yellow", "f_r
         PICTURES[_p] = ((104, 48), 48, lambda w, h, f=_f, s=_s, v=_v: bed(w, h, 600 + ord(v), f, s))
 
 
+LITTER = {"wild_leaves", "wild_needles_a", "wild_needles_b", "wild_cones", "wild_twigs", "wild_lichen"}
+
+
 def main() -> None:
     args = sys.argv[1:]
     out_dir = None
@@ -522,6 +529,8 @@ def main() -> None:
         name = os.path.basename(path)[:-4]
         if args and name not in args:
             continue
+        if out_dir is None and name not in LITTER:
+            continue  # tools/blender/plants/bake.py makes it
         img = stand(painter(size[0] // S, size[1] // S), size, bottom)
         Image.fromarray(img, "RGBA").save(os.path.join(out_dir, name + ".png") if out_dir else os.path.join(ROOT, path))
     print("painted")
