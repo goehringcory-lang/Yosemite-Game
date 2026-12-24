@@ -12,6 +12,8 @@ const SCREEN := Vector2i(480, 270)
 ## The campground floor, the same for every line.
 const GROUND_Y := 232
 const DARK := Color("2a1b14")
+## The row of the baked woods' edge its foot stands on.
+const WOODS_FOOT := 234
 ## The trees that frame a clearing: which, and where its foot stands across.
 const SIDES := [
 	["tree_ponderosa_a", 30], ["tree_lodgepole_b", 112], ["tree_lodgepole_a", 186],
@@ -32,34 +34,20 @@ const CROWD := [
 ## A quiet clearing in the woods for [param pal] (a ClimbSky palette), 960 x
 ## 540: a far line of pines, nearer trees down both sides and the forest
 ## floor. The sky and the middle are left clear for the view from there
-## ([method MiniArt.far_view]) to stand behind it.
-static func clearing(pal: Dictionary, seed_value: int) -> Image:
+## ([method MiniArt.far_view]) to stand behind it. [param edge] is the row the
+## woods come down to, higher up for a field that reaches back to them.
+static func clearing(pal: Dictionary, seed_value: int, edge := GROUND_Y * 2) -> Image:
 	var im := P.make(M.FULL.x, M.FULL.y)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var gy := GROUND_Y * 2
-	# the far edge of the woods, taller toward the sides
-	var x := -10
-	while x < M.FULL.x + 20:
-		var side := absf(x / float(M.FULL.x) - 0.5) * 2.0
-		M.far_pine(im, x, gy - 58 + rng.randi_range(-6, 6), int(rng.randf_range(54.0, 84.0) + side * side * 74.0), rng, pal, 0.14)
-		x += 20 + rng.randi_range(-7, 8)
-	# the shady floor under them, with trunks going back into the dark
-	var floor_dk := ClimbProps._lit(Color("1d3326"), pal)
-	var floor_md := ClimbProps._lit(Color("2c4a30"), pal)
-	for xx in M.FULL.x:
-		var brush := gy - 72 + int(P.smooth_noise(xx * 0.05, 3.0, 5) * 14.0 + P.noise(xx / 3, 1, 9) * 4.0)
-		P.rect(im, xx, brush, 1, 22, floor_md)
-		P.rect(im, xx, brush + 22, 1, gy - brush - 22, floor_dk)
-	var trunk := ClimbProps._lit(Color("47301f"), pal).lerp(floor_dk, 0.4)
-	for i in 40:
-		var tx := rng.randi_range(0, M.FULL.x - 4)
-		var top := gy - rng.randi_range(22, 46)
-		P.rect(im, tx, top, 3, gy - top, trunk)
+	# the far edge of the woods, taller toward the sides, with the dark going
+	# back under it (tools/blender/mini_woods.py)
+	M.lay(im, "woods_%d" % (seed_value % 2), 0, edge - WOODS_FOOT, pal)
 	# nearer pines down the sides, the middle left open
 	for i in SIDES.size():
 		var spec: Array = SIDES[i]
-		M.stamp(im, "ahwahnee/%s.png" % spec[0], int(spec[1]) + rng.randi_range(-10, 10), gy - 8 + rng.randi_range(-4, 4), pal, 0.12, rng.randf() < 0.5)
+		M.stamp(im, "ahwahnee/%s.png" % spec[0], int(spec[1]) + rng.randi_range(-10, 10), edge - 8 + rng.randi_range(-4, 4), pal, 0.12, rng.randf() < 0.5)
 	SlacklineScenery.paint_ground(im, pal, rng, {"ground": "duff"}, GameClock.season, 0.0)
 	M.stamp(im, "ahwahnee/rock_granite_c.png", 296, gy + 24, pal)
 	M.stamp(im, "ahwahnee/rock_granite_d.png", 866, gy + 16, pal)

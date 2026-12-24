@@ -14,6 +14,7 @@ extends TextureRect
 const SCENERY := preload("res://scripts/slackline/slackline_scenery.gd")
 const GROUND := preload("res://assets/shaders/slack_ground.gdshader")
 const TRUNK := preload("res://assets/shaders/slack_trunk.gdshader")
+const BARK := preload("res://assets/minigames/bark.png")
 const SPRITE_SHADER := "shader_type canvas_item;
 uniform vec4 air : source_color;
 uniform vec3 shade = vec3(0.5, 0.54, 0.76);
@@ -345,6 +346,7 @@ func _tree(spec: Dictionary, rng: RandomNumberGenerator) -> _Item:
 	var mat := ShaderMaterial.new()
 	mat.shader = TRUNK
 	mat.set_shader_parameter("bark", it.trunk.bark)
+	mat.set_shader_parameter("relief", BARK)
 	mat.set_shader_parameter("half_w", it.trunk.half)
 	mat.set_shader_parameter("tall", it.tall)
 	mat.set_shader_parameter("seed", rng.randf() * 40.0)

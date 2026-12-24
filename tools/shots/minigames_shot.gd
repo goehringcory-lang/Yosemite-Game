@@ -90,8 +90,12 @@ func _shoot(name: String) -> void:
 			var game := PackScreen.new()
 			game.setup(3)
 			add_child(game)
-			for i in 3:
-				game.packing.call("place", 0) if game.packing.has_method("place") else null
+			# the first two mules half loaded
+			for i in 7:
+				game.packing.press()
+				game.packing.move(1)
+				if i == 3:
+					game.packing.cursor = 0
 			await _frames(20)
 			game.set_process(false)
 			screen = game

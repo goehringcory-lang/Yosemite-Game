@@ -27,6 +27,8 @@ const FORE_R := [1.6, 1.7, 1.35, 1.05]
 const SLEEVE := 0.66
 ## From this many texels to a pixel there's room for fingers, folds and seams.
 const FINE := 2.6
+## A limb this many texels to a side has room for a fourth tone round its back.
+const ROUNDED := 3.6
 
 var k := 2.0
 ## How big a mark (an eye, a belt) is against the usual two texels to a pixel.
@@ -126,12 +128,15 @@ func _fill(p: Dictionary) -> void:
 			var radii: Array = p.radii
 			if p.seam:
 				_chain(a, b, radii, 1.0, 0.8, Vector2.ZERO, r[L.DEEP], p.cut)
-			_chain(a, b, radii, 1.0, 0.0, Vector2.ZERO, r[L.SHADE], p.cut)
+			var big := float(radii.max()) >= ROUNDED
+			_chain(a, b, radii, 1.0, 0.0, Vector2.ZERO, _core(r) if big else r[L.SHADE], p.cut)
 			var d := b - a
 			var n := Vector2(-d.y, d.x).normalized() if d.length() > 0.1 else Vector2(-1, 0)
 			if n.dot(light_dir) < 0.0:
 				n = -n
-			_chain(a, b, radii, 0.74, 0.0, n * 0.24, r[L.BASE], p.cut)
+			if big:
+				_chain(a, b, radii, 0.86, 0.0, n * 0.14, r[L.SHADE], p.cut)
+			_chain(a, b, radii, 0.66 if big else 0.74, 0.0, n * (0.32 if big else 0.24), r[L.BASE], p.cut)
 			if float(radii.max()) >= 3.0:
 				_chain(a, b, radii, 0.24, 0.0, n * 0.54, r[L.LIGHT], p.cut)
 		"shape":
@@ -146,6 +151,10 @@ func _fill(p: Dictionary) -> void:
 			var lit := Transform2D(0.0, light_dir * 3.0) * pts
 			for part in Geometry2D.intersect_polygons(pts, lit):
 				_poly(part, r[L.BASE])
+			# the side turned right away goes a step darker
+			for part in Geometry2D.clip_polygons(pts, Transform2D(0.0, light_dir * 1.5 * m) * pts):
+				if not Geometry2D.is_polygon_clockwise(part):
+					_poly(part, _core(r))
 			for part in Geometry2D.clip_polygons(pts, Transform2D(0.0, -light_dir * 2.0) * pts):
 				if not Geometry2D.is_polygon_clockwise(part):
 					_poly(part, r[L.LIGHT])
@@ -155,6 +164,19 @@ func _fill(p: Dictionary) -> void:
 			_c.draw_rect(p.rect, p.color)
 		"stroke":
 			_c.draw_line(p.a, p.b, p.color, p.width)
+
+
+## The tone where a rounded form turns right away from the sun.
+static func _core(ramp: PackedColorArray) -> Color:
+	return ramp[L.SHADE].lerp(ramp[L.DEEP], 0.5)
+
+
+## A shadow falling on part of what's already painted: [param points] clipped
+## to [param on], in one flat [param color].
+func _cast(points: PackedVector2Array, on: PackedVector2Array, color: Color) -> void:
+	for part in Geometry2D.intersect_polygons(points, on):
+		if not Geometry2D.is_polygon_clockwise(part):
+			_shape_flat(part, color)
 
 
 ## A limb's outline in [param col]: its half widths times [param by] and grown
@@ -275,6 +297,10 @@ func _torso() -> void:
 		t(sr + up * 1.2 - side * 1.4), t(sr - up * 1.4 - side * 1.0), t(waist - side * waist_w),
 		t(waist + side * waist_w), t(sl - up * 1.4 + side * 1.0)])
 	_shape(shirt, style.shirt)
+	# the head's shadow on the shoulders, away from the sun
+	var under := t((j.head as Vector2) - up * SlackRig.HEAD_R * 0.95) - light_dir * k * 0.8
+	_cast(_oval(under, SlackRig.HEAD_R * k * 0.8, SlackRig.HEAD_R * k * 0.42, j.head_a), shirt, style.shirt[L.SHADE])
+	_cast(_oval(under + up * k * 0.5, SlackRig.HEAD_R * k * 0.55, SlackRig.HEAD_R * k * 0.28, j.head_a), shirt, _core(style.shirt))
 	# the belt and buckle, and the collar
 	_stroke(t(waist - side * waist_w * 0.95 - up * 0.4), t(waist + side * waist_w * 0.95 - up * 0.4), style.pants[L.OUTLINE], 2.0 * m)
 	if not j.back:
@@ -441,6 +467,10 @@ func _head() -> void:
 			var lock: Vector2 = c + right * s * kr * 0.84 + up * kr * 0.2 + lean
 			_shape(_oval(lock, kr * 0.22, kr * 0.42, a), hair, false)
 	if not back:
+		if style.hat_kind not in ["none", "headband", "beanie"]:
+			# the brim's shadow over the brow
+			_cast(PackedVector2Array([c + up * kr * 0.7 - right * kr * 1.2, c + up * kr * 0.7 + right * kr * 1.2,
+				c + up * kr * 0.12 + right * kr * 1.2, c + up * kr * 0.2, c + up * kr * 0.12 - right * kr * 1.2]), face, skin[L.SHADE])
 		_face(c, kr, up, right, turn)
 	_hat(c, kr, up, right, turn)
 
