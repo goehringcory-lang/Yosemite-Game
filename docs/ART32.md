@@ -79,7 +79,9 @@ that nobody hangs in the air (`tests/living_test.gd` does).
 
 ## The ground outdoors
 
-Parked cars, bridges and boats are painted by `tools/art32/vehicles32/paint.py`.
+Parked cars, bridges and boats are modelled in Blender (`tools/blender/props/`).
+`tools/art32/vehicles32/paint.py` still paints the bikes, bike rack and raft;
+don't rerun it over the others.
 Every outdoor area's ground is painted natively at 32px by
 `tools/art32/ground32/paint.py` (one art pixel is one game pixel), from a dump
 of the area's terrain grid and props:
@@ -297,7 +299,23 @@ of the 32 px slot, palette colours only. Gear icons that were 64 px are now
 32 px like the rest. `python3 tools/icons/icon_set.py` writes the set;
 `tests/icon_set_test` checks it. Before/after: `docs/icon_set_before_after.png`.
 
+The shading comes from Blender: `tools/blender/props/icon_light.py` lights each
+drawing as a relief and `icon_set.py` picks the tones by it.
+
+## Props, vehicles and bridges in Blender (`tools/blender/props/`)
+
+Since 2026-12-24 the outdoor props, signs, vehicles, boats and bridges are 3D
+models lit in Blender and cut into flat tones of the same ramps, one art pixel
+to one game pixel. How to bake and add one: `tools/blender/props/README.md`.
+They replace what `outdoor32` and `vehicles32` painted for the same files, so
+don't rerun those two over them. The bake still uses `outdoor32`'s ramps
+(`draw.py`), letters (`signs.py`) and night and season pictures (`variants.py`).
+Before/after: `docs/blender_props_before_after.png`.
+
 ## Outdoor props, camp gear and signs (`tools/art32/outdoor32/`)
+
+Superseded by the Blender models above; kept for its ramps, letters and season
+pictures.
 
 These are painted one cell per game pixel, never doubled:
 `python3 tools/art32/outdoor32/paint.py [name ...] [--out DIR]`. It covers
