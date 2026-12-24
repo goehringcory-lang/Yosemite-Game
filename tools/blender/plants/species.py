@@ -933,24 +933,6 @@ log_kind("log_fallen_a", (128, 40), 6.6, 5.0, bark=FURROWS, bark_mat="log_bark",
 log_kind("log_fallen_b", (104, 36), 5.8, 4.4, bark=FURROWS, bark_mat="log_bark", crack="snag_dark", foot=7, moss=0.12, stub=0.34, ends=(4, 3))
 
 
-def stump(rng, season, size, foot):
-    half, tall = room(size, foot)
-    m = Mesh()
-    r, h = half * 0.72, tall * 0.62
-    G.trunk(m, [[0, 0, 0], [0, 0, h]], r, r * 0.94, G.plates(rng, 1.7, 6.0, 0.4, 0.2), flare=r * 0.32, flare_h=h * 0.7)
-    rr, a = np.meshgrid(np.linspace(0, 1, 16), np.linspace(0, TAU, 34))
-    m.grid(np.stack([np.cos(a) * rr * r * 0.95, np.sin(a) * rr * r * 0.95, np.full(rr.shape, h + 0.15)], -1), "log_cut",
-           0.5 + 0.15 * np.sign(np.sin(rr * r * 3.2)) - 0.35 * (rr > 0.92), np.broadcast_to(norm(np.array([-0.2, -0.2, 1])), rr.shape + (3,)))
-    c = np.stack([rng.uniform(-1, 0.1, 26) * r, np.full(26, 0.0), rng.uniform(0, h * 0.4, 26)], 1)
-    c[:, 1] = -np.sqrt(np.maximum((r * 1.15) ** 2 - c[:, 0] ** 2, 0.2))
-    m.tufts(c, 0.9, "moss", rng, per=10, wide=0.4, out=np.repeat([[-0.4, -0.6, 0.7]], 26, 0))
-    return rename(m, bark="log_bark", fissure="snag_dark")
-
-
-for name, size, folder in (("log_stump", (52, 44), A), ("stump", (32, 28), "assets/sprites/curry/")):
-    add(name, size, lambda rng, season, size=size: stump(rng, season, size, 1), folder=folder, foot=1, pitch=30)
-
-
 def sentinel(rng, season):
     """The Jeffrey pine that stood on Sentinel Dome, lying where it fell in
     2003: silver, twisted, its dead limbs still swept by the wind."""
@@ -997,43 +979,51 @@ pine_kind("wild_seedling", (18, 26), extra=(), folder=C, low=0.16, shape=[(0, 3.
 KINDS["wild_seedling"].foot = 1
 
 
-def bed(flowers, leaf, season_of):
-    """A raised bed edged in river stones, planted thick."""
-    def build(rng, half, tall):
-        m = Mesh()
-        deep = half * 0.42
-        t, a = np.meshgrid(np.linspace(0, 1, 9), np.linspace(0, TAU, 34))
-        q = np.stack([np.cos(a) * t * (half - 1.5), np.sin(a) * t * (deep - 0.8), 1.0 + (1 - t ** 2) * 1.1], -1)
-        m.grid(q, "soil", 0.45, np.broadcast_to(UP, q.shape))
-        ring = max(14, int(half * 2 * 1.35))
-        for i in range(ring):
-            b = i / ring * TAU
-            m.ellipsoid([math.cos(b) * (half - 1.4), math.sin(b) * (deep - 0.6), 0.9], [rng.uniform(1.3, 1.8), 1.3, rng.uniform(1.0, 1.45)], "stone", rng.uniform(0.4, 0.62), 7, 9)
-        high = max(1.0, tall - deep)
-        for i in range(int(half * 3.4)):
-            b, d = rng.random() * TAU, math.sqrt(rng.random())
-            c = np.array([math.cos(b) * d * (half - 4.2), math.sin(b) * d * (deep - 2.4), 1.4])
-            if season_of == WINTER:
-                if i % 3 == 0:
-                    m.ellipsoid(c, [rng.uniform(1.5, 3.2), 1.4, 0.8], "snow", 0.55, 6, 9)
-                continue
-            for _ in range(5):
-                G.blade(m, c, rng.uniform(0.2, 1.0), rng.random() * TAU, rng.uniform(2.6, 4.2), 0.6, leaf, bend=0.5, val=0.4 + 0.2 * rng.random(), n=5)
-            if (season_of == SUMMER and i % 5 < 3) or (season_of == FALL and i % 7 == 0):
-                name = flowers[int((c[0] + half) / (half * 2) * len(flowers) * 2) % len(flowers)]
-                e = c + [rng.normal() * 0.5, 0, rng.uniform(0.45, 0.8) * high * 0.72]
-                m.tube(np.stack([c, e]), [0.25, 0.2], leaf, 4)
-                G.bloom(m, rng, e, rng.uniform(1.35, 1.7), name, "star" if i % 2 else "puff", "f_yellow" if i % 2 and name != "f_yellow" else "")
-        for v in m.v:  # so the front stones, not the middle, stand at the foot
-            v[..., 1] += deep + 0.9
-        return m
-    return build
+# ----------------------------------------------- the Guardian's yard (scripts/story/yard_plant.gd)
+
+H = "assets/sprites/homestead/"
 
 
-for i, f in enumerate((("f_red", "f_yellow", "f_white"), ("f_purple", "f_white", "f_pink"), ("f_yellow", "f_orange", "f_red"))):
-    herb_kind("flower_bed_%d" % i, (68, 24), {SUMMER: bed(f, "rose_leaf", SUMMER)}, folder=C, foot=3, pitch=26)
-for v, f in zip("abc", (("f_purple", "f_white"), ("f_orange", "f_yellow", "f_red"), ("f_pink", "f_white", "f_purple"))):
-    herb_kind("garden_flowerbed_" + v, (104, 48), {SUMMER: bed(f, "rose_leaf", SUMMER), FALL: bed(f, "brack_fall", FALL), WINTER: bed(f, "fern_dead", WINTER)}, foot=1, pitch=30)
+def staked(m, rng, season, half, tall):
+    """The stake a young tree is tied to, against the wind."""
+    m.tube(np.array([[4.0, -0.6, 0.0], [4.0, -0.6, 15.5]]), [0.62, 0.62], "snag", 6)
+    m.tube(np.array([[0.2, -1.6, 9.6], [2.2, -1.9, 9.8], [4.5, -1.4, 9.6]]), [0.5, 0.5, 0.5], "f_white", 5)
+
+
+def tagged(m, rng, season, half, tall):
+    """Its freight tag, still on."""
+    m.tube(np.array([[0.4, -1.2, 9.4], [2.6, -1.8, 8.6]]), [0.24, 0.24], "snag", 4)
+    x, z = np.meshgrid([2.2, 5.0], [6.4, 8.8])
+    m.grid(np.stack([x, np.full(x.shape, -2.0), z], -1), "f_white", 0.62, np.broadcast_to(norm(np.array([-0.3, -0.9, 0.4])), x.shape + (3,)))
+
+
+# With its apples, and with them picked: one tree, so the same seed.
+for name, fruit in (("yard/apple_tree", True), ("yard/apple_tree_picked", False)):
+    apples = lambda n: [("apple_fruit", n, 1.3, "berry")] if fruit else []
+    looks = {SUMMER: on_trees(("apple_leaf", 1), flowers=apples(13)),
+             FALL: on_trees(("oak_gold", 0.35), ("apple_leaf", 0.65), density=0.95, flowers=apples(15))}
+    if fruit:
+        looks |= {SPRING: on_trees(("apple_bloom", 0.55), ("apple_leaf", 0.45)), WINTER: BARE}
+    leafy_kind(name, (72, 84), looks, trunk=12, lean=-0.8, lobes=11, lobe=(4.2, 6), r0=1.35, bark=lambda r: G.plates(r, 1.4, 2.4, 0.22, 0.16), bark_mat="apple_bark",
+               crack="ponderosa_fissure", tuft=1.5, per=20, wide=0.38, crown_low=0.34, shape=(0.88, 0.92), folder=H, foot=5, after=staked, seed=1859)
+leafy_kind("yard/tree_redbud_young", (48, 68), {
+    SPRING: on_trees(("redbud_bloom", 1)), SUMMER: on_trees(("redbud_leaf", 1)),
+    FALL: on_trees(("redbud_fall", 0.8), ("redbud_leaf", 0.2), density=0.9), WINTER: dict(leaves=[], hang=("pod", 0.1, 0.8))},
+    trunk=12, lobes=9, lobe=(3.4, 4.8), shape=(0.98, 0.98), r0=0.85, bark_mat="redbud_bark", tuft=1.3, per=15, wide=0.45, crown_low=0.4, flare=0.3, folder=H, foot=5, after=tagged)
+LILY = dict(stems=5, height=(0.62, 0.99), fan=0.2, spread=9, leaves="alt", leaf_len=4.6, leaf_w=0.7, basal=6, basal_len=5)
+
+
+def cut_back(rng, half, tall):
+    """The clump in winter: last year's stalks cut off short."""
+    return G.herb(rng, tall=tall * 0.2, half=half - 1.5, stems=6, height=(0.6, 1.0), fan=0.1, spread=8, stem_mat="twig", leaves="none", basal=5, basal_len=3.5, leaf="herb_dry", stem_r=0.5)
+
+
+herb_kind("yard/plant_leopard_lily", (44, 60), {
+    SUMMER: herbs(0.92, nod=1.8, **LILY, head=lambda m, r, c, a: [G.lantern(2.7, "f_orange", "f_dark", back=0.55, n=6)(m, r, c + d, a) for d in
+                                                                  (np.zeros(3), np.array([-2.6 * np.sign(a + 0.01), -0.4, -4.6]))]),
+    SPRING: herbs(0.66, bloom_on=False, **LILY),
+    FALL: herbs(0.86, leaf="herb_dry", stem_mat="twig", head=lambda m, r, c, a: m.ellipsoid(c + UP * 0.5, [0.85, 0.8, 1.7], "pod", 0.5), **{**LILY, "leaf_len": 3.6, "leaf_w": 0.5, "leaf_to": 0.55}),
+    WINTER: cut_back}, folder=H)
 
 
 # ------------------------------------------------------------------- litter

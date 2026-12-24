@@ -113,7 +113,7 @@ Shaders and tests read some of those colours exactly (`seasonal_ground.gdshader`
 
 ## The real park
 
-The trees, shrubs, ferns, wildflowers, logs, stumps and ground litter are grown and lit in
+The trees, shrubs, ferns, wildflowers, logs and ground litter are grown and lit in
 Blender, then cut to pixel art, by `tools/blender/plants/` (its README says how).
 `tools/art32/trees32/` holds the older painters: their palettes are still what
 the Blender art is coloured from, but they paint nothing in place any more.
