@@ -252,6 +252,15 @@ func _check_shadows() -> void:
 	check(shadows._cast_item == shown and not shadows._bake_job.is_empty(), "painted again a slice a frame, the last ones showing meanwhile")
 	await _until(func() -> bool: return shadows._bake_job.is_empty(), 1000)
 	check(shadows._cast_item != shown and shown.is_valid(), "till they take their place")
+	# something that came to rest is gone before they're painted with it
+	var gone := Sprite2D.new()
+	shadows._resting.append(gone)
+	shadows._changed()
+	SpareTime.none(3)
+	await _frames(2)
+	gone.free()
+	await _until(func() -> bool: return shadows._bake_job.is_empty(), 1000)
+	check(shadows._resting.is_empty(), "with what has come to rest, or is gone by then")
 	# the clock put on: what shows would be wrong
 	shown = shadows._cast_item
 	GameClock.minutes = 16 * 60

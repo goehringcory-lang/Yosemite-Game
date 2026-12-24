@@ -580,9 +580,11 @@ func _view_rect() -> Rect2:
 
 func _scan() -> void:
 	_occluders.clear()
-	_dynamic_occluders.clear()
-	_lights.clear()
-	_glows.clear()
+	# (new lists: the last ones may be kept for the region just left. Emptied,
+	# its lit windows threw no light for the first moment back outside.)
+	_dynamic_occluders = []
+	_lights = []
+	_glows = []
 	_room_windows = null
 	if _region == null or not is_instance_valid(_region):
 		_static_grid.clear()

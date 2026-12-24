@@ -88,10 +88,10 @@ func respawn(wait := 1) -> void:
 	var generation := _generation
 	for i in wait:
 		await get_tree().physics_frame # let the physics space see every obstacle
-	# Give way if a newer respawn or a loaded save took over, or the player
-	# left before this finished (the next visit will spawn instead).
-	if generation != _generation or not is_inside_tree():
-		return
+		# Give way if a newer respawn or a loaded save took over, or the player
+		# left before this finished (the next visit will spawn instead).
+		if generation != _generation or not is_inside_tree():
+			return
 	spawned_day = _today()
 	if fixed_seed != 0:
 		var owner_region := get_parent()

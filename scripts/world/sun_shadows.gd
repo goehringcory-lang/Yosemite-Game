@@ -335,8 +335,13 @@ func _show_bake() -> void:
 	for item: RID in [_cast_item, _foot_item]:
 		if item.is_valid():
 			RenderingServer.canvas_item_set_visible(item, true)
-	for caster: Variant in job.rested:
-		_resting.erase(caster)
+	# (one of them may have gone meanwhile: a typed list isn't asked for it)
+	var rested: Array = job.rested
+	var resting: Array[CanvasItem] = []
+	for caster: Variant in _resting:
+		if is_instance_valid(caster) and not rested.has(caster):
+			resting.append(caster)
+	_resting = resting
 	_painted_lean = job.lean
 	_painted_view = job.view
 	_painted_at = job.at
@@ -477,7 +482,8 @@ func _scan_step(until: int) -> void:
 		var stack: Array = job.stack
 		var found: Array[CanvasItem] = job.found
 		while not stack.is_empty():
-			var node: Node = stack.pop_back()
+			# (one freed since it was put there is passed over)
+			var node: Variant = stack.pop_back()
 			if not is_instance_valid(node):
 				continue
 			_collect_into(node, found, stack)
