@@ -4,6 +4,7 @@ Blender does the behind-the-scenes work; the game still shows 32px pixel art.
 
 - [Climbing walls](#climbing-walls)
 - [Formations](#formations): the cliffs, peaks, domes, rims and skylines
+- [The mini-game screens](#the-mini-game-screens)
 
 ## Climbing walls
 
@@ -20,7 +21,7 @@ Blender does the behind-the-scenes work; the game still shows 32px pixel art.
    arete, ledges, cracks and holds on top, and colours it for the hour and the
    weather. With no bake that fits, it paints the old face.
 
-To bake (a Python with `pip install bpy numpy pillow`; about 10 s a pitch):
+To bake (a Python with `pip install bpy numpy pillow scipy`; about 10 s a pitch):
 
     WALL_LIST=/tmp/walls.json godot --headless --path . res://tools/blender/climb_wall_list.tscn
     python tools/blender/bake_all.py /tmp/walls.json [route[:pitch] ...]
@@ -70,3 +71,28 @@ about 8 GB of lidar into git-ignored caches. Don't run `walls32/rich_rock.py`,
 for the painted rock before. After a skyline or a wall, see how far down its
 sky goes: `bake_backdrops.py` prints it for `scripts/world/outdoor_sky.gd`, and
 `tools/seams/wall_skies.py` notes the walls'.
+
+## The mini-game screens
+
+`mini_bake.py` bakes what the camp games, fishing, the ski hill, the rescue
+lower and the slackline are drawn with:
+
+    python tools/blender/mini_bake.py              # all of it, about two minutes
+    python tools/blender/mini_bake.py mule_2 packs # just these
+
+| File | What it models |
+| --- | --- |
+| `pixel_scene.py` | The stage they all stand on: a `Scene` with a flat camera at so many pixels to the metre, one ramp of colours to a material, and `shot()`, which gives the picture back in flat tones |
+| `mini_yards.py`, `mini_woods.py`, `mini_games.py` | The volleyball and ultimate courts, the corral, the woods behind them, net, posts, ball, disc |
+| `mini_mules.py` | The five mules, the side packs and each kind of cargo |
+| `mini_fishing.py` | The reach on the casting card, the water in the reel, the trout |
+| `mini_ski.py` | The hill, the groomed run, the chairlift |
+| `mini_rescue.py` | The ledge, flakes and talus, in greys that take the wall's own rock colours |
+| `slack_woods.py` | The slackline's conifer boughs, and the relief of the bark that `slack_trunk.gdshader` wraps round its trunks |
+
+The pictures go to `assets/minigames/` (the boughs to `assets/sprites/slackline/`),
+baked in midday light from the upper left; `MiniArt.baked(name, palette)` puts
+them in the light of the hour. The slackline's sun is on the right, so its
+boughs and bark are lit from there. `MiniArt.texture` shows a picture at half
+its size, so a region of one is given in menu units, not in pixels.
+`bark.png` is data, not a picture, and needs its mipmaps.
