@@ -652,11 +652,15 @@ def flower_box(cv, x, y, w, seed):
     p = cv.p + 8
     cv.block(X - 1, Y + 4, W + 2, 6.5, p, ("honey", 2.2), deep=6, cut=0.9)
     cv.mark(X, Y + 7, W, 1, -0.7)
+    first = len(cv.faces)
     for i in range(W // 2):
         cv.lump(X + 1 + i * 2, Y + 3.4 - h2(i, 3, seed) * 2.4, p - 1.5 + rnd(i, 4, seed, 1.5), 2.0, 1.7, ("leaf", 1 + (i % 3 == 0)), n=6)
     for k, i in enumerate(range(1, W - 1, 4)):
         c = a if k % 3 else b
         cv.lump(X + i + 0.8, Y + 0.6 + (k % 2) * 2.4, p + 0.6, 1.7, 1.6, (c[0], c[1] + 0.2), n=8)
+    cv.summer.append((first, len(cv.faces)))            # snow lies in the box instead
+    for i in range(W // 4):
+        cv.lump(X + 2 + i * 4, Y + 3.8 - h2(i, 5, seed) * 1.2, p - 1.5, 3.2, 2.2, ("snow", 2.8), snow=True)
 
 
 def door(cv, cx, bottom, h, color, trim, w=9, glass=True, lit=True, double=False):

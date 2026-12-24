@@ -58,6 +58,7 @@ class Solid(fine.Canvas):
         self.M = np.zeros((self.H, self.W), np.float32)     # weathering, in tones
         self.MD = np.zeros((self.H, self.W), np.float32)
         self.roofs: list = []
+        self.summer: list = []                          # (first, end) of the faces that winter takes away
         self.clear: list = []                           # (x, y, w, h, p): words that snow stays behind
         self.pasted: list = []
         self.eave_p = 9.0

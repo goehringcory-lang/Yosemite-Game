@@ -38,7 +38,8 @@ building's layout is changed there, and its look here.
   pixel by pixel (`cv.R`). They become thin cards that cast and take shadow.
 - `cv.mark` is weathering: it moves the tone of whatever is in front.
 - Snow is extra geometry, used only for the `seasons/*_snow.png` picture. It
-  stays behind the words on a sign (`cv.clear`, which `letters` fills in).
+  takes away what `cv.summer` marks (window box flowers), and stays behind the
+  words on a sign (`cv.clear`, which `letters` fills in).
 - Keep each picture's size: scenes, doors, collision and glows depend on it.
 
 ## Not here, on purpose

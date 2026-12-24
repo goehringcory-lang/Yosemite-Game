@@ -56,6 +56,8 @@ def _behind(cv: Solid, q):
 def _mesh(cv: Solid, snow: bool):
     v, f, c, s = list(cv.verts), list(cv.faces), list(cv.paint), list(cv.smooth)
     if snow:
+        gone = {i for a, b in cv.summer for i in range(a, b)}
+        f, c, s = ([q for i, q in enumerate(k) if i not in gone] for k in (f, c, s))
         n = len(v)
         v += [_behind(cv, q) for q in cv.snow[0]]
         f += [[i + n for i in q] for q in cv.snow[1]]
