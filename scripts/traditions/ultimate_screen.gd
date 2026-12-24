@@ -15,18 +15,12 @@ signal finished(won: bool)
 
 const UI := preload("res://scripts/climb/art/climb_ui.gd")
 const ART := preload("res://scripts/slackline/slackline_art.gd")
-const P := preload("res://scripts/climb/art/climb_paint.gd")
 const SCREEN := Vector2(480, 270)
 ## Where the field's far sideline is on screen.
 const TOP := 176.0
 ## The game is always played in the afternoon.
 const HOUR := 14.0
 const OUTLINE := Color("15141c")
-const SAND := Color("c9b48a")
-const SAND_DARK := Color("a8946a")
-const ROPE := Color("efe6cc")
-const DISC := Color("f5eee0")
-const DISC_RIM := Color("c8382e")
 ## Shirts: the Lowlanders in lake green, the Highlanders in sky blue.
 const SHIRTS := {"merced_lake": "4a8a3a", "vogelsang": "4a6a9a"}
 const YOU_LOOK := {"id": "player", "skin": "f0c088", "hair": "6a4428", "hat": "8a5a2a", "hat_kind": "fedora", "top": "b3362b", "bottom": "3a4466"}
@@ -48,6 +42,8 @@ var _time := 0.0
 var _leaving := false
 var _seed := -1
 var _back_tex: Texture2D
+## The disc tilted to its left, flat and to its right.
+var _disc: Array[Texture2D] = []
 var _people := MiniPeople.new()
 var _hud: Control
 var _pal: Dictionary
@@ -127,17 +123,10 @@ func _person(who: String, team: String) -> Dictionary:
 
 func _paint() -> void:
 	_pal = MiniArt.palette(HOUR)
-	var im: Image = ART.clearing(_pal, 27)
-	# the yard, painted at full size (menu units are doubled here)
-	var top := int(TOP - 8) * 2
-	MiniArt.yard(im, _pal, top, Vector2i(36, 924), Vector2i(8, 952), 27)
-	var far := (TOP - 2.0) * 2.0
-	var near := (TOP + UltimateGame.DEPTH + 6.0) * 2.0
-	MiniArt.rope(im, _pal, Vector2(UltimateGame.FIELD_L * 2.0, far), Vector2(UltimateGame.FIELD_R * 2.0, far))
-	MiniArt.rope(im, _pal, Vector2(UltimateGame.FIELD_L * 2.0 - 16, near), Vector2(UltimateGame.FIELD_R * 2.0 + 16, near))
-	for x: float in [UltimateGame.FIELD_L, UltimateGame.FIELD_L + UltimateGame.END_W, UltimateGame.FIELD_R - UltimateGame.END_W, UltimateGame.FIELD_R]:
-		var lean := -16.0 if x < 240.0 else 16.0
-		MiniArt.rope(im, _pal, Vector2(x * 2.0, far), Vector2(x * 2.0 + lean, near))
+	var im: Image = ART.clearing(_pal, 27, int(TOP - 4) * 2)
+	# the raked sand and its ropes (full size: menu units are doubled)
+	MiniArt.lay(im, "court_ultimate", 0, int(TOP - 8) * 2, _pal)
+	_disc = MiniArt.frames("disc", 3, _pal)
 	_back_tex = MiniArt.texture(im)
 
 
@@ -274,16 +263,11 @@ func _draw_disc(ci: CanvasItem) -> void:
 		height = 18.0
 		ground.x += 6.0 * signf(_facing[game.holder])
 	ci.draw_rect(Rect2(ground + Vector2(-4, -1), Vector2(8, 2)), Color(0.082, 0.078, 0.11, 0.3))
-	var p := (ground - Vector2(0, height)).round()
-	# a flat disc seen nearly edge on: rim, face and a glint
-	var rows := [[-2.5, 3.0], [-2.0, 4.5], [-1.5, 5.5], [-1.0, 6.0], [-0.5, 6.0], [0.0, 5.5], [0.5, 4.5], [1.0, 3.0]]
-	for row: Array in rows:
-		var y: float = row[0]
-		var half: float = row[1]
-		ci.draw_rect(Rect2(p + Vector2(-half - 0.5, y), Vector2(half * 2 + 1, 0.5)), OUTLINE)
-		if y > -2.5 and y < 1.0:
-			ci.draw_rect(Rect2(p + Vector2(-half, y), Vector2(half * 2, 0.5)), DISC if y < 0.0 else DISC_RIM)
-	ci.draw_rect(Rect2(p + Vector2(-3, -1.5), Vector2(3, 0.5)), Color.WHITE)
+	# banked over as it flies, level in a hand
+	var bank := 1
+	if game.flying:
+		bank = clampi(1 + int(roundf(sin(game.flight_t * 7.0) * 1.2)), 0, 2)
+	ci.draw_texture(_disc[bank], (ground - Vector2(0, height)).round() - Vector2(7, 4))
 
 
 func _draw_hud(ci: CanvasItem) -> void:
