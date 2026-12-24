@@ -1,6 +1,8 @@
 shader_type canvas_item;
-// A tree trunk at any distance, its bark painted in the shader so it stays one
+// A tree trunk at any distance, its bark coloured in the shader so it stays one
 // texel to one game pixel from the far end of the line until you can slap it.
+// The bark itself is modelled (tools/blender/slack_woods.py): the light on a
+// patch of each kind, in grey, wrapped round the trunk and cut into flat tones.
 // The rect is the trunk with room for the flare of its roots; [height] metres
 // tall, its foot at the bottom.
 
@@ -10,12 +12,19 @@ uniform vec4 base : source_color = vec4(0.68, 0.48, 0.13, 1.0);
 uniform vec4 shade : source_color = vec4(0.42, 0.28, 0.16, 1.0);
 uniform vec4 dark : source_color = vec4(0.28, 0.19, 0.12, 1.0);
 uniform int bark = 0;        // 0 plates, 1 furrowed, 2 scaly, 3 smooth
+// a patch of bark 2 m across by 4 m up: plates, furrows and scales, a channel each
+uniform sampler2D relief : filter_linear_mipmap, repeat_enable;
 uniform vec2 size = vec2(40.0, 400.0); // the rect in game pixels
 uniform float ppm = 40.0;    // game pixels to a metre
 uniform float half_w = 0.4;  // metres
 uniform float tall = 24.0;     // metres to the very top
 uniform float seed = 0.0;
 uniform float snow = 0.0;
+
+const float TEXELS = 128.0; // of the relief to a metre
+// each kind's middling light, and how strongly its relief shows
+const float EVEN[3] = {0.62, 0.61, 0.69};
+const float DEEP[3] = {3.4, 2.9, 4.6};
 
 float hash(vec2 p) {
 	vec3 q = fract(vec3(p.xyx + seed) * 0.1031);
@@ -47,57 +56,19 @@ void fragment() {
 		float u = x / w;
 		// round: the light from the right, wandering a little with the bark
 		float tone = -u + (noise(vec2(u * 5.0, up * 2.2)) - 0.5) * 0.3;
-		vec3 c = tone < -0.5 ? lit.rgb : (tone < 0.22 ? base.rgb : shade.rgb);
-		vec3 lift = tone < -0.5 ? mix(lit.rgb, vec3(1.0), 0.22) : (tone < 0.22 ? lit.rgb : base.rgb);
 		// the bark wraps round, so its pattern crowds toward the edges
 		float turn = asin(clamp(u, -1.0, 1.0)) * w;
-		if (bark == 0) {
-			// long plates like a jigsaw: furrows that wander up the trunk and
-			// join across it here and there on a slant
-			vec2 cell = vec2(half_w * 0.44, half_w * 1.5);
-			if (cell.x * ppm > 2.6) {
-				float k = turn / cell.x + (noise(vec2(up * 0.8, 5.0)) - 0.5) * 1.3 + (noise(vec2(up * 3.6, floor(turn / cell.x) * 0.3)) - 0.5) * 0.5;
-				float col = floor(k);
-				float f = k - col;
-				float slant = hash(vec2(col, 8.0)) > 0.5 ? 0.3 : -0.3;
-				float along = up / cell.y + hash(vec2(col, 1.0)) + f * slant + (noise(vec2(turn * 16.0, up * 3.0)) - 0.5) * 0.12;
-				float row = floor(along);
-				float across = along - row;
-				bool joined = hash(vec2(col * 3.0, row)) > 0.3;
-				float gap = clamp(one * 1.4 / cell.x, 0.13, 0.36);
-				float seam = one * 1.4 / cell.y;
-				if (f < gap || (joined && across < seam)) {
-					c = dark.rgb;
-				} else if (cell.x * ppm > 5.0 && (f > 1.0 - one / cell.x || (joined && across > 1.0 - seam))) {
-					c = lift;
-				} else if (cell.x * ppm > 7.0 && hash(floor(vec2(turn, up) * vec2(0.5, 0.25) * ppm)) > 0.82) {
-					c = mix(c, dark.rgb, 0.3);
-				}
-			}
-		} else if (bark == 1) {
-			float k = turn / (half_w * 0.34) + (noise(vec2(up * 1.6, 2.0)) - 0.5) * 1.6;
-			float f = fract(k);
-			float broken = noise(vec2(floor(k) * 7.0, up * 2.4));
-			if (half_w * 0.34 * ppm > 2.4 && broken > 0.24) {
-				float gap = clamp(one * 1.4 / (half_w * 0.34), 0.2, 0.45);
-				if (f < gap) {
-					c = dark.rgb;
-				} else if (f > 1.0 - gap * 0.8) {
-					c = lift;
-				}
-			}
-		} else if (bark == 2) {
-			vec2 g = vec2(turn, up) / vec2(0.075, 0.095);
-			g.x += floor(g.y) * 0.5;
-			if (0.075 * ppm > 2.4 && hash(floor(g)) > 0.3) {
-				vec2 f = fract(g);
-				if (f.y < 0.34) {
-					c = dark.rgb;
-				} else if (f.y > 0.72) {
-					c = lift;
-				}
-			}
-		} else {
+		if (bark < 3) {
+			// a stouter tree has bigger plates; a lodgepole's scales are all one size
+			float fine = bark == 2 ? 1.0 : clamp(0.42 / half_w, 0.6, 1.6);
+			vec2 at = vec2(turn * fine / 2.0 + fract(seed * 0.37), -up * fine / 4.0 + fract(seed * 0.61));
+			// far off it blurs to nothing, so only the round of the trunk is left
+			vec3 light = textureLod(relief, at, max(log2(TEXELS * fine / ppm) - 0.6, 0.0)).rgb;
+			float ridge = (bark == 0 ? light.r : (bark == 1 ? light.g : light.b)) - EVEN[bark];
+			tone -= ridge * DEEP[bark];
+		}
+		vec3 c = tone < -1.1 ? mix(lit.rgb, vec3(1.0), 0.22) : (tone < -0.5 ? lit.rgb : (tone < 0.25 ? base.rgb : (tone < 1.05 ? shade.rgb : dark.rgb)));
+		if (bark == 3) {
 			vec2 g = vec2(turn / (half_w * 0.9), up / 0.26);
 			float r = hash(floor(g));
 			vec2 f = fract(g);

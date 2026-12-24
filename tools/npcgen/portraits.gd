@@ -9,7 +9,7 @@ extends SceneTree
 ## of them mid-word (PortraitPainter.FRAMES); the conversation box picks a
 ## mood per line and moves between the three as the words type out.
 ## Also writes docs/cast_portraits.png (every neutral face side by side) and
-## docs/portrait_moods.png (a few people in all four moods).
+## docs/portrait_moods.png (a few people in every mood).
 ##
 ## Each face is modelled and lit in Blender first (tools/blender/people/README.md),
 ## and only colored here; whoever isn't in FACES_DIR keeps the
@@ -43,13 +43,16 @@ func _init() -> void:
 			# the committed portrait stays
 			strip = Image.load_from_file(ProjectSettings.globalize_path(OUT_DIR + id + ".png"))
 			strip.convert(Image.FORMAT_RGBA8)
+			if strip.get_height() < R:
+				# an older, smaller one: doubled, only for the sheet in docs/
+				strip.resize(strip.get_width() * R / strip.get_height(), R, Image.INTERPOLATE_NEAREST)
 		all.append(strip.get_region(Rect2i(0, 0, R, R)))
 		strips[id] = strip
 	var player := PortraitPainter.new().strip(Looks.PLAYER, "player")
 	player.save_png(OUT_DIR + "player.png")
 	all.append(player.get_region(Rect2i(0, 0, R, R)))
 	_save_sheet(all)
-	_save_moods([strips.galen_clark, strips.wren_alvarez, strips.maria_lebrado, strips.warren_harding])
+	_save_moods([strips.galen_clark, strips.wren_alvarez, strips.beverly_johnson, strips.warren_harding])
 	print("%d portraits written to %s. Run godot --headless --path . --import next." % [all.size(), OUT_DIR])
 	quit()
 
