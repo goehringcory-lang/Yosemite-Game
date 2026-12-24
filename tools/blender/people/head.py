@@ -294,6 +294,9 @@ def hair(style, hat=False):
     turn = H.spin("x", -7.0)
     for k, (v, f, part) in enumerate(out):
         up = ((v - SKULL) @ turn)[:, 1] > 0.17
+        if style == "wild":
+            # a crown cut off leaves loose ends across the face
+            up |= (v[:, 2] > SKULL[2] + 0.30) & (np.abs(v[:, 0]) < 0.80)
         f = [q for q in f if not up[q[0]]]
         out[k] = (v, f, part)
     return [o for o in out if o[1]]

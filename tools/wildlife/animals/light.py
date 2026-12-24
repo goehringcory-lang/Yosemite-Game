@@ -20,7 +20,7 @@ except ImportError:
 TMP = os.environ.get("BAKE_TMP", "/tmp")
 ## The light as rendered, and the tone it's read as.
 LIGHT = [0.10, 0.32, 0.58, 0.86, 1.08]
-TONE = [-0.2, 0.55, 1.45, 2.3, 3.1]
+TONE = [0.15, 0.85, 1.6, 2.35, 3.1]
 SUN, SKY = (-0.40, 0.66, 0.78), 0.40
 
 _scene = None
