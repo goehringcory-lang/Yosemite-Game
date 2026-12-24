@@ -102,6 +102,13 @@ func _ready() -> void:
 	check(not _has(village, "climb", "the_nose"), "but not El Capitan's climbs yet")
 	_visit("curry_village")
 	check(_has(MapMarkers.collect(), "shop", "curry_mountain_shop"), "a shop indoors is known once you've walked past its door")
+	var today := GameClock.season
+	var rental := {}
+	for season in 4:
+		GameClock.season = season
+		rental[season] = MapMarkers.collect().any(func(m: Dictionary) -> bool: return m.id == "raft_rental" and str(m.about).contains("Sentinel Beach"))
+	GameClock.season = today
+	check(rental == {0: false, 1: true, 2: false, 3: false}, "the raft rental's on it in summer, when it's up, saying what it's for (%s)" % rental)
 	QuestLog.record_climb("swan_slab")
 	var sent: Array = MapMarkers.collect().filter(func(m: Dictionary) -> bool: return m.kind == "climb" and m.id == "swan_slab")
 	check(not sent.is_empty() and bool(sent[0].done), "a sent climb shows done")

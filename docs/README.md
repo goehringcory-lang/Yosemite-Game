@@ -16,6 +16,7 @@ Start with the root [README.md](../README.md) (the living feature spec) and [STO
 | [REGIONS.md](REGIONS.md) | Region scenes, exits, doors, builders and rebuild scripts, data files |
 | [NPC_SCHEDULES.md](NPC_SCHEDULES.md) | Timetables, travellers, everyday talk, hearts and gifts, new-person art |
 | [SAVES_AND_SETTINGS.md](SAVES_AND_SETTINGS.md) | Save slots, what gets persisted, settings, key rebinding |
+| [RAFTING.md](RAFTING.md) | The raft trips down the Merced: the river, the raft, swimming, the River Card, anything the player rides |
 | [ECONOMY.md](ECONOMY.md) | Trade values, shops, barter, gluts, selling gear |
 | [WAYFINDING.md](WAYFINDING.md) | The park map and fog, tracker pin, edge signs, vistas, fast travel |
 | [LESSONS.md](LESSONS.md) | The guided first day and first-try lessons |

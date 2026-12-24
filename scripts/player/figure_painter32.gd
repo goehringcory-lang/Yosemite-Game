@@ -18,6 +18,8 @@ extends RefCounted
 const FW := 32
 const FH := 48
 const LAST := FW - 1
+## How far the body comes down to sit on a bench (on the ground it's 8).
+const BENCH := 4
 enum Facing { DOWN, UP, LEFT, RIGHT }
 
 ## PersonPass.RAMPS starts with five skin ramps of six tones.
@@ -69,11 +71,16 @@ var _shoes := 0
 ## [param look]'s sheet: 32x48 frames, a column for each of
 ## FigurePainter.COLUMNS then FigurePainter.ACTED.
 static func paint(look: Dictionary) -> Image:
-	return new()._sheet(look)
+	return new()._sheet(look, FigurePainter.COLUMNS + FigurePainter.ACTED)
 
 
-func _sheet(look: Dictionary) -> Image:
-	var all: Array = FigurePainter.COLUMNS + FigurePainter.ACTED
+## Only [param poses] ([pose, step] each), laid out the same way: for what
+## happens off the walking sheet, like sitting in a raft (RaftCrew).
+static func paint_poses(look: Dictionary, poses: Array) -> Image:
+	return new()._sheet(look, poses)
+
+
+func _sheet(look: Dictionary, all: Array) -> Image:
 	var w := FW * all.size()
 	var h := FH * 4
 	# each palette color as one RGBA8 pixel
@@ -338,7 +345,7 @@ func _frame(facing: int, pose: String, step: int) -> void:
 	_legs()
 	_at = body
 	_trunk()
-	if pose in ["sit", "sit_blink"] and not _back:
+	if _seated() and not _back:
 		_at = Vector2i.ZERO
 		_knees()
 		_at = body
@@ -372,6 +379,8 @@ func _frame(facing: int, pose: String, step: int) -> void:
 ## and (side views) toward the way they face to lean.
 func _body_at() -> Vector2i:
 	var lean := 1 if _side else 0
+	if _seated():
+		return Vector2i(lean, BENCH if _on_bench() else 8)
 	match _pose:
 		"run":
 			return Vector2i(-2 * lean, -1)
@@ -379,8 +388,6 @@ func _body_at() -> Vector2i:
 			return Vector2i(-2 * lean, 5)
 		"carry":
 			return Vector2i(-2 * lean, 2 if _step == 0 else 1)
-		"sit", "sit_blink":
-			return Vector2i(lean, 8)
 		"chop_down":
 			return Vector2i(-2 * lean, 4)
 		"stir_a", "stir_b":
@@ -390,13 +397,31 @@ func _body_at() -> Vector2i:
 	return Vector2i(0, -1 if _step != 0 and _pose != "half" else 0)
 
 
+## Down on a seat: sitting on the ground, or up on a bench.
+func _seated() -> bool:
+	return _pose == "sit" or _pose == "sit_blink" or _on_bench()
+
+
+## In a look with "bench", every pose is sat on something as high as a chair
+## (someone in a raft paddles and waves from the tube they sit on).
+func _on_bench() -> bool:
+	return _look.get("bench", false)
+
+
 # ------------------------------------------------------------------- arms
 
 ## Each arm's shoulder, elbow and hand for this pose, before the body's bob.
 ## Front view: the arm on the left of the frame, then the right. Side view:
-## the near arm, then the far one.
+## the near arm, then the far one. A look can bring its own "arms" for a pose:
+## [the front view's pair, facing left's, facing right's], every one drawn as
+## if they faced left.
 func _arms() -> Array:
-	return _side_arms() if _side else _front_arms()
+	var own: Array = _look.get("arms", {}).get(_pose, [])
+	if own.is_empty():
+		return _side_arms() if _side else _front_arms()
+	if _back:
+		return [_flip_arm(own[0][1]), _flip_arm(own[0][0])]
+	return own[2 if _mirror else 1] if _side else own[0]
 
 
 func _front_arms() -> Array:
@@ -583,14 +608,14 @@ func _arm(arm: Array, lift: int) -> void:
 # ------------------------------------------------------------------- legs
 
 func _legs() -> void:
-	if _pose in ["sit", "sit_blink"]:
+	if _seated():
 		_seat()
 	elif _side:
 		_side_legs()
 	else:
 		_front_legs()
 	var style: String = _look.get("bottom_style", "pants")
-	if style in ["skirt", "dress", "coat_long"] and not _pose in ["sit", "sit_blink"]:
+	if style in ["skirt", "dress", "coat_long"] and not _seated():
 		_skirt(style)
 
 
@@ -750,6 +775,8 @@ func _skirt(style: String) -> void:
 
 ## Sitting: the seat on the ground, behind the body.
 func _seat() -> void:
+	if _on_bench():
+		_at.y = BENCH - 8
 	_begin()
 	if _side:
 		_limb(Vector2(17, 42.4), Vector2(19.4, 42.4), 2.4)
@@ -765,6 +792,9 @@ func _seat() -> void:
 ## Sitting: the knees drawn up in front of the body, feet flat.
 func _knees() -> void:
 	var skirt: bool = _look.get("bottom_style", "pants") in ["skirt", "dress", "coat_long"]
+	if _on_bench():
+		_bench_legs(skirt)
+		return
 	if _side:
 		for lift: int in [-1, 0]:
 			var off := 1.4 if lift == 0 else 0.0
@@ -798,6 +828,41 @@ func _knees() -> void:
 		_line(12, 37, 1, 6, _bottom, -1)
 		_line(16, 36, 1, 7, _bottom, -1)
 		_line(20, 37, 1, 6, _bottom, -1)
+
+
+## Sat on a bench: the thighs out level, the shins hanging from the knees.
+func _bench_legs(skirt: bool) -> void:
+	if _side:
+		for lift: int in [-1, 0]:
+			var off := 1.6 if lift == 0 else 0.0
+			var ax := roundi(8.4 + off)
+			_begin()
+			_rows(41, [[ax - 1, ax + 2], [ax - 3, ax + 2], [ax - 4, ax + 2], [ax - 4, ax + 2]])
+			_fill(_shoes, lift, 0)
+			_line(ax - 4, 44, 7, 1, _shoes, -2)
+			_begin()
+			_limb(Vector2(9.6 + off, 37), Vector2(9.2 + off, 40.4), 2.0)
+			_limb(Vector2(18, 36.6), Vector2(9.8 + off, 36.4), 2.4)
+			if skirt and lift == 0:
+				_rows(36, [[9, 20], [9, 20], [9, 19], [9, 17]])
+			_fill(_bottom, lift, 1)
+		return
+	for n: int in [1, 0]:
+		var keep := _mirror
+		_mirror = n == 1
+		_begin()
+		_rows(41, [[8, 12], [7, 12], [7, 12], [7, 12]])
+		_fill(_shoes, 0, 0)
+		_line(7, 44, 6, 1, _shoes, -2)
+		_begin()
+		_limb(Vector2(10.8, 36), Vector2(10.4, 40), 2.5)
+		_fill(_bottom, 0, 2)
+		_mirror = keep
+	if skirt:
+		_begin()
+		_rows(34, [[9, 22], [8, 23], [8, 23], [8, 23], [8, 23], [8, 23], [9, 22]])
+		_fill(_bottom, 0, 1)
+		_line(16, 36, 1, 5, _bottom, -1)
 
 
 # ------------------------------------------------------------------ trunk
@@ -849,6 +914,38 @@ func _trunk() -> void:
 		_line(11, 31, 10, 1, _base(_look.apron), 0)
 		_line(14, 32, 1, 4, _base(_look.apron), 0)
 		_line(17, 32, 1, 3, _base(_look.apron), -1)
+	if _look.has("life_jacket"):
+		_life_jacket(_base(_look.life_jacket))
+
+
+## A life jacket over the shirt: fat foam panels, two black straps buckled
+## across them.
+func _life_jacket(c: int) -> void:
+	var strap := _base("2b2a30")
+	var clip := _base(STEEL)
+	if _side:
+		_begin()
+		_rows(21, [[14, 18], [12, 20], [11, 21], [11, 21], [11, 21], [11, 21], [11, 21], [11, 21], [11, 21], [12, 20]])
+		_fill(c, 0, 1)
+		_line(11, 25, 11, 1, strap)
+		_line(11, 28, 11, 1, strap)
+	elif _back:
+		_begin()
+		_rows(21, [[11, 20], [10, 21], [9, 22], [9, 22], [9, 22], [9, 22], [9, 22], [9, 22], [9, 22], [10, 21]])
+		_fill(c, 0, 1)
+		_line(9, 25, 14, 1, strap)
+		_line(9, 28, 14, 1, strap)
+		_line(13, 23, 6, 1, _base("e2ded8"), 1)
+	else:
+		for right: bool in [false, true]:
+			_begin()
+			_rows(21, [[17, 20], [17, 21], [17, 22], [17, 22], [17, 22], [17, 22], [17, 22], [17, 22], [17, 22], [17, 21]]
+					if right else [[11, 14], [10, 14], [9, 14], [9, 14], [9, 14], [9, 14], [9, 14], [9, 14], [9, 14], [10, 14]])
+			_fill(c, 0, 1)
+		_line(15, 23, 2, 8, c, -2)
+		for y: int in [25, 28]:
+			_line(9, y, 14, 1, strap)
+			_line(15, y, 2, 1, clip, 1)
 
 
 func _top_details(style: String) -> void:

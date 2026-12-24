@@ -50,6 +50,7 @@ static func reset() -> void:
 	Echoes.start_new_game()
 	Calendar.start_new_game()
 	Stargazing.start_new_game()
+	Rafting.start_new_game()
 	Crow.paper_day = ""
 	Warmth.warm_until = -1
 	HuffParty.paper_day = ""
