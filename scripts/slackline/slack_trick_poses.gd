@@ -51,7 +51,7 @@ static func _shape(id: String, age: float, body: Dictionary) -> Dictionary:
 		"kneel_free":
 			return {"drop": 12.5, "foot_l": Vector2(-1.6, 1.0), "foot_r": Vector2(1.6, 1.0), "knee_l": 0.9, "knee_r": 0.9,
 				"arm_l": 0.5 + tilt * 0.4, "arm_r": 0.5 - tilt * 0.4, "fore_l": -1.5, "fore_r": -1.5}
-		"sit":
+		"sit", "catch":
 			return {"drop": 18.4, "foot_l": Vector2(-6.5 - lean * 6.0, 13.0), "foot_r": Vector2(6.5 - lean * 6.0, 13.0), "knee_l": 0.6, "knee_r": 0.6,
 				"arm_l": 1.25 + tilt, "arm_r": 1.25 - tilt, "fore_l": 0.25, "fore_r": 0.25}
 		"buddha":

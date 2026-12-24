@@ -26,6 +26,10 @@ func figure(key: Variant) -> SlackFigure:
 	return _cast[key]
 
 
+func figures() -> Array:
+	return _cast.values()
+
+
 func show_pose(key: Variant, pose: Dictionary) -> void:
 	(_cast[key] as SlackFigure).show_pose(pose)
 

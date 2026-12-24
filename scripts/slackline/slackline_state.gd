@@ -29,6 +29,10 @@ extends RefCounted
 ## Then push it further into the next pose of its chain for more, or stand up
 ## and keep what's in the pot. Wobble out of it and the pot is gone.
 ##
+## Tip right off the balance and there is one last chance ([member slip]): once
+## a walk, for a moment, you can throw yourself down onto the webbing and catch
+## it ([method catch_line]). You're still on, but your flow and pot are gone.
+##
 ## Scoring: new ground earns points times your flow (how long you've been
 ## moving well, see [method flow]); poses, jumps and riding a big swing earn
 ## more; pulling back from the very edge is a close call; the far tree adds a
@@ -151,6 +155,13 @@ const TRICKS: Array[Dictionary] = [
 	{"id": "grab", "name": "Tuck grab", "kind": "dynamic", "time": 0.6, "points": 400, "tip": 1.1, "push": 0.4, "shake": 0.0, "hint": "Up + E in the air"},
 	{"id": "jump_mount", "name": "Jump mount", "kind": "dynamic", "time": 0.7, "points": 200, "tip": 1.0, "push": 0.5, "shake": 0.0, "hint": "Space before the walk"},
 ]
+## Coming off: how long you have to catch the line, how many times a walk, and
+## where you end up: sat on the webbing, which counts as a pose while you're in
+## it but pays nothing.
+const SLIP_TIME := 0.5
+const CATCHES := 1
+const CATCH := {"id": "catch", "name": "Caught it!", "chain": "catch", "step": 0, "kind": "static", "time": 0.7, "points": 0,
+	"tip": 0.8, "push": 0.9, "shake": 0.3}
 ## Lean past this in a pose and you're out of it.
 const POSE_LIMIT := 0.62
 ## Each pose past the first in a chain adds this share to the whole pot, and a
@@ -199,6 +210,12 @@ var fell_to := 0
 ## True while you're stepping along.
 var walking := false
 
+## Seconds left to catch the line as you go (0 when you're not going), and the
+## catches left this walk.
+var slip := 0.0
+var catches_left := CATCHES
+var caught := 0
+
 ## Score so far, and what it's made of (for the results card).
 var score := 0
 var distance_points := 0.0
@@ -238,13 +255,14 @@ var facing: int:
 
 ## Events since the screen last asked (see [method take_events]): each is
 ## {"kind": "step"|"gust"|"wobble"|"close_call"|"flow"|"pose"|"stuck"|"trick"|
-## "trick_fail"|"ride"|"milestone"|"fell"|"walked"|..., ...}.
+## "trick_fail"|"ride"|"slip"|"caught"|"gust_over"|"milestone"|"fell"|"walked"|..., ...}.
 var _events: Array[Dictionary] = []
 
 var _next_gust := 0.0
 var _gust_side := 0.0
 var _gust_left := 0.0
 var _gust := 0.0
+var _gust_steady := true
 var _trick_rest := 0.0
 var _trick_from := 0.0
 var _go_on := false
@@ -371,6 +389,8 @@ func trick_open(t: Dictionary) -> bool:
 ## The pose at [param step] of [param chain_id] ("stand", "low" or "turn"), or
 ## empty if the chain ends before it on this line.
 func pose_at(chain_id: String, step_no: int) -> Dictionary:
+	if chain_id == CATCH.chain:
+		return CATCH if step_no == 0 else {}
 	for t: Dictionary in TRICKS:
 		if str(t.get("chain", "")) == chain_id and int(t.step) == step_no:
 			return t if trick_open(t) else {}
@@ -403,7 +423,7 @@ func posing() -> bool:
 
 
 func can_trick() -> bool:
-	return status == Status.WALKING and trick.is_empty() and _trick_rest <= 0.0 and not bounce.active \
+	return status == Status.WALKING and slip <= 0.0 and trick.is_empty() and _trick_rest <= 0.0 and not bounce.active \
 		and absf(lean) < CENTER and progress > CALM_START and progress < 0.97 \
 		and progress >= _trick_from
 
@@ -487,6 +507,8 @@ func _update_pose(delta: float) -> void:
 	if stuck or trick_age < float(trick.time):
 		return
 	stuck = true
+	if trick.id == CATCH.id:
+		return
 	var worth := int(trick.points)
 	if landed.has(trick.id):
 		worth = int(worth * REPEAT_PAYS)
@@ -515,6 +537,11 @@ func step(delta: float, push: float, walk := 1.0, down := false) -> void:
 
 func _sub(delta: float, push: float, walk: float, down: bool) -> void:
 	time += delta
+	if slip > 0.0:
+		slip -= delta
+		if slip <= 0.0:
+			_fall()
+		return
 	var in_air := not trick.is_empty() and not posing()
 	sink = move_toward(sink, 1.0 if down and not posing() and not bounce.active else 0.0, SINK_RATE * delta)
 	effort = lerpf(effort, push, minf(1.0, ARMS_RATE * delta))
@@ -525,7 +552,10 @@ func _sub(delta: float, push: float, walk: float, down: bool) -> void:
 		bounce.step(delta, 1.0 - 0.3 * sag() * float(line.sag) / 0.42)
 		_handle_bounce()
 	if absf(lean) >= 1.0:
-		_fall()
+		if catches_left > 0 and not bounce.active and (trick.is_empty() or posing()):
+			_slip()
+		else:
+			_fall()
 		return
 	_score_balance(delta)
 	backing = false
@@ -603,7 +633,44 @@ func _ride() -> void:
 	_peak = maxf(_peak, absf(sway))
 
 
+## Going: the pose is lost, and there's a moment to catch the line.
+func _slip() -> void:
+	lean = signf(lean)
+	slip = SLIP_TIME
+	walking = false
+	catches_left -= 1
+	if not trick.is_empty():
+		_event({"kind": "trick_fail", "name": trick.name, "id": trick.id, "lost": pot})
+		_leave_pose()
+	_event({"kind": "slip", "side": int(signf(lean))})
+
+
+## Throws yourself down onto the webbing as you go. Returns true if it caught
+## you: you're sat on the line, tipped a little, with it swinging under you.
+func catch_line() -> bool:
+	if status != Status.WALKING or slip <= 0.0:
+		return false
+	var side := signf(lean)
+	slip = 0.0
+	caught += 1
+	lean = side * 0.3
+	lean_speed = 0.0
+	sway_speed = -side * 1.1
+	steady_time = 0.0
+	# not a close call: you were off
+	_was_edge = false
+	_was_wobbling = false
+	trick = CATCH
+	trick_age = 0.0
+	trick_before = ""
+	stuck = false
+	_go_on = false
+	_event({"kind": "caught", "side": int(side)})
+	return true
+
+
 func _fall() -> void:
+	slip = 0.0
 	lean = signf(lean)
 	fell_to = int(signf(lean))
 	status = Status.FELL
@@ -653,6 +720,7 @@ func _score_balance(delta: float) -> void:
 		if not _was_wobbling:
 			wobbles += 1
 			gait.startled()
+			_gust_steady = false
 			_event({"kind": "wobble"})
 			# down one step of flow, not all the way to nothing
 			steady_time = 0.0 if flow_before < 3 else float(FLOW_STEPS[0])
@@ -679,7 +747,7 @@ func _score_balance(delta: float) -> void:
 ## Press of the jump key: starts a bounce (steady, off the first and last
 ## steps), or pumps one. Returns true if the press did something.
 func jump() -> bool:
-	if status != Status.WALKING:
+	if status != Status.WALKING or slip > 0.0:
 		return false
 	if bounce.active:
 		return bounce.pump(1.0 + 0.25 * sag()) > 0.0
@@ -807,6 +875,7 @@ func _update_gust(delta: float) -> void:
 	if _gust_left > 0.0:
 		_gust_left -= delta
 		if _gust_left <= 0.0:
+			_event({"kind": "gust_over", "steady": _gust_steady})
 			_gust_side = 0.0
 			_next_gust = _rng.randf_range(GUST_GAP.x, GUST_GAP.y)
 		return
@@ -815,6 +884,7 @@ func _update_gust(delta: float) -> void:
 	_next_gust -= delta
 	if _next_gust <= 0.0:
 		_gust_left = _rng.randf_range(GUST_TIME.x, GUST_TIME.y)
+		_gust_steady = absf(lean) < STEADY_LEAN
 		_event({"kind": "gust", "side": int(_gust_side)})
 
 

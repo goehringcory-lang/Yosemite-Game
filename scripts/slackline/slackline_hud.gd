@@ -214,18 +214,44 @@ static func pose_card(ci: CanvasItem, state: SlacklineState, more: String, up: S
 		MiniArt.box(ci, pip, UI.GOLD if done else UiInk.WELL)
 		if i == int(t.step) and not state.stuck and fmod(time, 0.4) < 0.2:
 			ci.draw_rect(pip, UiInk.OAK_LIT)
-	UI.ink(ci, Vector2(r.end.x - 9, r.position.y + 13), "%d" % state.pot if state.pot > 0 else "+%d" % (int(t.points) * state.flow()),
-		UiInk.GOOD if state.pot > 0 else UiInk.DIM, 12, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
+	if int(t.points) > 0:
+		UI.ink(ci, Vector2(r.end.x - 9, r.position.y + 13), "%d" % state.pot if state.pot > 0 else "+%d" % (int(t.points) * state.flow()),
+			UiInk.GOOD if state.pot > 0 else UiInk.DIM, 12, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
 	MiniArt.bar(ci, Rect2(x, r.position.y + 17, r.size.x - 18, 4), state.trick_age / float(t.time), UI.GOLD if not state.stuck else UI.GOOD)
 	var y := r.end.y - 7
 	if state.stuck:
-		UI.keys(ci, Vector2(x, y), "[%s] Stand up, keep it" % up, UiInk.TEXT, 10, HORIZONTAL_ALIGNMENT_LEFT)
+		UI.keys(ci, Vector2(x, y), ("[%s] Stand up, keep it" if int(t.points) > 0 else "[%s] Back on your feet") % up, UiInk.TEXT, 10, HORIZONTAL_ALIGNMENT_LEFT)
 		if not next.is_empty():
 			UI.keys(ci, Vector2(r.end.x - 9, y), "[%s] %s" % [more, next.name], UiInk.HEADING, 10, HORIZONTAL_ALIGNMENT_RIGHT)
 	else:
-		UI.ink(ci, Vector2(x, y), "Hold it...", UiInk.DIM, 10)
+		UI.ink(ci, Vector2(x, y), "Hold it..." if int(t.points) > 0 else "Steady now...", UiInk.DIM, 10)
 		if not next.is_empty():
 			UI.ink(ci, Vector2(r.end.x - 9, y), "then %s" % next.name, UiInk.DIM, 10, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
+
+
+## The moment you have to catch the line: what to press, and how long is left
+## ([param left], 1 down to 0).
+static func slip_card(ci: CanvasItem, key: String, left: float) -> void:
+	var text := "[%s] Catch the line!" % key
+	var w := UI.keys_width(text, 12) + 24
+	var r := Rect2(roundf((SCREEN.x - w) / 2.0), 214, w, 28)
+	chip(ci, r)
+	UI.keys(ci, Vector2(r.get_center().x, r.position.y + 15), text, UiInk.HEADING, 12, HORIZONTAL_ALIGNMENT_CENTER)
+	MiniArt.bar(ci, Rect2(r.position.x + 9, r.end.y - 8, w - 18, 4), left, Color("e0493a"))
+
+
+## The bet on this walk, on a slip of paper under the line's plate. It fades
+## once you're going, and comes back when you've won it.
+static func dare(ci: CanvasItem, dares: SlackDares, age: float) -> void:
+	if dares.dare.is_empty():
+		return
+	var a := 1.0 if dares.won else lerpf(1.0, 0.65, clampf(age - 4.0, 0.0, 1.0))
+	var r := Rect2(6, 34 if Settings.timing == 0 else 48, 130, 15)
+	chip(ci, r, a)
+	var at := Vector2(r.position.x + 11, r.get_center().y)
+	ci.draw_rect(Rect2(at - Vector2(3, 3), Vector2(6, 6)), Color(UiInk.TEXT, a))
+	ci.draw_rect(Rect2(at - Vector2(2, 2), Vector2(4, 4)), Color(UI.GOLD if dares.won else UiInk.CARD, a))
+	UI.ink(ci, Vector2(r.position.x + 18, r.position.y + 11), dares.dare.text, Color(UiInk.GOOD if dares.won else UiInk.TEXT, a), 8, r.size.x - 24)
 
 
 ## A small tag under the line's plate naming a Timing assist that's on, so a slowed
@@ -345,7 +371,7 @@ static func select_card(ci: CanvasItem, rows: Array[Dictionary], chosen: int, ag
 		var col := UiInk.TEXT if open else UiInk.DIM
 		medal(ci, Vector2(x + 8, y + 11), int(row.medal) if open else 0)
 		UI.ink(ci, Vector2(x + 20, y + 10), l.name if open else "%s (locked)" % l.name, col, 10)
-		UI.ink(ci, Vector2(x + 20, y + 20), "%d m · %s" % [l.meters, l.height], UiInk.DIM, 10)
+		UI.ink(ci, Vector2(x + 20, y + 20), "%d m · %s%s" % [l.meters, l.height, "" if int(row.get("dares", Vector2i.ZERO).x) == 0 else " · bets %d/%d" % [row.dares.x, row.dares.y]], UiInk.DIM, 10)
 		if open and int(row.best) > 0:
 			UI.ink(ci, Vector2(rr.end.x - 8, y + 10), "Best %d" % row.best, UiInk.TEXT, 10, -1.0, HORIZONTAL_ALIGNMENT_RIGHT)
 		if open:

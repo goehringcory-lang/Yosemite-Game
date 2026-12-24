@@ -97,9 +97,13 @@ func on_begin() -> void:
 
 
 ## A foot lands on the webbing: a pat that gets duller where the line sags.
-func on_step() -> void:
+## One set down against the swing ([param quiet]) lands softer, with a low note
+## as the line goes still.
+func on_step(quiet := false) -> void:
 	var sag := game.state.sag()
-	Sound.play("slack_step", -7.0 - 3.0 * sag, 0.08, 1.0 - 0.1 * sag)
+	Sound.play("slack_step", (-11.0 if quiet else -7.0) - 3.0 * sag, 0.08, 1.0 - 0.1 * sag)
+	if quiet and sag > 0.3:
+		Sound.play("slack_twang", -19.0, 0.03, 0.75)
 
 
 func on_event(e: Dictionary) -> void:
@@ -118,6 +122,16 @@ func on_event(e: Dictionary) -> void:
 			_kick(0.015)
 			Sound.play("slack_stick", -9.0, 0.05, 1.0 + 0.1 * float(int(e.get("pot", 0)) > 1000))
 			Rumble.play("stuck")
+		"slip":
+			Sound.play("slack_breath", 0.0, 0.03, 1.25)
+			Sound.play("slack_creak", -5.0, 0.05, 1.2)
+			Rumble.play("wobble", 1.4)
+		"caught":
+			_stop = maxf(_stop, STOP_SAVE)
+			_kick(0.05)
+			Sound.play("slack_save", -2.0, 0.03, 0.9)
+			Sound.play("slack_twang", -5.0, 0.04, 0.85)
+			Rumble.play("save")
 		"ride":
 			Sound.play("slack_creak", -10.0, 0.1)
 		"gust":

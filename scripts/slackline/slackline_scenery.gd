@@ -4,39 +4,36 @@ extends RefCounted
 ## walk one: Camp 4's three lines and your own line rigged between two trees
 ## anywhere in the park (TravelSlackline). Each area gets its true setting from
 ## data/slackline/scenery.json (tools/slackline/make_scenery.py writes it): the
-## skyline you would really see there (ClimbLandscape landmarks), a terrain
-## (which trees, which ground, a lake or river) and the season and the hour.
+## painted view of the real country that stands nearest to it (VistaPicture)
+## and a terrain (which trees, which ground, a lake or river).
 ##
-## The far country is painted in layers ([method build]) that SlackStage slides
-## against each other a few pixels as the walker crosses: three skyline layers
-## and the woods across the clearing (with the lake or river in front of
-## them). What stands nearer (trees, boulders, tents, plants) is placed in
-## metres by [method things], and SlackStage draws each at its own distance.
-## SlacklineLife adds what moves.
-##
-## Everything is painted at the full 960 x 540, one art pixel to one game
-## pixel (MiniArt), out of the park's own trees, rocks and plants. The sizes
-## here are in menu units (the textures take half their size there), except
-## inside the painters, which work in game pixels.
+## Everything nearer than that is placed in metres: the trees, tents and
+## boulders by [method things], the tufts, cones and stones of the ground by
+## [method litter]. SlackStage draws each at its own distance. Their pictures
+## are the park's own sprites, and the boughs and litter that
+## tools/slackline/paint_woods.py paints. SlacklineLife adds what moves.
 
 const P := preload("res://scripts/climb/art/climb_paint.gd")
 const M := preload("res://scripts/ui/mini_art.gd")
 const DATA_PATH := "res://data/slackline/scenery.json"
-## Pixels every layer carries past each screen edge so it can slide.
-const MARGIN := 24
-const WIDE := 480 + MARGIN * 2
-const SCREEN := Vector2i(480, 270)
 const GROUND_Y := 232
-## The row where the woods across the clearing stand, just under the horizon
-## (SlackView.HORIZON), and how far the skyline is lifted to stand behind them.
-const FOOT := 161
-const LIFT := 92
-## How far each layer slides across the walk, as a share of MARGIN.
-const PARALLAX := {"far0": 0.06, "far1": 0.12, "far2": 0.2, "back": 0.34, "near": 0.6}
+## The row where the ground gives out into the far country, a little under the
+## horizon (SlackView.HORIZON).
+const FOOT := 157
 const DARK := Color("2a1b14")
-## The painted width and the ground's row, in game pixels.
-const W2 := WIDE * 2
+## The ground's row in [method paint_ground], in game pixels.
 const G2 := GROUND_Y * 2
+## The pictures of tools/slackline/paint_woods.py: a bough's cell, where it
+## leaves its trunk, how many of the row are boughs (the rest are limbs seen
+## end on), and a piece of litter's cell and foot.
+const WOODS := "slackline/"
+const BOUGH_CELL := Vector2i(208, 136)
+const BOUGH_ROOT := Vector2(4, 78)
+const BOUGHS := 5
+const CLUMPS := 3
+const BIT_CELL := Vector2i(40, 40)
+const BIT_FOOT := Vector2(20, 38)
+const BITS := 10
 ## The park sprites each kind of tree is drawn with.
 const TREES := {
 	"ponderosa": ["tree_ponderosa_a", "tree_ponderosa_b", "tree_ponderosa_c"],
@@ -65,7 +62,8 @@ static func data() -> Dictionary:
 	return _data
 
 
-## The setting for [param region_id] ("" is Camp 4): {"region", "terrain", "view"}.
+## The setting for [param region_id] ("" is Camp 4): {"region",
+## "terrain", "vista" (a painted view's id), "bearing" (which way it looks)}.
 ## An area the data doesn't know gets the terrain of its height.
 static func profile_for(region_id := "", hub_id := "") -> Dictionary:
 	var d := data()
@@ -77,55 +75,8 @@ static func profile_for(region_id := "", hub_id := "") -> Dictionary:
 	var terrains: Dictionary = d.get("terrains", {})
 	var terrain: Dictionary = (terrains.get(tid, terrains.get("valley_forest", {})) as Dictionary).duplicate(true)
 	terrain["id"] = tid
-	return {"region": rid, "terrain": terrain, "view": entry.get("view", [])}
-
-
-# ---------------------------------------------------------------- the build
-
-## The far country for [param prof] (see [method profile_for]) at [param pal] (a
-## ClimbSky palette). Returns {"sky": texture, "layers": [{"tex", "par"}], far
-## to near, "water": Rect2 (or empty) of the lake or river in menu units,
-## "horizon": the row where the ground begins}.
-static func build(pal: Dictionary, prof: Dictionary, seed_value: int, snow := 0.0) -> Dictionary:
-	var t: Dictionary = prof.terrain
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_value
-	var season := GameClock.season
-	var water: String = t.get("water", "none")
-	var sky := M.sky(pal)
-	var out := {"sky": M.texture(sky), "layers": [], "water": Rect2(), "horizon": FOOT}
-	var far := M.skyline(pal, _shifted(prof.view), seed_value, W2, LIFT)
-	# the far woods, hazed, with the lake or river in front of them
-	var back := P.make(W2, M.FULL.y)
-	_far_woods(back, pal, rng, t, FOOT * 2, season, snow)
-	if water != "none":
-		var band := Vector2i(FOOT + 1, FOOT + (13 if water == "lake" else 8))
-		_water(back, far, sky, pal, band * 2, water == "lake", rng)
-		out["water"] = Rect2(MARGIN + 6, band.x, 480 - 12, band.y - band.x)
-		out["horizon"] = band.y
-	var near := P.make(W2, M.FULL.y)
-	_near_woods(near, pal, rng, t, int(out.horizon) * 2 + 10, season, snow)
-	for i in 3:
-		out.layers.append({"tex": M.texture(far[i]), "par": PARALLAX["far%d" % i]})
-	out.layers.append({"tex": M.texture(back), "par": PARALLAX.back})
-	out.layers.append({"tex": M.texture(near), "par": PARALLAX.near})
-	return out
-
-
-## The view's landmark positions moved over by the margin.
-static func _shifted(view: Array) -> Array:
-	var out: Array = []
-	for spec: Dictionary in view:
-		var s := spec.duplicate()
-		s["x"] = int(spec.x) + MARGIN
-		if spec.k in ["sierra_crest", "high_sierra"]:
-			s["x"] = WIDE / 2
-		out.append(s)
-	return out
-
-
-static func _haze_color(pal: Dictionary) -> Color:
-	return (pal.low as Color).lerp(pal.mid, 0.45)
+	var far := ["vista_pothole_dome", 168] if Climate.zone(region_id, hub_id) == "subalpine" else ["topout_swan_slab", 196]
+	return {"region": rid, "terrain": terrain, "vista": entry.get("vista", far[0]), "bearing": float(entry.get("bearing", far[1]))}
 
 
 static func _pick(weights: Dictionary, rng: RandomNumberGenerator) -> String:
@@ -148,87 +99,6 @@ static func tree_path(sp: String, rng: RandomNumberGenerator, season: int, snow:
 	return M.plant_path(names[rng.randi() % names.size()], season, snow)
 
 
-## One of the park's trees, its foot at ([param x], [param y]) in game pixels.
-static func plant_tree(im: Image, sp: String, x: int, y: int, rng: RandomNumberGenerator, pal: Dictionary, season: int, snow: float, haze := 0.0) -> void:
-	M.stamp(im, tree_path(sp, rng, season, snow), x, y, pal, haze, rng.randf() < 0.5)
-
-
-## The far treeline, hazed into the distance, and for dense woods a dark floor
-## with trunks going back into it. These are too far off for whole sprites:
-## small pines painted here (and the park's own giants among the sequoias).
-static func _far_woods(im: Image, pal: Dictionary, rng: RandomNumberGenerator, t: Dictionary, hz: int, season: int, snow: float) -> void:
-	var open: float = t.get("open", 0.2)
-	var trees: Dictionary = t.get("trees", {"ponderosa": 1})
-	var haze := 0.3
-	var lo := int(lerpf(104.0, 48.0, open))
-	var hi := int(lerpf(176.0, 90.0, open))
-	var x := -8
-	while x < W2 + 16:
-		var sp := _pick(trees, rng)
-		if sp == "sequoia":
-			plant_tree(im, sp, x, hz + rng.randi_range(-6, 6), rng, pal, season, snow, haze)
-		else:
-			M.far_pine(im, x, hz + rng.randi_range(-6, 6), rng.randi_range(lo, hi), rng, pal, haze, snow > 0.2)
-		x += 24 + rng.randi_range(-9, 9)
-	var dense := 1.0 - open
-	if dense > 0.3:
-		var floor_dk := ClimbProps._lit(Color("1d3326"), pal)
-		var floor_md := ClimbProps._lit(Color("2c4a30"), pal)
-		if snow > 0.3:
-			floor_dk = ClimbProps._lit(Color("5a6e88"), pal)
-			floor_md = ClimbProps._lit(Color("8aa0b8"), pal)
-		var low := hz + 40
-		for y in range(hz - 6, low):
-			var tt := float(y - hz + 6) / float(low - hz + 6)
-			im.fill_rect(Rect2i(0, y, W2, 1), floor_dk if tt > 0.5 else floor_md)
-			if tt < 0.2:
-				for xx in W2:
-					if not P.dither(xx, y, tt * 5.0):
-						im.set_pixel(xx, y, floor_dk.darkened(0.12))
-		var trunk := ClimbProps._lit(Color("47301f"), pal).lerp(floor_dk, 0.4)
-		for i in int(46.0 * dense):
-			var tx := rng.randi_range(0, W2 - 4)
-			var top := hz - rng.randi_range(4, 30)
-			P.rect(im, tx, top, 3, low - top, trunk)
-			P.vline(im, tx, top, low - top, trunk.lightened(0.14))
-
-
-## The lake or river between the far woods and you, mirroring what is across
-## it (the sky, the skyline, the treeline), rippled. [param band] is in game
-## pixels.
-static func _water(back: Image, far: Array[Image], sky: Image, pal: Dictionary, band: Vector2i, lake: bool, rng: RandomNumberGenerator) -> void:
-	var comp := P.make(W2, M.FULL.y)
-	comp.blit_rect(sky, Rect2i(0, 0, M.FULL.x, M.FULL.y), Vector2i(MARGIN * 2, 0))
-	for im in far:
-		comp.blend_rect(im, Rect2i(0, 0, W2, M.FULL.y), Vector2i.ZERO)
-	comp.blend_rect(back, Rect2i(0, 0, W2, M.FULL.y), Vector2i.ZERO)
-	var base := ClimbProps._lit(Color("5aa6c8"), pal).lerp(pal.low, 0.18)
-	var deep := ClimbProps._lit(Color("2c6c8c"), pal)
-	for y in range(band.x, band.y):
-		var t := float(y - band.x) / float(maxi(band.y - band.x - 1, 1))
-		for x in W2:
-			var wob := int(round(sin(float(y) * 1.1 + x * 0.025) * (1.5 + t * 3.0)))
-			var src_y := clampi(2 * band.x - y + 1, 0, M.FULL.y - 1)
-			var r := comp.get_pixel(clampi(x + wob, 0, W2 - 1), src_y)
-			var col := base.lerp(deep, t)
-			if r.a > 0.3:
-				col = col.lerp(r, clampf(0.5 - t * 0.3, 0.12, 0.5))
-			if (y + x / 17) % 7 == 0 and P.noise(x / 7, y, 7) > 0.55:
-				col = col.lightened(0.16)
-			back.set_pixel(x, y, col)
-	var bank := ClimbProps._lit(Color("1d3326"), pal)
-	var sand := ClimbProps._lit(Color("8c8068"), pal)
-	var wet := ClimbProps._lit(Color("6a6050"), pal)
-	for x in W2:
-		var wob2 := int(P.noise(x / 5, 3, 5) * 4.0)
-		P.rect(back, x, band.x, 1, 2, bank)
-		P.rect(back, x, band.y - 2 - wob2, 1, 3, sand)
-		P.rect(back, x, band.y - wob2, 1, 1 + wob2, wet)
-	if not lake:
-		for i in 26:
-			M.stamp(back, "ahwahnee/rock_river_%s.png" % ["a", "b", "c"][i % 3], rng.randi_range(0, W2 - 8), band.x + rng.randi_range(0, 8), pal, 0.3)
-
-
 ## A few blades of grass, [param size] game pixels tall.
 static func _tuft(im: Image, x: int, y: int, size: int, kind: String, pal: Dictionary, rng: RandomNumberGenerator, season: int, snow: float) -> void:
 	if snow > 0.3:
@@ -249,20 +119,6 @@ static func _tuft(im: Image, x: int, y: int, size: int, kind: String, pal: Dicti
 		P.rect(im, x - 1, y - size - 3, 3, 1, c)
 		P.vline(im, x, y - size - 4, 3, c)
 		P.px(im, x, y - size - 3, ClimbProps._lit(Color("ffd48a"), pal))
-
-
-## The nearer woods: whole trees framing the two sides (the middle is left
-## open behind the walker, so the walls and the line read clearly), their feet
-## at row [param foot].
-static func _near_woods(im: Image, pal: Dictionary, rng: RandomNumberGenerator, t: Dictionary, foot: int, season: int, snow: float) -> void:
-	var open: float = t.get("open", 0.2)
-	var trees: Dictionary = t.get("trees", {"ponderosa": 1})
-	var step := int(lerpf(84.0, 190.0, open))
-	var x := rng.randi_range(-12, 24)
-	while x < W2 + 24:
-		if absf(x - W2 / 2.0) > 250.0 - open * 60.0:
-			plant_tree(im, _pick(trees, rng), x, foot + rng.randi_range(-6, 6), rng, pal, season, snow, 0.14)
-		x += step + rng.randi_range(-int(step * 0.3), int(step * 0.3))
 
 
 # ---------------------------------------------------------------- the ground
@@ -410,46 +266,110 @@ static func trunk_of(sp: String, young := false) -> Dictionary:
 	return t
 
 
-## Pixels to a metre a bough is painted at (its nearest look).
+## Pixels to a metre a bough and a piece of litter are painted at (their
+## nearest look).
 const BOUGH_PPM := 66.0
+const BIT_PPM := 92.0
 
 
-## A bough reaching right from its trunk at the left edge, about [param length]
-## metres long: {"image", "foot": where it leaves the trunk}.
-static func bough(pal: Dictionary, crown: String, length: float, rng: RandomNumberGenerator, season: int, snow: float, small_leaves := false) -> Dictionary:
-	var px := int(length * BOUGH_PPM)
-	var im := P.make(px + 34, 96)
-	var y := 58
-	var wood := ClimbProps._lit(Color("47301f"), pal)
+## The row of boughs a tree of species [param sp] is hung with now, or "" for
+## one with none in sight.
+static func boughs_of(sp: String, crown: String, season: int, snow: float) -> String:
+	if crown == "high":
+		return ""
 	if crown == "leaves":
-		P.line(im, Vector2(0, y + 10), Vector2(px * 0.6, y - 4), wood, 5)
-		P.line(im, Vector2(px * 0.5, y - 2), Vector2(px, y - 16), wood, 3)
-		if season == GameClock.Season.WINTER:
-			for k in 6:
-				var bx := 20 + k * (px - 24) / 6
-				P.line(im, Vector2(bx, y - 2 - k), Vector2(bx + 14, y - 26 - k), wood, 2)
+		if season == GameClock.Season.WINTER or snow > 0.45:
+			return "boughs_bare"
+		return "boughs_%s%s" % ["aspen" if sp == "aspen" else "leaf", "_fall" if season == GameClock.Season.FALL else ""]
+	var kind: String = {"fir": "fir", "hemlock": "fir", "cedar": "cedar", "juniper": "cedar", "sequoia": "cedar"}.get(sp, "pine")
+	return "boughs_%s%s" % [kind, "_winter" if snow > 0.2 else ""]
+
+
+## The limbs on a tree of species [param sp], the topmost first: a list of
+## {"h" (metres up), "side" (1 right), "reach" (its length as you see it, as a
+## share of the painted one), "cell", "front" (this side of the trunk), "size"
+## (how big it's drawn), "off" (metres right of the trunk), "dark" (0..1, how
+## far in the shade)}. They stand all
+## round the trunk, so the crown has a near side and a far one.
+static func crown_of(sp: String, trunk: Dictionary, tall: float, young: bool, rng: RandomNumberGenerator) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if trunk.crown == "high":
+		return out
+	var leafy: bool = trunk.crown == "leaves"
+	var slim := sp in ["fir", "hemlock", "cedar", "lodgepole", "sequoia"]
+	var low: float = trunk.boughs
+	var full := (0.6 if young else 1.0) * (0.74 if slim else 1.0) * (1.25 if leafy else 1.0)
+	# a limb seen end on is painted in the middle of its cell
+	var middle := (BOUGH_CELL.x * 0.5 - BOUGH_ROOT.x) / BOUGH_PPM
+	var h := low + rng.randf_range(0.0, 0.5)
+	var turn := rng.randf() * TAU
+	while h < tall:
+		var up := (h - low) / (tall - low)
+		# a pine's crown is widest a third of the way up, a fir's at its foot
+		var shape := lerpf(1.0, 0.16, up) if slim else (lerpf(0.72, 1.0, up / 0.3) if up < 0.3 else lerpf(1.0, 0.24, (up - 0.3) / 0.7))
+		turn += 2.4 + rng.randf_range(-0.3, 0.3)
+		var across := cos(turn)
+		var near := sin(turn) > 0.0
+		var size := full * shape * rng.randf_range(0.86, 1.14)
+		var limb := {"h": h, "side": 1.0 if across > 0.0 else -1.0, "front": near, "size": size, "dark": 0.0 if near else 0.42 + 0.3 * absf(sin(turn))}
+		if absf(across) < 0.55:
+			limb.merge({"cell": BOUGHS + rng.randi() % CLUMPS, "reach": 1.0, "off": (across * 1.1 - float(limb.side) * middle) * size})
 		else:
-			var g := ClimbProps._ramp(["7a4a22", "b0742a", "d8a63b", "ffd48a"] if season == GameClock.Season.FALL else ["1f4a2c", "3e6a2e", "5a8a3a", "84b04e"], pal)
-			for k in 9:
-				_leaf_clump(im, 22 + rng.randi_range(0, px - 16), y - 10 + rng.randi_range(-22, 12), 12 if small_leaves else 17, g, rng)
-	else:
-		var g := ClimbProps._ramp(ClimbProps.PINE, pal)
-		P.line(im, Vector2(0, y + 6), Vector2(px * 0.55, y - 2), wood, 5)
-		P.line(im, Vector2(px * 0.5, y - 2), Vector2(px, y - 12), wood, 3)
-		for k in 7:
-			var tx := 22 + k * (px - 22) / 6
-			var ty := y - 2 - k * 2 + rng.randi_range(-7, 7)
-			_needles(im, tx, ty, 17, g, rng)
-			if snow > 0.2:
-				P.ellipse(im, tx - 2, ty - 10, 10.0, 3.0, Color("d6f1ee"))
-	return {"image": im, "foot": Vector2(0, y + 6)}
+			limb.merge({"cell": rng.randi() % BOUGHS, "reach": lerpf(0.5, 1.0, absf(across)), "off": 0.0})
+		out.append(limb)
+		h += (0.14 if young else (0.2 if slim else 0.27)) * rng.randf_range(0.7, 1.3) * (1.5 if leafy else 1.0)
+	out.reverse()
+	return out
 
 
 # ---------------------------------------------------------------- the clearing
 
-## The clearing's floor, dark to light, for the slack_ground shader.
+## The clearing's floor for the slack_ground shader: five steps, dark to
+## light, then the two of the path worn across it.
 static func floor_colors(t: Dictionary, pal: Dictionary, season: int, snow: float) -> Array[Color]:
-	return _ground_colors(t.get("ground", "duff"), pal, season, snow)
+	var hexes: Array = ["38282a", "573c30", "775338", "96704a", "bd9560", "a07c56", "c09c70"]
+	match t.get("ground", "duff"):
+		"fern":
+			hexes = ["2a2c28", "444430", "655a3c", "82714a", "a8945e", "8c7250", "ac9068"]
+		"meadow":
+			hexes = ["2c4a30", "41692f", "5d8a36", "84ab42", "b4cc5c", "9c8450", "c0a468"]
+			if season == GameClock.Season.FALL:
+				hexes = ["5c4630", "84662f", "ab883c", "cfac52", "e8cd7a", "9c8450", "c0a468"]
+		"granite":
+			hexes = ["5a5468", "827a8a", "a69ea4", "c8beb8", "e8dfd0", "b4a48c", "d0c2a8"]
+		"gravel":
+			hexes = ["564b48", "77685a", "998670", "b8a485", "d4c3a0", "a8906c", "c8b08a"]
+		"dry":
+			hexes = ["745634", "99763c", "bd994c", "d8ba66", "eed68a", "a88654", "c8a870"]
+	if snow > 0.3:
+		hexes = ["8ea2c8", "b2c4e0", "d2dff0", "eaf1fa", "ffffff", "a4b4d0", "c4d2e6"]
+	var out: Array[Color] = []
+	for hx: String in hexes:
+		out.append(ClimbProps._lit(Color(hx), pal))
+	return out
+
+
+## How far along (metres from the first tree) the ground of terrain [param t]
+## goes behind a line of [param meters]: to the water, to a brink, or into the
+## woods, and where the water starts and ends (both 0 if there is none). The
+## shore curls round toward you on the left ([method shore_at]).
+static func reach_of(t: Dictionary, meters: float) -> Dictionary:
+	var out := {"end": meters + 46.0, "shore": 0.0, "bank": 0.0, "drop": false}
+	match t.get("water", "none"):
+		"lake":
+			out.merge({"shore": meters + 6.5, "bank": 1000.0, "end": 1000.0}, true)
+		"river":
+			out.merge({"shore": meters + 7.0, "bank": meters + 19.0}, true)
+	if t.get("drop", false):
+		out.merge({"end": meters + 4.6, "drop": true}, true)
+	return out
+
+
+## Where the water starts at [param x] metres right of the line, for a shore
+## that lies [param shore] metres along behind the far tree. The slack_ground
+## shader curls it the same way.
+static func shore_at(shore: float, x: float) -> float:
+	return shore - 1.25 * maxf(-x - 3.5, 0.0)
 
 
 ## What stands about the line, in metres: a list of {"x" (right of the line),
@@ -464,34 +384,111 @@ static func things(t: Dictionary, meters: float, seed_value: int, camp: bool, se
 	var open: float = t.get("open", 0.2)
 	var kind: String = t.get("ground", "duff")
 	var trees: Dictionary = t.get("trees", {"ponderosa": 1})
-	# trees either side: tall ones whose crowns are up out of sight
-	var gap := lerpf(6.5, 22.0, open)
+	var land := reach_of(t, meters)
+	var dry := func(x: float, along: float) -> bool: return along < float(land.end) - 1.0 and (land.shore == 0.0 or along < shore_at(land.shore, x) - 1.5 or along > float(land.bank) + 1.0)
+	# trees either side, standing back further the further off they are, so the
+	# country shows between them
+	var gap := lerpf(6.0, 22.0, open)
 	for s: float in [-1.0, 1.0]:
-		var a := rng.randf_range(4.0, 4.0 + gap * 0.7)
-		while a < meters + 26.0:
-			var past := a > meters
-			out.append({"x": s * rng.randf_range(4.8 if past else 5.6, 11.0 if past else 8.5), "along": a, "tree": _pick(trees, rng)})
+		var a := rng.randf_range(4.0, 4.0 + gap * 0.6)
+		while a < meters + 9.0:
+			var x := s * (rng.randf_range(5.2, 7.6) + a * 0.11)
+			if dry.call(x, a):
+				out.append({"x": x, "along": a, "tree": _pick(trees, rng)})
 			a += gap * rng.randf_range(0.7, 1.4)
+	# the woods across the clearing: the park's own trees, whole
+	if not land.drop:
+		for i in int(lerpf(64.0, 16.0, open)):
+			var past := 11.0 + 34.0 * float(i) / lerpf(64.0, 16.0, open) + rng.randf_range(-1.0, 1.0)
+			var s := -1.0 if i % 2 == 0 else 1.0
+			if not dry.call(s * 12.0, meters + past):
+				continue
+			var away := meters + past + SlackView.BACK
+			var sp := _pick(trees, rng)
+			var young := rng.randf() < 0.3
+			var tall: float = {"oak": 11.0, "cottonwood": 15.0, "aspen": 10.0, "juniper": 8.0, "whitebark": 9.0, "sequoia": 42.0, "hemlock": 17.0, "lodgepole": 18.0, "graypine": 14.0}.get(sp, 23.0)
+			var path := tree_path(sp, rng, season, snow)
+			var high := float(M.sprite(path).get_used_rect().size.y)
+			out.append({"x": s * away * lerpf(0.24, 1.5, pow(rng.randf(), 1.4)), "along": meters + past, "sprite": path,
+				"ppm": high / (tall * rng.randf_range(0.8, 1.15) * (0.4 if young else 1.0)), "flip": rng.randf() < 0.5})
+	# where the woods are thick, a stand of younger trees closes them off at the
+	# back, so the painted view starts above it
+	if not land.drop and land.shore == 0.0 and open < 0.3:
+		var stand := meters + 45.5
+		var x := -1.45
+		while x < 1.45:
+			var path := tree_path(_pick(trees, rng), rng, season, snow)
+			var high := float(M.sprite(path).get_used_rect().size.y)
+			out.append({"x": x * (stand + SlackView.BACK), "along": stand + rng.randf_range(-1.5, 0.0), "sprite": path,
+				"ppm": high / rng.randf_range(9.0, 17.0), "flip": rng.randf() < 0.5})
+			x += rng.randf_range(0.03, 0.055)
 	# boulders, further out
 	for i in int(meters / 9.0) + 3:
 		var s := -1.0 if i % 2 == 0 else 1.0
 		var n: String = ["a", "b", "c", "d"][rng.randi() % 4]
-		out.append({"x": s * rng.randf_range(3.6, 7.5), "along": rng.randf_range(1.0, meters + 6.0), "sprite": plant("rock_granite_" + n, season, snow), "ppm": 84.0, "flip": rng.randf() < 0.5})
+		var x := s * rng.randf_range(3.6, 7.5)
+		var a := rng.randf_range(1.0, meters + 4.0)
+		if dry.call(x, a):
+			out.append({"x": x, "along": a, "sprite": plant("rock_granite_" + n, season, snow), "ppm": 84.0, "flip": rng.randf() < 0.5})
 	if camp:
 		out.append_array(_camp_things(meters))
-	# plants and pebbles, all along both sides
-	var plants: Array = {"meadow": ["plant_tall_grass_a", "plant_tall_grass_b", "plant_wildflowers_a", "plant_wildflowers_b"],
-		"dry": ["plant_tall_grass_a", "plant_tall_grass_b", "plant_tall_grass_b"],
-		"granite": ["rock_granite_d", "plant_tall_grass_b", "plant_pinemat_a", "rock_granite_c"],
-		"gravel": ["plant_sedge", "plant_willow_low_a", "rock_river_a", "rock_river_b"],
-		"fern": ["plant_fern_a", "plant_fern_b", "plant_bracken"]}.get(kind, ["plant_fern_a", "plant_tall_grass_a", "plant_shrub_a", "rock_granite_d"])
-	var each := {"meadow": 0.55, "dry": 0.6, "fern": 0.5}.get(kind, 1.1) as float
+	# bushes along both sides, and more of them where the woods begin
+	var plants: Array = {"meadow": ["plant_tall_grass_a", "plant_willow_low_a"], "dry": ["plant_tall_grass_a", "plant_tall_grass_b"],
+		"granite": ["plant_pinemat_a", "plant_pinemat_b", "rock_granite_c"], "gravel": ["plant_sedge", "plant_willow_low_a"],
+		"fern": ["plant_fern_a", "plant_fern_b", "plant_bracken"]}.get(kind, ["plant_fern_a", "plant_shrub_a", "plant_shrub_a"])
+	if snow > 0.3:
+		plants = ["rock_granite_c", "rock_granite_d", "plant_shrub_a"]
+	var bush := func(x: float, along: float) -> void:
+		if dry.call(x, along):
+			out.append({"x": x, "along": along, "sprite": plant(plants[rng.randi() % plants.size()], season, snow), "ppm": rng.randf_range(78.0, 120.0), "flip": rng.randf() < 0.5, "small": true, "dark": 0.3 * (1.0 - open)})
 	for s: float in [-1.0, 1.0]:
-		var a := 0.6
-		while a < meters + 8.0:
-			var far := rng.randf()
-			out.append({"x": s * lerpf(1.7, 6.0, far * far), "along": a, "sprite": plant(plants[rng.randi() % plants.size()], season, snow), "ppm": rng.randf_range(125.0, 165.0), "flip": rng.randf() < 0.5, "small": true})
-			a += each * rng.randf_range(0.6, 1.5)
+		var a := 1.0
+		while a < meters + 9.0:
+			bush.call(s * rng.randf_range(2.6, 6.5), a)
+			a += rng.randf_range(1.8, 4.2)
+		if not land.drop:
+			for i in 9:
+				bush.call(s * rng.randf_range(2.0, 13.0), meters + rng.randf_range(9.0, 22.0))
+	return out
+
+
+## The row of litter that lies on ground of terrain [param t] now.
+static func litter_of(t: Dictionary, season: int, snow: float) -> String:
+	var kind: String = t.get("ground", "duff")
+	if snow > 0.3:
+		return "litter_snow"
+	if kind == "meadow" and season == GameClock.Season.FALL:
+		return "litter_meadow_fall"
+	return "litter_" + kind
+
+
+## The tufts, needles, cones and stones on the ground about the line, the far
+## ones first: {"x", "along" (metres), "cell", "flip", "size"}. They leave the
+## worn path clear.
+static func litter(t: Dictionary, meters: float, seed_value: int, snow: float) -> Array[Dictionary]:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value * 13 + int(meters)
+	var kind: String = t.get("ground", "duff")
+	var land := reach_of(t, meters)
+	var out: Array[Dictionary] = []
+	var thick: float = 0.7 if snow > 0.3 else {"meadow": 2.6, "dry": 1.9, "fern": 1.7, "gravel": 1.3, "granite": 0.7}.get(kind, 1.5)
+	var end := minf(meters + 14.0, float(land.end) - 0.3)
+	# it grows in patches, not evenly
+	var patches := FastNoiseLite.new()
+	patches.seed = seed_value
+	patches.frequency = 0.22
+	for i in int((end + 2.0) * 18.0 * thick):
+		var x := rng.randf_range(-9.0, 9.0)
+		var along := rng.randf_range(-2.0, end)
+		var here := patches.get_noise_2d(x, along)
+		var cell := rng.randi() % BITS
+		var grows := cell < 4
+		if land.shore > 0.0 and along > shore_at(land.shore, x) - 0.4:
+			continue
+		if absf(x) < 0.55 + 0.25 * here or (grows and here < rng.randf_range(-0.25, 0.3)):
+			continue
+		out.append({"x": x, "along": along, "cell": cell, "flip": rng.randf() < 0.5, "size": rng.randf_range(0.75, 1.25)})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.along > b.along)
 	return out
 
 
@@ -500,7 +497,7 @@ static func plant(name: String, season: int, snow: float) -> String:
 
 
 ## Camp 4 round the far tree: the tents and the table behind it, the fire
-## ring to one side, and crash pads and a cooler lying about.
+## ring to one side, and a crash pad and a cooler by the fire.
 static func _camp_things(meters: float) -> Array[Dictionary]:
 	return [
 		{"x": -5.2, "along": meters + 5.6, "sprite": "buildings/camp4_tent_dome_0.png", "ppm": 31.0},
@@ -509,31 +506,5 @@ static func _camp_things(meters: float) -> Array[Dictionary]:
 		{"x": -2.5, "along": meters + 6.4, "sprite": "clutter/picnic_table.png", "ppm": 32.0},
 		{"x": -3.9, "along": meters + 2.7, "sprite": "curry/woodpile.png", "ppm": 42.0},
 		{"x": 2.9, "along": meters + 2.6, "sprite": "clutter/camp_cooler.png", "ppm": 48.0},
-		{"x": -3.3, "along": meters * 0.55, "sprite": "clutter/camp_crashpad.png", "ppm": 44.0, "small": true},
-		{"x": 5.4, "along": meters * 0.34, "sprite": "clutter/camp_crashpad.png", "ppm": 44.0, "small": true, "flip": true},
+		{"x": 5.6, "along": meters + 3.6, "sprite": "clutter/camp_crashpad.png", "ppm": 44.0, "small": true, "flip": true},
 	]
-
-
-## A tuft of long needles: a dark heart and one-pixel needles round it.
-static func _needles(im: Image, x: int, y: int, r: int, g: Array[Color], rng: RandomNumberGenerator) -> void:
-	P.ellipse(im, x, y, r * 0.9, r * 0.62, g[0])
-	for i in r * 9:
-		var a := rng.randf() * TAU
-		var from := Vector2(x, y) + Vector2(cos(a), sin(a) * 0.6) * rng.randf_range(0.0, r * 0.7)
-		var up := -sin(a) - cos(a) * 0.5
-		var col := g[3] if up > 0.8 and i % 3 == 0 else (g[2] if up > 0.2 else (g[1] if up > -0.7 else g[0]))
-		P.line(im, from, from + Vector2(cos(a), sin(a) * 0.7 + 0.25) * rng.randf_range(3.0, 7.0), col)
-
-
-## A clump of small leaves, lit from the upper left.
-static func _leaf_clump(im: Image, x: int, y: int, r: int, g: Array[Color], rng: RandomNumberGenerator) -> void:
-	P.ellipse(im, x, y, r + 1.0, r * 0.8 + 1.0, DARK)
-	P.ellipse(im, x, y, r, r * 0.8, g[0])
-	for i in r * 7:
-		var a := rng.randf() * TAU
-		var d := sqrt(rng.randf())
-		var p := Vector2(x, y) + Vector2(cos(a), sin(a) * 0.8) * d * r
-		var up := -(cos(a) + sin(a)) * d
-		var col := g[3] if up > 0.8 else (g[2] if up > 0.1 else g[1])
-		P.rect(im, int(p.x), int(p.y), 3, 2, col)
-		P.px(im, int(p.x) + 1, int(p.y) + 2, g[0])
