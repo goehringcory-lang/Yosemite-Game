@@ -4,7 +4,7 @@ extends Node
 ##   SHOT_HOURS   comma-separated game hours to shoot at (default 12)
 ##   SHOT_ONLY    comma-separated moments to shoot (default all): select,
 ##                ready, walk, tip, pose, handstand, sit, turned, air, fall,
-##                result, gust, travel
+##                result, gust, travel, slip (coming off), caught
 ##   SHOT_WEATHER clear, overcast, rain or snow (default: today's own)
 ##   SHOT_REGION  the area for "travel" (default mirror_lake)
 ##   SHOT_DIR     folder for the PNGs (default user://)
@@ -34,7 +34,7 @@ func _ready() -> void:
 			SlacklineLight.override = {"rain": 0.8, "clouds": 1.0}
 		"snow":
 			SlacklineLight.override = {"snow": 0.8, "clouds": 1.0}
-	var only := _env("SHOT_ONLY", "select,ready,walk,tip,pose,handstand,sit,turned,air,fall,result,gust,travel").split(",")
+	var only := _env("SHOT_ONLY", "select,ready,walk,tip,pose,handstand,sit,turned,air,fall,slip,caught,result,gust,travel").split(",")
 	for hour in _env("SHOT_HOURS", "12").split(","):
 		GameClock.minutes = int(hour) * 60
 		for moment in only:
@@ -48,6 +48,8 @@ func _shoot(moment: String, hour: String) -> void:
 	Perks.record("slackline_best_short", 5240)
 	Perks.record("slackline_medal_camp4", 2)
 	Perks.record("slackline_best_camp4", 4410)
+	Perks.record("slackline_crossings", 4)
+	Perks.record(SlackDares.key("camp4", "tree"), 1)
 	Settings.tips = false
 	var game: SlacklineMinigame = load("res://scripts/slackline/slackline_minigame.gd").new()
 	var region := _env("SHOT_REGION", "mirror_lake")
@@ -104,8 +106,18 @@ func _shoot(moment: String, hour: String) -> void:
 				_steady(game)
 				if game.state.bounce.tuck == "grab" and game.state.bounce.tuck_t > game.state.bounce.tuck_dur * 0.5:
 					break
+		"slip", "caught":
+			_walk_to(game, 0.42)
+			game.state.lean = 0.99
+			game.state.lean_speed = 1.6
+			_hold(game, 0.0, 16)
+			if moment == "caught":
+				game.state.catch_line()
+				for i in 50:
+					_steady(game)
 		"fall":
 			_walk_to(game, 0.42)
+			game.state.catches_left = 0
 			game.state.lean = 0.99
 			game.state.lean_speed = 1.6
 			_hold(game, 0.0, 10)

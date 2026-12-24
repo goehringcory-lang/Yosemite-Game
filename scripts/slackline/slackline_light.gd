@@ -4,7 +4,8 @@ extends RefCounted
 ## game's hour, how much of it gets through today's cloud, and everything
 ## that follows from that, drawn over the painted scene each frame:
 ##
-## - a glow round the sun and slanting shafts of light through the pines;
+## - a glow round the sun, haze along the foot of the far country, and shafts
+##   of light slanting down through the pines;
 ## - which way shadows fall, how dark, and how strong the sun patches are
 ##   (SlackStage lays them on the ground);
 ## - a warm rim on the sun side of the walker, and a tint of the hour on them;
@@ -105,38 +106,63 @@ func wind() -> float:
 
 # ------------------------------------------------------------------- sky
 
-## A glow round the sun (or moon) and shafts of light slanting down through
-## the trees: strongest when the sun is low, gone under cloud.
-func sky(ci: CanvasItem, time: float) -> void:
-	if night > 0.5:
-		var m := moon * (1.0 - clouds * 0.7)
-		for k in 5:
-			ci.draw_circle(sun_at, 40.0 - k * 7.0, Color(0.72, 0.8, 1.0, 0.022 * m * (k + 1)))
-		_shafts(ci, time, 0.12 * m, Color("b9c8f0"))
+## A glow round a low sun, behind everything.
+func sky(ci: CanvasItem, _time: float) -> void:
+	if night > 0.5 or strength <= 0.02:
 		return
-	var s := strength
-	if s <= 0.02:
-		return
-	# only a low sun glows: over a noon sky the palette would ring it in teal
 	for k in 6:
-		ci.draw_circle(sun_at, 70.0 - k * 10.0, Color(light_col, 0.024 * s * (k + 1) * glow))
-	var low := clampf(1.3 - sun_height * 1.1, 0.25, 1.0)
-	_shafts(ci, time, 0.3 * s * low, light_col.lerp(glow_col, glow * 0.5))
+		ci.draw_circle(sun_at, 70.0 - k * 10.0, Color(light_col, 0.02 * strength * (k + 1) * glow))
 
 
-func _shafts(ci: CanvasItem, time: float, alpha: float, col: Color) -> void:
-	if alpha <= 0.004:
+## The air between the woods and you: a bank of haze lying along the foot of
+## the far country, [param col] coloured, thickest where the ground gives out
+## at row [param foot].
+func haze(ci: CanvasItem, col: Color, foot: float) -> void:
+	var thick := 0.34 + 0.2 * glow + 0.16 * clouds
+	var tall := 74.0
+	for i in 2:
+		var top := foot - tall * (1.0 - i * 0.5)
+		var low := top + tall * 0.5
+		var a0 := thick * i * 0.36
+		var a1 := thick * (i * 0.64 + 0.36)
+		ci.draw_polygon(PackedVector2Array([Vector2(-4, top), Vector2(SCREEN.x + 4, top), Vector2(SCREEN.x + 4, low), Vector2(-4, low)]),
+			PackedColorArray([Color(col, a0), Color(col, a0), Color(col, a1), Color(col, a1)]))
+
+
+## Shafts of light slanting down through the crowns, to be added on top of the
+## trees: strongest when the sun is low, gone under cloud, and only where there
+## are [param trees] (0..1) to cut them.
+func beams(ci: CanvasItem, time: float, trees: float) -> void:
+	var col := light_col.lerp(glow_col, glow * 0.45)
+	var a := 0.3 * strength * clampf(1.35 - sun_height * 0.8, 0.4, 1.0)
+	if night > 0.5:
+		col = Color("8fa6e8")
+		a = 0.16 * moon * (1.0 - clouds * 0.7)
+	a *= trees
+	if a <= 0.01:
 		return
-	var slope := -clampf(0.35 + 0.5 * (1.0 - sun_height), 0.3, 0.9)
-	for i in 7:
-		var x0 := 40.0 + i * 74.0 + sin(i * 2.7) * 18.0 + sin(time * 0.35 + i * 1.9) * 6.0
-		var w := 14.0 + (i * 7) % 15
-		var a := alpha * (0.55 + 0.45 * sin(time * 0.5 + i * 2.3))
-		var y0 := 110.0
-		var drop := 124.0
-		var top := PackedVector2Array([Vector2(x0, y0), Vector2(x0 + w, y0), Vector2(x0 + w + slope * drop, y0 + drop), Vector2(x0 + slope * drop - w * 0.4, y0 + drop)])
-		var clear := Color(col, 0.0)
-		ci.draw_polygon(top, PackedColorArray([clear, clear, Color(col, a), Color(col, a)]))
+	var slope := -clampf(0.4 + 0.5 * (1.0 - sun_height), 0.4, 0.9)
+	var pts := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	for i in 6:
+		var x := 96.0 + i * 88.0 + sin(i * 2.7) * 22.0 + sin(time * 0.22 + i * 1.9) * 5.0
+		var wide := 15.0 + float((i * 7) % 5) * 6.0
+		var long := 168.0 + float((i * 5) % 4) * 22.0
+		var here := a * (0.6 + 0.4 * sin(time * 0.45 + i * 2.3))
+		var from := pts.size()
+		# faint at the top and gone before it meets the ground, soft at both sides
+		for row in 3:
+			var t := [0.0, 0.42, 1.0][row] as float
+			var mid := Vector2(x + slope * long * t, 8.0 + long * t)
+			for s in 3:
+				pts.append(mid + Vector2((s - 1) * wide * (0.6 + 0.7 * t), 0))
+				cols.append(Color(col, here if row == 1 and s == 1 else (here * 0.4 if row == 0 and s == 1 else 0.0)))
+		for row in 2:
+			for s in 2:
+				var c := from + row * 3 + s
+				idx.append_array([c, c + 1, c + 4, c, c + 4, c + 3])
+	RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), idx, pts, cols)
 
 
 # ----------------------------------------------------------------- walker
@@ -153,7 +179,7 @@ func rim_under_sil(ci: CanvasItem, sil: Texture2D, box: Rect2) -> void:
 		col = Color("b9c8f0")
 		a = 0.45 * moon * (1.0 - clouds * 0.8)
 	else:
-		a = (0.55 + glow * 0.3) * clampf(strength * 1.3, 0.0, 1.0)
+		a = (0.28 + glow * 0.4) * clampf(strength * 1.3, 0.0, 1.0)
 		col = light_col.lerp(glow_col.lightened(0.3), glow * 0.6)
 	if a <= 0.03:
 		return
