@@ -402,7 +402,7 @@ for v, size, n in (("a", (76, 60), 11), ("b", (60, 48), 9)):
           wood="manz_bark", lobes=n, r0=0.62, low=0.34, snow=True, seasons=(SPRING, WINTER), wide=0.42)
 shrub("plant_whiteleaf_manzanita", (84, 72), {SUMMER: green("manz_white"), SPRING: green("manz_white", ("f_pink", 16, 0.62, "bell"))}, wood="manz_bark", lobes=12, stems=5,
       lobe=(3.8, 5.6), r0=0.75, low=0.42, splay=0.8, snow=True, seasons=(SPRING, WINTER), wide=0.42)
-shrub("plant_manzanita", (72, 60), {SUMMER: green("manz_green", ("f_pink", 9, 0.62, "bell"))}, wood="manz_bark", lobes=10, stems=5, r0=0.7, low=0.44, splay=0.8, wide=0.42)
+shrub("plant_manzanita", (72, 60), {SUMMER: green("manz_green", ("f_pink", 9, 0.62, "bell"))}, wood="manz_bark", lobes=10, stems=5, r0=0.7, low=0.44, splay=0.8, wide=0.42, fill=(0.97, 1.06))
 shrub("plant_huckleberry_oak_a", (88, 52), {SUMMER: green("hucko_leaf")}, lobes=17, stems=9, splay=1.2, tuft=1.6, snow=True, seasons=(WINTER,))
 shrub("plant_huckleberry_oak_b", (64, 44), {SUMMER: green("hucko_leaf")}, lobes=12, stems=7, splay=1.0, tuft=1.6, snow=True, seasons=(WINTER,))
 shrub("plant_chinquapin", (72, 48), {SUMMER: on_trees(("chinq_leaf", 0.84), ("chinq_gold", 0.16), flowers=[("bur", 8, 0.95, "berry")])}, lobes=12, splay=1.0, snow=True,
@@ -438,7 +438,7 @@ shrub("plant_bush_lupine", (64, 60), {SUMMER: green("herb_grey"), SPRING: green(
 shrub("plant_toyon", (60, 48), {SUMMER: green("toyon_leaf", ("berry", 11, 1.15, "puff"))}, lobes=11, low=0.14, tuft=1.5, wide=0.4)
 for v, size, n in (("a", (56, 40), 11), ("b", (44, 34), 8)):
     shrub("plant_chamise_" + v, size, {SUMMER: green("chamise_leaf", ("f_cream", 9 if v == "a" else 6, 1.1, "puff"))}, lobes=n, stems=8, tuft=1.4, wide=0.13, per=30, splay=1.1)
-shrub("plant_shrub_a", (60, 44), {SUMMER: green("goose_leaf"), FALL: on_trees(("goose_fall", 0.88), ("goose_leaf", 0.12)), WINTER: BARE}, lobes=11, stems=7, splay=1.0)
+shrub("plant_shrub_a", (60, 44), {SUMMER: green("goose_leaf"), FALL: on_trees(("goose_fall", 0.88), ("goose_leaf", 0.12)), WINTER: BARE}, lobes=11, stems=7, splay=1.0, fill=(0.97, 1.06))
 shrub("plant_shrub_b", (60, 44), {SUMMER: green("rose_leaf", ("f_pink", 10, 1.5, "star")),
                                   FALL: on_trees(("rose_fall", 0.88), ("rose_leaf", 0.12), flowers=[("berry", 9, 0.8, "berry")]), WINTER: BARE},
       lobes=11, stems=7, splay=1.0, wood="stem_red")
@@ -490,18 +490,22 @@ cover_kind("plant_lupine_high", (56, 32), {SUMMER: green("herb_grey"), FALL: gre
 
 
 def bleached(m, rng, season, half, tall):
-    for x in (-0.3, 0.42):
-        a = np.array([half * x, -2.5, tall * 0.55])
-        m.tube(np.stack([a, a + [2.0, -0.5, tall * 0.34], a + [4.8, -0.5, tall * 0.42]]), [0.55, 0.4, 0.2], "deadlimb", 5)
+    """One dead leader, forked and leaning downwind, and a broken stub."""
+    a = np.array([half * rng.uniform(-0.15, 0.3), -1.5, tall * 0.5])
+    tip = a + [4.4, -0.3, tall * 0.44]
+    m.tube(np.stack([a, a + [1.0, -0.3, tall * 0.26], tip]), [0.6, 0.45, 0.2], "deadlimb", 5)
+    m.tube(np.stack([a + [1.0, -0.3, tall * 0.26], a + [0.2, -0.3, tall * 0.42]]), [0.4, 0.2], "deadlimb", 5)
+    c = np.array([half * -0.42, -2.0, tall * 0.4])
+    m.tube(np.stack([c, c + [1.6, -0.2, tall * 0.2]]), [0.5, 0.25], "deadlimb", 5)
 
 
 # the last trees at timberline, pruned to a mat by the wind: low to windward,
 # a few bleached twigs standing out
-for v, size, high, foot in (("0", (80, 44), 1.0, 2), ("1", (96, 48), 0.78, 6), ("2", (112, 52), 0.62, 6)):
+for v, size, high, foot in (("0", (80, 44), 1.0, 2), ("1", (96, 48), 0.92, 6), ("2", (112, 52), 0.86, 6)):
     for place, seas in (("vogelsang", (WINTER,)), ("lyell", ())):
         cover_kind(place + "/krummholz_" + v, size, {SUMMER: green("whitebark_needle")}, folder="assets/sprites/", foot=foot, tall=high, n=130, leaf="", tuft=2.1, blade_w=0.19,
-                   per=30, lop=0.5, bumps=6, after=bleached, snow=True, seasons=seas, pitch=18, soft=0.5)
-        KINDS[place + "/krummholz_" + v].seed = 4811 + int(v)
+                   per=30, lop=0.5, bumps=4 if v == "2" else 6, after=bleached, snow=True, seasons=seas, pitch=18, soft=0.5)
+        KINDS[place + "/krummholz_" + v].seed = 4870 + int(v)
 
 
 # --------------------------------------------------------------------- herbs
@@ -527,8 +531,9 @@ def fern(leaf, winter=False):
         for i in range(n):
             az = i * 2.4 + rng.normal() * 0.2
             out = abs(math.cos(az))
-            ln = (0.92 + 0.32 * out) * min(tall * 1.12, half * 1.25) * rng.uniform(0.85, 1.0)
-            p = G.blade(Mesh(), [math.cos(az) * 0.8, math.sin(az) * 0.8, 0], 0.18 + 0.32 * out, az, ln, 0.3, leaf, bend=1.5 if not winter else 2.3, n=10)
+            # tall in the middle, arching out to the sides: a vase, not a mat
+            ln = tall * (0.9 + 0.16 * out) * rng.uniform(0.85, 1.0) if not winter else (0.92 + 0.32 * out) * half * 1.2 * rng.uniform(0.85, 1.0)
+            p = G.blade(Mesh(), [math.cos(az) * 0.8, math.sin(az) * 0.8, 0], (0.08 if not winter else 0.18) + 0.32 * out, az, ln, 0.3, leaf, bend=1.05 if not winter else 2.3, n=10)
             p[:, 0] = np.clip(p[:, 0], -half + 1.5, half - 1.5)
             G.frond(m, rng, p, (3.5 if not winter else 2.0), leaf, n=15 if not winter else 10, val=0.42 + 0.16 * rng.random())
         return m
@@ -1029,3 +1034,101 @@ for i, f in enumerate((("f_red", "f_yellow", "f_white"), ("f_purple", "f_white",
     herb_kind("flower_bed_%d" % i, (68, 24), {SUMMER: bed(f, "rose_leaf", SUMMER)}, folder=C, foot=3, pitch=26)
 for v, f in zip("abc", (("f_purple", "f_white"), ("f_orange", "f_yellow", "f_red"), ("f_pink", "f_white", "f_purple"))):
     herb_kind("garden_flowerbed_" + v, (104, 48), {SUMMER: bed(f, "rose_leaf", SUMMER), FALL: bed(f, "brack_fall", FALL), WINTER: bed(f, "fern_dead", WINTER)}, foot=1, pitch=30)
+
+
+# ------------------------------------------------------------------- litter
+
+def litter_kind(name, size, scatter, **look) -> None:
+    """Small things lying flat, looked down on more steeply than a tree is, and
+    as big as the litter modelled into the ground they lie on."""
+    half, tall = room(size, 1)
+    pitch = 38
+    deep = (tall - 2.2) / math.sin(math.radians(pitch))  # how far back the ground goes
+
+    def grow(rng, season):
+        m = Mesh()
+        scatter(m, rng, half, deep)
+        return m
+    add(name, size, grow, folder=C, foot=1, pitch=pitch, look=look)
+
+
+def fallen_leaves(m, rng, half, deep):
+    """Oak and maple leaves, lobed and curling at the edge as they dry."""
+    for k, (x, y, mat) in enumerate(((-0.66, 0.5, "litter_a"), (-0.18, 0.86, "litter_b"), (0.06, 0.34, "litter_a"), (0.42, 0.8, "litter_c"), (0.7, 0.28, "litter_b"), (-0.36, 0.06, "litter_b"))):
+        a = rng.uniform(-0.5, 0.5) + (math.pi if k % 2 else 0)
+        ln, wd = rng.uniform(4.0, 4.8), rng.uniform(1.25, 1.55)
+        s, t = np.meshgrid(np.linspace(0, 1, 22), np.linspace(-1, 1, 9))
+        w = wd * np.sin(np.pi * np.clip(s * 0.94 + 0.05, 0, 1)) ** 0.6 * (1 + 0.3 * np.cos(s * TAU * 2.5 + 0.6))
+        u, v = (s - 0.5) * ln, t * w
+        z = 0.35 + 0.75 * np.abs(t) ** 2 * (0.6 + 0.4 * np.sin(s * 5 + k)) + 0.5 * (s - 0.5) ** 2 + 0.12 * k
+        p = np.stack([x * half + u * math.cos(a) - v * math.sin(a), y * deep + 1.0 + (u * math.sin(a) + v * math.cos(a)) * 1.0, z], -1)
+        p[..., 0] = np.clip(p[..., 0], -half + 0.8, half - 0.8)
+        n = norm(np.cross(np.gradient(p, axis=1), np.gradient(p, axis=0)))
+        # dark along the midrib
+        m.grid(p, mat, np.where(np.abs(t) < 0.16, 0.2, 0.5), np.where(n[..., 2:] < 0, -n, n))
+        m.tube(np.stack([p[4, 0], p[4, 0] - [math.cos(a) * 0.9, math.sin(a) * 0.9, 0]]), [0.3, 0.25], mat, 4, val=0.3)
+
+
+def fallen_needles(n: int, spread: float):
+    """Pine needles as they drop: in threes, still held in their sheath."""
+    def scatter(m, rng, half, deep):
+        for i in range(n):
+            x = half * spread * (-1 + 2 * (i + 0.5) / n) + rng.normal() * 0.5
+            y, a = deep * ((i * 0.618) % 1), rng.uniform(-0.5, 0.5) + (math.pi if rng.random() < 0.5 else 0)
+            for k in (-1, 0, 1):
+                b = a + k * rng.uniform(0.3, 0.42)
+                ln = rng.uniform(4.0, 5.0)
+                s = np.linspace(0, 1, 6)
+                p = np.stack([x + np.cos(b + s * k * 0.25) * s * ln - math.cos(a) * ln * 0.5, y + np.sin(b + s * k * 0.25) * s * ln * 1.3, 0.3 + s * 0.4 + 0.1 * i], 1)
+                p[:, 0] = np.clip(p[:, 0], -half + 0.6, half - 0.6)
+                m.tube(p, [0.34, 0.32, 0.3, 0.3, 0.28, 0.26], "litter_a" if i % 3 else "litter_b", 5, val=0.42 + 0.12 * k)
+    return scatter
+
+
+def fallen_cones(m, rng, half, deep):
+    """Two pine cones on their sides, their scales in crossing spirals."""
+    for x, y, a, ln, r in ((-0.42, 0.75, 0.25, 4.6, 1.6), (0.42, 0.2, -0.3, 3.9, 1.35)):
+        c, d = np.array([x * half, y * deep, r * 0.9]), np.array([math.cos(a), math.sin(a), 0.0])
+        side = np.array([-d[1], d[0], 0.0])
+        body = lambda s: r * np.sin(np.pi * (0.12 + 0.82 * s)) ** 0.7 * (1 - 0.35 * s)
+        s = np.linspace(0, 1, 10)
+        m.tube(c + d * (s[:, None] - 0.5) * ln, body(s) * 0.8, "cone", 12, val=0.15)
+        n = int(ln * 7)
+        for i in range(n):
+            s, b = (i + 0.5) / n, i * 2.39996
+            out = side * math.cos(b) + UP * math.sin(b)
+            m.ellipsoid(c + d * (s - 0.5) * ln + out * body(s) * 0.92 + d * 0.25, [0.5, 0.5, 0.36], "cone", 0.75 if i % 2 else 0.4, 5, 7)
+
+
+def fallen_twigs(m, rng, half, deep):
+    """A weathered branch and the odd stick off it."""
+    for pts, r, mat in ((((-17, 5, 0.8), (-9, 7.5, 1.2), (0, 6, 1.0), (9, 8.6, 1.3), (16.5, 9.6, 0.8)), 0.62, "deadlimb"), (((-9, 7.5, 1.2), (-5, 11, 1.8), (-3, 12.4, 1.6)), 0.42, "deadlimb"),
+                        (((0, 6, 1.0), (5, 3.4, 1.0), (12, 2.4, 0.6)), 0.45, "deadlimb"), (((9, 8.6, 1.3), (12, 6.4, 1.4)), 0.36, "deadlimb"), (((-14, 11.4, 0.6), (-7.5, 10.6, 0.7)), 0.5, "limb")):
+        p = np.array(pts, float) * [half / 18.5, deep / 13.0, 1]
+        s = np.linspace(0, 1, 14)
+        q = np.stack([np.interp(s, np.linspace(0, 1, len(p)), p[:, k]) for k in range(3)], 1)
+        q[1:-1] += rng.normal(size=(12, 3)) * [0.12, 0.2, 0.1]
+        m.tube(q, np.linspace(r, r * 0.55, 14), mat, 8)
+
+
+def lichen_stone(m, rng, half, deep):
+    """A pale stone lying in the duff, crusted with map lichen in rings."""
+    a, t = np.meshgrid(np.linspace(0, TAU, 72), np.linspace(0, 1, 30))
+    lump = G.wrap_noise(rng, 7, 0.5)(a, t) - 0.5
+    rx, ry, hi = half - 1.4, deep * 0.5, 2.6
+    r = np.sin(t * np.pi / 2)
+    p = np.stack([np.cos(a) * r * rx * (1 + 0.12 * lump), deep * 0.44 + np.sin(a) * r * ry * (1 + 0.12 * lump), np.cos(t * np.pi / 2) ** 0.7 * hi * (1 + 0.25 * lump)], -1)
+    n = norm(np.stack([p[..., 0] / rx ** 2, (p[..., 1] - deep * 0.44) / ry ** 2, p[..., 2] / hi ** 2 + 0.02], -1))
+    m.grid(p, "stone", 0.55 + 0.3 * lump, n)
+    for x, y, big, mat in ((-0.5, 0.1, 1.7, "moss"), (0.34, 0.5, 1.5, "moss"), (0.5, -0.3, 1.3, "litter_a"), (-0.12, 0.6, 1.1, "litter_a"), (-0.05, -0.45, 1.3, "moss")):
+        d = np.hypot(p[..., 0] - x * rx, (p[..., 1] - deep * 0.44 - y * ry) * 1.15) + (G.wrap_noise(rng, 24, 0.16)(a, t) - 0.5) * 1.5
+        q = p + n * np.where(d < big, 0.2, -0.3)[..., None]
+        m.grid(q, mat, np.where(d > big * 0.62, 0.75, 0.45), n)
+
+
+litter_kind("wild_leaves", (32, 16), fallen_leaves, least=2)
+litter_kind("wild_needles_a", (36, 16), fallen_needles(5, 0.72), outline=False, least=1)
+litter_kind("wild_needles_b", (26, 12), fallen_needles(3, 0.5), outline=False, least=1)
+litter_kind("wild_cones", (24, 14), fallen_cones, least=1)
+litter_kind("wild_twigs", (40, 16), fallen_twigs, least=2)
+litter_kind("wild_lichen", (28, 14), lichen_stone, least=2)

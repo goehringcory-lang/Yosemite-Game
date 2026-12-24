@@ -1,10 +1,10 @@
 # Trees and plants grown in Blender
 
-Each tree, shrub, fern, wildflower, log and stump is a small 3D model, lit in
+Each tree, shrub, fern, wildflower, log, stump and bit of ground litter is a small 3D model, lit in
 Blender and cut down to the game's 32px pixel art. The game only sees the PNGs.
 
     pip install bpy numpy scipy pillow                      # a venv; no Blender app needed
-    python tools/blender/plants/bake.py                     # all 332, in place (4 min on 4 cores)
+    python tools/blender/plants/bake.py                     # all 338, in place (4 min on 4 cores)
     python tools/blender/plants/bake.py --out /tmp/look tree_aspen_a plant_lupine:summer
     python tools/blender/plants/bake.py --list
 
