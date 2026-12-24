@@ -37,10 +37,10 @@ float fw_bayer(vec2 p) {
 
 // Falling water's ramp, from the shade behind the curtain to white water.
 vec3 fw_ramp(float v) {
-	return v < 0.16 ? vec3(0.13, 0.34, 0.53)
-		: v < 0.34 ? vec3(0.24, 0.55, 0.74)
-		: v < 0.54 ? vec3(0.47, 0.77, 0.89)
-		: v < 0.76 ? vec3(0.76, 0.92, 0.98)
+	return v < 0.16 ? vec3(0.21, 0.35, 0.46)
+		: v < 0.34 ? vec3(0.37, 0.55, 0.66)
+		: v < 0.54 ? vec3(0.60, 0.77, 0.85)
+		: v < 0.76 ? vec3(0.82, 0.92, 0.96)
 		: vec3(0.97, 1.0, 1.0);
 }
 

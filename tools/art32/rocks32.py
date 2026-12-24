@@ -2,9 +2,10 @@
 """Boulders and rocks at full 32 px size: one picture pixel is one game pixel.
 
 Each rock is painted inside the outline it already had (so it stands and
-blocks where it did), with the old 2 px stair steps rounded off: flat faces
-with straight ridges, lit from the upper left, a bright arris where a face
-turns from the sun, cracks, lichen, grain, and a dark foot. Mossy rocks
+blocks where it did), with the old 2 px stair steps rounded off. Its light is
+modelled in Blender (tools/blender/rock_model.py): planes broken off it,
+cracks and grain in the sun from the upper left, cut into granite tones in
+rock_tones/. This adds the rim and the lichen. Mossy rocks
 carry moss on the faces that look up; river rocks go dark and wet low down
 with foam round their feet; the Columbia Boulder keeps its chalk lightning
 bolt, Lamon's mortar slab its grinding holes and pestle, and Crow's overhang
@@ -36,6 +37,13 @@ from calm import PINE, ROCK, hexes, tidy  # noqa: E402
 
 BASE = "5451641b"
 S = "assets/sprites/"
+# Rocks tools/art32/scenery/paint.py draws, with their grass and gravel: only
+# their big masses are painted again here, over its picture as it was at
+# SCENERY_BASE (so run this after it, and move the base on if it changes).
+SCENERY = ("erratic", "split_erratic", "balanced", "benchmark")
+SCENERY_BASE = "fabacc7e"
+# A boulder standing on others: its middle and how far it reaches from there.
+ON_TOP = {"rock_erratic": (48, 41, 45, 31), "rock_balanced": (31, 39, 38, 25)}
 ROCKS = {  # name -> (file, kind)
     **{f"rock_granite_{v}": (f"ahwahnee/rock_granite_{v}.png", "granite") for v in "abcd"},
     **{f"rock_mossy_{v}": (f"ahwahnee/rock_mossy_{v}.png", "mossy") for v in "ab"},
@@ -48,24 +56,28 @@ ROCKS = {  # name -> (file, kind)
     "wild_slab_a": ("clutter/wild_slab_a.png", "slab"),
     "wild_slab_b": ("clutter/wild_slab_b.png", "slab"),
     "mortar_slab": ("lamon/mortar_slab.png", "mortar"),
-    "tally_rock": ("cave/dressing/tally_rock.png", "tally"),
     "arch_rock": ("el_portal/arch_rock.png", "arch"),
     "cave_mouth": ("cave/cave_mouth.png", "cave"),
     "cave_mouth_sealed": ("cave/cave_mouth_sealed.png", "sealed"),
-    "crow_cairn": ("buildings/crow_cairn.png", "cairn"),
     "crow_overhang": ("buildings/crow_overhang.png", "overhang"),
+    **{f"rock_{v}": (f"scenery/rock_{v}.png", "scenery") for v in SCENERY},
+    **{f"rock_{v}_snow": (f"scenery/seasons/rock_{v}_snow.png", "scenery") for v in SCENERY},
 }
+# Not painted here unless asked for by name: a Native grinding stone, not to be
+# redrawn before its review, and three landmarks with models of their own.
+WAITING = ("mortar_slab", "arch_rock", "indian_rock_arch", "overhanging_rock")
 GRANITE = hexes(ROCK["granite"])  # 0 deepest .. 8 brightest
 TAWNY = hexes(ROCK["tawny"])
 MOSS = hexes(PINE + ["9cc45e"])
 FOAM = hexes(["7fbfc9", "b7e3e0", "eef8f6"])
 CHALK = hexes(["c9c6bd", "ebe8dc", "fbf8ee"])
-LIGHT = np.array([-0.6, -0.62, 0.5])
-LIGHT /= np.linalg.norm(LIGHT)
+# The rock being painted, how many of its parts have been, and where their
+# outlines go instead when they are wanted for Blender.
+_name, _part, _outlines = "", 0, ""
 
 
-def original(rel: str) -> np.ndarray:
-    data = subprocess.check_output(["git", "show", f"{BASE}:{S}{rel}"], cwd=ROOT)
+def original(rel: str, base: str = BASE) -> np.ndarray:
+    data = subprocess.check_output(["git", "show", f"{base}:{S}{rel}"], cwd=ROOT)
     return np.array(Image.open(io.BytesIO(data)).convert("RGBA"))
 
 
@@ -82,37 +94,6 @@ def smooth(mask: np.ndarray) -> np.ndarray:
     return out
 
 
-def faces(mask: np.ndarray, rng: np.random.Generator, size: float):
-    """Splits the rock into flat faces; (face of each pixel, tone of each face)."""
-    h, w = mask.shape
-    ys, xs = np.nonzero(mask)
-    n = max(4, int(mask.sum() / (size * size)))
-    # spread the face centres out
-    pts = [(ys[0], xs[0])]
-    cand = np.stack([ys, xs], axis=1)
-    cand = cand[rng.choice(len(cand), min(len(cand), 1200), replace=False)]
-    d = np.full(len(cand), 1e18)
-    while len(pts) < n:
-        p = np.array(pts[-1])
-        d = np.minimum(d, (((cand - p) * (1.25, 1.0)) ** 2).sum(axis=1))
-        pts.append(tuple(cand[int(np.argmax(d * rng.uniform(0.6, 1.0, len(d))))]))
-    pts = np.array(pts, np.float32)
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    weight = rng.uniform(-0.3, 0.3, len(pts)) * size * size
-    dist = ((yy[..., None] - pts[:, 0]) * 1.25) ** 2 + (xx[..., None] - pts[:, 1]) ** 2 + weight
-    face = np.argmin(dist, axis=-1)
-    # the whole rock's bulge gives each face its lean
-    cy, cx = ys.mean(), xs.mean()
-    ry, rx = max(np.ptp(ys) / 2.0, 1.0), max(np.ptp(xs) / 2.0, 1.0)
-    tone = np.zeros(len(pts))
-    for i, (py, px) in enumerate(pts):
-        nrm = np.array([(px - cx) / rx * 1.1, (py - cy) / ry * 1.1, 0.7])
-        nrm[:2] += rng.normal(0, 0.16, 2)
-        lam = float(nrm @ LIGHT / np.linalg.norm(nrm))
-        tone[i] = np.clip(np.round(4.2 + lam * 3.6), 2, 7)
-    return face, tone
-
-
 def shifted(a: np.ndarray, dy: int, dx: int, fill) -> np.ndarray:
     out = np.full_like(a, fill)
     h, w = a.shape
@@ -126,55 +107,19 @@ def line(mask_shape, pts) -> np.ndarray:
     return np.array(im)
 
 
-def stone(mask: np.ndarray, rng: np.random.Generator, size: float, cracks: int = -1) -> np.ndarray:
-    """Tone (0..8) of every pixel of a faceted granite mass."""
-    h, w = mask.shape
-    face, ftone = faces(mask, rng, size)
-    lv = ftone[face].astype(int)
-    lv[~mask] = -1
-    # ridges between faces: the lit face keeps a bright arris, the shaded a seam
-    for dy, dx in ((1, 0), (0, 1)):
-        other = shifted(face, dy, dx, -1)  # the face above / to the left
-        ol = shifted(lv, dy, dx, -1)
-        edge = mask & (ol >= 0) & (other != face)
-        lit = edge & (lv > ol)
-        lv[lit] = np.minimum(lv[lit] + 1, 8)
-        dark = edge & (lv < ol - 1)
-        lv[dark] = np.maximum(lv[dark] - 1, 1)
-    # low on the rock the light falls away
-    ys, xs = np.nonzero(mask)
-    top, bot = ys.min(), ys.max()
-    rows = np.arange(h)[:, None]
-    wob = ndi.gaussian_filter(rng.random((h, w)), 3.0)
-    wob = (wob - wob.mean()) / (wob.std() + 1e-6)
-    low = mask & (rows + wob * 3.0 > bot - (bot - top) * 0.22)
-    lv[low] -= 1
-    # weathering: broad soft patches a step up or down
-    lv[mask & (wob > 1.25)] += 1
-    lv[mask & (wob < -1.35)] -= 1
-    # grain: short flecks, a step off their ground
-    grain = rng.random((h, w))
-    for lo, d in ((0.012, -1), (0.022, 1)):
-        g = mask & (grain > lo - 0.012) & (grain < lo)
-        g |= shifted(g, 0, 1, False) & mask
-        lv[g] += d
-    # cracks run down and away from the light, lit on their lower lip
-    n = int(mask.sum() / 2200) + 1 if cracks < 0 else cracks
-    pts = np.argwhere(mask)
-    for _ in range(n):
-        y, x = pts[rng.integers(len(pts))].astype(float)
-        ang = rng.uniform(0.7, 2.1)
-        path = [(x, y)]
-        for _ in range(int(rng.integers(3, 7))):
-            ang += rng.normal(0, 0.45)
-            step = rng.uniform(3, max(4.0, (bot - top) / 8.0))
-            x, y = x + np.cos(ang) * step, y + np.sin(ang) * step
-            path.append((x, y))
-        c = line(mask.shape, path) & mask
-        lip = shifted(c, 0, 1, False) & mask & ~c
-        lv[lip] += 1
-        lv[c] -= 3
-    lv = np.where(mask, np.clip(lv, 1, 8), -1)
+def stone(mask: np.ndarray) -> np.ndarray:
+    """Tone (0..8) of every pixel of a granite mass: its light, modelled in
+    Blender from its outline (tools/blender/rock_model.py), and a rim."""
+    global _part
+    _part += 1
+    file = "%s_%d.png" % (_name, _part)
+    if _outlines:
+        Image.fromarray(mask.astype(np.uint8) * 255).save(os.path.join(_outlines, file))
+        return np.where(mask, 5, -1)
+    lv = np.array(Image.open(os.path.join(HERE, "rock_tones", file))).astype(int)
+    if ((lv > 0) != mask).any():
+        raise SystemExit("%s: its outline changed; model it again (tools/blender/rock_model.py)" % file)
+    lv = np.where(mask, lv, -1)
     # outline: soft on the sunny side, deep below and to the right
     up, down = shifted(mask, 1, 0, False), shifted(mask, -1, 0, False)
     left, right = shifted(mask, 0, 1, False), shifted(mask, 0, -1, False)
@@ -276,8 +221,8 @@ def poly(shape, pts) -> np.ndarray:
     return np.array(im)
 
 
-def block(rgb, alpha, mask, rng, size: float, cracks: int = -1, tint: int = 0) -> None:
-    lv = stone(mask, rng, size, cracks)
+def block(rgb, alpha, mask, tint: int = 0) -> None:
+    lv = stone(mask)
     rgb[mask] = GRANITE[np.clip(lv + tint, 0, 8)][mask]
     alpha[mask] = 255
 
@@ -291,8 +236,8 @@ def arch(src, rng) -> np.ndarray:
     alpha = np.zeros((h, w), np.uint8)
     seam = poly(mask.shape, [(0, 0), (188, 0), (176, 46), (184, 72), (172, 100), (172, h), (0, h)])
     left, right = mask & seam & ~gap, mask & ~seam & ~gap
-    block(rgb, alpha, left, rng, 34.0, 5)
-    block(rgb, alpha, right, rng, 30.0, 4, -1)
+    block(rgb, alpha, left)
+    block(rgb, alpha, right, -1)
     lichen(rgb, left | right, np.where((rgb == GRANITE[5]).all(-1) | (rgb == GRANITE[6]).all(-1) | (rgb == GRANITE[7]).all(-1), 5, 0), rng, 16)
     # through the gap: the shaded underside, then the canyon and road beyond
     gap &= mask
@@ -326,20 +271,20 @@ def cave(src, rng, sealed: bool) -> np.ndarray:
     mask = smooth(src[..., 3] > 127)
     rgb = np.zeros((h, w, 3), np.uint8)
     alpha = np.zeros((h, w), np.uint8)
-    block(rgb, alpha, mask, rng, 19.0, 3, -2)
+    block(rgb, alpha, mask, -2)
     cleft = poly(mask.shape, [(35, 20), (45, 20), (49, 34), (55, 50), (62, h), (20, h), (26, 52), (31, 34)]) & mask
     rgb[cleft] = (20, 20, 33)
     rgb[cleft & ~shifted(cleft, 0, 2, False)] = GRANITE[0]
     rgb[mask & ~cleft & shifted(cleft, 0, -1, False)] = GRANITE[5]
     lintel = poly(mask.shape, [(14, 9), (62, 7), (68, 12), (66, 20), (16, 21), (12, 15)]) & mask
-    block(rgb, alpha, lintel, rng, 22.0, 1)
+    block(rgb, alpha, lintel)
     rgb[mask & ~lintel & shifted(lintel, 2, 0, False)] = GRANITE[0]
     if sealed:
         for y, x, r in ((64, 27, 8), (64, 42, 9), (64, 56, 7), (55, 33, 8), (55, 48, 8), (46, 40, 8), (45, 29, 6),
                         (45, 51, 5), (37, 36, 6), (37, 46, 6), (29, 40, 6)):
             yy, xx = np.mgrid[0:h, 0:w]
             rock = (((xx - x) / r) ** 2 + ((yy - y) / (r * 0.75)) ** 2 <= 1) & mask
-            block(rgb, alpha, rock, rng, r, 0, -1)
+            block(rgb, alpha, rock, -1)
     # ferns at the sill and moss along the top
     for bx, by in ((9, 66), (13, 67), (68, 66), (64, 67)):
         for dx, dy in ((-7, -6), (-3, -10), (2, -9), (6, -5)):
@@ -372,8 +317,8 @@ def overhang(src, rng) -> np.ndarray:
     alpha = np.zeros((h, w), np.uint8)
     # two great blocks, split by the seam the shelter opened along
     seam = body & (xx > 236 + (yy - 20) * 0.16 + ndi.gaussian_filter1d(rng.normal(0, 14, h), 5)[:, None])
-    block(rgb, alpha, body & ~seam, rng, 40.0, 5)
-    block(rgb, alpha, seam, rng, 32.0, 3, -1)
+    block(rgb, alpha, body & ~seam)
+    block(rgb, alpha, seam, -1)
     lv = np.full((h, w), 0)
     for i, c in enumerate(GRANITE):
         lv[(rgb == c).all(-1) & body] = i
@@ -483,21 +428,43 @@ def flags(d) -> None:
         d.line([(x - 1, y + 6), (x + 2, y + 6)], fill=tuple((col * 0.82).astype(int)))
 
 
-def cairn(src, rng) -> np.ndarray:
-    """Flat stones stacked to mark the way."""
-    h, w = src.shape[:2]
-    rgb = np.zeros((h, w, 3), np.uint8)
-    alpha = np.zeros((h, w), np.uint8)
-    yy, xx = np.mgrid[0:h, 0:w]
-    for cy, cx, rx, ry in ((48, 22, 18, 7), (37, 23, 15, 7), (27, 21, 12, 6), (18, 23, 10, 5), (10, 21, 7, 5)):
-        ang = np.arctan2((yy - cy) / ry, (xx - cx) / rx)
-        r = np.hypot((xx - cx) / rx, (yy - cy) / ry) * (1 + 0.1 * np.cos(ang * 5 + cy))
-        block(rgb, alpha, r <= 1.05, rng, 8.0, 0)
-    return np.dstack([rgb, alpha])
+def scenery(name: str, rel: str) -> np.ndarray:
+    """The boulders in a scenery picture, each on its own; what stands in
+    front of them (grass, a brass benchmark) stays. Summer and winter share
+    their rocks, found in the winter picture, which has no grass."""
+    global _name
+    _name = name.removesuffix("_snow")
+    rock = original(ROCKS[_name + "_snow"][0], SCENERY_BASE)
+    c = rock[..., :3].astype(int)
+    body = (rock[..., 3] > 127) & (c.max(-1) - c.min(-1) <= 34) & (c.sum(-1) > 225)
+    top = np.zeros(body.shape, bool)
+    if _name in ON_TOP:
+        cx, cy, rx, ry = ON_TOP[_name]
+        yy, xx = np.mgrid[0:body.shape[0], 0:body.shape[1]]
+        top = (yy < cy) | (np.hypot((xx - cx) / rx, (yy - cy) / ry) <= 1)
+    masks = []
+    for half in (body & top, body & ~top):
+        parts, n = ndi.label(half)
+        for i in range(1, n + 1):
+            if (parts == i).sum() < 90:
+                continue
+            m = ndi.binary_fill_holes(ndi.binary_closing(np.pad(parts == i, 4), iterations=3))[4:-4, 4:-4]
+            masks.append(ndi.binary_dilation(m) & (rock[..., 3] > 127))
+    out = original(rel, SCENERY_BASE)
+    c = out[..., :3].astype(int)
+    grey = (out[..., 3] > 127) & (c.max(-1) - c.min(-1) <= 34) & (c[..., 0] >= c[..., 1] - 3)
+    for mask in reversed(masks):  # (the one on top last)
+        lv = stone(mask)
+        out[mask & grey, :3] = GRANITE[np.clip(lv, 0, 8)][mask & grey]
+    return out
 
 
 def paint(name: str) -> np.ndarray:
+    global _name, _part
+    _name, _part = name, 0
     rel, kind = ROCKS[name]
+    if kind == "scenery":
+        return scenery(name, rel)
     src = original(rel)
     h, w = src.shape[:2]
     rng = np.random.default_rng(zlib.crc32(name.encode()))
@@ -505,8 +472,6 @@ def paint(name: str) -> np.ndarray:
         return arch(src, rng)
     if kind in ("cave", "sealed"):
         return cave(src, rng, kind == "sealed")
-    if kind == "cairn":
-        return cairn(src, rng)
     if kind == "overhang":
         return overhang(src, rng)
     solid = src[..., 3] > 127
@@ -516,9 +481,8 @@ def paint(name: str) -> np.ndarray:
         if water.any():
             solid &= rows < np.nonzero(water)[0].min() + 1
     mask = smooth(solid)
-    size = float(np.clip(np.sqrt(mask.sum()) / 4.2, 8.0, 34.0))
     if kind in ("slab", "mortar"):
-        lv = stone(mask, rng, size * 1.6, cracks=1)
+        lv = stone(mask)
         # a slab lies nearly flat: pale all over, a low lit lip
         flat = mask & (lv >= 2)
         lv[flat] = np.clip(np.round(6.0 + (lv[flat] - 4.5) * 0.4), 4, 8)
@@ -526,7 +490,7 @@ def paint(name: str) -> np.ndarray:
         lv[mask & ~shifted(mask, -2, 0, False) & shifted(mask, -1, 0, False)] = 3
         lv[mask & ~shifted(mask, 1, 0, False)] = 7
     else:
-        lv = stone(mask, rng, size)
+        lv = stone(mask)
     rgb = np.zeros((h, w, 3), np.uint8)
     alpha = np.where(mask, 255, 0).astype(np.uint8)
     rgb[mask] = GRANITE[np.clip(lv, 0, 8)][mask]
@@ -560,29 +524,23 @@ def paint(name: str) -> np.ndarray:
         d.line([(77, 32), (91, 5)], fill=c(5), width=7)
         d.line([(76, 30), (89, 5)], fill=c(7), width=2)
         return np.array(im)
-    elif kind == "tally":
-        dents = Image.new("L", (w, h), 0)
-        d = ImageDraw.Draw(dents)
-        for row, x0, gate in ((11, 17, True), (19, 34, True), (29, 22, False)):
-            for i in range(4 if gate else 2):
-                x = x0 + i * 4 + (i % 2)
-                d.line([(x + 1, row + i % 2), (x, row + 8)], fill=1, width=1)
-            if gate:
-                d.line([(x0 - 2, row + 6), (x0 + 15, row + 1)], fill=1, width=1)
-        a = (np.array(dents) > 0) & mask
-        rgb[a] = GRANITE[1]
-        rgb[shifted(a, 0, 1, False) & mask & ~a] = GRANITE[7]
     return np.dstack([rgb, alpha])
 
 
 def main() -> None:
+    global _outlines
     args = sys.argv[1:]
     out = None
+    if args[:1] == ["--outlines"]:
+        _outlines, args = args[1], args[2:]
+        os.makedirs(_outlines, exist_ok=True)
     if args[:1] == ["--out"]:
         out, args = args[1], args[2:]
         os.makedirs(out, exist_ok=True)
-    for name in args or ROCKS:
+    for name in args or [n for n in ROCKS if n not in WAITING]:
         im = Image.fromarray(paint(name), "RGBA")
+        if _outlines:
+            continue
         im.save(os.path.join(out, name + ".png") if out else os.path.join(ROOT, S, ROCKS[name][0]))
         print("painted", name)
 

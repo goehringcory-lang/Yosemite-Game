@@ -273,40 +273,6 @@ def retaining_wall(cv, seed) -> None:
         grass(cv, 3 + i * 14 + int(h2(i, 4, seed) * 6), H)
 
 
-def stone_stair(cv, seed) -> None:
-    W, B = cv.W, cv.H - 2
-    n, rise = 8, (B - 2) // 8
-    for i in range(n):
-        y = 2 + i * rise
-        inset = 4 if i < 2 else 2 if i < 5 else 0
-        x, w = 2 + inset, W - 4 - inset * 2
-        p = 4 + i * 5
-        at, k = 0.0, 0
-        for cut in sorted((w / 3 + rnd(i, 1, seed, 5), 2 * w / 3 + rnd(i, 2, seed, 5), w)):
-            t = 3.5 + rnd(i, k, seed + 3, 0.3)
-            flat(cv, x + at, y, cut - at, 5.4, p + rnd(i, k, seed + 5, 0.4), ("stone", t))
-            cv.block(x + at, y + 5.2, cut - at - 0.7, rise - 5.2, p - 0.8, ("stone", 1.5 + rnd(i, k, seed + 4, 0.25)), deep=8, cut=0.7)
-            cv.mark(x + at + 2 + h2(i, k, seed + 6) * max(1, cut - at - 7), y + 2 + k % 2, 3, 1, -0.7)
-            at = cut
-            k += 1
-        cv.mark(x, y + rise - 1, w, 1, -1.2)            # the dark under each lip
-
-
-def spring_box(cv, seed) -> None:
-    B = cv.H - 3
-    P._masonry(cv, 2, 12, 32, B - 12, seed, "stone", course=8, light=1, grain=(8, 6), deep=10)
-    for i in range(4):
-        flat(cv, 1.5 + i * 8.3, 3, 8.2, 6, 8, ("wood", 2.2 + rnd(i, 1, seed, 0.4)), run=1.6)
-        cv.block(1.5 + i * 8.3, 8.6, 7.8, 3.4, 8, ("wood", 2.0 + rnd(i, 1, seed, 0.4)), deep=9, cut=0.6)
-    cv.rod(15, 7, 21, 7, 0.9, 7, ("iron", 2.4), n=6)
-    cv.rod(33, 21, 42, 21, 1.5, 5, ("iron", 2.6), n=10)
-    cv.lump(40, B - 1, 6, 7, 2.6, ("glass", 1.6), deep=5)
-    cv.rod(41.5, 22, 41.5, B - 2, 0.9, 6, ("glass", 3), n=6)
-    cv.lump(41.5, B - 1.4, 9, 3, 1.1, ("glass", 3), deep=2)
-    grass(cv, 2, cv.H - 1)
-
-
-# ------------------------------------------------------- Glacier Point
 def amphi_stage(cv, seed) -> None:
     W, B = cv.W, cv.H - 2
     P._masonry(cv, 2, 24, W - 4, B - 24, seed, "stone", course=8, light=1, grain=(10, 8), deep=8)
@@ -449,8 +415,6 @@ shapes.OWN.update({
     "tuolumne/soda_springs": soda_springs,
     "tuolumne/sunrise_bath_house": bath_house,
     "tuolumne/sunrise_retaining_wall": retaining_wall,
-    "tuolumne/sunrise_stone_stair": stone_stair,
-    "tuolumne/sunrise_spring_box": spring_box,
     "glacier/amphi_stage": amphi_stage,
     "glacier/amphi_bench": amphi_bench,
     "glacier/hotel_ruin": hotel_ruin,

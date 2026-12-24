@@ -30,7 +30,7 @@ building's layout is changed there, and its look here.
 | `own.py`, `odd.py` | Buildings with a shape of their own (Ahwahnee, LeConte Lodge, chapel), and the ruins, mines, stairs and stages. |
 | `home.py` | Your cabin in all its stages, porch, chimney, kitchen and gear tent. `scripts/story/cabin.gd` puts the pieces together. |
 | `homestead_yard.py` | The things in the yard and on the porch, one function each. `CampPiece` and `CabinPiece` draw them. |
-| `camp.py` | The small tents and the El Portal dev house. |
+| `camp.py` | The meadow tent and the El Portal dev house. |
 | `light.py` | The scene: straight-on camera 17 degrees down, one sun from the upper left, a sky brighter overhead. Two renders: light only, and which ramp and tone each thing has. |
 | `pixels.py` | One thing per game pixel, its tone moved by the light and cut into half steps, lone pixels tidied, a thin dark line round the whole. Also the night glow. |
 
@@ -45,6 +45,8 @@ building's layout is changed there, and its look here.
 ## Not here, on purpose
 
 Wahhoga's roundhouse and the Wilson cabin, the Indian Village's bark houses
-and granaries (their looks wait on tribal review), the stables' corral, name
-boards, bridges and the ski lift (props and vehicles have their own painters).
-The yard's apple tree, redbud and lily bed are still drawn by `CampPiece`.
+and granaries: their looks wait on tribal review.
+
+`tools/blender/props/` paints the stables' corral, name boards, bridges, the
+ski lift, Camp 4's small tents, and Sunrise's stone stair and spring box.
+`YardPlant` draws the homestead's apple tree, redbud and lily bed.

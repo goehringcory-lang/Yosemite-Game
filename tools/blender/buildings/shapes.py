@@ -23,7 +23,8 @@ _paint = _load("paint")
 _odd = _load("structures")
 HOUSES, STRUCTURES = _paint.HOUSES, _odd.STRUCTURES
 # painted by the props and vehicles painters since (outdoor32, vehicles32)
-THEIRS = ("buildings/stables_corral", "buildings/stables_hitch", "buildings/stables_loads", "badger_pass/lift_")
+THEIRS = ("buildings/stables_corral", "buildings/stables_hitch", "buildings/stables_loads", "badger_pass/lift_",
+          "tuolumne/sunrise_stone_stair", "tuolumne/sunrise_spring_box")
 NAMES = [n for n in (*HOUSES, *STRUCTURES) if n not in _paint.ELSEWHERE and not n.startswith(THEIRS)]
 OWN: dict = {}                                          # filled by own.py, odd.py
 # pictures that are not in the painters' lists: name -> (w, h, paint, "snow lit")

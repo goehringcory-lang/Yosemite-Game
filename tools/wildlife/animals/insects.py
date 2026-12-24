@@ -200,7 +200,7 @@ def dragonfly(look: dict, frame: int):
     img = f.image()
     wings = np.zeros(img.shape[:2], bool)
     for m in wing_masks:
-        wings |= m
+        wings |= f.whole(m)
     wings &= np.all(np.abs(img[..., :3].astype(int) - np.array(rgb(WING))) < 60, axis=-1)
     return _alpha(img, wings, 165)
 
@@ -254,7 +254,7 @@ def bee(frame: int):
     for x in (-2.0, 0.0, 1.6):
         f.dot(x, y + 3.2, "2c2630")
     img = f.image()
-    wm &= np.all(np.abs(img[..., :3].astype(int) - np.array(rgb(WING))) < 60, axis=-1)
+    wm = f.whole(wm) & np.all(np.abs(img[..., :3].astype(int) - np.array(rgb(WING))) < 60, axis=-1)
     return _alpha(img, wm, 170)
 
 

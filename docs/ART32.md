@@ -79,7 +79,9 @@ that nobody hangs in the air (`tests/living_test.gd` does).
 
 ## The ground outdoors
 
-Parked cars, bridges and boats are painted by `tools/art32/vehicles32/paint.py`.
+Parked cars, bridges and boats are modelled in Blender (`tools/blender/props/`).
+`tools/art32/vehicles32/paint.py` still paints the bikes, bike rack and raft;
+don't rerun it over the others.
 Every outdoor area's ground is painted natively at 32px by
 `tools/art32/ground32/paint.py` (one art pixel is one game pixel), from a dump
 of the area's terrain grid and props:
@@ -94,6 +96,15 @@ with in-between steps, so a meadow or a river reads as one calm surface.
 Shaders and tests read some of those colours exactly (`seasonal_ground.gdshader`,
 `RoadClear`, `river_pools`, `water_cells.py`), so change them together.
 
+- **What it is made of.** Blades, needles, leaves, grit, gravel, talus and the
+  river's cobbles are modelled and lit in Blender: `tools/blender/ground_kinds.py`
+  builds a square of each kind that wraps, `ground_tiles.py` cuts the render
+  into flat tones (`ground32/tiles/`), and the painter lays those over each
+  material's own ramp. To change how a ground looks, change its kind there, run
+  `python tools/blender/ground_tiles.py KIND`, and paint the areas again.
+- **Water.** The bed and the depth are painted. The sun's net of light on the
+  bed and the small waves on top are pictures worked out once
+  (`tools/blender/water_light.py`) and played by the shaders.
 - **Grain.** Edges, motifs and lines are 1px; nothing is painted small and
   doubled. Tone lies in broad calm pools with the motifs gathered in clumps.
 - **Edges.** `finish.py` runs at the end of `paint.py`: a lit lip and a dark
@@ -112,6 +123,11 @@ Shaders and tests read some of those colours exactly (`seasonal_ground.gdshader`
   rock ends and how it swells up to the top, and the painter shades it by that.
 
 ## The real park
+
+The trees, shrubs, ferns, wildflowers, logs and ground litter are grown and lit in
+Blender, then cut to pixel art, by `tools/blender/plants/` (its README says how).
+`tools/art32/trees32/` holds the older painters: their palettes are still what
+the Blender art is coloured from, but they paint nothing in place any more.
 
 The trees are painted as their real species by `tools/art32/trees32/`, at game
 resolution (one art pixel to one game pixel, like the people: the painters
@@ -132,7 +148,7 @@ Which tool paints which rock, all from the lidar in the calm style of
 | the Valley's north wall under Eagle Peak, Yosemite Point and North Dome, the Lost Arrow, and the walls beside the falls trail | `north_rim.py`, summer and winter |
 | O'Shaughnessy Dam's gorge, its curb, and the Wapama tunnel | `dam.py` |
 | the rims of the other overlooks, and the mist under them | `tools/art32/views32.py` |
-| Crow's Camp's overhang and the boulders | `tools/art32/rocks32.py NAME` |
+| Crow's Camp's overhang and the boulders | `tools/art32/rocks32.py NAME`, from tones modelled by `tools/blender/rock_model.py` |
 | the leafy boughs and the forest floor on the slackline screen (one texel to a game pixel) | `tools/slackline/paint_woods.py` |
 | the mini-game screens, and the conifers on the slackline (modelled in Blender) | `tools/blender/mini_bake.py` |
 
@@ -229,8 +245,9 @@ rails, lamps, woodpiles and the smaller picnic tables keep their drawing.
 ## Known limits
 
 - People (player.png, npcs/*.png) no longer go through these passes:
-  `tools/npcgen/npcgen.gd` writes them painted at 32px by `FigurePainter32`
-  (scripts/player/figure_painter32.gd). See docs/CAST.md.
+  `tools/npcgen/npcgen.gd` writes them at 32px with `FigurePainter32`
+  (scripts/player/figure_painter32.gd), out of layers modelled and lit in
+  Blender (tools/blender/people/README.md). See docs/CAST.md.
 - The pixel-art generators under `tools/` (npcgen, hubs, mapgen, plants, ui)
   still draw at the old 16px scale. Their output goes through `build.py`'s
   passes, not straight into the game.
@@ -297,6 +314,9 @@ of the 32 px slot, palette colours only. Gear icons that were 64 px are now
 32 px like the rest. `python3 tools/icons/icon_set.py` writes the set;
 `tests/icon_set_test` checks it. Before/after: `docs/icon_set_before_after.png`.
 
+The shading comes from Blender: `tools/blender/props/icon_light.py` lights each
+drawing as a relief and `icon_set.py` picks the tones by it.
+
 ## Buildings, tents and camps (`tools/blender/buildings/`)
 
 Every building, tent and camp structure outdoors, with the player's cabin and
@@ -307,7 +327,20 @@ game pixel in the game's own ramps. This replaces what `facades32.py`,
 specs in `buildings32` still say where doors, windows and signs go. See
 `tools/blender/buildings/README.md`.
 
+## Props, vehicles and bridges in Blender (`tools/blender/props/`)
+
+Since 2026-12-24 the outdoor props, signs, vehicles, boats and bridges are 3D
+models lit in Blender and cut into flat tones of the same ramps, one art pixel
+to one game pixel. How to bake and add one: `tools/blender/props/README.md`.
+They replace what `outdoor32` and `vehicles32` painted for the same files, so
+don't rerun those two over them. The bake still uses `outdoor32`'s ramps
+(`draw.py`), letters (`signs.py`) and night and season pictures (`variants.py`).
+Before/after: `docs/blender_props_before_after.png`.
+
 ## Outdoor props, camp gear and signs (`tools/art32/outdoor32/`)
+
+Superseded by the Blender models above; kept for its ramps, letters and season
+pictures.
 
 These are painted one cell per game pixel, never doubled:
 `python3 tools/art32/outdoor32/paint.py [name ...] [--out DIR]`. It covers

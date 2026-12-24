@@ -30,61 +30,6 @@ def pup(ramp, cx, foot, half, apex, deep):
     return paint
 
 
-def tarp(cv, seed) -> None:
-    """A blue tarp slung over a line, a bag and a mat under it."""
-    def under(cv, cx, foot, b):
-        cv.block(cx - 17, foot - 5, 34, 5, 6, ("green", 2), deep=3, cut=1)
-        cv.block(cx - 13, foot - 11, 24, 6.4, 5, ("crimson", 2.1), deep=3, cut=2)
-        cv.block(cx + 5, foot - 11.4, 7, 6, 5.6, ("cream", 2.6), deep=3, cut=1.6)
-        cv.disc(cx + 19, foot - 5, 4.6, 6, ("gold", 2.2), deep=3, n=12)
-        cv.disc(cx + 19, foot - 5, 2, 6.4, ("gold", 1.1), deep=1, n=9)
-    ridge_tent(cv, 46, 56, 38, 0, 43, 26, "azure", seed, door=(4, 27, 31), flap=2, tone=2.3, inside=under)
-
-
-def dome(ramp):
-    """A three-season dome: a taut fly over crossed poles, a zipped door."""
-    def paint(cv, seed):
-        cx, foot, half, top = 36, 53, 31, 3
-        tall = foot - top
-        wide = lambda y: half * np.sqrt(np.clip(1 - (1 - np.clip((y - top) / tall, 0, 1)) ** 2.3, 0.004, 1))
-
-        def depth(X, Y):
-            w = wide(Y)
-            u = np.clip((X - cx) / w, -1, 1)
-            taut = np.minimum(np.abs(np.abs(u) - 0.58) * 3.4, 1)
-            return np.sqrt(np.clip(1 - u * u, 0, 1)) * w * 0.72 - taut * 1.9 * np.clip((Y - top) / 14, 0, 1) + 2
-        sides = lambda y: (cx - float(wide(y)), cx + float(wide(y)))
-        at = lambda x, y: float(depth(np.array(float(x)), np.array(float(y))))
-        t = min(2.0, P.top_of(ramp) - 1)
-        cv.cloth(cx - half, cx + half, top, foot, depth, (ramp, t), edges=sides, step=1.0, thick=1.4)
-        for s in (-1, 1):                               # pole sleeves
-            pts = [(cx + s * 0.58 * float(wide(y)), y) for y in np.linspace(top + 0.5, foot, 12)]
-            for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
-                pa, pb = at(xa, ya) + 0.6, at(xb, yb) + 0.6
-                cv.sheet([(xa - 1, ya, pa), (xa + 1, ya, pa), (xb + 1, yb, pb), (xb - 1, yb, pb)], (ramp, t - 1.2), thick=0.6)
-        dw, dt = 12.5, 32                               # the door: an arch, its zip, a mesh window
-        for y in range(foot - dt, foot):
-            k = (foot - y) / dt
-            w = dw * math.sqrt(max(0, 1 - k ** 2.2))
-            for a, b, tone, up in ((-w - 1, w + 1, t - 1.4, 0.5), (-w, w, t - 0.55, 0.9)):
-                p0, p1 = at(cx, y) + up, at(cx, y + 1) + up
-                cv.sheet([(cx + a, y, p0 - 1), (cx + b, y, p0 - 1), (cx + b, y + 1, p1 - 1), (cx + a, y + 1, p1 - 1)], (ramp, tone), thick=0.3)
-            if 7 < y - (foot - dt) < 14:                # mesh
-                m = min(w - 3, 7)
-                p0 = at(cx, y) + 1.2
-                cv.sheet([(cx - m, y, p0 - 1), (cx + m, y, p0 - 1), (cx + m, y + 1, p0 - 0.6), (cx - m, y + 1, p0 - 0.6)], ("iron", 1), thick=0.2)
-            p0, p1 = at(cx, y) + 1.3, at(cx, y + 1) + 1.3
-            cv.sheet([(cx - 0.6, y, p0), (cx + 0.6, y, p0), (cx + 0.6, y + 1, p1), (cx - 0.6, y + 1, p1)], ("ink", 0), thick=0.3)
-        cv.lump(cx, foot - dt * 0.42, at(cx, foot - dt * 0.42) + 2, 1.4, 1.2, ("cream", 3), n=8)
-        for s in (-1, 1):
-            cv.rod(cx + s * 21, 22, cx + s * 34, foot - 2, 0.45, 8, ("cream", 2.2), n=4)
-            cv.rod(cx + s * 34, foot - 4, cx + s * 34.4, foot, 0.9, 9, ("iron", 2.2), n=6)
-        cv.lump(cx, top, 3, 2, 1.4, ("iron", 2), n=8)
-        cv.cloth(cx - half, cx + half, top - 1, top + tall * 0.6, lambda X, Y: depth(X, Y) + 1.8, ("snow", 2.4), edges=sides, step=1.2, snow=True)
-    return paint
-
-
-# ================================================================ dev house
 def _boulder(cv, x, y, rx, ry, p, seed) -> None:
     """A half-buried stone, a few flat planes to it."""
     n = 9
@@ -239,12 +184,5 @@ def dev_house(cv, seed) -> None:
 
 shapes.MORE.update({
     "tent": (64, 48, pup("orange", 32, 45, 25, 10, 18), ""),
-    "lamon/camp_tent": (104, 88, pup("canvas", 53, 82, 42, 17, 32), "snow"),
-    "buildings/camp4_tent_canvas": (96, 76, pup("canvas", 48, 70, 39, 14, 28), "snow"),
-    "buildings/camp4_tent_tarp": (92, 64, tarp, "snow"),
-    "buildings/camp4_tent_dome_0": (72, 56, dome("orange"), ""),
-    "buildings/camp4_tent_dome_1": (72, 56, dome("green"), ""),
-    "buildings/camp4_tent_dome_2": (72, 56, dome("azure"), ""),
-    "buildings/camp4_tent_dome_3": (72, 56, dome("gold"), ""),
     "el_portal/dev_house": (200, 188, dev_house, "snow"),
 })
