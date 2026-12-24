@@ -3,7 +3,9 @@ shader_type canvas_item;
 // benches (see scripts/world/seasonal_dressing.gd). Every opaque pixel with
 // open air a few art pixels above it is snow, so a cap follows each shape's
 // upper edge and grows thicker as the snow deepens. The art is drawn at 2x,
-// so it works in whole art pixels and stays crisp.
+// so it works in whole art pixels and stays crisp. The lowest two pixels of a
+// shape stay bare, or a thin rail, rotor blade or bench seat would be all
+// snow and vanish against the white ground.
 
 // Lit like the sprite was before the snow came (lit.gdshaderinc), so a
 // snowed-on tent or cabin isn't left standing 1 + the sun brighter under
@@ -39,6 +41,10 @@ void fragment() {
 			}
 			vec2 up = UV - vec2(0.0, art.y * float(k));
 			if (up.y < 0.0 || texture(TEXTURE, up).a < 0.5) {
+				vec2 under = UV + vec2(0.0, art.y * 2.0);
+				if (under.y > 1.0 || texture(TEXTURE, under).a < 0.5 || texture(TEXTURE, UV + vec2(0.0, art.y)).a < 0.5) {
+					break;
+				}
 				// the bottom row of a cap is in shadow
 				bool bottom = depth > 2.0 && float(k) >= depth - 0.5;
 				vec3 s = bottom ? SNOW_SHADE : SNOW;

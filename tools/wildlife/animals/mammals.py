@@ -61,10 +61,17 @@ def quad(f: Fig, s: dict, feet=STILL, hip=(0, 0), sho=(0, 0), head=None, under=N
     mid = mix(h, c, 0.5)
     mid = (mid[0], mid[1] + s.get("sag", 0.5))
     neck_at = add(c, s.get("neck_at", (1.5, -2.0)))
-    body = f.join(f.cap(h, mid, s["rr"], s["rb"]), f.cap(mid, c, s["rb"], s["rs"]), k=1.5)
+    # a deep chest and a tucked-up flank
+    rr, rs = s["rr"], s["rs"]
+    body = f.join(f.cap(h, mid, rr, s["rb"] * 0.97), f.cap(mid, c, s["rb"] * 0.97, rs),
+                  f.ell(add(c, (-0.6, rs * 0.12)), rs * 1.05, rs * 1.02), k=1.5)
     if s.get("neck"):
         body = f.join(body, f.cap(neck_at, add(head, s.get("neck_to", (-1.0, 0.8))), s["neck"][0], s["neck"][1]), k=2.5)
     m = f.paint(body, s["coat"], s.get("round", 5.0))
+    muscle = s.get("muscle", 1.0) * rr * 0.32
+    f.swell(add(h, (0.4, 0.2)), rr * 1.15, rr * 1.05, muscle, m)
+    f.swell(add(c, (0.4, 0.6)), rs * 0.95, rs * 1.15, muscle, m)
+    f.swell(add(h, (rr * 1.45, rr * 0.35)), rr * 0.7, rr * 0.8, -muscle * 0.8, m)
     if over:
         over(h, c, m)
     line = max(h[1], c[1]) + s["rb"] - 1.2
@@ -96,8 +103,8 @@ def deer_build(look):
         "coat": look["coat"], "legs": look["legs"], "sole": "3a2a2c", "sole_h": 1.7,
         "hip": (17.5, -19.0), "sho": (31.5, -18.8), "rr": 5.0, "rb": 4.6, "rs": 4.9, "sag": 0.1, "round": 5.0,
         "neck": (3.4, 2.3), "neck_at": (1.8, -2.4), "head": (39.0, -31.0),
-        "hind": {"at": (-1.2, 1.4), "len": (9.0, 9.6), "bend": -1, "r": (3.5, 1.35, 1.05), "set": 0.0},
-        "fore": {"at": (1.2, 1.6), "len": (8.6, 8.8), "bend": 1, "r": (2.6, 1.25, 1.05), "set": 0.0},
+        "hind": {"at": (-1.2, 1.4), "len": (9.0, 9.6), "bend": -1, "r": (3.4, 1.1, 0.85), "set": 0.0},
+        "fore": {"at": (1.2, 1.6), "len": (8.6, 8.8), "bend": 1, "r": (2.5, 1.05, 0.85), "set": 0.0},
         "far": (2.4, -1.0),
     }
 

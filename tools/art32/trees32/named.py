@@ -8,6 +8,10 @@ paint.py does the species).
 
 Each keeps its canvas and the row its lowest pixel stood on, so nothing in a
 scene moves.
+
+SUPERSEDED: these pictures are now grown in Blender by
+tools/blender/plants/bake.py. This only writes with --out, so it can't paint
+over them.
 """
 from __future__ import annotations
 
@@ -518,6 +522,8 @@ def main() -> None:
     if args[:1] == ["--out"]:
         out_dir, args = args[1], args[2:]
         os.makedirs(out_dir, exist_ok=True)
+    if out_dir is None:
+        sys.exit("These pictures now come from tools/blender/plants/bake.py. Use --out DIR to paint them elsewhere.")
     for path, (size, bottom, painter) in PICTURES.items():
         name = os.path.basename(path)[:-4]
         if args and name not in args:

@@ -7,8 +7,8 @@ shader_type canvas_item;
 // that grow together as it deepens, leaving the ploughed asphalt and the
 // open water dark.
 //
-// The painted water is redrawn here in clean steps of depth (water_art_color),
-// the same in every area, so a river keeps its colour from one map to the
+// The painted water gets its light and its shores here (water_art_color), the
+// same in every area, so a river keeps its colour from one map to the
 // next. What moves on it (currents, reflections, ice) is water_surface's.
 
 // With a normal map (tools/normals), real lights shade the painted ground's
@@ -193,20 +193,19 @@ float drift(vec2 px) {
 	return vnoise(q / 29.0) * 0.72 + vnoise(q / 10.5 + 17.0) * 0.28;
 }
 
-// Painted rivers, lakes, ponds and creeks, drawn the way hand-made pixel water
-// is. The water was painted as a fine checker of two close colours with soft
-// ramps toward the shore, which reads grey and fuzzy; here, per art pixel:
-// - the checker is averaged out (a 1-2-1 weighting each way takes it out
-//   exactly), the colour made richer, and its brightness laid out in a few
-//   clean steps, so the depth shows in crisp bands from the shore out;
-// - under a bank above the water, its lip throws a dark line and a half-
-//   dark one (the edge that stands the bank up out of the water);
-// - by the other shores, a pale band of shallows and a rim of white water
-//   lapping at the edge, breaking in and out along it.
+// Painted rivers, lakes, ponds and creeks: the painting has the bed and the
+// depth of the water over it, in flat steps. Drawn over that, pixel by pixel:
+// - its colour brought out (water_rich);
+// - the sun's net of light moving over the bed (water_light, further down);
+// - under a bank above the water, the dark of its lip (the edge that stands
+//   the bank up out of the water);
+// - by the other shores, the last pale inch of water, and here and there an
+//   edge of white lapping in and out along it.
 // The neighbour areas' grounds draw this too, from their own paint, so the
 // water matches across an area's edge; and the map's own edge is never
 // taken for a shore.
 uniform bool water_art = true;
+uniform sampler2D water_light : filter_nearest, repeat_disable, hint_default_black;
 uniform sampler2D lake_wall : filter_linear, repeat_disable;
 uniform vec4 basin = vec4(0.0);
 uniform vec4 second_basin = vec4(0.0);
@@ -256,32 +255,13 @@ bool wa_land(sampler2D tex, vec2 ap, vec2 tp) {
 
 vec3 water_art_color(sampler2D tex, vec2 uv, vec2 tp, vec3 here, float t) {
 	vec2 ap = floor(uv / tp) * 0.5;
-	vec3 sum = here * 4.0;
-	float n = 4.0;
-	for (int y = -1; y <= 1; y++) {
-		for (int x = -1; x <= 1; x++) {
-			if (x == 0 && y == 0) continue;
-			// neighbours a pixel off, weighted 1-2-1 each way: a one pixel
-			// checker in the paint cancels exactly
-			vec2 q = ap * 2.0 + vec2(float(x), float(y)) + 0.5;
-			vec2 quv = q * tp;
-			if (quv.x < 0.0 || quv.y < 0.0 || quv.x > 1.0 || quv.y > 1.0) continue;
-			vec4 g = texture(tex, quv);
-			if (g.a < 0.5 || waterness(g.rgb) < 0.5) continue;
-			float k = (x == 0 || y == 0) ? 2.0 : 1.0;
-			sum += g.rgb * k;
-			n += k;
-		}
-	}
-	vec3 g = sum / n;
-	float l = dot(g, vec3(0.299, 0.587, 0.114));
-	vec3 c = water_rich(g);
+	vec3 c = water_rich(here);
 	// a bank right above: its lip's shadow
 	if (wa_land(tex, ap - vec2(0.0, 1.0), tp)) {
-		return c * vec3(0.56, 0.62, 0.7);
+		return c * vec3(0.5, 0.56, 0.62);
 	}
 	if (wa_land(tex, ap - vec2(0.0, 2.0), tp)) {
-		return c * vec3(0.8, 0.84, 0.88);
+		return c * vec3(0.74, 0.79, 0.83);
 	}
 	// the other shores: how far to land, every way
 	float sd = 4.0;
@@ -296,26 +276,12 @@ vec3 water_art_color(sampler2D tex, vec2 uv, vec2 tp, vec3 here, float t) {
 		}
 		if (sd < 4.0) break;
 	}
-	// The painting already marks deep channels in darker colours. Let
-	// sunlight reveal a jade shelf around every bank and lose the warm
-	// wavelengths in deeper water. Keep the bands on the art pixel grid.
-	if (sun_light.r > 0.0) {
-		float shelf = 1.0 - smoothstep(1.0, 4.0, sd);
-		float bed = smoothstep(0.26, 0.58, l);
-		float depth = (1.0 - bed) * (1.0 - shelf);
-		float light = clamp(sun_light.r * 3.2, 0.0, 1.0);
-		c *= mix(vec3(1.0), vec3(0.70, 0.84, 1.04), light * depth);
-		// Small pools of refracted light visible through the shallows.
-		float ripple = sin(ap.y * 0.68 + sin(ap.x * 0.16 + t) * 1.6 - t * 1.3);
-		float glint = smoothstep(0.62, 0.98, ripple);
-		c += vec3(0.035, 0.12, 0.085) * light * max(shelf, bed * 0.65) * (0.6 + glint);
-	}
-	if (sd < 3.5) {
-		vec3 shallow = c + (vec3(0.62, 0.9, 0.86) - c) * 0.3;
-		c = mix(c, shallow, sd < 2.5 ? 1.0 : 0.5);
+	// the last of the water over the bank, and the edge of it lapping
+	if (sd < 2.5) {
+		c = mix(c, vec3(0.62, 0.8, 0.74), sd < 1.5 ? 0.34 : 0.16);
 		if (sd < 1.5) {
 			float lap = sin(ap.x * 0.31 + ap.y * 0.23 + t * 1.6 + 2.0 * sin(ap.x * 0.07 - t * 0.4));
-			c = mix(c, vec3(0.9, 0.97, 0.98), lap > 0.25 ? 0.8 : 0.3);
+			c = mix(c, vec3(0.88, 0.95, 0.95), lap > 0.45 ? 0.6 : 0.0);
 		}
 	}
 	return c;
@@ -509,14 +475,13 @@ void fragment() {
 	rgb = mix(rgb, vec3(dot(rgb, vec3(0.299, 0.587, 0.114))), desaturate * (1.0 - water * 0.7));
 	// (green shallows are not grass: streaked, the lake's ice left them bare)
 	if (gust_grass > 0.0 && wind_strength > 0.0 && grass > 0.5 && !on_water) {
-		// in whole art pixels of the world, so the band is the same one on
-		// both sides of a seam; the blades that turn are short streaks lying
-		// along the wind, more of them the harder it blows
-		vec2 wp = floor(world_px) * 0.5;
-		float gust = wind_gust(wp * 2.0, TIME) * min(wind_strength, 1.5);
-		float blade = hash(vec2(floor((wp.x + mod(wp.y, 2.0)) / 3.0), wp.y));
-		float turned = step(1.0 - gust * 0.38, blade);
-		rgb = mix(rgb, rgb * vec3(1.22, 1.18, 1.0) + vec3(0.02, 0.03, 0.0), turned * gust_grass);
+		// (in whole pixels of the world, so the band is the same one on both
+		// sides of a seam) the blades standing in the light catch it first,
+		// and more of them the harder it blows
+		vec2 wp = floor(world_px);
+		float gust = wind_gust(wp, TIME) * min(wind_strength, 1.5);
+		float turned = step(0.15, gust) * step(0.62 - gust * 0.09 - 0.03 * hash(floor(wp / 3.0)), lum);
+		rgb = mix(rgb, rgb * vec3(1.13, 1.1, 1.0) + vec3(0.02, 0.02, 0.0), turned * gust_grass);
 		rgb *= 1.0 + 0.06 * gust * gust_grass;
 	}
 	vec2 px = vec2(0.0);
@@ -568,7 +533,8 @@ void fragment() {
 		float ploughed = asphalt * mix(1.0, 0.94, smoothstep(0.55, 0.9, snow_px));
 		// (the same on grass and bare ground: weighed per pixel, the tufts
 		// of a meadow freckled every drift's edge)
-		float lie = snow_px * (1.0 - water) * (1.0 - ploughed);
+		// (granite in shade is a little blue: it is not water by half)
+		float lie = snow_px * (1.0 - step(0.5, water)) * (1.0 - ploughed);
 		bool tread = trail_tread(c.rgb) || path_tread(c.rgb);
 		if (tread) {
 			// A trail through the snow is a trodden track, never buried, so
@@ -692,15 +658,11 @@ void fragment() {
 		}
 	}
 	if (water_shimmer > 0.0 && water > 0.5 && sun_light.r > 0.0 && frozen < 0.0) {
-		// Crossing ripples focus the light into thin, wandering lines on
-		// the pale stones. In the dark channel only surface reflections show.
-		vec2 ap = floor(world_px) * 0.5;
-		float swell = sin(ap.x * 0.057 + ap.y * 0.073 + TIME * 0.48);
-		float a = sin(ap.x * 0.17 + ap.y * 0.12 + swell * 2.3 - TIME * 0.85);
-		float b = sin(ap.y * 0.32 - ap.x * 0.09 + swell * 1.7 + TIME * 0.63);
-		float caustic = 1.0 - smoothstep(0.055, 0.23, abs(a + b * 0.76));
+		// The sun through the small waves throws a moving net of light on
+		// the bed: sharp over the shallows, gone where the bed is.
+		float net = water_light_at(water_light, world_px, TIME).x;
 		float bed = smoothstep(0.27, 0.62, lum);
-		rgb += sun_light * vec3(0.19, 0.21, 0.16) * caustic * bed * water_shimmer;
+		rgb += sun_light * vec3(0.19, 0.21, 0.16) * net * bed * water_shimmer;
 	}
 	if (flower_fill.a > 0.0 && !snowed) {
 		float flower = flowery(c.rgb);

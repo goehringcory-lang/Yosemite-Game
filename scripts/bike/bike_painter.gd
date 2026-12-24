@@ -4,12 +4,14 @@ extends RefCounted
 ## 32px grain: one art pixel to one game pixel, from the people palette's
 ## ramps (PersonPass), lit from the upper left like everyone else.
 ##
-##   BikePainter.frame(look, BikePainter.SHARE, Vector2i(-1, 0), "pedal", 3)
+##   var rider := BikeRider.new(look, BikePainter.SHARE)
+##   BikePainter.frame(rider, BikePainter.SHARE, Vector2i(-1, 0), "pedal", 3)
 ##   BikePainter.parked(BikePainter.SHARE, Vector2i(-1, 0))
 ##
 ## The rider is BikeRider: the figure you walk about as, from the same look,
-## so your shirt, hair and pack come along. A picture is laid back to front:
-## the wheels, the far leg, the bike, the near leg, the body, the near arm.
+## so your shirt, hair and pack come along. It knows how near each of its
+## pixels is, and so does the bike, so the far leg goes behind the frame and
+## the near hand round its grip.
 ##
 ## There are eight headings ([constant HEADINGS]). The ones across the screen
 ## are drawn heading left, and the ones heading right mirror the shapes, not
@@ -57,6 +59,9 @@ const PAINTS := {
 	"granite": {"color": "6a6a70", "fender": "d8cfc6", "seat": "5a3622", "helmet": "6a6a70"},
 }
 
+## How many of the people's near numbers there are to a pixel.
+const NEARER := 6
+
 const TIRE := "3e3c48"
 const STEEL := "b8b6bc"
 const WICKER := "a08a58"
@@ -77,6 +82,11 @@ var style: Dictionary = {}
 var heading := Vector2i(-1, 0)
 
 var _idx := PackedInt32Array()
+## How near each pixel painted is, in the people's numbers: 128 is the middle
+## of whoever's riding, NEARER to a pixel toward you.
+var _near := PackedInt32Array()
+## The same for the shape being painted ([method _depth]).
+var _z := 128
 var _mask := PackedByteArray()
 var _min := Vector2i.ZERO
 var _max := Vector2i.ZERO
@@ -89,17 +99,15 @@ var _slope := 0.0
 static var _wheels: Dictionary = {}
 
 
-## You on the bike, without its wheels ([method lay_wheels] puts them
-## under): [param look] (PlayerLook.look() and its like) on a bike painted
-## [param bike_style], heading [param way] (one of HEADINGS), in [param pose]
-## at turn [param step] of the pedals (0 to PEDAL_STEPS - 1). Poses: "pedal",
-## "push" (up off the saddle), "stop" (a foot down), "stop_blink" and
-## "stop_breathe".
-static func frame(look: Dictionary, bike_style: Dictionary, way: Vector2i, pose: String, step: int) -> Image:
+## [param rider] on the bike, without its wheels ([method lay_wheels] puts
+## them under): on a bike painted [param bike_style], heading [param way] (one
+## of HEADINGS), in [param pose] at turn [param step] of the pedals (0 to
+## PEDAL_STEPS - 1). Poses: "pedal", "push" (up off the saddle), "stop" (a foot
+## down), "stop_blink" and "stop_breathe".
+static func frame(rider: BikeRider, bike_style: Dictionary, way: Vector2i, pose: String, step: int) -> Image:
 	var painter := BikePainter.new()
 	painter._start(bike_style, way)
-	var rider := BikeRider.new()
-	rider.seat_on(look, painter, pose, step)
+	rider.sit(way, pose, step)
 	painter._paint(rider, step)
 	return painter._image()
 
@@ -198,6 +206,7 @@ func _start(bike_style: Dictionary, way: Vector2i) -> void:
 	_aim(way)
 	_idx.resize(W * H)
 	_idx.fill(-1)
+	_near.resize(W * H)
 	_mask.resize(W * H)
 
 
@@ -241,6 +250,8 @@ func _paint(rider: BikeRider, step: int) -> void:
 		_away(rider, step)
 	else:
 		_toward(rider, step)
+	if rider:
+		_add(rider)
 	_ink_edges()
 
 
@@ -251,17 +262,16 @@ func _side(rider: BikeRider, step: int) -> void:
 	var dark := FigurePainter32._base(TIRE)
 	var near := pedal(step)
 	var far := pedal(step + PEDAL_STEPS / 2)
-	# the far pedal, and the far leg on it
+	# the far pedal
+	_depth(-5.0)
 	_begin()
 	_limb(CRANK, far, 0.6)
 	_fill(steel, -2, 0)
 	_begin()
 	_box_at(far + Vector2(-2.0, 0.0), 4, 2)
 	_fill(dark, 0, 0)
-	if rider:
-		_stamp(rider, "far_arm", 0)
-		_stamp(rider, "far", 0)
 	# mudguards round the tops of the wheels
+	_depth(1.0)
 	var fender := FigurePainter32._base(style.get("fender", STEEL))
 	_arc(REAR, 10.4, 200.0, 345.0, fender)
 	_arc(FRONT, 10.4, 215.0, 325.0, fender)
@@ -294,6 +304,7 @@ func _side(rider: BikeRider, step: int) -> void:
 	_spot(REAR, steel, 1)
 	_spot(FRONT, steel, 1)
 	# the post and the saddle
+	_depth(2.5)
 	_begin()
 	_limb(SEAT + Vector2(0.0, 1.2), SEAT + Vector2(-0.6, 3.0), 0.6)
 	_fill(steel, 0, 0)
@@ -302,6 +313,7 @@ func _side(rider: BikeRider, step: int) -> void:
 	_limb(SEAT + Vector2(1.6, 0.3), SEAT + Vector2(4.0, 0.0), 1.5)
 	_fill(FigurePainter32._base(style.get("seat", "5a3622")), 0, 1)
 	# the stem and the bars, swept back to the grips
+	_depth(6.0)
 	_begin()
 	_limb(Vector2(-9.4, -20.4), Vector2(-9.0, -23.0), 0.7)
 	_limb(Vector2(-9.0, -23.0), Vector2(-5.6, -23.2), 0.7)
@@ -310,22 +322,20 @@ func _side(rider: BikeRider, step: int) -> void:
 	_begin()
 	_limb(GRIP + Vector2(-1.4, -0.4), GRIP + Vector2(0.6, 0.0), 0.9)
 	_fill(dark, 0, 0)
+	_depth(6.5)
 	_front_load()
 	if rider == null:
 		# on its stand
 		_begin()
 		_limb(CRANK + Vector2(2.0, 0.8), Vector2(5.0, -0.4), 0.6)
 		_fill(steel, -1, 0)
+	_depth(5.0)
 	_begin()
 	_limb(CRANK, near, 0.7)
 	_fill(steel, 1, 1)
 	_begin()
 	_box_at(near + Vector2(-2.0, 0.0), 4, 2)
 	_fill(dark, 1, 1)
-	if rider:
-		_stamp(rider, "leg", 1)
-		_stamp(rider, "body", 1)
-		_stamp(rider, "arm", 1)
 
 
 ## What the front carries, side on: a wicker basket, or a lamp.
@@ -364,16 +374,16 @@ func _toward(rider: BikeRider, step: int) -> void:
 	var near := roundf(-FRONT.x * DEPTH)
 	var far := roundf(-REAR.x * DEPTH)
 	# the back wheel, behind
+	_depth(-8.0)
 	_begin()
 	_box_at(Vector2(-2.0, far - 12.0), 4, 12)
 	_fill(dark, -1, 0)
 	if rider == null:
 		_saddle(SEAT.y - SEAT.x * DEPTH)
+	_depth(SEAT.x - CRANK.x)
 	_pedals(step)
-	if rider:
-		_stamp(rider, "leg", 1)
-		_stamp(rider, "body", 1)
 	# the head tube, then the front wheel, its tire toward us, in the fork
+	_depth(SEAT.x - FRONT.x)
 	_begin()
 	_box_at(Vector2(-1.0, near - 24.0), 2, 7)
 	_fill(paint, 0, 1)
@@ -385,7 +395,9 @@ func _toward(rider: BikeRider, step: int) -> void:
 		_begin()
 		_box_at(Vector2(x, near - 19.0), 1, 11)
 		_fill(steel, 0, 0)
+	_depth(SEAT.x - GRIP.x - 1.5)
 	_bars(bars_end_on() - GROUND)
+	_depth(SEAT.x - FRONT.x)
 	if style.get("basket", false):
 		_basket(bars_end_on() - GROUND + 1.0)
 	else:
@@ -395,8 +407,6 @@ func _toward(rider: BikeRider, step: int) -> void:
 		_begin()
 		_limb(Vector2(0.0, near - 23.0), Vector2(0.0, near - 23.0), 1.1)
 		_fill(FigurePainter32._base("f6cc50"), 1, 0)
-	if rider:
-		_stamp(rider, "arm", 1)
 
 
 ## Heading away: the back wheel nearest.
@@ -406,22 +416,21 @@ func _away(rider: BikeRider, step: int) -> void:
 	var fender := FigurePainter32._base(style.get("fender", STEEL))
 	var near := roundf(REAR.x * DEPTH)
 	var bars := bars_end_on() - GROUND
+	_depth(FRONT.x - SEAT.x)
 	if style.get("basket", false):
 		_basket(bars - 3.0)
+	_depth(GRIP.x - SEAT.x - 1.5)
 	_bars(bars)
-	if rider:
-		_stamp(rider, "arm", 1)
-	else:
+	if rider == null:
 		_begin()
 		_box_at(Vector2(-1.0, bars), 2, 12)
 		_fill(paint, 0, 1)
+	_depth(CRANK.x - SEAT.x)
 	_pedals(step)
-	if rider:
-		_stamp(rider, "leg", 1)
+	_depth(5.0)
 	_saddle(SEAT.y + SEAT.x * DEPTH)
-	if rider:
-		_stamp(rider, "body", 1)
 	# the back wheel in its stays, under its mudguard, with a red reflector
+	_depth(REAR.x - SEAT.x)
 	_end_wheel(near, dark)
 	_begin()
 	_box_at(Vector2(-3.0, near - 20.0), 6, 8)
@@ -573,6 +582,12 @@ func _spot(at: Vector2, base: int, k: int) -> void:
 		_idx[p.y * W + p.x] = FigurePainter32._tone(base, k)
 
 
+## The shapes from here on are [param px] pixels nearer than the middle of
+## whoever's riding (or further, below nothing).
+func _depth(px: float) -> void:
+	_z = clampi(roundi(128.0 + px * NEARER), 1, 255)
+
+
 ## See FigurePainter32._fill.
 func _fill(base: int, lift := 0, seam := 2) -> void:
 	for y in range(_min.y, _max.y + 1):
@@ -595,6 +610,7 @@ func _fill(base: int, lift := 0, seam := 2) -> void:
 			if _mask[i + W] == 0 and left + right >= 2 and k >= lift:
 				k -= 1
 			_idx[i] = FigurePainter32._tone(base, k)
+			_near[i] = _z
 	if seam > 0:
 		_darken_round(seam)
 
@@ -609,25 +625,29 @@ func _darken_round(seam: int) -> void:
 				_idx[i] = FigurePainter32._tone(_idx[i], -seam)
 
 
-## Lays one of the rider's layers over what's painted, darkening what it
-## overlaps by [param seam] tones so a leg reads against the frame.
-func _stamp(rider: BikeRider, id: String, seam: int) -> void:
-	var from := rider.layer(id)
-	var corner := rider.at + Vector2i(0, BikeRider.drop(id))
-	_begin()
-	for y in FigurePainter32.FH:
-		for x in FigurePainter32.FW:
-			var c := from[y * FigurePainter32.FW + x]
-			if c < 0:
-				continue
-			var px := corner.x + x
-			var py := corner.y + y
-			if px < 1 or py < 1 or px >= W - 1 or py >= H - 1:
-				continue
-			_put(px, py)
-			_idx[py * W + px] = c
-	if seam > 0 and _max.x >= 0:
-		_darken_round(seam)
+## Puts [param rider] on the bike, whichever is nearer showing at each pixel,
+## with a tone of shade on what's behind along the edge.
+func _add(rider: BikeRider) -> void:
+	var from := rider.pixels()
+	var near := rider.nearness()
+	_mask.fill(0)
+	for y in BikeRider.TALL:
+		var to := (rider.at.y + y) * W + rider.at.x
+		if rider.at.y + y < 1 or rider.at.y + y >= H - 1:
+			continue
+		for x in BikeRider.FW:
+			var i := y * BikeRider.FW + x
+			if from[i] >= 0 and (_idx[to + x] < 0 or near[i] >= _near[to + x]):
+				_idx[to + x] = from[i]
+				_near[to + x] = near[i]
+				_mask[to + x] = 1
+	for i in range(W, W * (H - 1)):
+		if _idx[i] < 0:
+			continue
+		for n: int in [i - W, i - 1, i + 1]:
+			if _mask[n] != _mask[i] and _idx[n] >= 0 and _near[n] > _near[i] + NEARER:
+				_idx[i] = FigurePainter32._tone(_idx[i], -1)
+				break
 
 
 ## The one-pixel outline (see FigurePainter32._ink_edges).

@@ -17,8 +17,8 @@ const LEVEL := 6
 ## The sets painted lately, newest first: you, and you before you changed.
 static var _kept: Array[BikeFrames] = []
 
-var look: Dictionary
 var style: Dictionary
+var _rider: BikeRider
 var _key := 0
 var _bodies: Dictionary = {}
 var _ahead: Array = []
@@ -31,8 +31,8 @@ static func of(rider_look: Dictionary, bike_style: Dictionary) -> BikeFrames:
 		if frames._key == key:
 			return frames
 	var made := BikeFrames.new()
-	made.look = rider_look.duplicate(true)
 	made.style = bike_style.duplicate(true)
+	made._rider = BikeRider.new(rider_look, bike_style)
 	made._key = key
 	_kept.push_front(made)
 	if _kept.size() > 2:
@@ -49,7 +49,7 @@ func picture(way: Vector2i, pose: String, step: int, turn: int, blurred: bool) -
 func _body(way: Vector2i, pose: String, step: int) -> Image:
 	var key := "%s:%s:%d" % [way, pose, step]
 	if not _bodies.has(key):
-		_bodies[key] = BikePainter.frame(look, style, way, pose, step)
+		_bodies[key] = BikePainter.frame(_rider, style, way, pose, step)
 	return _bodies[key]
 
 

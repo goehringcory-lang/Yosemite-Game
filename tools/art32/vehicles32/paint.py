@@ -6,6 +6,9 @@ is one game pixel), over the pictures the scenes already use.
 
 Groups: cars, rides, bridges, lift, boats. Then run tools/normals/normals.py on
 the files that have normals, and Godot --import.
+
+Most of these pictures are now modelled in Blender (tools/blender/props/), so
+don't run this over the game's files; use --out.
 """
 from __future__ import annotations
 

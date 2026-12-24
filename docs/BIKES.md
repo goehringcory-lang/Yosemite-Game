@@ -22,6 +22,7 @@ You can ride a bike on the Valley floor's paved paths and roads: a free one from
 | `scripts/bike/pavement.gd`, `data/park/pavement.json` | The painted pavement, a bit for each 4 x 4 px square. |
 | `scripts/bike/bike_paths.gd`, `data/park/bike_paths.json` | The paved bike paths as lines: which one is where, and the lane to keep to. |
 | `scripts/bike/bike_painter.gd`, `bike_rider.gd`, `bike_frames.gd` | Paint you on a bike from your own look (shirt, hair, pack, a helmet), eight headings, at one art pixel to one game pixel. Painted the first time each picture is wanted, and ahead of time while you ride. |
+| `assets/sprites/bikes/rider/`, `tools/blender/bikes/` | You on the saddle, modeled and posed in Blender like the walking figure: a layer for each top, and for trousers, a skirt and a long coat. |
 | `scripts/bike/bike_rack.gd`, `parked_bike.gd`, `bike_stand.gd` | A rack, a bike standing by itself, and Tina's canopy or a hub's board. |
 | `scripts/bike/bike_voice.gd`, `tools/audio/build_bike_sounds.gd` | Tires, bridge planks, chain, coasting click, wind, brakes, bell. |
 | `data/characters/staff/tina.tres`, `data/quests/tina_*.tres` | Tina and her errands. Her day is in `data/park/routines.json`, her place in `scenes/story/content/curry_village.tscn`. |
@@ -56,6 +57,8 @@ Checked in December 2026 against [Yosemite Conservancy's Bike Share page](https:
 6. Rebake the area's picture for the map's Here tab: `tools/map/bake_local_maps.tscn` with `LOCAL_ONLY=<area>`, under Forward+ like the rest (`tools/map/bake_local_maps.gd` says how). Looking at it next to the old one is also the quickest way to see a trail that went missing.
 
 **After changing any road, lot or plaza in a Valley area,** do step 4: `bikes_test` compares `pavement.json` with the tiles and says when it's out of date.
+
+**A new kind of top** (`top_style`), or a change to the grips, the pedals or how you sit: bake the rider's layers again, about 40 seconds each. `tools/blender/bikes/rider.py` says how, and `bikes_test` checks that every top has its layer.
 
 **Another thing to ride** (the rafts do this): extend `PlayerRide` and hand it to `Player.start_ride`. While you ride, the player doesn't walk, step or take a turn of its own.
 

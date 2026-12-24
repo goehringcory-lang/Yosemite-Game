@@ -11,6 +11,7 @@ extends Node
 ## Exit code is the number of failed checks. Uses its own save file.
 
 const Terrain := preload("res://scripts/world/terrain.gd")
+const Poses := preload("res://tools/blender/bikes/poses.gd")
 ## The tiles the ground painter paves (tools/bikes/pavement.py, PAVEMENT).
 const PAVED_TILES := [Terrain.ROAD, Terrain.PARKING, Terrain.PAVED, Terrain.BUILT, Terrain.BRIDGE]
 ## The painter moves a road's edge, or carries a path across a dirt crossing,
@@ -42,6 +43,7 @@ func _ready() -> void:
 	test_pavement()
 	test_ways()
 	test_colors()
+	test_rider()
 	world = load("res://scenes/world/world.tscn").instantiate()
 	add_child(world)
 	await _frames(3)
@@ -150,6 +152,48 @@ func test_colors() -> void:
 	check(menu.options.size() == Bikes.PAINTS.size() + 1 and menu.options[-1] == "Done", "the paint cans offer each of them (%s)" % ", ".join(menu.options))
 	check(menu.icons.size() == menu.options.size() and menu.details.size() == menu.options.size(), "with a can and a picture of each")
 	check(CampPiece.PAINT_CANS.get_width() == Bikes.PAINTS.size() * 32, "one can to a color")
+
+
+## The rider's layers (tools/blender/bikes/rider.py) are baked for every top
+## there is, and for the bike as it's painted now.
+func test_rider() -> void:
+	var size := Vector2(BikeRider.TOPS.size() * BikeRider.FW, BikePainter.HEADINGS.size() * BikeRider.TALL)
+	var missing: Array[String] = []
+	for file in ResourceLoader.list_directory(FigurePainter32.KIT):
+		if file.begins_with("top_"):
+			var layer := BikeRider.ON_BIKE + file
+			if not ResourceLoader.exists(layer) or (load(layer) as Texture2D).get_size() != size:
+				missing.append(file)
+	check(missing.is_empty(), "every top can be ridden in%s" % ("" if missing.is_empty() else ", but for " + ", ".join(missing)))
+	var rider := BikeRider.new(PlayerLook.look(), BikePainter.SHARE)
+	var off := {"hands": 0, "feet": 0}
+	for way in BikePainter.HEADINGS:
+		for pose: Array in BikeRider.LEGS:
+			rider.sit(way, pose[0], pose[1])
+			var spots := Poses.place(way, pose[0], pose[1])
+			for kind: String in off:
+				# side on, the far one is behind the bike and the other leg
+				for side: int in ([0, 1] if way.x == 0 else [1 if way.x < 0 else 0]):
+					var at: Array = spots[kind][side]
+					var column: float = at[0] * (1.0 if way.y > 0 else -1.0) + BikeRider.FW / 2.0
+					if way.x != 0:
+						column = BikeRider.MIDDLE - at[2] if way.x < 0 else BikeRider.FW - 1 - BikeRider.MIDDLE + at[2]
+					# (from behind, a hand can be out of sight past its own sleeve)
+					off[kind] += int(not _painted(rider, Vector2(column, at[1]), kind == "hands" and way != Vector2i.UP))
+	check(off.hands == 0, "your hands are on the grips (%d aren't)" % off.hands)
+	check(off.feet == 0, "and your feet on the pedals or the ground (%d aren't)" % off.feet)
+
+
+## Whether [param rider]'s frame has something within a pixel or two of
+## [param at], [param bare] skin if asked.
+func _painted(rider: BikeRider, at: Vector2, bare: bool) -> bool:
+	var box := Rect2i(Vector2i((at - Vector2(1.5, 1.5)).round()), Vector2i(4, 4)).intersection(Rect2i(0, 0, BikeRider.FW, BikeRider.TALL))
+	for y in range(box.position.y, box.end.y):
+		for x in range(box.position.x, box.end.x):
+			var i := rider.pixels()[y * BikeRider.FW + x]
+			if i >= 0 and (not bare or i < FigurePainter32.SKIN_TONES):
+				return true
+	return false
 
 
 # ------------------------------------------------------- in the Valley

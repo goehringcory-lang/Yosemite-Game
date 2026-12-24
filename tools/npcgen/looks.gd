@@ -23,8 +23,7 @@ extends RefCounted
 ##   gloves                     leather color
 ##   grin                       true: their easy smile shows teeth (portrait)
 ##   waves                      true: long hair falls in loose waves from a side part (portrait)
-##   lashes, small_nose         true: long lashes; a small nose (portrait)
-##   brows, lips                their color: thin brows; a full mouth (portrait)
+##   lashes                     true: long lashes (portrait)
 ##   tattoos                    ink color, on bare arms (set sleeve to the skin)
 ##   pack                       pack, frame_pack, haul_bag (+ pack_color)
 ##   carry                      rope, chalk_bag, book, register, basket, loaf, hammer,
@@ -453,9 +452,9 @@ const LOOKS := {
 	# Tina, who runs Yosemite Conservancy's Bike Share from the blue canopy at
 	# Curry Village: long blonde waves, blue eyes, a shirt in the bikes' blue.
 	"tina": {
-		"skin": SKIN_LIGHT, "hair": "d8b85a", "eyes": "3a78b0", "brows": "8a6428", "hair_style": "long",
-		"waves": true, "lashes": true, "small_nose": true, "lips": "d87a8a",
-		"top": "1f66ae", "top_style": "shirt", "top2": "f0ece0", "bottom": "c8b48a", "bottom_style": "knickers",
+		"skin": SKIN_LIGHT, "hair": "f0dc8c", "eyes": "3a78b0", "hair_style": "long",
+		"waves": true, "lashes": true,
+		"top": "5a80bc", "top_style": "shirt", "top2": "f0ece0", "bottom": "c8b48a", "bottom_style": "knickers",
 		"belt": "5a3a22", "shoes": "f0ece0",
 	},
 	# Nic Fiore, who ran the Yosemite ski school at Badger Pass from 1947, as a

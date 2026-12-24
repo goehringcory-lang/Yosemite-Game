@@ -27,7 +27,11 @@ flat tone with the texture in small hand-shaped motifs rather than noise:
 - The Valley's bike paths (data/park/bike_paths.json, tools/bikes) in sun-faded
   asphalt with a worn dashed line, along their own smooth lines.
 - Granite slabs peeling in sheets with cracks and lichen, Half Dome shaped as
-  the dome it is (dome.py); talus as lit blocks.
+  the dome it is (dome.py).
+- What the ground is made of (blades, needles, leaves, grit, gravel, talus, the
+  river's cobbles) is modelled and lit in Blender, a square of each that wraps
+  (tools/blender/ground_kinds.py), and laid from tiles/ by tiles.py. The tile's
+  tones are added to each material's own ramp here.
 - No tile steps: grass, duff, sand and walkable rock are rounded off before
   their borders are warped, grass thins out in tufts over the ground beyond
   it, and lake and river shores wander a few pixels (see _shore_mask).
@@ -63,10 +67,10 @@ import field as F  # noqa: E402
 import finish as FIN  # noqa: E402
 import granite  # noqa: E402
 import lines as BL  # noqa: E402
-import talus  # noqa: E402
 import roads as RD  # noqa: E402
 import shadows  # noqa: E402
 import dome  # noqa: E402
+import tiles as TI  # noqa: E402
 import trails as TR  # noqa: E402
 from ramps import COLORS, RAMPS  # noqa: E402
 
@@ -128,6 +132,7 @@ REGIONS: dict[str, dict] = {
 }
 
 C = {k: F.hexrgb(v) for k, v in COLORS.items()}
+C["grus_dk"], C["grus"], C["grus_hi"] = (F.hexrgb(RAMPS["sand"][i]) for i in (1, 3, 5))
 RAMP = {k: np.array([F.hexrgb(h) for h in v], np.uint8) for k, v in RAMPS.items()}
 MATS = list(RAMPS.keys())
 MAT = {m: i for i, m in enumerate(MATS)}
@@ -149,40 +154,16 @@ def _mirrored(stamps: list) -> list:
 
 TONE = {"3": 3, "2": 2, "1": 1, "0": 0, "d": -1, "D": -2, "E": -3}
 # Grass: fans of one-pixel blades, lit at the tips and dark at the root.
-TUFTS = _mirrored([
-    S(["2.....2", ".1..2..", ".1..1.1", "..1.1.1", "..dd1d.", "..dDDd."], TONE),
-    S(["..2....", "..1..2.", "2.1.1..", ".1d.1..", ".dddd..", "..DD..."], TONE),
-    S([".2...", ".1..2", "..1.1", "2.1d.", ".ddd.", "..D.."], TONE),
-    S(["...2", "..1.", ".1..", "1d.2", "dd1.", ".Dd."], TONE),
-    S(["2..2", "1..1", ".11.", "dDDd"], TONE),
-    S(["..2.....2", "..1..2..1", "2.1..1.1.", ".11.11.1.", ".dddddddd", "..DDD.DD."], TONE),
-    S(["2.2", "1.1", "dDd"], TONE),
-])
-DARK_BLADES = _mirrored([
-    S(["d..", "D..", ".D.", ".DE"], TONE), S(["d...d", ".D.d.", ".DDD."], TONE),
-    S(["d", "D", "D"], TONE), S([".d", ".D", "D."], TONE),
-])
-FINE = _mirrored([S(["1.", ".d"], TONE), S(["11", "dd"], TONE), S([".1", "1d"], TONE),
-                  S(["1", "1", "d"], TONE), S(["dd"], TONE), S(["1"], TONE)])
 NEEDLES = _mirrored([
     S(["1...", ".1..", "..1.", "...d"], TONE), S(["11..", "..1d"], TONE), S(["111dd"], TONE),
     S(["2.2", ".1.", ".d."], TONE), S(["d...", ".dD.", "...D"], TONE), S(["DDd", "..."], TONE),
     S(["2..", ".1.", ".1.", "..d"], TONE), S(["1", "1", "d", "D"], TONE),
-])
-STRAW = _mirrored([
-    S(["2.", "2.", ".1", ".1", ".d", ".D"], TONE), S(["2..2", ".1.1", ".1.1", "..d."], TONE),
-    S(["..2", "..1", ".1.", "1..", "d.."], TONE), S(["2.2.2", "1.1.1", ".1d1.", ".ddd.", "..D.."], TONE),
-    S(["111d"], TONE),
 ])
 # Cones lie on their sides or stand: scales lit on top, dark between.
 CONE_KEY = {"h": "cone_hi", "c": "cone", "d": "cone_dk"}
 CONE = _mirrored([
     S([".hh..", "hcdh.", "cdchd", ".dcdc", "..ddd"], CONE_KEY),
     S([".hhh.", "hdcdc", "cdhdc", ".dcd."], CONE_KEY),
-])
-FIR_CONE = _mirrored([
-    S(["..h..", ".hch.", "hcdcd", ".cdc.", "hcdcd", ".cdc.", "..d.."], CONE_KEY),
-    S([".hhhhh.", "hcdcdcd", ".ddddd."], CONE_KEY),
 ])
 TWIG_KEY = {"t": "twig", "T": "twig_hi"}
 TWIG = _mirrored([
@@ -196,11 +177,6 @@ PEBBLE = _mirrored([
     S(["da", "as"], PEB_KEY), S([".ab.", "abbs", ".sss"], PEB_KEY), S(["bs"], PEB_KEY),
     S([".c", "cs"], PEB_KEY),
 ])
-SEED_KEY = {"s": "seed", "k": "seed_dk"}
-SEED = _mirrored([
-    S(["s", "k", "s", "k", "k"], SEED_KEY), S([".s.", "sks", ".k.", ".k."], SEED_KEY),
-    S(["s..", "ks.", ".k.", ".k."], SEED_KEY),
-])
 # Flowers at their own size: a head of petals on a short stem.
 FLOWERS = [
     S([".L.", "LlL", ".L.", "lLl", ".g.", "gg."], {"L": "lupine_hi", "l": "lupine", "g": "manz_leaf2"}),
@@ -209,28 +185,10 @@ FLOWERS = [
     S(["p.p", ".p.", ".q.", ".g.", ".g."], {"p": "shooting", "q": "yellow", "g": "manz_leaf2"}),
     S([".y.", "yoy", ".y.", ".g."], {"y": "yarrow", "o": "buttercup", "g": "manz_leaf2"}),
 ]
-OATS = _mirrored([S(["s.", "sk", ".s", "sk", ".k", ".k"], SEED_KEY), S(["..s", ".sk", "sk.", "k..", "k.."], SEED_KEY)])
-LEAF_KEY = {"a": "leaf_oak", "b": "leaf_oak2", "d": "leaf_dk"}
-LEAVES = _mirrored([
-    S([".aa..", "aabaa", "dabad", ".dd.."], LEAF_KEY), S(["..bb", ".bdb", "bdb.", "d..."], LEAF_KEY),
-    S([".a.a", "aada", ".adb", "..d."], LEAF_KEY), S(["bbd", ".dd"], LEAF_KEY), S(["aa.", "bbd"], LEAF_KEY),
-])
-MANZ_KEY = {"m": "manz_leaf", "n": "manz_leaf2", "k": "twig"}
-MANZ = _mirrored([
-    S([".mm.", "mmmn", ".nn."], MANZ_KEY), S(["mm...", "mnk..", "..kmm", "...nn"], MANZ_KEY),
-    S(["mm", "nn"], MANZ_KEY),
-])
 LICHEN = _mirrored([
     S([".ll.", "llLl", ".LL."], {"l": "lichen", "L": "lichen_dk"}), S([".o.", "ooo", ".o."], {"o": "lichen_o"}),
     S(["l.l", ".ll", "l.."], {"l": "lichen"}), S(["LL.", ".LL"], {"L": "lichen_dk"}),
 ])
-LIMBS = _mirrored([
-    S(["TTTT..........", "ttttTTTTT.....", "....ttttTTTTTT", "..........tttt"], TWIG_KEY),
-    S(["t.........", "Tt....t...", ".TTt.Tt...", "...TTTt...", "....ttTTTT", "........tt"], TWIG_KEY),
-    S(["TTTTTTTTT.", "tttttttttt", "...t......", "..t......."], TWIG_KEY),
-])
-WOLF_KEY = {"w": "wolf", "W": "wolf_dk"}
-WOLF = _mirrored([S(["w.w", ".wW", "wW."], WOLF_KEY), S([".w..", "wWw.", ".WwW"], WOLF_KEY), S(["ww", "W."], WOLF_KEY)])
 # Cobbles lying on the sand: lit on top, a shadow under the low side.
 COBBLE = _mirrored([
     S([".ddd..", "ddaaa.", "daaaab", "aabbbs", ".ssss."], PEB_KEY),
@@ -1136,6 +1094,22 @@ class Painter:
                     over[y[ok], x[ok]] = C[v] if isinstance(v, str) else v
                     over_m[y[ok], x[ok]] = True
 
+        def lay(name, mask, base, things=True):
+            """The square of ground [name] over [mask], round the tones of [base]."""
+            if not mask.any():
+                return
+            thing, step = TI.square(name, H, W, s)
+            own = mask & (thing == 0)
+            tone[own] = (base + step)[own]
+            lying = mask & (thing > 0)
+            tone[lying] = np.broadcast_to(base, (H, W))[lying]
+            if things:
+                for k, names in TI.THINGS.items():
+                    sel = lying & (thing == k)
+                    if sel.any():
+                        over[sel] = np.array([C[c] for c in names], np.uint8)[np.minimum(step[sel], len(names) - 1)]
+                        over_m[sel] = True
+
         # Motifs gather in clumps with quiet ground between them.
         clump = F.fbm(H, W, 52, s + 7, 2)
         thick = np.clip((clump - 0.42) * 3.2, 0.0, 1.0).astype(np.float32)
@@ -1147,17 +1121,10 @@ class Painter:
         g = m("grass")
         lawn = g & (K == LAWN)
         meadow = g & ~lawn
-        tone[meadow] = self.macro(4.0, (0.47,), 0.18)[meadow]
-        tone[meadow & (K == FOREST)] -= 1.0
-        # mown lawn: the meadow's greens in soft patches, short blades, no
-        # mow stripes (hard bands read as a pattern at game scale)
-        tone[lawn] = self.macro(4.0, (0.52,))[lawn]
-        scatter(9, clumped(0.04, 0.7), 11, meadow, TUFTS)
-        scatter(11, clumped(0.03, 0.45), 12, meadow, DARK_BLADES)
-        scatter(7, 0.22, 13, lawn, FINE)
+        lay("meadow", meadow, self.macro(4.0, (0.47,), 0.18) - (K == FOREST))
+        lay("lawn", lawn, self.macro(4.0, (0.52,)))
         dots(21, clumped(0.0, 0.35), 14, lawn, CLOVER)
         open_meadow = meadow & (K == MEADOW)
-        dots(17, clumped(0.0, 0.3), 15, open_meadow, SEED)
         flower_zone = self.Np > 0.56
         # drifts of one kind of flower at a time
         which = np.clip((F.fbm(H, W, 150, s + 9, 2) * 1.6 - 0.3) * len(FLOWERS), 0, len(FLOWERS) - 1).astype(int)
@@ -1169,102 +1136,52 @@ class Painter:
 
         # ---- wet meadow sedge
         sg = m("sedge")
-        tone[sg] = self.macro(3.0, (0.54,), 0.2)[sg]
-        scatter(8, clumped(0.12, 0.75), 21, sg, TUFTS)
+        lay("sedge", sg, self.macro(3.0, (0.54,), 0.2))
         dots(22, 0.14, 22, sg, [FLOWERS[3], FLOWERS[0], FLOWERS[2]])
 
         # ---- high-country turf: short, cool, fewer flowers than the Valley's
         al = m("alpine")
-        al_open = al
-        tone[al] = self.macro(4.0, (0.5,), 0.2)[al]
+        lay("alpine", al, self.macro(4.0, (0.5,), 0.2))
         dt = m("dryturf")
-        tone[dt] = self.macro(4.0, (0.58,), 0.24)[dt]
-        scatter(9, clumped(0.05, 0.6), 29, dt, TUFTS)
-        dots(14, clumped(0.0, 0.3), 30, dt, SEED)
-        scatter(9, clumped(0.05, 0.6), 18, al, TUFTS)
-        scatter(11, clumped(0.03, 0.35), 19, al, DARK_BLADES)
-        dots(18, clumped(0.0, 0.25), 20, al_open, SEED)
-        dots(16, np.where(flower_zone, thick * 0.35, 0.008).astype(np.float32), 24, al_open,
+        lay("alpine", dt, self.macro(4.0, (0.58,), 0.24))
+        dots(16, np.where(flower_zone, thick * 0.35, 0.008).astype(np.float32), 24, al,
              [FLOWERS[0], FLOWERS[3], FLOWERS[2], FLOWERS[1]])
         dots(38, 0.1, 23, al | dt, PEBBLE)
 
-        # ---- lodgepole needle litter
-        ne = m("needles")
-        tone[ne] = self.macro(4.0, (0.56,), 0.24)[ne]
-        scatter(7, clumped(0.08, 0.7), 25, ne, NEEDLES)
-        dots(36, 0.2, 26, ne, CONE)
-        dots(44, 0.22, 27, ne, TWIG)
-        dots(17, 0.12, 28, ne, PEBBLE[:2])
-
-        # ---- needle duff
-        du = m("duff")
-        tone[du] = self.macro(3.0, (0.56,), 0.2)[du]
-        scatter(7, clumped(0.1, 0.75), 31, du, NEEDLES)
-        dots(32, 0.28, 32, du, CONE)
-        dots(40, 0.28, 33, du, TWIG)
-        dots(34, 0.12, 34, du, PEBBLE)
-
-        # ---- oak litter
-        li = m("litter")
-        tone[li] = self.macro(3.0, (0.56,))[li]
-        scatter(9, clumped(0.05, 0.4), 41, li, NEEDLES)
-        dots(8, clumped(0.08, 0.7), 42, li, LEAVES)
-        dots(42, 0.2, 43, li, TWIG)
-
-        # ---- cured foothill grass
-        st = m("straw")
-        tone[st] = self.macro(3.6, (0.56,), 0.2)[st]
-        scatter(7, clumped(0.1, 0.75), 51, st, STRAW)
-        dots(14, clumped(0.02, 0.4), 52, st, OATS)
-        dots(36, 0.1, 53, st, PEBBLE)
-
-        # ---- chaparral and bare foothill soil
-        so = m("soil") | m("grit")
-        tone[so] = self.macro(3.0, (0.56,))[so]
-        scatter(9, 0.25, 61, so, FINE)
-        dots(7, np.where(K == SCRUB, thick * 0.6, thick * 0.15).astype(np.float32), 62, so, MANZ)
-        dots(13, 0.22, 63, so, PEBBLE)
-
-        # ---- red fir duff
+        # ---- the forest floor: lodgepole needles, pine duff, oak leaves, and
+        # under red fir a deep brown mat, a step lighter in the sun flecks
+        lay("needles", m("needles"), self.macro(4.0, (0.56,), 0.24))
+        lay("duff", m("duff"), self.macro(3.0, (0.56,), 0.2))
+        lay("litter", m("litter"), self.macro(3.0, (0.56,)))
         fd = m("firduff")
-        # Red fir duff: a deep brown mat, a step lighter in the sun flecks
-        # between the crowns, littered with big cones, shed limbs and the
-        # chartreuse wolf lichen that falls off them.
-        tone[fd] = (self.macro(3.0, (), 0.24) + (self.canopy < 0.25) * 1.0)[fd]
-        scatter(7, clumped(0.08, 0.65), 71, fd, NEEDLES)
-        dots(34, 0.3, 72, fd, FIR_CONE)
-        dots(18, 0.1, 73, fd, PEBBLE[:2])
-        dots(40, 0.26, 74, fd, TWIG)
-        dots(34, 0.28, 75, fd, LIMBS)
-        dots(18, np.where(self.canopy > 0.3, 0.25, 0.05).astype(np.float32), 76, fd, WOLF)
+        lay("firduff", fd, self.macro(3.0, (), 0.24) + (self.canopy < 0.25))
+
+        # ---- cured foothill grass, chaparral and bare foothill soil
+        lay("straw", m("straw"), self.macro(3.6, (0.56,), 0.2))
+        lay("soil", m("soil") | m("grit"), self.macro(3.0, (0.56,)))
 
         # ---- sand bars, granite grit
         sa = m("sand")
-        tone[sa] = self.macro(4.0, (0.56,))[sa]
-        rip = np.sin(xx * 0.09 + yy * 0.55 + self.Nm * 12.0 + self.Ns * 0.6) > 0.93
-        tone[sa & rip & (K == SAND) & (self.Np > 0.45)] += 1.0
-        dots(11, clumped(0.04, 0.3), 81, sa, PEBBLE)
-        scatter(7, 0.14, 88, sa, FINE)
+        sandy = self.macro(4.0, (0.56,))
         if self.high:
-            # granite grit and a few stray needles on the open sand
+            # the sand darkens a step where the needles lie thick, and in the
+            # damp hollows
             hs = sa & (K == SUBALPINE)
             lit = self.litter
-            # the sand darkens a step where the needles lie thick, broken up
-            tone[hs & (lit + (self.Ns - 0.5) * 0.4 > 0.55)] -= 1.0
+            sandy = sandy - (hs & (lit + (self.Ns - 0.5) * 0.4 > 0.55))
+            sandy = sandy - (hs & (F.fbm(H, W, 60, s + 86, 2) < 0.3) & (lit < 0.4))
+        # rippled sand by the water, rotted granite gravel everywhere else
+        by_water = F.blur(np.isin(K, WATER_SET).astype(np.float32), 70) > 0.03 + self.Nm * 0.12
+        lay("sand", sa & by_water, sandy)
+        lay("grus", sa & ~by_water, sandy)
+        if self.high:
             scatter(7, (0.03 + lit * 0.6).astype(np.float32), 82, hs, NEEDLES)
             dots(32, (lit * 0.22).astype(np.float32), 84, hs, CONE)
             dots(42, (lit * 0.2).astype(np.float32), 85, hs, TWIG)
-            # cobbles the ice dropped, gathered in lags rather than strewn evenly
-            lag = F.fbm(H, W, 60, s + 86, 2)
-            dots(11, np.clip((lag - 0.55) * 3.0, 0.0, 0.6).astype(np.float32), 87, hs, COBBLE)
-            # darker, damper sand in the hollows
-            tone[hs & (lag < 0.3) & (lit < 0.4)] -= 1.0
 
         # ---- campground dirt
         ca = m("camp")
-        tone[ca] = self.macro(3.0, (0.57,), 0.18)[ca]
-        scatter(10, clumped(0.02, 0.3), 91, ca, NEEDLES)
-        dots(12, clumped(0.04, 0.3), 92, ca, PEBBLE)
+        lay("camp", ca, self.macro(3.0, (0.57,), 0.18))
         dots(46, 0.16, 93, ca, CONE)
         dots(64, 0.14, 94, ca, TWIG)
 
@@ -1275,13 +1192,12 @@ class Painter:
         # there; a step paler again in sand, which is the tread's own colour.
         x = self.trail_x
         sandy = (F.blur(np.isin(M, (MAT["sand"], MAT["granite"])).astype(np.float32), 16) > 0.35) | self.high
-        tone[tr] = (4.0 + (x < 0.45) + (self.Nm > 0.55) * (x < 0.75) + sandy * 2.0)[tr]
+        lay("trail", tr, 4.0 + (x < 0.45) + (self.Nm > 0.55) * (x < 0.75) + sandy * 2.0, False)
         # (no rim where two treads run side by side as one broad way)
         inside = F.box_blur(tr.astype(np.float32), 4) > 0.999
         rim = tr & (x > 1.0 - EDGE_SHARE) & ~inside
         tone[rim] = 2.0 + (self.Ns[rim] > 0.72)
         dots(9, 0.3, 101, tr & (x > 0.45), PEBBLE)
-        scatter(8, 0.2, 102, tr & (x > 0.3), FINE)
 
         # ---- granite: slabs peeling in sheets, cracks, lichen; talus as blocks
         gr = m("granite")
@@ -1320,7 +1236,7 @@ class Painter:
             tone[cl & (below < 1.6)] = 2.0
         tal = gr & np.isin(K, (TALUS, SCREE))
         if tal.any():
-            talus.talus(tone, tal, s + 120)
+            lay("talus", tal, 5.0)
             dots(14, 0.2, 123, tal, LICHEN)
 
         # ---- asphalt: roads and lots
@@ -1412,16 +1328,14 @@ class Painter:
             # clear snowmelt over granite: no paler than a shallow run
             tone[creek] = np.minimum(tone[creek], 6.6)
         tone[lk] = (7.0 - D * 3.8 + (self.Nl - 0.5) * 0.8)[lk]
-        # The bed shows through the shallows: cobbles.
-        shallow = (wa | lk) & (D < 0.55)
+        # The bed shows through the shallows: cobbles. In the deep only just,
+        # so that where the bottom drops away the edge breaks up on its stones.
+        shallow = wa | lk
         if shallow.any():
             ys, xs = np.nonzero(shallow)
             y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
-            bid, d1, gap, bdx, bdy = F.voronoi(y1 - y0, x1 - x0, 9, s + 150)
-            fade = 1.0 - np.clip(D[y0:y1, x0:x1] / 0.65, 0, 1)
-            lit = (-bdx - bdy) / 9.0
-            t = (F.hash2(bid, bid * 5, s + 151) - 0.5) * 2.0 + (lit > 0.35) * 1.0 - (lit < -0.45) * 0.5
-            t = np.where(gap < 1.5, -1.0, t) * fade
+            fade = np.maximum(1.0 - np.clip(D[y0:y1, x0:x1] / 0.8, 0, 1) ** 2, 0.2)
+            t = TI.square("cobbles", H, W, s)[1][y0:y1, x0:x1] * fade * 1.15
             sub = shallow[y0:y1, x0:x1]
             tone[y0:y1, x0:x1][sub] += t[sub]
         zone = self.Nm > 0.52

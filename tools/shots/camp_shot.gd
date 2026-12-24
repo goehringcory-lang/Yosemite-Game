@@ -7,6 +7,7 @@ extends Node
 ##   SHOT_DIR    folder for the PNG (default user://)
 ##   SHOT_CURIOS how many keepsake finds (Finds) to have found, for the
 ##               curio shelf (default 0)
+##   SHOT_SEASON the season (0 spring .. 3 winter), SHOT_DAY its day
 ##   SHOT_VIEW   "x,y,w,h" of the camp to shoot (default the whole camp)
 ## Run: xvfb-run godot --path . res://tools/shots/camp_shot.tscn
 
@@ -20,6 +21,9 @@ func _ready() -> void:
 	var stage := OS.get_environment("SHOT_STAGE") if OS.get_environment("SHOT_STAGE") != "" else "end"
 	NewGame.reset()
 	GameClock.minutes = 9 * 60
+	if OS.get_environment("SHOT_SEASON") != "":
+		GameClock.season = int(OS.get_environment("SHOT_SEASON"))
+		GameClock.day = int(OS.get_environment("SHOT_DAY")) if OS.get_environment("SHOT_DAY") != "" else 5
 	if stage != "start":
 		QuestLog.completed.assign(MIDDLE)
 		Gear.add("rope")

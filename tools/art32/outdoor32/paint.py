@@ -9,6 +9,9 @@ Each painter is handed the box the old picture filled (read from git at
 SOURCE_REV, so reruns are stable) and draws inside it: nothing moves, and
 collisions, doors and lamps need no change. Then run
 tools/normals/normals.py on the pictures that have normals, and import.
+
+Most of these pictures are now modelled in Blender (tools/blender/props/), so
+don't run this over the game's files; use --out.
 """
 from __future__ import annotations
 

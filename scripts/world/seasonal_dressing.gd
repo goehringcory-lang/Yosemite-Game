@@ -17,6 +17,7 @@ const SPRITE_DIR := "res://assets/sprites/ahwahnee/"
 const SEASON_DIR := SPRITE_DIR + "seasons/"
 const SEASON_NAMES := ["spring", "summer", "fall", "winter"]
 const GROUND_SHADER := preload("res://assets/shaders/seasonal_ground.gdshader")
+const WATER_LIGHT := preload("res://assets/sprites/valley/water_light.png")
 const SNOW_CAP_SHADER := preload("res://assets/shaders/snow_cap.gdshader")
 
 ## Sprite folders whose pictures can hold snow on top: buildings, cars, camp
@@ -101,6 +102,13 @@ const HIDDEN := {
 	"plant_alpine_gold": [0, 2, 3],
 }
 
+## The flower barrels at the doors of Curry Village and Yosemite Village:
+## in flower in spring and summer, rusty in fall (seasons/<name>_fall.png),
+## and cut back (_winter.png) in winter and whenever snow this deep lies.
+## They hold a snow cap like the rest of the camp.
+const TUBS := "res://assets/sprites/curry/planter_"
+const TUB_SNOW := 0.05
+
 ## Ground grade per season: tint, tint strength, desaturation, frost, and the
 ## colour that covers the painted wildflower dots (transparent keeps them).
 ## Spring is the fresh green of the snowmelt; by midsummer the Valley's
@@ -123,6 +131,8 @@ var _date_key_int := -1
 var _sprites: Array[Sprite2D] = []
 ## Sprites that take a snow cap, all sharing one material.
 var _caps: Array[Sprite2D] = []
+## The flower barrels (see [constant TUBS]) and each one's own picture.
+var _tubs: Dictionary[Sprite2D, String] = {}
 ## The cliff paintings (a "...Wall" along the map's top, and the "...Drop"
 ## and "...Walls" that fall away below the north rim) that have a snowy
 ## drawing (tools/art32/walls32/wall_snow.py and north_rim.py): swapped in
@@ -177,6 +187,8 @@ func _ready() -> void:
 			continue
 		if sprite.material == null and not sprite is SeasonalSprite and _holds_snow(path):
 			_caps.append(sprite)
+			if path.begins_with(TUBS):
+				_tubs[sprite] = path
 	for ground_name in ["GroundArt", "GroundPainting"]:
 		var ground := region.get_node_or_null(ground_name) as Sprite2D
 		if ground:
@@ -192,6 +204,7 @@ func _ready() -> void:
 					if basins.size() > 1:
 						mat.set_shader_parameter("second_basin", basins[1])
 			(ground.material as ShaderMaterial).set_shader_parameter("water_shimmer", 1.0)
+			(ground.material as ShaderMaterial).set_shader_parameter("water_light", WATER_LIGHT)
 			_grounds.append(ground)
 	# The needles and slabs lying on the ground (tools/hubs/dress_wilds.gd)
 	# turn with it: each sprite uses its parent's material. So does the ground
@@ -335,6 +348,7 @@ func _dress(snow: float) -> void:
 			if sprite.has_meta("lit"):
 				LitSprites.attach_sprite(sprite)
 			Wind.attach_sprite(sprite)
+	_plant_tubs(day_left, day_snow)
 	var g := ground_look(left)
 	for ground in _grounds:
 		var mat := ground.material as ShaderMaterial
@@ -560,6 +574,33 @@ func _cap_for(sprite: Sprite2D, snow: float) -> ShaderMaterial:
 		sprite.light_mask |= LitSprites.LIT_LAYER
 		return lit
 	return _cap_material
+
+
+## Plants the flower barrels for the season.
+func _plant_tubs(left: float, snow: float) -> void:
+	for sprite: Sprite2D in _tubs:
+		if not is_instance_valid(sprite):
+			continue
+		var tex := tub_art(_tubs[sprite], season_for(spot_hash(sprite.global_position), left), snow)
+		if sprite.texture == tex:
+			continue
+		sprite.texture = tex
+		# its light and its snow cap go by the picture
+		if sprite.has_meta("lit"):
+			LitSprites.attach_sprite(sprite)
+		_cap_state = -1
+
+
+## A flower barrel's picture ([param base] is it in flower).
+static func tub_art(base: String, season: int, snow: float) -> Texture2D:
+	var tail := ""
+	if season == GameClock.Season.WINTER or snow > TUB_SNOW:
+		tail = "_winter"
+	elif season == GameClock.Season.FALL:
+		tail = "_fall"
+	if tail.is_empty():
+		return load(base)
+	return load("%s/seasons/%s%s.png" % [base.get_base_dir(), base.get_file().get_basename(), tail])
 
 
 ## Puts [param sprite]'s snowed roof on (or back off).

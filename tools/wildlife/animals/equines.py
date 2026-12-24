@@ -37,8 +37,8 @@ def _build(look, mule):
         "coat": look["coat"], "legs": look["coat"], "sole": "33282e", "sole_h": 1.7,
         "hip": (13.0, -19.0), "sho": (28.4, -18.6), "rr": 6.2, "rb": 6.2, "rs": 6.0, "sag": 0.6, "round": 6.0,
         "neck": (4.9, 3.1), "neck_at": (1.8, -2.4), "neck_to": (-2.0, 1.0), "head": (39.6, -22.8) if mule else (39.0, -27.6),
-        "hind": {"at": (-1.4, 2.4), "len": (7.4, 7.6), "bend": -1, "r": (4.2, 1.8, 1.35), "set": 0.0, "give": 1.02},
-        "fore": {"at": (1.4, 2.6), "len": (7.0, 7.2), "bend": 1, "r": (3.2, 1.75, 1.35), "set": 0.2, "give": 1.004},
+        "hind": {"at": (-1.4, 2.4), "len": (7.4, 7.6), "bend": -1, "r": (4.3, 1.45, 1.15), "set": 0.0, "give": 1.02},
+        "fore": {"at": (1.4, 2.6), "len": (7.0, 7.2), "bend": 1, "r": (3.1, 1.4, 1.15), "set": 0.2, "give": 1.004},
         "far": (2.0, -1.0),
     }
     if look.get("points"):
@@ -192,17 +192,18 @@ def horse(pose: str, n: int = 0):
     hand = (sx + 7.6, ty - 2.4)
     f.paint(f.path([(sx + 0.4, ty - 6.0), (sx + 3.2, ty - 2.2), hand], [2.1, 1.8, 1.4]), p["jacket"], 2.4, line=True)
     f.paint(f.ell(add(hand, (0.9, 0)), 1.4, 1.3), p["skin"], 1.4)
-    # head: round, plain-faced; a felt hat, brim curled at the sides
-    hx, hy = sx + 0.2, ty - 13.6
-    f.paint(f.cap((hx - 2.0, hy + 5.0), (hx + 2.4, hy + 5.0), 1.3), p["bandana"], 1.8)
-    m = f.paint(_round_box(f, hx - 4.6, hy - 3.6, 9.6, 8.4, 3.0), p["skin"], 4, line=True)
-    f.mark(_round_box(f, hx - 6, hy - 4, 3.6, 6.4, 0.6), p["hair"], m)
-    f.paint(_round_box(f, hx - 3.8, hy - 8.4, 8.0, 5.4, 1.8), p["hat"], 3, line=True)
-    f.box(int(hx) - 4, int(hy) - 5, 9, 1, p["band"], BASE)
-    f.paint(f.path([(hx - 7.6, hy - 4.6), (hx - 5, hy - 3.2), (hx + 5.4, hy - 3.2), (hx + 8.0, hy - 4.4)], [0.9, 1.0, 1.0, 0.9]), p["hat"], 1.2, line=True)
-    f.dot(hx + 2, hy, PUPIL)
-    f.dot(hx + 2, hy + 1, PUPIL)
-    f.dot(hx + 1, hy + 2.4, "e08868")
+    # head: long in the jaw, an ear and a sideburn; a felt hat, brim curled
+    hx, hy = sx + 0.4, ty - 11.6
+    f.paint(f.cap((hx - 1.8, hy + 3.4), (hx + 1.8, hy + 3.8), 1.3), p["bandana"], 1.8)
+    m = f.paint(f.join(f.ell((hx - 0.2, hy - 1.0), 3.7, 3.6), f.cap((hx + 0.4, hy), (hx + 1.4, hy + 1.8), 2.6, 1.7), k=1), p["skin"], 3, line=True)
+    f.mark(f.join(f.ell((hx - 2.8, hy - 1.4), 1.7, 3.2), f.cap((hx - 1.0, hy - 3), (hx - 1.0, hy - 0.4), 0.7), k=0.2), p["hair"], m)
+    f.shade(f.ell((hx + 1.4, hy + 2.6), 2.4, 1.1), -0.7, m)
+    f.paint(_round_box(f, hx - 3.4, hy - 7.6, 6.8, 5.0, 1.8), p["hat"], 3, line=True)
+    f.swell((hx, hy - 7.4), 1.6, 1.8, -1.0)
+    f.box(int(hx) - 3, int(hy) - 4, 7, 1, p["band"], BASE)
+    f.paint(f.path([(hx - 6.4, hy - 4.0), (hx - 4, hy - 2.8), (hx + 4.6, hy - 2.8), (hx + 6.8, hy - 3.8)], [0.8, 0.9, 0.9, 0.8]), p["hat"], 1.2, line=True)
+    f.dot(hx + 2, hy - 0.4, PUPIL)
+    f.dot(hx + 3.6, hy + 0.6, p["skin"])
     # the reins, and the lead rope dallied at the horn
     f.stroke(add(hand, (1.4, 0.4)), add(head, (1.4, 3.6)), LEATHER_DARK)
     f.dot(sx + 6, sy - 3, LEATHER_DARK)

@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Paints the park's trees natively for the 32px game, as the real species.
 
+SUPERSEDED: the game's trees and plants are now grown in Blender by
+tools/blender/plants/bake.py, which takes its colours from here. This only
+writes with --out, so it can't paint over them.
+
     python3 tools/art32/trees32/paint.py                 # every tree and its seasons, in place
     python3 tools/art32/trees32/paint.py NAME...         # just these (e.g. tree_ponderosa_a)
     python3 tools/art32/trees32/paint.py --out DIR [NAME...]   # write elsewhere, to look first
@@ -271,6 +275,8 @@ def main() -> None:
         out_dir = args[1]
         args = args[2:]
         os.makedirs(out_dir, exist_ok=True)
+    if out_dir is None:
+        sys.exit("The game's trees now come from tools/blender/plants/bake.py. Use --out DIR to paint these elsewhere.")
     names = set(args)
     n = 0
     for name, season, path in files():

@@ -3596,7 +3596,7 @@ position = Vector2(0, -14)
 shape = SubResource("RectangleShape2D_rj08c")
 
 [node name="PoolSign" type="StaticBody2D" parent="Entities" unique_id=824002864]
-position = Vector2(880, 1472)
+position = Vector2(904, 1440)
 collision_mask = 0
 script = ExtResource("5_5eddy")
 title = "Swimming pool"

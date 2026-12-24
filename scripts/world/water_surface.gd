@@ -80,6 +80,7 @@ func _ready() -> void:
 	z_as_relative = false
 	_mat = ShaderMaterial.new()
 	_mat.shader = SHADER
+	_mat.set_shader_parameter("water_light", preload("res://assets/sprites/valley/water_light.png"))
 	material = _mat
 	visible = false
 	_copy = BackBufferCopy.new()
