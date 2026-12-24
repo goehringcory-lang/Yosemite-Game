@@ -418,7 +418,7 @@ def canoe(w, h):
     def edge(t, s, inn=0.0):
         b = max(.02, (1 - abs(t) ** 2.3)) ** .62 * (wide - inn)
         return (1.6 + half * (1 + t), y + s * b, deep + 4 * abs(t) ** 2.6 + .4)
-    for k in range(1, 15):                      # ribs
+    for k in range(3, 13):                      # ribs
         t = -1 + k / 7.5
         b = max(.02, (1 - abs(t) ** 2.3)) ** .62 * (wide - 1.6)
         tube([(1.6 + half * (1 + t), y + b * math.cos(a), deep - (deep - 1.6) * math.sin(a) ** .7) for a in (math.pi * j / 10 for j in range(11))], .7, Mat("wood", "matte", gain=.62), 5)
@@ -457,7 +457,7 @@ def kayak(w, h):
     for i in range(n - 1):
         f += [(i * k + j, i * k + (j + 1) % k, (i + 1) * k + (j + 1) % k, (i + 1) * k + j) for j in range(k)]
     import studio  # noqa: PLC0415
-    ob = studio._solid(v, f, Mat("red", "paint", gain=1.1, scale=.4), 0)
+    ob = studio._solid(v, f, Mat("red", "paint", gain=.78, scale=.4), 0)
     ob.data.polygons.foreach_set("use_smooth", [True] * len(ob.data.polygons))
     ball((w / 2, y, 7.6), (11, 5.2, 1.6), Mat("char", gain=.55), 22)
     tube([(w / 2 + 11.4 * math.cos(a), y + 5.6 * math.sin(a), 8.8) for a in (i / 26 * math.tau for i in range(26))], .95, "rubber", 7, close=True)

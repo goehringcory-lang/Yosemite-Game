@@ -309,6 +309,7 @@ to one game pixel. How to bake and add one: `tools/blender/props/README.md`.
 They replace what `outdoor32` and `vehicles32` painted for the same files, so
 don't rerun those two over them. The bake still uses `outdoor32`'s ramps
 (`draw.py`), letters (`signs.py`) and night and season pictures (`variants.py`).
+Before/after: `docs/blender_props_before_after.png`.
 
 ## Outdoor props, camp gear and signs (`tools/art32/outdoor32/`)
 
