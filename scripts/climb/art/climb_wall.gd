@@ -34,6 +34,8 @@ const BOLT := EXTRA + 8
 const BOLT_D := EXTRA + 9
 const SAND := EXTRA + 10
 const COLORS := 64
+## Where pitches baked in Blender are kept (tools/blender/README.md).
+const BAKED := "res://assets/climb/blender"
 
 ## Tones by name.
 const SEAM := 1
@@ -116,23 +118,27 @@ func _paint(p_state: ClimbState, rock_key: String, pal: Dictionary, seed_value: 
 	sun_right = Sun.direction(hour).x > 0.2 and Sun.daylight(hour) > 0.3
 	var icy := style in ["snow", "ice"]
 	_make_edge()
-	_face(seed_value, wet)
+	var baked := _baked_face()
+	if not baked:
+		_face(seed_value, wet)
 	var gap := Rect2i()
 	if icy:
 		_glacier()
 	else:
-		_mottle(FACES[rock].mottle)
+		if not baked:
+			_mottle(FACES[rock].mottle)
 		if style == "chimney":
 			gap = _chimney()
-		else:
+		elif not baked:
 			_planes()
 			_big_marks()
 		_streaks(wet)
-		_cracks()
+		if not baked:
+			_cracks()
 		_lichen()
 	_side_face()
 	if not icy and style != "chimney":
-		_features()
+		_features(baked)
 	_ledges()
 	_holds()
 	_cut_edge()
@@ -278,6 +284,40 @@ func _face(seed_value: int, wet: float) -> void:
 		px.append_array(part)
 
 
+## How big the picture of the pitch [param p_state] is on is, in pixels.
+static func picture_size(p_state: ClimbState) -> Vector2i:
+	if p_state.style() == "roof":
+		return Vector2i(L.roof_width(p_state.top_row), int(L.SCREEN.y)) * 2
+	return Vector2i(L.WALL_W, L.wall_height(p_state.top_row)) * 2
+
+
+## Where the Blender bake of the pitch [param p_state] is on is kept, lit from
+## the right for a morning sun when [param from_right].
+static func baked_path(p_state: ClimbState, from_right := false) -> String:
+	return "%s/%s_%d%s.png" % [BAKED, p_state.route.id, p_state.pitch, "_r" if from_right else ""]
+
+
+## A pitch modelled and lit in Blender (tools/blender/): its planes, joints,
+## shells and flakes already worked into tone numbers, one per pixel, so it
+## stands in for the face, the mottling, the planes, the shells and the joints.
+## The climb itself (cracks, holds, ledges) is still drawn on top. False when
+## the pitch has no bake or the bake is not this picture's size.
+func _baked_face() -> bool:
+	var path := baked_path(state, sun_right)
+	if not ResourceLoader.exists(path):
+		return false
+	var im := (load(path) as Texture2D).get_image()
+	if im.get_width() != w or im.get_height() != h:
+		return false
+	if im.get_format() != Image.FORMAT_L8:
+		im.convert(Image.FORMAT_L8)
+	px = im.get_data()
+	for y in h:
+		for x in range(outline[y], w):
+			px[y * w + x] = 0
+	return true
+
+
 ## The stone's own texture: soft mottled patches a tone up or down, in drifts,
 ## and a few single crystals.
 func _mottle(amount: float) -> void:
@@ -388,7 +428,7 @@ func _streaks(wet: float) -> void:
 	for r in [0, top]:
 		var y := at_hold(r, 0).y + 40
 		for i in int(7.0 * amount) + 1:
-			starts.append(Vector2i(rng.randi_range(16, w - 110), y))
+			starts.append(Vector2i(rng.randi_range(int(L.GRID_X * 2.0) - 40, w - 130), y))
 	var under := starts.size()
 	for i in int(h / 260.0 * amount) + 1:
 		starts.append(Vector2i(rng.randi_range(16, w - 110), rng.randi_range(-80, h - 200)))
@@ -594,14 +634,14 @@ func _cut_edge() -> void:
 
 # ---------------------------------------------------------------- features
 
-func _features() -> void:
+func _features(baked: bool) -> void:
 	if "corner" in deco:
 		_corner()
 	if "flake" in deco or style == "flake":
 		_flakes()
 	if style == "dike":
 		_dike()
-	if style == "knobs":
+	if style == "knobs" and not baked:
 		_knob_field()
 	if "lightning_bolt" in deco:
 		_lightning_bolt()
@@ -782,6 +822,8 @@ func _paint_roof(p_state: ClimbState, rock_key: String, pal: Dictionary, seed_va
 	var c := ClimbRock.colors(rock_key, pal)
 	w = L.roof_width(top) * 2
 	h = int(L.SCREEN.y) * 2
+	var hour := float(pal.get("hour", 12.0))
+	sun_right = Sun.direction(hour).x > 0.2 and Sun.daylight(hour) > 0.3
 	var wall_x := (int(L.roof_px(top, 0, 2).x) - 26) * 2
 	var lip_x := (int(L.roof_px(top, top - 1, 2).x) + 14) * 2
 	var shelf_top := (int(L.ROOF_Y - L.ROOF_TOP_LIFT) - 2) * 2
@@ -789,12 +831,16 @@ func _paint_roof(p_state: ClimbState, rock_key: String, pal: Dictionary, seed_va
 	outline.resize(h)
 	outline.fill(w)
 	edge = outline.duplicate()
-	_face(seed_value, wet)
-	_mottle(FACES[rock].mottle)
+	var baked := _baked_face()
+	if not baked:
+		_face(seed_value, wet)
+		_mottle(FACES[rock].mottle)
 	style = "crack"
-	_big_marks()
+	if not baked:
+		_big_marks()
 	_streaks(wet)
-	_cracks()
+	if not baked:
+		_cracks()
 	_lichen()
 	var ledge_y := crack_y + 124
 	# The ceiling's underside, in blocks that hang to different depths.
