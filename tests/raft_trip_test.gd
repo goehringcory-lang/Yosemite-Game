@@ -3,8 +3,9 @@ extends Node
 ## Village, float, save and load on the water, pull over, swim and dive off the
 ## beach, save and load there too, cross from one area into the next, come out
 ## at Sentinel Beach and ride the shuttle back. Then the ways it can go
-## otherwise: paying with food, the river closed, the raft left behind, and off
-## somewhere else in the middle of it. The river's own rules are in river_test.
+## otherwise: paying with food, the river closed, the raft left behind, off
+## somewhere else in the middle of it, and beaches thick with trees. The river's
+## own rules are in river_test.
 ## Run: godot --headless --path . res://tests/raft_trip_test.tscn
 ## Exit code is the number of failed checks.
 
@@ -43,6 +44,7 @@ func _ready() -> void:
 	await test_paying()
 	await test_closed()
 	await test_left_behind()
+	await test_beaches()
 	await test_put_away()
 	_run_at(1)
 	Weather._today_key = ""
@@ -403,6 +405,52 @@ func test_left_behind() -> void:
 	check(Rafting.out, "leave it on a beach and it waits for you")
 	await world.go_to_region("el_capitan_meadow", "arrival")
 	check(await _until(func() -> bool: return not Rafting.out, 5.0), "but not for ever: gone right down the Valley, the crew brings it in")
+
+
+## Pulled up where the woods come down to the sand, the raft and the towel are
+## still there to be seen.
+func test_beaches() -> void:
+	var player: Player = world.player
+	var lost: Array[String] = []
+	var bare: Array[String] = []
+	var faint: Array[String] = []
+	# (places on each beach where a tree or a fern would have been over them)
+	for spot: Array in [[6350, true], [4326, true], [4586, true], [4265, false], [2092, false], [2272, false], [431, false], [551, false], [-304, true], [-350, false], [-690, false], [-750, true]]:
+		await _afloat(spot[0])
+		var beach := RiverLife.shore(spot[0], spot[1], 19.0)
+		Rafting.ride.body.at = beach
+		Rafting.go_ashore(player, RaftRide.step_out(player, beach, -RiverChart.off_bank(beach), ValleyAtlas.pos(world.region.region_id)))
+		await _wait(0.6)
+		if not is_instance_valid(Rafting._towel):
+			bare.append(str(spot[0]))
+			continue
+		for thing: Node2D in [Rafting._towel, Rafting._beached]:
+			var hidden := _hidden(thing.global_position)
+			if hidden > HiddenSpots.COVERED:
+				lost.append("%s at %d (%d%%)" % [thing.name, spot[0], roundi(hidden * 100.0)])
+		Rafting._put_away()
+		await _wait(0.1)
+		for area: Region in Rafting._areas():
+			for sprite: Array in HiddenSpots.scenery(area):
+				if minf(sprite[0].modulate.a, sprite[3].modulate.a) < 1.0:
+					faint.append("%s at %d" % [sprite[3].name, spot[0]])
+	check(bare.is_empty(), "there's room for a towel on every beach %s" % str(bare))
+	check(lost.is_empty(), "no tree, fern or flower hides it or the raft while you're ashore %s" % str(lost))
+	check(faint.is_empty(), "and they're all themselves again once you've gone %s" % str(faint))
+
+
+## How much of the middle of what lies at [param at] is under scenery that isn't
+## faint.
+func _hidden(at: Vector2) -> float:
+	var mask := PackedByteArray()
+	mask.resize(HiddenSpots.FACE_HALF * 2 * HiddenSpots.FACE_TALL)
+	for area: Region in Rafting._areas():
+		var foot := area.to_local(at) + Vector2(0, HiddenSpots.FACE_TALL / 2.0)
+		for sprite: Array in HiddenSpots.scenery(area):
+			if sprite[1] > foot.y - HiddenSpots.FACE_TALL and (sprite[2] as Rect2).has_point(area.to_local(at)) \
+					and minf(sprite[0].modulate.a, sprite[3].modulate.a) > 0.5:
+				HiddenSpots._cover_mask(sprite[0], area, foot, mask)
+	return float(mask.count(1)) / mask.size()
 
 
 func test_put_away() -> void:

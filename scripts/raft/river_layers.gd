@@ -14,7 +14,6 @@ const DECK_NEAR := 110.0
 var under := false
 const Z_UNDER := -2
 
-var _view := RaftView.new()
 var _raised: Array[Region] = []
 var _decks: Array[Sprite2D] = []
 
@@ -24,7 +23,9 @@ var _decks: Array[Sprite2D] = []
 func tick(delta: float, world: Node, player: Node2D, at: Vector2) -> void:
 	var areas: Array[Region] = world.laid_neighbors()
 	areas.append(world.region)
-	_view.tick(delta, areas, player.global_position)
+	var shown := Rafting.on_the_beach()
+	shown.append(RaftView.hull(player.global_position))
+	Rafting.view.tick(delta, areas, shown)
 	var up: Array[Region] = []
 	for near: Region in areas:
 		if near.global_position.y > player.global_position.y - 40.0 and near != world.region:
@@ -79,9 +80,8 @@ func _lift_decks() -> void:
 	_decks.clear()
 
 
-## Puts it all back.
+## Puts it all back, but for the trees: Rafting still has a raft to keep in sight.
 func clear() -> void:
-	_view.clear()
 	for was: Variant in _raised:
 		if is_instance_valid(was):
 			(was as Region).entities.z_index = 0

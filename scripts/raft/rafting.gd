@@ -67,6 +67,8 @@ var swim: SwimRide
 var hud_card: RaftHud
 var company: RiverCompany
 var glint: RiverGlint
+## What keeps you, the raft and the towel in sight past the trees.
+var view := RaftView.new()
 var _beached: BeachedRaft
 var _towel: BeachTowel
 var _mate_ashore: MateAshore
@@ -101,6 +103,7 @@ func _put_away() -> void:
 	hud_card = null
 	company = null
 	_pack_up()
+	view.clear()
 
 
 ## True while [param character_id] is off in the raft with you, so they aren't
@@ -332,16 +335,42 @@ func _on_south_bank() -> bool:
 	return RiverChart.off_bank(raft_at).y < 0.0
 
 
+## What lies on the beach while you're ashore (px in the areas' shared frame).
+func on_the_beach() -> Array[Rect2]:
+	var shown: Array[Rect2] = []
+	if is_instance_valid(_beached) and _beached.yours and _beached.is_inside_tree():
+		shown.append(RaftView.hull(_beached.global_position))
+	if is_instance_valid(_towel) and _towel.is_inside_tree():
+		shown.append(Rect2(_towel.global_position + BeachTowel.GROUND.position, BeachTowel.GROUND.size))
+	return shown
+
+
+## You're ashore: whatever's tall enough to hide the raft or the towel goes faint.
+func look_past(delta: float) -> void:
+	view.tick(delta, _areas(), on_the_beach())
+
+
+## The area you're in and every one laid out round it.
+func _areas() -> Array[Region]:
+	var areas: Array[Region] = _world().laid_neighbors()
+	areas.append(_world().region)
+	return areas
+
+
 ## A towel on the sand by the raft, wherever there's room for one, and out from
-## under the ferns and trees if it can be.
+## under the ferns and flowers if it can be. The ones it can't get out from under
+## go faint.
 func _lay_towel(entities: Node) -> void:
 	_pack_up()
 	var player: Player = _world().player
 	var region: Region = _world().region
 	var corner := ValleyAtlas.pos(region.region_id)
 	var south := _on_south_bank()
+	var low := RaftView.low_over(_areas(), Rect2(region.to_global(raft_at - corner), Vector2.ZERO).grow(180.0))
 	var best := Vector2.INF
-	for along: float in [64.0, -64.0, 82.0, -82.0, 100.0, -100.0, 124.0, -124.0]:
+	var least := INF
+	var over_it: Array[Node2D] = []
+	for along: float in [64.0, -64.0, 76.0, -76.0, 88.0, -88.0, 100.0, -100.0, 112.0, -112.0, 124.0, -124.0, 136.0, -136.0]:
 		var foot := RiverLife.shore(raft_at.x + along, south, -19.0)
 		var bare := func(off: float) -> bool:
 			var spot := foot + Vector2(off, 0.0)
@@ -349,19 +378,28 @@ func _lay_towel(entities: Node) -> void:
 					and not player.test_move(Transform2D(0.0, spot + Vector2(0, 6) - corner), Vector2.ZERO)
 		if not [-20.0, 0.0, 20.0].all(bare):
 			continue
-		var in_sight := RaftView.nothing_over(region, Rect2(foot - corner - Vector2(23, 14), Vector2(46, 28)))
-		if in_sight or best == Vector2.INF:
+		var ground := Rect2(region.to_global(foot - corner) + BeachTowel.GROUND.position, BeachTowel.GROUND.size)
+		var over := low.keys().filter(func(thing: Node2D) -> bool: return low[thing].intersects(ground))
+		if not over.all(func(thing: Node2D) -> bool: return String(thing.name).begins_with("Plant")):
+			continue
+		var hidden := 0.0
+		for plant: Node2D in over:
+			hidden += low[plant].intersection(ground).get_area()
+		if hidden < least:
 			best = foot
-		if in_sight:
+			least = hidden
+			over_it.assign(over)
+		if least <= 0.0:
 			break
 	if best != Vector2.INF:
-		_towel = BeachTowel.new(best - corner, RiverLife.shore(best.x, south, 18.0))
+		_towel = BeachTowel.new(best - corner, RiverLife.shore(best.x, south, 18.0), over_it)
 		entities.add_child(_towel)
 
 
 ## The towel's rolled up, and whatever's on the bottom is behind you.
 func _pack_up() -> void:
 	if is_instance_valid(_towel):
+		_towel.stand_up()
 		_towel.queue_free()
 	_towel = null
 	if is_instance_valid(glint):
@@ -526,6 +564,7 @@ func finish(player: Player) -> void:
 	ride = null
 	player.can_act = false
 	player.end_ride()
+	view.clear()
 	var riders: Array[RaftSprite.Rider] = []
 	_beached = BeachedRaft.new(raft_at, raft_heading, riders)
 	_beached.yours = false

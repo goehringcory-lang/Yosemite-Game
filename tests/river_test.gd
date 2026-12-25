@@ -90,7 +90,7 @@ func test_view() -> void:
 	var pine: Node2D = thing.call(wild, Vector2(20, 70), 140.0)
 	var look := func(at: Vector2, ticks: int) -> void:
 		for i in ticks:
-			view.tick(DT, [area] as Array[Region], at)
+			view.tick(DT, [area] as Array[Region], [RaftView.hull(at)] as Array[Rect2])
 	look.call(Vector2.ZERO, 30)
 	check(is_equal_approx(by.modulate.a, RaftView.FAINT) and is_equal_approx(pine.modulate.a, RaftView.FAINT), "trees that stand over the raft go faint")
 	check(behind.modulate.a == 1.0 and low.modulate.a == 1.0, "and what's behind it or lower stays as it is")

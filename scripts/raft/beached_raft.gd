@@ -2,14 +2,14 @@ class_name BeachedRaft
 extends StaticBody2D
 ## Your rental raft pulled up on a beach, with whoever came along sitting in
 ## it minding the paddles while you look round (Rafting). Use it to get back
-## in. At the take-out it's empty, and the crew's.
+## in. The trees that would hide it or your towel go faint. At the take-out it's
+## empty, and the crew's.
 
 ## In the Valley's one frame.
 var at := Vector2.ZERO
 var raft := RaftSprite.new()
 ## False once it's been handed back.
 var yours := true
-var _bob := 0.0
 
 
 func _init(where: Vector2, heading: float, riders: Array[RaftSprite.Rider]) -> void:
@@ -44,6 +44,17 @@ func _init(where: Vector2, heading: float, riders: Array[RaftSprite.Rider]) -> v
 func _ready() -> void:
 	if not yours:
 		(get_node("Hitbox") as Area2D).monitorable = false
+
+
+func _physics_process(delta: float) -> void:
+	if yours and not Rafting.aboard and not Rafting.swimming():
+		Rafting.look_past(delta)
+
+
+## (Its area can go while you're off on foot.)
+func _exit_tree() -> void:
+	if not Rafting.aboard:
+		Rafting.view.clear()
 
 
 func get_prompt() -> String:
