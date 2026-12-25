@@ -1545,6 +1545,7 @@ func _p_hat_stand(_o: Dictionary) -> Image:
 ## The Yosemite Museum's displays, by exhibit, and their sizes. Their Blender
 ## models (tools/blender/rooms/museum_displays.py) are what the game shows.
 const EXHIBITS := {
+	"homeland": Vector2i(66, 56), "battalion": Vector2i(66, 52), "remaining": Vector2i(66, 56),
 	"word_gets_out": Vector2i(84, 56), "grant": Vector2i(76, 63), "muir": Vector2i(76, 62), "roads": Vector2i(80, 62),
 	"national_park": Vector2i(78, 62), "buffalo_soldiers": Vector2i(76, 52), "hetch_hetchy": Vector2i(76, 60), "rangers": Vector2i(78, 56),
 	"crowds": Vector2i(80, 60), "pictures": Vector2i(78, 62), "walls": Vector2i(66, 104), "changed_minds": Vector2i(78, 62),

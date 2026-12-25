@@ -79,13 +79,10 @@ func _museum_props() -> Array:
 		["plant", 1000, 380, {}],
 		["read", "stamp_desk", 566, 380, {}, "Museum card", "Stop at every exhibit in the museum and stamp your card for it here."],
 	]
-	# the panels that wait on review, under their cloths
-	for spot: Array in [["homeland", 68, 108], ["battalion", 135, 108], ["remaining", 202, 108]]:
-		var said: Array = words.call(spot[0])
-		props.append(["panel", spot[1], spot[2], said[0], said[1], {"look": "covered"}])
 	# the displays, in order through each gallery; the rows leave an aisle
 	# from the door to the sequoia round
 	for spot: Array in [
+			["homeland", 47, 112], ["battalion", 121, 112], ["remaining", 195, 112],
 			["word_gets_out", 296, 112], ["grant", 392, 112], ["rings", 512, 114], ["muir", 632, 112], ["walls", 728, 112],
 			["roads", 296, 206], ["national_park", 392, 206], ["buffalo_soldiers", 632, 206], ["hetch_hetchy", 728, 206],
 			["rangers", 296, 296], ["crowds", 392, 296], ["pictures", 632, 296], ["changed_minds", 728, 296],
@@ -93,7 +90,10 @@ func _museum_props() -> Array:
 			["firefall", 830, 112], ["valley_carved", 938, 114], ["rocks", 842, 206], ["rockfall", 952, 206],
 			["stereo", 842, 296], ["myths", 952, 296]]:
 		var said: Array = words.call(spot[0])
-		props.append(["read", "exhibit_" + spot[0], spot[1], spot[2], {}, said[0], said[1]])
+		if by_id[spot[0]].get("held", false):
+			props.append(["panel", spot[1], spot[2], said[0], said[1], {"look": "covered"}])
+		else:
+			props.append(["read", "exhibit_" + spot[0], spot[1], spot[2], {}, said[0], said[1]])
 	return props
 
 
