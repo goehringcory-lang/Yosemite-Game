@@ -44,6 +44,9 @@ func _ready() -> void:
 	Lessons.learn("headlamp")
 	Lessons.learn("trips")
 	Lessons.learn("camp")
+	# and a bird calling the moment a lesson ends would start its own card, so
+	# "then it goes" never saw the screen clear (CI, #587); its turn is below
+	Lessons.learn("listen")
 
 	# the card, step by step
 	check(Lessons.begin("fishing"), "the first cast starts the fishing lesson")
@@ -117,6 +120,7 @@ func _ready() -> void:
 	check(not Lessons.begin("slackline") and Lessons.knows("slackline"), "a veteran's counter marks it learned without a word")
 
 	# out in the world: the field log, done by opening its tab
+	Lessons.learned.erase("listen")
 	check(Lessons.begin("listen"), "the field log lesson starts out in the world")
 	check(not Lessons.begin("fishing"), "learned lessons don't cut in")
 	Lessons.did("listen", "still")
