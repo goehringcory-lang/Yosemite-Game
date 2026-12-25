@@ -239,12 +239,27 @@ func _warms() -> bool:
 
 # ------------------------------------------------------------------ drawing
 
+## What stands on the porch and by the path is a picture, like the yard's
+## things (CampPiece.YARD): its corner, and the size of its shadow.
+const PORCH := {
+	"porch_chair": [Vector2(-14, -34), Vector2(20, 5)],
+	"mailbox": [Vector2(-14, -44), Vector2(10, 4)],
+	"porch_bench": [Vector2(-24, -32), Vector2(42, 6)],
+	"stone_steps": [Vector2(-22, -14), Vector2(0, 0)],
+	"boot_scraper": [Vector2(-12, -16), Vector2(0, 0)],
+	"homestead_sign": [Vector2(-28, -48), Vector2(14, 4)],
+}
+
+
 func _draw() -> void:
 	if not is_shown():
 		return
+	if PORCH.has(piece.id):
+		var place: Array = PORCH[piece.id]
+		if place[1].x > 0:
+			_shadow(place[1].x, place[1].y)
+		draw_texture(Cabin.art("yard/" + piece.id), place[0])
 	match piece.id:
-		"porch_chair": _draw_chair()
-		"mailbox": _draw_mailbox()
 		"rope_bed": _draw_bed()
 		"table": _draw_table()
 		"valley_map": _draw_map()
@@ -259,10 +274,6 @@ func _draw() -> void:
 		"pass_print": _draw_pass_print()
 		"trail_permit": _draw_permit()
 		"lamon_note": _draw_lamon_note()
-		"porch_bench": _draw_porch_bench()
-		"stone_steps": _draw_stone_steps()
-		"boot_scraper": _draw_boot_scraper()
-		"homestead_sign": _draw_homestead_sign()
 		"quilt": _draw_quilt()
 		"brownie_shelf": _draw_brownie()
 		"field_notebooks": _draw_notebooks()
@@ -315,37 +326,6 @@ func _fire(at: Vector2, width: float) -> void:
 		var x := at.x - width / 2.0 + 2 + i * (width - 4) / 4.0
 		draw_rect(Rect2(x, at.y - 3 - h, 3, h), FLAME)
 		draw_rect(Rect2(x + 1, at.y - 3 - h * 0.6, 1, h * 0.6), FLAME_HI)
-
-
-func _draw_chair() -> void:
-	_shadow(20, 5)
-	# incense cedar, with a woven rawhide seat
-	var cedar := Color("a0603a")
-	draw_rect(Rect2(-8, -26, 3, 26).grow(1), INK)
-	draw_rect(Rect2(5, -26, 3, 26).grow(1), INK)
-	draw_rect(Rect2(-8, -26, 3, 26), cedar)
-	draw_rect(Rect2(5, -26, 3, 26), cedar)
-	for y in [-24.0, -19.0]:
-		draw_rect(Rect2(-7, y, 14, 2), cedar.lightened(0.15))
-	draw_rect(Rect2(-9, -12, 18, 5).grow(1), INK)
-	draw_rect(Rect2(-9, -12, 18, 5), Color("d8c4a0"))
-	for x in [-6.0, -2.0, 2.0, 6.0]:
-		draw_rect(Rect2(x, -12, 1, 5), Color("b8a070"))
-	draw_rect(Rect2(-8, -7, 2, 7), cedar.darkened(0.2))
-	draw_rect(Rect2(6, -7, 2, 7), cedar.darkened(0.2))
-
-
-func _draw_mailbox() -> void:
-	_shadow(10, 4)
-	draw_rect(Rect2(-2, -26, 4, 26).grow(1), INK)
-	draw_rect(Rect2(-2, -26, 4, 26), WOOD)
-	draw_rect(Rect2(-8, -36, 16, 10).grow(1), INK)
-	draw_rect(Rect2(-8, -36, 16, 10), Color("9aa0a0"))
-	draw_rect(Rect2(-8, -36, 16, 2), Color("c8cccc"))
-	draw_rect(Rect2(-8, -29, 16, 1), Color("6a7070"))
-	# the flag's up when there's mail: always, in a cozy game
-	draw_rect(Rect2(8, -40, 2, 10), IRON)
-	draw_rect(Rect2(8, -40, 6, 4), Color("c83a2a"))
 
 
 func _draw_bed() -> void:
@@ -628,46 +608,6 @@ const GRANITE_HI := CampPiece.GRANITE_HI
 const GRANITE_SHADE := CampPiece.GRANITE_SHADE
 const GRANITE_DARK := CampPiece.GRANITE_DARK
 const CREAM := Color("ece2c4")
-const PARKS_BROWN := Color("6a4426")
-
-
-func _draw_porch_bench() -> void:
-	_shadow(42, 6)
-	_box(Rect2(-20, -14, 40, 4), WOOD_HI)
-	_box(Rect2(-20, -24, 40, 3), WOOD)
-	for x: float in [-18.0, 16.0]:
-		draw_rect(Rect2(x, -21, 2, 21), WOOD_DARK)
-
-
-func _draw_stone_steps() -> void:
-	for i in 3:
-		var s := Rect2(-17 + i * 2, -10 + i * 5, 34 - i * 4, 5)
-		draw_rect(s.grow(1), INK)
-		draw_rect(s, GRANITE if i % 2 == 0 else GRANITE_SHADE)
-		draw_rect(Rect2(s.position, Vector2(s.size.x, 1)), GRANITE_HI)
-		draw_rect(Rect2(s.position.x + 6 + i * 5, s.position.y + 2, 3, 1), GRANITE_DARK)
-
-
-func _draw_boot_scraper() -> void:
-	_box(Rect2(-7, -5, 14, 5), GRANITE_SHADE)
-	draw_rect(Rect2(-5, -10, 2, 6), IRON)
-	draw_rect(Rect2(3, -10, 2, 6), IRON)
-	draw_rect(Rect2(-5, -10, 10, 2), IRON_HI)
-
-
-func _draw_homestead_sign() -> void:
-	_shadow(14, 4)
-	draw_rect(Rect2(-2, -30, 4, 30).grow(1), INK)
-	draw_rect(Rect2(-2, -30, 4, 30), PARKS_BROWN)
-	# a routed board in the camps' brown and cream, pointing to the cabin
-	var board := PackedVector2Array([Vector2(-24, -42), Vector2(20, -42), Vector2(27, -36), Vector2(20, -30), Vector2(-24, -30)])
-	var rim := PackedVector2Array([Vector2(-25, -43), Vector2(21, -43), Vector2(29, -36), Vector2(21, -29), Vector2(-25, -29)])
-	draw_colored_polygon(rim, INK)
-	draw_colored_polygon(board, PARKS_BROWN)
-	draw_rect(Rect2(-21, -39, 36, 1), CREAM)
-	draw_rect(Rect2(-21, -36, 26, 1), CREAM)
-	draw_rect(Rect2(8, -36, 1, 1), CREAM)
-	draw_rect(Rect2(10, -36, 2, 1), Color(CREAM, 0.6))
 
 
 func _draw_quilt() -> void:
