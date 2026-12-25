@@ -29,6 +29,7 @@ const TEXT := {
 	"heart": "A warm moment",
 	"trade": "Coins change hands",
 	"pack_bell": "A bell",
+	"bike_bell": "A bike bell rings",
 	"hoof": "Hooves",
 	"axe_chop": "An axe chops",
 	"camp_laugh": "Laughter",

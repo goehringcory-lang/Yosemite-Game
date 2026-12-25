@@ -211,6 +211,10 @@ const QUESTS: Array[QuestData] = [
 	preload("res://data/quests/tie_sing_white_linen.tres"),
 	preload("res://data/quests/dara_star_party.tres"),
 	preload("res://data/quests/dara_dark_sky.tres"),
+	# Tina's Bike Share (Bikes): a bike ridden over to the Village's rack, and
+	# three strays to bring in, for a bike of your own.
+	preload("res://data/quests/tina_borrowed_wheels.tres"),
+	preload("res://data/quests/tina_strays.tres"),
 	# Late-game climbing ladder & unvisited park areas: Warren Harding and Dot
 	# Pemberton at El Capitan Meadow (5.12a), Dick Leonard across North Dome and
 	# Eagle Peak (5.9), and François Matthes along Tenaya Canyon and Tenaya Lake.
@@ -264,8 +268,8 @@ const CHARACTERS: Array[CharacterData] = [
 ## Invented staff (CharacterData.staff): the Mountain Shop's two, the
 ## Ahwahnee's head chef, Greg, Curry Village's fishing guide, and Jo
 ## Tolliver, who runs the Camp 4 rescue site (Rescues), with Mateo Reyes,
-## who keeps its cache, and Michael Kochakji at the Tuolumne Meadows post
-## office. They give quests (and Wren partners on climbs, and
+## who keeps its cache, Michael Kochakji at the Tuolumne Meadows post
+## office, and Tina, who runs the Bike Share. They give quests (and Wren partners on climbs, and
 ## Greg trades flies), but they aren't in the Register's cast above. The clerk's id is the shop's
 ## talk_target, so talking at the counter reaches them.
 const STAFF: Array[CharacterData] = [
@@ -280,6 +284,7 @@ const STAFF: Array[CharacterData] = [
 	preload("res://data/characters/staff/marit_solberg.tres"),
 	preload("res://data/characters/staff/cobble.tres"),
 	preload("res://data/characters/staff/dara_whitlow.tres"),
+	preload("res://data/characters/staff/tina.tres"),
 ]
 
 ## People met once, on one quest (a "talk" step's target), like the lost Pacific
@@ -1022,6 +1027,8 @@ func talk_to(character_id: String, speaker_name := "", places := PackedStringArr
 				var got := "Received the %s." % ability.replace("_", " ")
 				if ability == Herbarium.ABILITY:
 					got += " The press book is in your journal (P). Walk up to a plant to press a sprig."
+				if ability == Bikes.ABILITY:
+					got = "You're signed up for the Bike Share. Take a blue bike from the rack, and leave it at any Bike Share rack when you're done."
 				if ability == Photos.ABILITY:
 					got += " Raise it with %s (RB on a gamepad), move the frame over what you want, and press the shutter." % Settings.key_label(Settings.key_for("camera"))
 				lines.append({"speaker": "", "text": got})

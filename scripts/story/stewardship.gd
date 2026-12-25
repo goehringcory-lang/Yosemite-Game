@@ -51,7 +51,16 @@ const TASKS := {
 	"meadow_well": {"verb": "Read the water", "minutes": 15, "where": "the gully below Cathedral Lakes, at first light", "dawn": true},
 	"meadow_seed": {"verb": "Scatter seed", "minutes": 10, "where": "the bare ground below Cathedral Lakes"},
 	"meadow_trails": {"verb": "Rope off the shortcut", "minutes": 20, "where": "beside the trail below Cathedral Lakes"},
+	# Tina's errands for the Bike Share (Bikes does these, and sets out what
+	# they need: see BIKES): a bike ridden over to the Village's rack, and the
+	# ones visitors left a long way from any.
+	"bike_delivery": {"verb": "Return the bike", "minutes": 0, "where": "the Bike Share rack at Yosemite Village parking"},
+	"bike_strays": {"verb": "Ride it in", "minutes": 0, "where": "Happy Isles, Swinging Bridge and the foot of the Mirror Lake road"},
 }
+
+## Kinds of spot that are Bikes' and not a WorkSpot: a hub's rack, and a
+## stray bike standing on its heading "way".
+const BIKES := ["bike_hub", "bike"]
 
 ## The plants pulled from Cook's Meadow: real invaders of Yosemite's
 ## meadows, each with the native plant the press book teaches you to tell it
@@ -133,6 +142,10 @@ const SPOTS := [
 	{"id": "cathedral_trail_1", "task": "meadow_trails", "region": "cathedral_lakes", "pos": Vector2(1610, 1150), "kind": "path"},
 	{"id": "cathedral_trail_2", "task": "meadow_trails", "region": "cathedral_lakes", "pos": Vector2(1676, 1098), "kind": "path"},
 	{"id": "cathedral_trail_3", "task": "meadow_trails", "region": "cathedral_lakes", "pos": Vector2(1672, 1212), "kind": "path"},
+	{"id": "bike_village", "task": "bike_delivery", "region": "yosemite_village", "pos": Vector2(3528, 1356), "kind": "bike_hub"},
+	{"id": "stray_happy_isles", "task": "bike_strays", "region": "happy_isles", "pos": Vector2(1086, 772), "kind": "bike", "way": Vector2i(1, 1)},
+	{"id": "stray_swinging_bridge", "task": "bike_strays", "region": "yosemite_village", "pos": Vector2(742, 1722), "kind": "bike", "way": Vector2i(-1, 0)},
+	{"id": "stray_mirror_lake", "task": "bike_strays", "region": "tenaya_creek", "pos": Vector2(3860, 470), "kind": "bike", "way": Vector2i(1, -1)},
 ]
 
 ## What the HUD says when a spot is done, by kind. Weeds say their own.
@@ -294,7 +307,7 @@ func done_text(spot: Dictionary) -> String:
 ## its signs. StoryContent calls it once, on the first visit.
 func dress(region: Region) -> void:
 	for spot: Dictionary in spots_for("", region.region_id):
-		if region.entities.has_node(WorkSpot.node_name(spot.id)):
+		if spot.kind in BIKES or region.entities.has_node(WorkSpot.node_name(spot.id)):
 			continue
 		region.entities.add_child(WorkSpot.make(spot))
 	var notes: Dictionary = SIGN_NOTES.get(region.region_id, {})

@@ -45,7 +45,7 @@ GROUNDS = ["southside_woods", "four_mile_trailhead", "el_capitan_meadow", "leidi
            "housekeeping_camp", "ahwahnee_meadow", "yosemite_village", "curry_village"]
 ## The bridge decks painted over the river (their two sides, x): the water
 ## runs on under them.
-DECKS = [("Swinging Bridge", 690, 752), ("Sentinel Bridge", 2664, 2744)]
+DECKS = [("Swinging Bridge", 658, 752), ("Sentinel Bridge", 2664, 2744)]
 ## A side stream narrower than this (px) is not the river.
 NARROW = 26
 ## Somewhere out in the river (y, x), to tell it from the ponds.

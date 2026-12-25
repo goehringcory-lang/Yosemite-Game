@@ -137,6 +137,36 @@ func _ready() -> void:
 	check(not Lessons.begin("press") and Lessons.current() == "lower", "a lesson in the world never cuts into an activity's")
 	Lessons.stop("lower")
 
+	# the first ride, most likely on the first day: its tips go before that card
+	guide.start_new_game()
+	await _until(func() -> bool: return guide.current() != "" and guide._shown(), 3.0)
+	check(guide.current() != "" and guide._shown(), "the first day's card is up")
+	Lessons.begin("press")
+	await _seconds(0.5)
+	check(Lessons._card.modulate.a < 0.1, "most lessons wait while it is")
+	Lessons.stop("press")
+	Lessons.begin("bike")
+	await _until(func() -> bool: return Lessons._card.modulate.a > 0.9, 3.0)
+	check(Lessons._card.modulate.a > 0.9 and Lessons.step() == "fast" and not guide._shown(), "but on a bike its tips take that place (got '%s')" % Lessons.step())
+	Lessons.did("bike", "bell")
+	Lessons.did("bike", "fast")
+	Lessons.did("bike", "coast")
+	await _until(func() -> bool: return guide._shown(), 6.0)
+	check(Lessons.knows("bike") and guide._shown(), "and once you've got it, the first day's card is back")
+	guide.done = PackedStringArray(FirstDay.LESSONS)
+	guide._current = ""
+	# and with that card gone for good, the quest's own card gives up the corner
+	var quest_card := world.find_child("ObjectiveLine", true, false) as ObjectiveLine
+	quest_card._remaining = 30.0
+	await _until(func() -> bool: return quest_card.modulate.a > 0.9, 5.0)
+	check(quest_card.modulate.a > 0.9, "the quest's card has the corner to itself")
+	Lessons.learned.erase("bike")
+	Lessons.begin("bike")
+	await _until(func() -> bool: return Lessons._card.modulate.a > 0.9 and quest_card.modulate.a < 0.1, 5.0)
+	check(Lessons._card.modulate.a > 0.9 and quest_card.modulate.a < 0.1, "until a tip is up there: one card at a time")
+	Lessons.skip()
+	quest_card._remaining = 0.0
+
 	# the fishing screen reports its steps, and goes easy while teaching
 	Lessons.learned.erase("fishing")
 	Lessons.begin("fishing")

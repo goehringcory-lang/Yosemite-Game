@@ -133,6 +133,32 @@ def paint_face(part, b, lum, gender=0.5):
     return part, lum
 
 
+def lashes(part, tone, shut=False):
+    """Long dark lashes along the top of each open eye, out past its corner,
+    and only a soft shade under it. [param shut]: nothing shows but the lid."""
+    part, tone = part.copy(), tone.copy()
+    eye = np.isin(part, (WHITE, IRIS, PUPIL))
+    if shut:
+        part[eye], tone[eye] = SKIN, 4
+        return part, tone
+    cols = np.flatnonzero(eye.any(0))
+    if not len(cols):
+        return part, tone
+    for xs in np.split(cols, np.flatnonzero(np.diff(cols) > 3) + 1):
+        top = [np.flatnonzero(eye[:, x])[0] - 1 for x in xs]
+        for x in xs:
+            y = np.flatnonzero(eye[:, x])[-1] + 1
+            while part[y, x] == LASH:
+                part[y, x], tone[y, x] = SKIN, 2
+                y += 1
+        outer = -1 if xs is cols or xs[0] == cols[0] else 1
+        end = 0 if outer < 0 else -1
+        for x, y in [*zip(xs, top), (xs[end] + outer, top[end]), (xs[end] + 2 * outer, top[end] - 1)]:
+            if part[y, x] == SKIN:
+                part[y, x], tone[y, x] = LASH, 5
+    return part, tone
+
+
 def teeth(part, tone):
     """An open mouth at the size of the art: a row of upper teeth, dark
     below, and the tongue if there's room."""

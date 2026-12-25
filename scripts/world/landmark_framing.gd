@@ -76,6 +76,12 @@ var tilt := 0.0
 const AHEAD_WALK := Vector2(30, 14)
 const AHEAD_RUN := Vector2(42, 20)
 const LEAD_MAX := Vector2(96, 72)
+## Faster than any run, on a bike, it looks further ahead still: this far past
+## the lag at [constant FAST] pixels a second, and no further than
+## [constant LEAD_MAX_FAST] in all.
+const AHEAD_FAST := Vector2(104, 84)
+const LEAD_MAX_FAST := Vector2(184, 152)
+const FAST := 400.0
 ## The lead's spring: how long it takes to swing round (seconds) while
 ## walking, and to settle back over the player after they stop.
 const LEAD_TIME := 0.5
@@ -472,14 +478,17 @@ func lead_for(player: Node2D, target_tilt: float, delta := 0.0) -> Vector2:
 	if camera and camera.position_smoothing_enabled:
 		smoothing = maxf(camera.position_smoothing_speed, 1.0)
 	var want := heading * (speed / smoothing)
+	var run_speed := Player.SPEED * Player.RUN_BOOST
+	var fast := clampf((speed - run_speed) / (FAST - run_speed), 0.0, 1.0) if "ride" in player and player.ride else 0.0
 	# ...and, once they keep on one way, a little further: more at a run
 	# (coming in over [constant STEADY_RAMP] seconds, so it doesn't kick)
 	if _steady >= STEADY_AFTER:
 		var run := clampf((speed - Player.SPEED) / (Player.SPEED * (Player.RUN_BOOST - 1.0)), 0.0, 1.0)
 		var ramp := smoothstep(0.0, 1.0, (_steady - STEADY_AFTER) / STEADY_RAMP)
-		want += heading * AHEAD_WALK.lerp(AHEAD_RUN, run) * ramp
+		want += heading * AHEAD_WALK.lerp(AHEAD_RUN, run).lerp(AHEAD_FAST, fast) * ramp
 	want.y *= free
-	_lead_want = want.clamp(-LEAD_MAX, LEAD_MAX).round()
+	var most := LEAD_MAX.lerp(LEAD_MAX_FAST, fast)
+	_lead_want = want.clamp(-most, most).round()
 	return _lead_want
 
 

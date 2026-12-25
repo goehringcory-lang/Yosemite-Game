@@ -344,8 +344,8 @@ static func pages(text: String) -> PackedStringArray:
 ##
 ## [param details], if given, has a card per option shown beside the list for
 ## the one under the cursor: {"title": String, "rows": [[icon or null, text,
-## short (true draws it in red)], ...], "facts": String, "note": String}. Options without one
-## (Leave) show an empty card.
+## short (true draws it in red)], ...], "picture": Texture2D (at its own size), "facts": String,
+## "note": String}. Options without one (Leave) show an empty card.
 func choose(prompt: String, options: Array, speaker := "", icons := [], details := [], cursor := 0, first_row := 0) -> int:
 	_cursor = clampi(cursor, 0, maxi(options.size() - 1, 0))
 	_first_row = first_row
@@ -667,6 +667,16 @@ func _refresh_detail() -> void:
 			text.add_theme_color_override("font_color", DETAIL_SHORT)
 		line.add_child(text)
 		_detail_column.add_child(line)
+	if card.get("picture") is Texture2D:
+		# (a menu's pixel is two of the game's)
+		var shown := TextureRect.new()
+		shown.name = "Picture"
+		shown.texture = card.picture
+		shown.custom_minimum_size.y = card.picture.get_height() / 2.0
+		shown.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		shown.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		shown.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		_detail_column.add_child(shown)
 	if card.get("facts", "") != "":
 		var facts := Label.new()
 		facts.text = card.facts

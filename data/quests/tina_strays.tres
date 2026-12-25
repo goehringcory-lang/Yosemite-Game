@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "tina_strays"
+title = "Strays"
+giver = "tina"
+requires = PackedStringArray("tina_borrowed_wheels")
+offered_in = 7
+yearly = true
+intro = PackedStringArray("I'm three bikes short. Nobody stole them. They got left where somebody's legs gave out.", "One's at Happy Isles, one's by Swinging Bridge, and one's at the foot of the Mirror Lake road.", "Would you go and ride them in? Any of our racks will do. Bring me all three and I've got something for you.")
+again_intro = PackedStringArray("It's happened again. Three strays. I counted twice, and then I had a snack and counted again.", "The same three places, if you can believe it: Happy Isles, Swinging Bridge and the foot of the Mirror Lake road. Ride them in for me?")
+out_of_season = PackedStringArray("I've a job for you once the snow's off the paths. Three jobs, really, with two wheels each.")
+steps = [{"type": "work", "task": "bike_strays", "count": 3, "objective": "Ride 3 stray bikes in to any Bike Share rack", "reminder": "Happy Isles, Swinging Bridge and the foot of the Mirror Lake road. Any of our racks will do.", "done": ["All three! You're a wonder. This one's got a pine cone in the basket, look. She's been on an adventure."]}]
+outro = PackedStringArray("Come and see what I've done. When the new fleet came in, the old bikes were retired. I kept the best one back, and she's yours.", "New tires, new chain, and I put a rack by your cabin. The paint cans are there too. Pick a color. Change your mind tomorrow.", "You can take her up the Mirror Lake road, past where ours have to stop. Wear the helmet, please. I'll know.")
+again_outro = PackedStringArray("All home. Thank you! I was going to do it Sunday, and Sunday was going to be awful.")
+again_items = {"trail_mix": 3, "dried_apricots": 1}

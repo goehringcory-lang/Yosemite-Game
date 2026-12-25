@@ -32,7 +32,9 @@ extends Node
 ## ("where": "hud") sit under the clock where the first day's card does, and
 ## wait while that card is up. The ones about what you come across (a bird
 ## calling, a gift) don't cut into one about what you're busy doing
-## ("busy": true: rafting, swimming).
+## ("busy": true: riding a bike, rafting, swimming). One marked "first" goes
+## before the first day's card, which waits for it instead (riding a bike:
+## you'll most likely do it on day one, when that card is always up).
 
 signal learned_one(id: String)
 
@@ -114,6 +116,13 @@ const LESSONS := {
 	"headlamp": {"title": "Trail Headlamp", "where": "hud", "stat": "", "veteran": 0, "steps": [
 		{"id": "on", "kb": "Your headlamp clicks on by itself at dusk", "pad": "Your headlamp clicks on by itself at dusk",
 			"note": "It goes off indoors and at dawn"},
+	]},
+	"bike": {"title": "Riding a bike", "where": "hud", "busy": true, "first": true, "stat": "", "veteran": 0, "steps": [
+		{"id": "fast", "kb": "Hold [Shift] to pedal hard", "pad": "Hold [B] to pedal hard",
+			"note": "Bikes keep to paved paths and roads"},
+		{"id": "coast", "kb": "Up to speed? Let go and coast", "pad": "Up to speed? Let go and coast",
+			"note": "The bike follows the path by itself"},
+		{"id": "bell", "kb": "[G] Ring the bell before you pass", "pad": "[LB] Ring the bell before you pass"},
 	]},
 	# Situational: the climbing screen says which step fits what's on the rock
 	# (focus), a step stays done from one climb to the next, and nothing times
@@ -256,6 +265,11 @@ func knows(id: String) -> bool:
 ## The lesson under way ("" for none).
 func current() -> String:
 	return _lesson
+
+
+## True while the lesson under way goes before the first day's card.
+func goes_first() -> bool:
+	return _lesson != "" and not _waiting and LESSONS[_lesson].get("first", false)
 
 
 ## The step on the card now ("" for none).
@@ -548,6 +562,8 @@ func _build() -> void:
 	UiInk.on_paper(_card)
 	_card.name = "LessonCard"
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# signposts and the quest's card keep off it (Wayfinding, ObjectiveLine)
+	_card.add_to_group("hud_keep_clear")
 	_card.add_theme_stylebox_override("panel", MenuInput.float_card_style(7, 7, 4, 4))
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 2)

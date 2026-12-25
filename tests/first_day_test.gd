@@ -194,6 +194,7 @@ func _check_objective_card(hud: HUD) -> void:
 	QuestLog.changed.emit()
 	await _seconds(0.6)
 	check(card.modulate.a == 1.0 and card._title.text == "The Nose", "a new step under the same title brings the card back")
+	Settings.tips = true
 
 
 func _frames(n: int) -> void:

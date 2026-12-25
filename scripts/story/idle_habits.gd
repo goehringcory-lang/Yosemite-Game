@@ -31,6 +31,8 @@ const POINT := [[C.REACH, 1.0]]
 ## next one through.
 const COIL := [[C.COIL_A, 0.4], [C.COIL_B, 0.35], [C.COIL_A, 0.4], [C.COIL_B, 0.35], [C.COIL_A, 0.4],
 	[C.COIL_B, 0.35], [C.COIL_A, 0.6]]
+## Down by a wheel to see what's rubbing, up again, and a squeeze of the brake.
+const TUNE := [[C.CROUCH, 1.7], [C.STAND, 0.25], [C.REACH, 0.7]]
 ## Splitting rounds: the axe held up a moment, the stroke, a hold on the
 ## bite, then a breather; three strokes, none quite like the last.
 const CHOP := [[C.CHOP_UP, 0.38], [C.CHOP_DOWN, 0.34], [C.STAND, 0.75], [C.CHOP_UP, 0.32],
@@ -51,6 +53,8 @@ const COOKS := ["tie_sing", "bridget_degnan", "jennie_curry", "ahwahnee_chef", "
 	"james_lamon"]
 const RANGERS := ["clare_hodges", "ranger_dick_ewart", "wilderness_ranger", "visitor_ranger",
 	"traveler_ranger", "hetchy_ranger"]
+
+const BIKE_FIXERS := ["tina"]
 
 ## People who split firewood at a chopping block while at work.
 const WOODCUTTERS := ["james_lamon", "visitor_ccc_worker", "visitor_camper"]
@@ -84,6 +88,8 @@ static func habits_for(id: String) -> Array:
 		return [SHIFT_LOAD, SHIFT_LOAD, STRETCH]
 	if id in RANGERS or id.contains("ranger"):
 		return [POINT, POINT, STRETCH]
+	if id in BIKE_FIXERS:
+		return [TUNE, TUNE, STRETCH]
 	return [STRETCH]
 
 

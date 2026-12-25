@@ -867,6 +867,51 @@
 			}
 		}
 	},
+	"tina": {
+		"curry_village": {
+			"day": [
+				"6:30 bike_share work",
+				"12:00 pavilion_door meal",
+				"13:00 bike_share work",
+				"18:00 pavilion_door meal",
+				"19:00 bike_share work",
+				"20:30 amphitheater fire",
+				"22:00 campsite_east bed"
+			],
+			"snow": [
+				"7:00 bike_share work",
+				"12:00 pavilion_door meal",
+				"13:00 bike_share work",
+				"17:00 store_door porch",
+				"18:30 pavilion_door meal",
+				"20:30 campsite_east bed"
+			],
+			"wet": [
+				"6:30 bike_share work",
+				"12:00 pavilion_door meal",
+				"13:00 bike_share work",
+				"18:00 pavilion_door meal",
+				"19:30 store_door porch",
+				"21:30 campsite_east bed"
+			],
+			"fourth_of_july": [
+				"6:30 bike_share work",
+				"12:00 pavilion_door meal",
+				"13:00 bike_share work",
+				"17:00 plaza festival",
+				"20:30 amphitheater fire",
+				"22:00 campsite_east bed"
+			],
+			"labels": {
+				"bike_share": "the Bike Share",
+				"pavilion_door": "the Pavilion",
+				"amphitheater": "the amphitheater",
+				"plaza": "the plaza",
+				"store_door": "the store",
+				"campsite_east": "the tent cabins"
+			}
+		}
+	},
 	"tie_sing": {
 		"ostrander_lake": {
 			"day": [

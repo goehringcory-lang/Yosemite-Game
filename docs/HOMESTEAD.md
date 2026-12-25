@@ -15,6 +15,8 @@ Your home is the Lamon Homestead (`lamon_homestead` region): James Lamon's old l
 - **The camp chest:** `put_away` / `take_out`, 10 kinds of thing (`CHEST_SPACES`), 6 more with the bear box. Food keeps spoiling at the usual rate (`Larder`).
 - **Gear bag:** the bag holds `Gear.BAG_ROOM` (24) of bulk, plus 12 with a haul bag; the rack at camp holds the rest.
 
+- **Your own bike** (`Camp.PIECES`, `bike_rack`, from Tina's *Strays*): a rack by the cabin for your bike, with six cans of paint beside it. The bike itself is `Bikes`' to keep track of (it may be out, or parked across the Valley); Use on the cans opens `CampPiece.open_paints()`. See [BIKES.md](BIKES.md).
+
 ## Key files
 
 | File | Role |

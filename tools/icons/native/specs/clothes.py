@@ -94,6 +94,11 @@ def jmt_sun_cap():
 
 
 @icon
+def bike_share_cap():
+    return cap("blue", "navy") + [L([(19, 9.5), (20.5, 15), (20.5, 20.5)], 2.6, "cream", line=False)]
+
+
+@icon
 def climbing_helmet():
     return [G([(3, 21), (5, 12), (10, 6), (16, 4.5), (22, 6), (27, 12), (29, 21), (26, 23), (6, 23)], "white", "ball"),
             L([(10, 11), (13, 8)], 2, "ink", line=False), L([(17, 10), (20, 7.5)], 2, "ink", line=False), L([(22, 13), (25, 11)], 2, "ink", line=False),

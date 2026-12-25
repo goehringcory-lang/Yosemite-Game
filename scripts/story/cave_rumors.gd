@@ -85,6 +85,11 @@ const LINES := {
 		"",
 		"Got a postcard of those stacked stones behind the Ahwahnee. On the back somebody wrote: \"Any day now.\" Addressed to the Guardian, General Delivery. I'm holding it.",
 	],
+	"tina": [
+		"One of my bikes keeps turning up behind the Ahwahnee with crumbs in the basket. The porter says it's the Guardian, who sleeps in a cave up there. They could just sign up. It's free.",
+		"Somebody rode right up to those stacked stones behind the Ahwahnee and left the bike. When I went to fetch it, the seat was as cold as a cellar floor.",
+		"There was frost on one of my bikes behind the Ahwahnee this morning. Just the one. I didn't wipe it off.",
+	],
 	"marit_solberg": [
 		"At the lodge they say the Guardian has a cave somewhere in Yosemite, a snug one. Down in the Valley, behind the big hotel. In Norway we'd call that sensible.",
 		"",

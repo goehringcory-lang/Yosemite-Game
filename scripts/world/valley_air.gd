@@ -29,6 +29,8 @@ var _lamp := 0.0
 
 
 func _ready() -> void:
+	# after LandmarkFraming (10) has put the view in place, as CloudShadows
+	process_priority = 15
 	z_index = 16
 	z_as_relative = false
 	_mat = ShaderMaterial.new()

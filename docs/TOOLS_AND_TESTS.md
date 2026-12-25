@@ -56,7 +56,7 @@ About 140 test scenes, one `tests/<name>_test.tscn` + `.gd` each (the `.gd` head
 
 **Look and feel:** `lighting_test`, `seasons_test`, `seasonal_events_test`, `storm_test`, `weather_fx_test`, `wind_test`, `radiance_gi_test`, `climate_test`, `audio_test`, `eggs_test`, `look_away_test`, `menu_pad_test`, `settings_test`, `journal_test`.
 
-**Activities:** `fishing_test`, `ski_test`, `slackline_test`, `slackline_view_test`, `slackline_bounce_test`, `slackline_edges_test`, `slackline_scenery_test`, `travel_slackline_test`, `river_test` (the Merced as rafts find it: the chart, the level through the summer, floats at three levels, what everyone says), `raft_trip_test` (a whole raft trip by keys: renting, beaches, a swim, seams, saving, the landing), `volleyball_test`, `half_dome_test`, `backpacking_test`, `photos_test`, `press_test`, `wildlife_test`, `binocular_test`, `map_fog_test`, `valley_map_test`, `landmarks_test`, `vistas_test`, `finds_test`, `rock_notes_test`, `blazes_test`, `happenings_test`, `wax_box_fire_test`, `stargazing_test` (the night sky program, Dara's quests and readings, the green laser).
+**Activities:** `fishing_test`, `ski_test`, `slackline_test`, `slackline_view_test`, `slackline_bounce_test`, `slackline_edges_test`, `slackline_scenery_test`, `travel_slackline_test`, `river_test` (the Merced as rafts find it: the chart, the level through the summer, floats at three levels, what everyone says), `raft_trip_test` (a whole raft trip by keys: renting, beaches, a swim, seams, saving, the landing), `volleyball_test`, `half_dome_test`, `backpacking_test`, `photos_test`, `press_test`, `wildlife_test`, `binocular_test`, `map_fog_test`, `valley_map_test`, `landmarks_test`, `vistas_test`, `finds_test`, `rock_notes_test`, `blazes_test`, `happenings_test`, `wax_box_fire_test`, `stargazing_test` (the night sky program, Dara's quests and readings, the green laser), `bikes_test` (the Bike Share from signing up to snow days: racks, pavement, riding, errands, your own bike, saving).
 
 Tests share a style: boot `World` (or a system) headless, set `SaveManager.save_path` to a private file and delete it, pause `GameClock`, check, and `get_tree().quit(failures)`. Use polling waits rather than fixed timers. Tests run with a high `Engine.time_scale`, so keep gameplay movement on the physics tick.
 
@@ -68,7 +68,8 @@ Tests share a style: boot `World` (or a system) headless, set `SaveManager.save_
 | `hubs/` | Builders and `rebuild_*.sh` wrappers for each hand-made area, interiors, corridors, the cabin; `dress_wilds.tscn`; `finish_valley_floor.sh`. See [REGIONS.md](REGIONS.md). |
 | `art32/` | The 32 px art pipeline: `upgrade.py`, `migrate_built.py`, `ground32/`, `regen.sh`, `breathe_column.py`. See [ART32.md](ART32.md). |
 | `npcgen/` | Draws people, animals and item icons (sheets, portraits, wildlife, gear). |
-| `audio/` | Synthesizes all sound and music (`build_sounds.gd`, `build_music.gd`, `build_climb_v2_sounds.gd`). Do not hand-edit `assets/audio/`. |
+| `audio/` | Synthesizes all sound and music (`build_sounds.gd`, `build_music.gd`, `build_climb_v2_sounds.gd`, `build_bike_sounds.gd`). Do not hand-edit `assets/audio/`. |
+| `bikes/` | The Valley's paved bike paths: `lay_bike_paths.py` (tiles), `repaint.sh` (the ground), `pavement.py` (where it's paved, for `Pavement`), `stand_art.py` (racks, signs, Tina's canopy, paint cans). See [BIKES.md](BIKES.md). |
 | `seams/` | Measure, audit and bend seams: `measure_seams`, `seam_audit`, `link_audit`, `morph_seams.py`, `river_crossings.py`, `seam_pops.py`. |
 | `flora/`, `plants/`, `forage/` | Place trees and plants by life zone (`retree.py`, `plant.py`), clear hidden spots, plant art, forage audit. |
 | `fishing/` | `river_pools.py`: fishing holes in rivers. |
@@ -78,7 +79,7 @@ Tests share a style: boot `World` (or a system) headless, set `SaveManager.save_
 | `discovery/` | Find spots, curio and trail-tale icons, region survey, place list. |
 | `climb_v2/` | `convert_routes.tscn`, `topo.py`. |
 | `high_sierra/`, `ui/`, `fonts/`, `wildlife/` | Camp art, UI art, fonts, a habitat census. |
-| `perf/` | `bench.tscn`, `region_memory`, `arrival_probe`, `crossing_probe`, `seam_walk`, `transition_profile`, `fade_profile`: measure load times, frame times, arrival and crossing smoothness. |
+| `perf/` | `bench.tscn`, `region_memory`, `arrival_probe`, `crossing_probe`, `seam_walk`, `bike_ride`, `transition_profile`, `fade_profile`: measure load times, frame times, arrival and crossing smoothness. |
 | `sweep/` | `region_sweep.tscn`: visits every region in each season by day and night so script errors show up in the log. |
 | `audit/` | `monkey.tscn`: starts a new game and plays it with random input (walk, use, menus, tools), hopping to a random area, season and hour every few hundred frames, so script errors that only a player would stumble on show up in the log. `MONKEY_SEED`, `MONKEY_FRAMES` (default 20000), `MONKEY_REGIONS`. |
 | `climb/` | `v2_sweep.tscn`: a bot leads every v2 route on the kit the game gives you and prints how each run went (balance and "does it go"). |

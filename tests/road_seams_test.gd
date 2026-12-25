@@ -30,7 +30,9 @@ const ROAD_COLORS := [Color8(0x1d, 0x1e, 0x23), Color8(0x25, 0x27, 0x2c), Color8
 ## agreed to paint them: map -> [{side, at, to}], "at" in px along the edge.
 const WAYS := "res://tools/art32/ground32/road_seams.json"
 const WAY_COLORS := {
-	"trails": ["5b3f2f", "76543c", "8f6c47", "a68656", "bd9d69", "d2b280", "e4c699", "f1d7b1"],
+	# (and the paved bike paths, with their dashes)
+	"trails": ["5b3f2f", "76543c", "8f6c47", "a68656", "bd9d69", "d2b280", "e4c699", "f1d7b1",
+		"3a3836", "4b4947", "5b5957", "696765", "767472", "82807e", "8f8d8b", "9f9d9b", "cda75a", "ab8f5c"],
 	"creeks": ["14394a", "184654", "1d535d", "236166", "2b706f", "377f78", "478e81", "5a9c8a", "70aa93", "88b89d", "a3c8aa"],
 }
 

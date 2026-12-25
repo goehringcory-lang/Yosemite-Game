@@ -166,6 +166,11 @@ const MEMORIES := {
 		"later3": ["The Milky Way rose a little after ten last night. Did you see?", "I saw a slow green one from the east. I wished you'd had it.", "I counted to two hundred, then lost my place. Your fault."],
 		"later5": ["It's not scary, you said. A kid believed me tonight.", "I took a reading. Still dark. Worth saving, like you said.", "Just look up. I used your words on a whole group."],
 	},
+	"tina": {
+		"recall": ["Somebody ran behind you, you said. I've thought about that. Come and sit a minute.", "You taught yourself, you said, knees and all. You've earned a sit-down.", "Still learning, you said. I've seen you ride. You can stop saying that."],
+		"later3": ["I let go of a kid's seat this morning. She got as far as the third post. I thought of you.", "I put fresh bandages under the counter. No reason. How are your knees?", "I saw you take that last bend. You were looking right where you wanted to go."],
+		"later5": ["Wind in the trees again today. I wrote it down. That's forty-one.", "I coasted in from the Chapel this morning without one pedal. You started something.", "You're still at the top of the list, by the way. Nothing's come close."],
+	},
 	"joseph_grinnell": {
 		"recall": ["Where it was. Good. Note this place, then.", "What it was doing, you said. Come and watch something do it.", "The weather. Sound. Note it now: fair, light wind."],
 		"later3": ["A junco on the north side of the path, nine forty. Note the place.", "Chipmunk, caching seed. You would have written the verb.", "Cloud by noon yesterday. I entered it and thought of you."],

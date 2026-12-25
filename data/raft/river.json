@@ -23,7 +23,7 @@
 		{"id": "leidig_log", "kind": "log", "at": [96, 1692], "to": [72, 1666], "r": 6},
 
 		{"id": "sentinel_pier", "kind": "pier", "at": [2672, 1622], "to": [2726, 1622], "r": 6},
-		{"id": "swinging_pier", "kind": "pier", "at": [702, 1672], "to": [737, 1672], "r": 5},
+		{"id": "swinging_pier", "kind": "pier", "at": [670, 1672], "to": [737, 1672], "r": 5},
 
 		{"id": "clark_bar", "kind": "bar", "at": [5250, 1752], "to": [5330, 1748], "r": 16, "below": 5.2},
 		{"id": "housekeeping_bar", "kind": "bar", "at": [4330, 1712], "to": [4390, 1714], "r": 13, "below": 4.0},
@@ -61,6 +61,6 @@
 	],
 	"bridges": [
 		{"id": "sentinel_bridge", "name": "Sentinel Bridge", "deck": [2676, 1592, 48, 108], "ground": "yosemite_village"},
-		{"id": "swinging_bridge", "name": "Swinging Bridge", "deck": [704, 1594, 32, 104], "ground": "yosemite_village"}
+		{"id": "swinging_bridge", "name": "Swinging Bridge", "deck": [672, 1594, 64, 104], "ground": "yosemite_village"}
 	]
 }

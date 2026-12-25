@@ -120,6 +120,7 @@ Each entry: diction, sentence shape, contractions, deliberate tics, and what the
 - **Chongo:** physics as scripture, deadpan cosmic. "Man" once a line at most, chapter citations. Never hurried.
 - **Crow:** low and watchful, short sentences, the creek and the ravens. "Well. They know a name." Never explains himself.
 - **Dara Whitlow** (Yosemite Conservancy naturalist, invented): unhurried, warm, exact. Turns numbers into time and distance ("That light left Vega twenty-five years ago"). "Please" on light etiquette ("Red light only, please"). Short sentences, contractions. Never "amazing", never a lecture: one fact a line, then look up. The stargazers with her are one trait each (the list-making kid, the amateur with his own scope, the honeymooner, the retired teacher).
+- **Tina** (Yosemite Conservancy's Bike Share, invented): sunny and quick, hands never still. Short sentences, bike words (squeak, clunk, flat, the back wheel). The bikes are people to her: they're "she", and one's called Fourteen. A rule always comes with its reason ("Please stay off the dirt: a tire track in a meadow can last for years"). The jokes are on herself or the bikes, never on the rider. She says it's free once, and says who paid for it. Never flirty, never a slogan.
 - **Huff crew (Rico, Macy, Devon, Tessa):** shift talk and the party after ten. Modern casual is correct here and only here. Each owns one object: Rico the speakers, Tessa the lights, Devon the cooler, Macy the clearings.
 
 ### Everyday visitors by decade

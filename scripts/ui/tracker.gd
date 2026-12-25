@@ -471,7 +471,12 @@ static func _step_spot(region: Region, quest_id: String) -> Vector2:
 			# the next job of the run not yet done
 			var work := Stewardship.next_work_step(quest)
 			var at := Vector2.INF
-			if not work.is_empty():
+			if str(work.get("task", "")) in Bikes.ERRANDS:
+				# a bike to fetch, or the rack to ride it to
+				var place := Bikes.errand_place(str(work.task), region.region_id)
+				if place.get("region", "") == region.region_id:
+					return place.at
+			elif not work.is_empty():
 				for spot: Dictionary in Stewardship.spots_for(str(work.task), region.region_id):
 					if not Stewardship.is_done(spot.id) and at == Vector2.INF:
 						at = spot.pos

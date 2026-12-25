@@ -23,7 +23,7 @@ const WHERE := {
 	"francois_matthes": ["geology_hut", "taft_point"], "tie_sing": ["ostrander_lake"],
 	"arthur_bellamy": ["el_portal_post_office"], "marit_solberg": ["badger_pass"],
 	"nic_fiore": ["badger_pass"], "cobble": ["glen_aulin"], "dara_whitlow": ["yosemite_village"],
-	"joseph_grinnell": ["tuolumne_meadows", "yosemite_village"],
+	"joseph_grinnell": ["tuolumne_meadows", "yosemite_village"], "tina": ["curry_village"],
 }
 
 ## Where someone stands in their other area, when the calendar has them

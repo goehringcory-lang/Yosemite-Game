@@ -89,6 +89,19 @@ func _body() -> Node2D:
 	return _parent_body
 
 
+## Off the ground, riding a bike ([param up]), the feet leave nothing behind
+## until they're back on it.
+func lift(up: bool) -> void:
+	set_process(not up)
+	_puffs.clear()
+	queue_redraw()
+	_last = _parent_body.global_position if _parent_body else _last
+	_last_surface = ""
+	_pace = 0.0
+	_heading = Vector2.ZERO
+	_was_running = false
+
+
 func _process(delta: float) -> void:
 	var body := _parent_body
 	if body == null:

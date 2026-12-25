@@ -34,6 +34,9 @@ var _cuts := {}
 
 
 func _ready() -> void:
+	# after LandmarkFraming (10) has put the view in place this frame: a frame
+	# behind, a fast bike left a bare strip along the edge it rides toward
+	process_priority = 15
 	z_index = 15
 	z_as_relative = false
 	# read between the cells: the shade's edge is soft

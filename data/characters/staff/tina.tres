@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/character_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/tina.png" id="2_sprite"]
+
+[resource]
+script = ExtResource("1_s")
+id = "tina"
+display_name = "Tina"
+years = "2020s"
+affiliation = "Yosemite Conservancy Bike Share"
+bio = "She runs Yosemite Conservancy's Bike Share from a blue canopy at Curry Village: signs people up, fixes flats, and sees that every rack has a bike in it by morning. It's free to ride, thanks to the Conservancy's donors. She can tell most of the bikes apart by their squeaks. An invented character, not a historical figure."
+idle_lines = PackedStringArray("Take one! They're no good to anybody standing in a rack.", "Ride on the right, ring before you pass, and look up on the straight bits.", "I know most of these by the squeak. That one's Fourteen. She's fine. She just likes to talk.", "Everybody says they're only going around the block. There's no block. That's the best part.")
+rare_lines = PackedStringArray("Somebody left a thank-you note in a basket once, folded up small. It didn't say who. I keep it in the toolbox, under the patches.")
+rare_after_quest = "tina_borrowed_wheels"
+sprite_sheet = ExtResource("2_sprite")
+color = Color(0.122, 0.4, 0.682, 1)
+home = "The Bike Share canopy, Curry Village"
+staff = true
+sources = "Invented for the game. Yosemite Bike Share is a free program run by Yosemite Conservancy with the National Park Service, paid for by the Conservancy's donors: seasonal Bike Share attendants help visitors and even out the racks, and a new fleet replaced the first bikes in 2025 (yosemite.org, Yosemite Bike Share and Yosemite Bike Share: Behind the Scenes; nps.gov, Yosemite Bike Share). Its real hubs are at Yosemite Village Day Use Parking and Camp 4; the one at Curry Village is the game's."

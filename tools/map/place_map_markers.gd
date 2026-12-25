@@ -7,6 +7,7 @@ extends Node
 ## - "shop": every counter (a Vendor, or someone with a shop), by shop id,
 ##   and the raft rental (RaftStand), which only stands in its "season";
 ## - "shuttle": every Valley shuttle stop (ShuttleStop), by its name;
+## - "bikes": every hub of the Bike Share (BikeRack), by its rack's id;
 ## - "person": everyone who stands in an area (NPC), by character id, so a
 ##   quest giver's "!" goes where they stand.
 ##
@@ -56,6 +57,8 @@ func _ready() -> void:
 				entry = RaftStand.ON_THE_MAP.duplicate()
 			elif node is ShuttleStop and node.stop_name != "":
 				entry = {"kind": "shuttle", "id": node.stop_name.to_snake_case(), "name": node.stop_name}
+			elif node is BikeRack and node.hub:
+				entry = {"kind": "bikes", "id": node.id, "name": "Bike Share, " + str(node.entry.name)}
 			if node is NPC and node.character:
 				_add(out, seen, region, node, {"kind": "person", "id": node.character.id, "name": node.character.display_name, "stays": node.stays}, indoors, info, parent)
 			if not entry.is_empty():
@@ -65,7 +68,7 @@ func _ready() -> void:
 	var lines: PackedStringArray = []
 	for entry: Dictionary in out:
 		lines.append("\t\t" + JSON.stringify(entry))
-	var note := "Written by tools/map/place_map_markers.tscn. Run it again after moving or adding a climb start, counter, shuttle stop or person."
+	var note := "Written by tools/map/place_map_markers.tscn. Run it again after moving or adding a climb start, counter, shuttle stop, Bike Share hub or person."
 	var file := FileAccess.open(DATA, FileAccess.WRITE)
 	file.store_string("{\n\t\"_note\": %s,\n\t\"markers\": [\n%s\n\t]\n}\n" % [JSON.stringify(note), ",\n".join(lines)])
 	file.close()
