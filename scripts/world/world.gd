@@ -103,9 +103,12 @@ var _regions: Dictionary = {}
 var _preload_queue: Array[String] = []
 var _preloading := ""
 var _preloaded: Dictionary = {}
-## What is read with each region scene (see _extra_loads), by scene path.
+## What is read with each region scene (see _extra_loads), by scene path, and
+## the date it was worked out for (the snow wants other pictures by the day).
 var _extra: Dictionary = {}
-## Normal maps loaded in the background, held until used (see LitSprites).
+var _extra_date := -1
+## Normal maps and snowed pictures loaded in the background, held until used
+## (see _extra_loads).
 var _warm: Dictionary = {}
 ## What World let go of, freed a piece a frame (_let_go_a_little): scenes and
 ## pictures loaded ahead that aren't wanted any more, and regions whose
@@ -164,6 +167,7 @@ const PREPARE_WAIT := 3.0
 const LIT_BUDGET_USEC := 3000
 ## Opens the place left behind away going through a door.
 const DOOR_WIPE := preload("res://assets/shaders/door_wipe.gdshader")
+const SeasonalDressing := preload("res://scripts/world/seasonal_dressing.gd")
 var _place_check := 0.0
 ## The door the player last went through into a room, when it was a second
 ## door (see remember_door): {into, from, spawn}, or empty.
@@ -1258,8 +1262,9 @@ func _loading(id: String) -> bool:
 
 ## What else is read for the region scene at [param path] once it's loaded:
 ## the story scenes laid over it (StoryContent), its wild dressing scene, and
-## the normal maps of the sprites in all of them (LitSprites). Worked out once,
-## after the scene is read. Returned array is cached and must not be mutated.
+## the normal maps (LitSprites) and snowed pictures (SeasonalDressing) of the
+## sprites in all of them. Worked out once, after the scene is read. Returned
+## array is cached and must not be mutated.
 func _extra_loads(path: String) -> Array[String]:
 	if _extra.has(path):
 		return _extra[path]
@@ -1278,9 +1283,9 @@ func _extra_loads(path: String) -> Array[String]:
 	for scene in scenes:
 		if scene != path:
 			known.append(scene)
-		for normal in LitSprites.normals_for_scene(scene):
-			if not normal in known:
-				known.append(normal)
+		for picture in LitSprites.normals_for_scene(scene) + SeasonalDressing.snows_for_scene(scene, id):
+			if not picture in known:
+				known.append(picture)
 	_extra[path] = known
 	return known
 
@@ -2070,6 +2075,13 @@ func _let_go_a_little() -> void:
 
 ## Loads the queued regions one at a time on a background thread.
 func _pump_preload() -> void:
+	if _extra_date != SeasonalDressing._date_int():
+		_extra_date = SeasonalDressing._date_int()
+		_extra.clear()
+		for path: String in _preloaded:
+			for extra in _extra_loads(path):
+				if not (_warm.has(extra) or _preloading == extra or extra in _preload_queue):
+					_preload_queue.append(extra)
 	if _preloading != "":
 		match ResourceLoader.load_threaded_get_status(_preloading):
 			ResourceLoader.THREAD_LOAD_IN_PROGRESS:

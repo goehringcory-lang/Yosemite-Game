@@ -720,7 +720,7 @@ func _peaks_in(region: Node) -> Array:
 		var sprite := body.get_node_or_null("Sprite") as Sprite2D
 		if sprite == null or sprite.texture == null:
 			continue
-		var path := sprite.texture.resource_path
+		var path := SeamBackdrop.art_path(sprite.texture)  # (it may be under snow)
 		if path.trim_prefix("res://assets/sprites/").get_basename() in PEAKS:
 			var rect := sprite.get_rect()
 			var at: Vector2 = (body as Node2D).position + sprite.position

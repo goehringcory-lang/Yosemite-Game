@@ -42,9 +42,9 @@ KEEP = {tuple(int(c[i:i + 2], 16) for i in (0, 2, 4)) for c in RAMPS["haze"] + R
 
 
 # Domes, peaks, crests and far ranges standing in the areas (not the vista
-# drops or the *_view pictures, which other painters own). The Tuolumne and
-# Sunrise skylines are not here: tools/hubs/tuolumne_skyline.py paints them
-# in these colours itself.
+# drops or the *_view pictures, which other painters own). They have since been
+# modelled in Blender (tools/blender/bake_formations.py) and carry this
+# script's mark, so it leaves them alone.
 LANDMARKS = (
     "buildings/upper_falls_backdrop",
     "el_portal/arch_rock",

@@ -153,9 +153,13 @@ static func normals_for_scene(scene_path: String) -> Array[String]:
 	return found
 
 
-## The normal map painted for [param art], or null.
+## The normal map painted for [param art], or null. A cliff's snowy drawing
+## (SeasonalDressing) is the same rock, and is lit through the bare one's.
 static func normal_for(art: String) -> Texture2D:
 	if not art.begins_with(SPRITE_DIR):
 		return null
-	var path := NORMAL_DIR + art.trim_prefix(SPRITE_DIR)
-	return load(path) as Texture2D if ResourceLoader.exists(path) else null
+	for of: String in [art, SeamBackdrop.bare_path(art)]:
+		var path := NORMAL_DIR + of.trim_prefix(SPRITE_DIR)
+		if ResourceLoader.exists(path):
+			return load(path) as Texture2D
+	return null

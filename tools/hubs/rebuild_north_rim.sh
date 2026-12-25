@@ -12,11 +12,13 @@
 #
 #   GODOT=~/godot/godot PYTHON=/usr/bin/python3 tools/hubs/rebuild_north_rim.sh
 #
-# The Python steps need Pillow and numpy.
+# The Python steps need Pillow and numpy, and BLENDER_PYTHON (else PYTHON)
+# needs bpy: tools/blender/README.md.
 set -eu
 cd "$(dirname "$0")/../.."
 GODOT="${GODOT:-godot}"
 PYTHON="${PYTHON:-python3}"
+BLENDER_PYTHON="${BLENDER_PYTHON:-$PYTHON}"
 stamp="$(mktemp)"
 tmp="$(mktemp -d)"
 trap 'rm -f "$stamp" "$stamp.cells"; rm -rf "$tmp"' EXIT
@@ -49,7 +51,8 @@ done
 "$PYTHON" tools/art32/ground32/paint.py "$tmp/dump" "${regions[@]}"
 "$GODOT" --headless --path . res://tools/hubs/dress_wilds.tscn -- "${regions[@]}"
 # The walls below the rims, summer and winter (the builder's give their outline).
-"$PYTHON" tools/art32/walls32/north_rim.py
+"$BLENDER_PYTHON" tools/blender/bake_north_rim.py
+"$BLENDER_PYTHON" tools/blender/bake_landmarks.py indian_rock_arch
 
 "$PYTHON" tools/normals/normals.py "${mine[@]}" assets/sprites/north_rim/seasons/*.png
 
