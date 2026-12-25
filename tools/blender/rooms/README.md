@@ -17,7 +17,9 @@ size its picture had before: scenes, collision and offsets do not know.
   wall keeps its painting but stands out from it. The furniture casts its real
   shadow where the scene stands it.
 - `cave.py`: the Guardian's cave. `cabin.py`: the inside of your cabin
-  (`scripts/story/cabin_art.gd` holds the same `AT` offsets).
+  (`scripts/story/cabin_art.gd` holds the same `AT` offsets), and `papers.py`
+  the maps, prints, press sheets, shelves and keepsakes in it. A new find with
+  an icon in `assets/sprites/finds/` needs its `curio_<id>` baked too.
 
 The Museum's baskets and the Ahwahnee's friezes went through tribal review:
 their pictures and colours are left exactly alone.

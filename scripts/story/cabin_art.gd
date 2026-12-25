@@ -43,6 +43,45 @@ const AT := {
 	"window_boards": Vector2(-28, -8),
 	"window_kitchen": Vector2(-24, -8),
 	"window_kitchen_boards": Vector2(-24, -8),
+	# what hangs on the walls and lies on the shelves (papers.py)
+	"valley_map": Vector2(-24, -84),
+	"loop_map": Vector2(-22, -86),
+	"loop_map_gold": Vector2(-22, -86),
+	"patrol_map": Vector2(-18, -84),
+	"blaze_rubbings": Vector2(-18, -84),
+	"pass_print": Vector2(-15, -84),
+	"trail_permit": Vector2(-12, -80),
+	"trail_permit_gold": Vector2(-12, -80),
+	"prints": Vector2(-28, -82),
+	"hetch_sketch": Vector2(-14, -84),
+	"lamon_note": Vector2(-8, -80),
+	"rim_field_sheet": Vector2(-5, -32),
+	"rail_lantern": Vector2(-9, -32),
+	"mule_bell": Vector2(-6, -42),
+	"print": Vector2(-13, -42),
+	"hill_study": Vector2(-13, -42),
+	"keepsake_shelf": Vector2(-26, -30),
+	"curio_shelf": Vector2(-18, -46),
+	"fish_board": Vector2(-18, -54),
+	"press_0": Vector2(-7, -18),
+	"press_1": Vector2(-7, -18),
+	"press_2": Vector2(-7, -18),
+	"press_3": Vector2(-7, -18),
+	"press_4": Vector2(-7, -18),
+	"press_5": Vector2(-7, -18),
+	"keep_card": Vector2(-5, -15),
+	"keep_coil": Vector2(-5, -15),
+	"keep_postcard": Vector2(-5, -15),
+	"keep_nut": Vector2(-5, -15),
+	"keep_page": Vector2(-5, -15),
+	"keep_piton": Vector2(-5, -15),
+	"keep_tape": Vector2(-5, -15),
+	"keep_hand": Vector2(-5, -15),
+	"keep_hanger": Vector2(-5, -15),
+	"keep_cone": Vector2(-5, -15),
+	"keep_pebble": Vector2(-5, -15),
+	"keep_pencil": Vector2(-5, -15),
+	"keep_tin": Vector2(-5, -15),
 }
 
 
@@ -62,4 +101,17 @@ static func sprite(id: String, foot := Vector2.ZERO) -> Sprite2D:
 	art.texture = texture(id)
 	art.centered = false
 	art.position = foot + AT.get(id, Vector2.ZERO)
+	return art
+
+
+## A find's little picture for the curio crate (null if it has none), and a
+## sprite of it standing on [param foot].
+static func curio(find_id: String, foot: Vector2) -> Sprite2D:
+	var path := FOLDER + "curio_" + find_id + ".png"
+	if not ResourceLoader.exists(path):
+		return null
+	var art := Sprite2D.new()
+	art.texture = load(path)
+	art.centered = false
+	art.position = foot - Vector2(art.texture.get_width() / 2, art.texture.get_height())
 	return art

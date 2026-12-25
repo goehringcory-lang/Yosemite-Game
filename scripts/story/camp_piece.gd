@@ -112,6 +112,11 @@ func _ready() -> void:
 		light.set("strength", 0.95 if piece.id == "string_lights" else 0.9)
 		light.set("flicker", 0.05 if piece.id == "string_lights" else 0.12)
 		add_child(light)
+	if CabinArt.has(piece.id):
+		var art := CabinArt.sprite(piece.id)
+		# the chalk on the fish board goes over it
+		art.show_behind_parent = piece.id == "fish_board"
+		add_child(art)
 	if YardPlant.LOOKS.has(piece.id):
 		add_child(YardPlant.make(piece.id))
 	Camp.changed.connect(_refresh)
@@ -141,8 +146,8 @@ func _refresh() -> void:
 		_body.process_mode = Node.PROCESS_MODE_INHERIT if shown else Node.PROCESS_MODE_DISABLED
 		for child in _body.get_children():
 			(child as CollisionShape2D).set_deferred("disabled", not shown)
-	if piece.id == "curio_shelf":
-		_curio_sprites()
+	if piece.id in ["curio_shelf", "keepsake_shelf", "press_frames"]:
+		_stand_things()
 	queue_redraw()
 
 
@@ -614,9 +619,15 @@ const YARD := {
 }
 
 
+## The soft shadow under each thing in the cabin, on the floor.
+const INDOORS := {"print": Vector2(20, 4), "hill_study": Vector2(20, 4), "keepsake_shelf": Vector2(52, 8), "curio_shelf": Vector2(36, 8)}
+
+
 func _draw() -> void:
 	if not is_shown():
 		return
+	if INDOORS.has(piece.id):
+		_shadow(INDOORS[piece.id].x, INDOORS[piece.id].y)
 	if YARD.has(piece.id):
 		var place: Array = YARD[piece.id]
 		if place[1].x > 0:
@@ -625,16 +636,11 @@ func _draw() -> void:
 	match piece.id:
 		"gear_rack": _draw_gear_rack()
 		"lantern": _draw_lantern()
-		"print": _draw_print()
 		"bird_bath": _draw_bird_bath()
 		"fish_board": _draw_fish_board()
-		"press_frames": _draw_press_frames()
-		"keepsake_shelf": _draw_keepsake_shelf()
 		"summit_cairn": _draw_cairn()
-		"curio_shelf": _draw_curio_shelf()
 		"string_lights": _draw_string_lights()
 		"hearth_kettle": _draw_hearth_kettle()
-		"hill_study": _draw_hill_study()
 		"kitchen_garden": _draw_kitchen_garden()
 		"sedge_trough": _draw_sedge_trough()
 		"root_cellar": _draw_root_cellar()
@@ -702,43 +708,6 @@ func _night() -> bool:
 	return GameClock.hour >= 19 or GameClock.hour < 6
 
 
-func _draw_print() -> void:
-	_shadow(16, 4)
-	# easel legs
-	draw_line(Vector2(-6, 0), Vector2(0, -26), INK, 2.0)
-	draw_line(Vector2(6, 0), Vector2(0, -26), INK, 2.0)
-	draw_line(Vector2(-6, 0), Vector2(0, -26), WOOD, 1.0)
-	draw_line(Vector2(6, 0), Vector2(0, -26), WOOD, 1.0)
-	# the frame, the mat, and Half Dome's face in black and white
-	draw_rect(Rect2(-9, -26, 18, 16).grow(1), INK)
-	draw_rect(Rect2(-9, -26, 18, 16), Color("2a2622"))
-	draw_rect(Rect2(-7, -24, 14, 12), PAPER)
-	draw_rect(Rect2(-6, -23, 12, 10), Color("1e1e1e"))
-	draw_rect(Rect2(-6, -23, 12, 4), Color("5a5a5a"))
-	draw_colored_polygon(PackedVector2Array([Vector2(-4, -13), Vector2(-3, -21), Vector2(1, -22), Vector2(4, -18), Vector2(3, -13)]), Color("a8a8a8"))
-	draw_line(Vector2(1, -22), Vector2(1, -14), Color("d8d8d8"), 1.0)
-
-
-func _draw_hill_study() -> void:
-	_shadow(16, 4)
-	# painter's easel legs
-	draw_line(Vector2(-6, 0), Vector2(0, -26), INK, 2.0)
-	draw_line(Vector2(6, 0), Vector2(0, -26), INK, 2.0)
-	draw_line(Vector2(-6, 0), Vector2(0, -26), WOOD_HI, 1.0)
-	draw_line(Vector2(6, 0), Vector2(0, -26), WOOD, 1.0)
-	# gilt frame and sunset canyon oil study
-	draw_rect(Rect2(-9, -26, 18, 16).grow(1), INK)
-	draw_rect(Rect2(-9, -26, 18, 16), Color("c89b3c"))
-	draw_rect(Rect2(-8, -25, 16, 2), Color("ebd078"))
-	draw_rect(Rect2(-7, -24, 14, 12), Color("f2b866"))
-	draw_rect(Rect2(-7, -24, 14, 5), Color("e07b54"))
-	# canyon walls and golden Bridalveil mist
-	draw_colored_polygon(PackedVector2Array([Vector2(-7, -12), Vector2(-7, -21), Vector2(-2, -19), Vector2(-1, -12)]), Color("52433a"))
-	draw_colored_polygon(PackedVector2Array([Vector2(1, -12), Vector2(3, -20), Vector2(7, -21), Vector2(7, -12)]), Color("6b5446"))
-	draw_line(Vector2(3, -19), Vector2(3, -13), Color("f7e4b5"), 1.0)
-	draw_rect(Rect2(-7, -14, 14, 2), Color("3c5434"))
-
-
 func _draw_bird_bath() -> void:
 	# a junco on the rim, mornings
 	if GameClock.hour >= 6 and GameClock.hour < 11:
@@ -747,27 +716,17 @@ func _draw_bird_bath() -> void:
 		draw_rect(Rect2(12, -21, 2, 1), Color("e8c8a0"))
 
 
+## The chalk outline of your best fish, on the board hung on the cabin wall.
 func _draw_fish_board() -> void:
-	# on a post in the yard, or hung from a nail on the cabin wall
-	var top := -30.0
-	if on_wall():
-		top = -44.0
-		draw_line(Vector2(-9, top), Vector2(0, top - 5), Color("c8b080"), 1.0)
-		draw_line(Vector2(9, top), Vector2(0, top - 5), Color("c8b080"), 1.0)
-		draw_rect(Rect2(0, top - 6, 1, 2), IRON)
-		draw_rect(Rect2(-14, top + 15, 29, 2), Color(0, 0, 0, 0.22))
-	else:
-		_shadow(10, 4)
-		_post(0, -16, 3.0)
-	draw_rect(Rect2(-14, top, 28, 14).grow(1), INK)
-	draw_rect(Rect2(-14, top, 28, 14), WOOD_HI)
-	draw_rect(Rect2(-14, top + 12, 28, 2), WOOD)
+	# its shade on the logs, past its right and lower edges (it is behind this)
+	draw_rect(Rect2(16, -42, 2, 15), Color(0.08, 0.04, 0.06, 0.3))
+	draw_rect(Rect2(-13, -29, 29, 2), Color(0.08, 0.04, 0.06, 0.3))
 	var best := Camp.biggest_fish()
 	if best.is_empty():
 		return
-	# a chalk outline: longer for a longer fish
+	# longer for a longer fish
 	var length := clampf(float(best.inches) / 24.0, 0.4, 1.0) * 22.0
-	var mid := Vector2(-3, top + 7)
+	var mid := Vector2(-3, -37)
 	var rx := length / 2.0
 	var body := PackedVector2Array()
 	for i in 17:
@@ -780,140 +739,48 @@ func _draw_fish_board() -> void:
 	draw_rect(Rect2(mid + Vector2(-rx + 3, -1), Vector2(1, 1)), PAPER)
 
 
-func _draw_press_frames() -> void:
-	# a line between two posts in the yard, or a row of frames on the
-	# cabin wall
-	var dy := 0.0
-	if on_wall():
-		dy = -20.0
-	else:
-		_shadow(84, 6)
-		_post(-40, -30)
-		_post(40, -30)
-		draw_line(Vector2(-40, -28), Vector2(40, -28), Color("d8d0b8"), 1.0)
-	var frames := clampi(Herbarium.count() / 5, 1, 6)
-	var greens := [Color("4f7a34"), Color("6aa04a"), Color("8a6a3a"), Color("a84a8a"), Color("3a6a4a"), Color("c8a83a")]
-	for i in frames:
-		var x := -32.0 + i * 11.0
-		if on_wall():
-			# two rows of three, the bottom row filled first
-			x = -15.0 + (i % 3) * 11.0
-			dy = -20.0 - floorf(i / 3.0) * 15.0
-			draw_rect(Rect2(x - 1, -14 + dy, 11, 2), Color(0, 0, 0, 0.22))
-		draw_rect(Rect2(x, -27 + dy, 9, 12).grow(1), INK)
-		draw_rect(Rect2(x, -27 + dy, 9, 12), PAPER)
-		draw_line(Vector2(x + 4, -17 + dy), Vector2(x + 4, -24 + dy), greens[i], 1.0)
-		draw_rect(Rect2(x + 2, -24 + dy, 2, 2), greens[i])
-		draw_rect(Rect2(x + 5, -22 + dy, 2, 2), greens[(i + 3) % greens.size()])
-		draw_rect(Rect2(x + 3, -28 + dy, 2, 1), WOOD_DARK if not on_wall() else IRON)
-
-
-func _draw_keepsake_shelf() -> void:
-	_shadow(48, 8)
-	for x in [-18, 18]:
-		draw_rect(Rect2(x - 4, -10, 8, 10).grow(1), INK)
-		draw_rect(Rect2(x - 4, -10, 8, 10), WOOD)
-		draw_rect(Rect2(x - 4, -10, 8, 2), Color("c8a070"))
-	draw_rect(Rect2(-23, -13, 46, 4).grow(1), INK)
-	draw_rect(Rect2(-23, -13, 46, 4), WOOD_HI)
-	draw_rect(Rect2(-23, -10, 46, 1), WOOD_DARK)
-	var items := Camp.keepsakes()
-	for i in items.size():
-		# two rows: the first seven on the plank, the rest on the ground
-		var at := Vector2(-20 + (i % 7) * 6.5, -13.0) if i < 7 else Vector2(-14 + (i - 7) * 6.0, 0.0)
-		_keepsake(items[i].look, at)
-
-
-## One keepsake, standing on a line at [param at] (its foot).
-func _keepsake(look: String, at: Vector2) -> void:
-	match look:
-		"card":
-			draw_rect(Rect2(at + Vector2(0, -6), Vector2(4, 6)), PAPER)
-			draw_rect(Rect2(at + Vector2(1, -4), Vector2(2, 1)), Color("3a86a8"))
-		"coil":
-			draw_circle(at + Vector2(2, -3), 3.0, Color("c8b080"))
-			draw_circle(at + Vector2(2, -3), 1.5, Color("8a6a3a"))
-		"postcard":
-			draw_rect(Rect2(at + Vector2(0, -5), Vector2(5, 5)), Color("6aa8c8"))
-			draw_rect(Rect2(at + Vector2(0, -2), Vector2(5, 2)), Color("8a8a7a"))
-		"nut":
-			draw_rect(Rect2(at + Vector2(1, -4), Vector2(3, 4)), Color("c8c8c8"))
-			draw_line(at + Vector2(2, -4), at + Vector2(2, -8), Color("e8b83a"), 1.0)
-		"page":
-			draw_rect(Rect2(at + Vector2(0, -6), Vector2(4, 6)), Color("e8dcb8"))
-			draw_rect(Rect2(at + Vector2(1, -5), Vector2(2, 1)), INK)
-			draw_rect(Rect2(at + Vector2(1, -3), Vector2(2, 1)), INK)
-		"piton":
-			draw_rect(Rect2(at + Vector2(1, -7), Vector2(1, 7)), Color("4a5a7a"))
-			draw_rect(Rect2(at + Vector2(1, -7), Vector2(3, 2)), Color("4a5a7a"))
-		"tape":
-			draw_circle(at + Vector2(2, -2), 2.5, PAPER)
-			draw_circle(at + Vector2(2, -2), 1.0, WOOD_DARK)
-		"hand":
-			draw_rect(Rect2(at + Vector2(0, -6), Vector2(5, 6)), Color("8a6a4a"))
-			draw_rect(Rect2(at + Vector2(1, -5), Vector2(3, 3)), PAPER)
-		"hanger":
-			draw_rect(Rect2(at + Vector2(0, -5), Vector2(4, 5)), Color("a8a8a0"))
-			draw_rect(Rect2(at + Vector2(1, -4), Vector2(2, 2)), INK)
-		"cone":
-			draw_rect(Rect2(at + Vector2(0, -5), Vector2(4, 5)), Color("7a5634"))
-			draw_rect(Rect2(at + Vector2(1, -5), Vector2(2, 1)), Color("a87a4a"))
-		"pebble":
-			draw_rect(Rect2(at + Vector2(0, -3), Vector2(5, 3)), Color("a8b0b8"))
-			draw_rect(Rect2(at + Vector2(1, -3), Vector2(2, 1)), Color("e0e8f0"))
-		"pencil":
-			draw_line(at + Vector2(0, -1), at + Vector2(5, -3), Color("e8b83a"), 1.0)
-		"tin":
-			draw_rect(Rect2(at + Vector2(0, -4), Vector2(6, 4)), Color("9aa0a0"))
-			draw_rect(Rect2(at + Vector2(0, -4), Vector2(6, 1)), Color("d0d8d8"))
-
-
-## The curio shelf: an apple crate on end, three shelves of what you've
-## found off the trails (Finds.keepsakes), each drawn from its own icon at
-## half size, four to a shelf; more than twelve sit on top and at its foot.
-func _draw_curio_shelf() -> void:
-	_shadow(36, 8)
-	var box := Rect2(-15, -34, 30, 34)
-	draw_rect(box.grow(1), INK)
-	draw_rect(box, WOOD)
-	draw_rect(Rect2(box.position, Vector2(box.size.x, 2)), WOOD_HI)
-	draw_rect(Rect2(-13, -32, 26, 31), WOOD_DARK)
-	for y in [-22.0, -11.0]:
-		draw_rect(Rect2(-14, y, 28, 2), WOOD_HI)
-	draw_rect(Rect2(-14, -1, 28, 1), WOOD)
-
-
-## The curio shelf's keepsakes, as little sprites standing on its shelves
-## (textures drawn straight onto a piece come out as white blocks under the
-## world's lighting, so they're Sprite2Ds like the finds on the ground).
-func _curio_sprites() -> void:
-	var items := Finds.keepsakes()
-	var holder := get_node_or_null("Curios") as Node2D
-	if holder == null:
-		holder = Node2D.new()
-		holder.name = "Curios"
-		add_child(holder)
-	if holder.get_child_count() == items.size():
+## The things you've gathered, each a little picture (CabinArt): keepsakes on
+## the plank shelf, finds on the curio crate, and a framed press sheet for
+## every five plants.
+func _stand_things() -> void:
+	var arts: Array[Sprite2D] = []
+	match piece.id:
+		"keepsake_shelf":
+			var items := Camp.keepsakes()
+			var apart := minf(6.2, 32.0 / maxf(items.size() - 8, 1.0))
+			for i in items.size():
+				# seven on the top plank, the rest on the one under it
+				var at := Vector2(-20 + roundi(i * 6.6), -21) if i < 7 else Vector2(-16 + roundi((i - 7) * apart), -6)
+				arts.append(CabinArt.sprite("keep_" + str(items[i].look), at))
+		"curio_shelf":
+			var items := Finds.keepsakes()
+			for i in items.size():
+				var at := Vector2(23 + (i - 18) * 7, -1)
+				if i < 12: # four to a shelf, from the top one down
+					at = Vector2(-10 + roundi((i % 4) * 6.6), -26 + (i / 4) * 11)
+				elif i < 17:
+					at = Vector2(-12 + (i - 12) * 6, -38)
+				elif i == 17:
+					at = Vector2(-22, -1)
+				var art := CabinArt.curio(str(items[i].id), at)
+				if art:
+					arts.append(art)
+		"press_frames":
+			for i in clampi(Herbarium.count() / 5, 1, 6):
+				# two rows of three, the bottom row filled first
+				arts.append(CabinArt.sprite("press_%d" % i, Vector2((i % 3 - 1) * 13, -33 - (i / 3) * 17)))
+	var holder := get_node_or_null("Things")
+	if holder and holder.get_child_count() == arts.size():
+		for art in arts:
+			art.free()
 		return
-	for child in holder.get_children():
-		child.free()
-	for i in items.size():
-		var icon := Finds.icon_of(items[i])
-		if icon == null:
-			continue
-		var at: Vector2
-		if i < 12:
-			at = Vector2(-13 + (i % 4) * 6.5, -22.0 + floorf(i / 4.0) * 11.0 - 9.0)
-		elif i < 16:
-			at = Vector2(-13 + (i - 12) * 7.0, -34.0 - 8.0)
-		else:
-			at = Vector2(-26 + (i - 16) * 7.0 + (40.0 if i >= 18 else 0.0), -8.0)
-		var sprite := Sprite2D.new()
-		sprite.texture = icon
-		sprite.centered = false
-		sprite.position = at
-		sprite.scale = Vector2.ONE * 8.0 / icon.get_width()
-		holder.add_child(sprite)
+	if holder:
+		holder.free()
+	holder = Node2D.new()
+	holder.name = "Things"
+	add_child(holder)
+	for art in arts:
+		holder.add_child(art)
 
 
 func _draw_cairn() -> void:

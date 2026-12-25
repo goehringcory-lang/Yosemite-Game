@@ -3,8 +3,8 @@ extends Node2D
 ## One thing a keeper gave for your cabin (Camp.CABIN) that you can walk up
 ## to and look at: the rope bed, the table, the hearth, the cookstove and
 ## the rest inside, and the porch chair and mailbox outside. It isn't there
-## until you have it. What stands indoors has a baked picture (CabinArt); the
-## papers on the wall and the things outside draw themselves, like CampPiece.
+## until you have it. What is indoors has a baked picture (CabinArt), with its
+## shadow and any fire drawn here.
 ##
 ## The bed's sleeping is a Tent (scripts/objects/tent.gd) laid over it by
 ## CabinRoom, so it works the way the tent does.
@@ -51,7 +51,22 @@ const SHADOWS := {
 	"snowshoes": Vector2(20, 4),
 	"sourdough_crock": Vector2(12, 4),
 	"photo_plates": Vector2(18, 4),
+	"rail_lantern": Vector2(14, 4),
+	"mule_bell": Vector2(12, 4),
 }
+## What each thing on the wall covers, for the shade it throws on the logs.
+const HUNG := {
+	"valley_map": [Rect2(-22, -82, 44, 34)],
+	"loop_map": [Rect2(-20, -84, 40, 34)],
+	"patrol_map": [Rect2(-15, -80, 30, 24)],
+	"blaze_rubbings": [Rect2(-16, -82, 32, 24)],
+	"pass_print": [Rect2(-13, -82, 26, 30)],
+	"prints": [Rect2(-26, -80, 24, 28), Rect2(2, -80, 24, 28)],
+	"trail_permit": [Rect2(-10, -77, 15, 19), Rect2(7, -73, 4, 12)],
+	"hetch_sketch": [Rect2(-11, -80, 22, 18)],
+	"lamon_note": [Rect2(-6, -77, 12, 16)],
+}
+const HUNG_SHADE := Color(0.08, 0.04, 0.06, 0.3)
 
 const INK := CampPiece.INK
 const WOOD := CampPiece.WOOD
@@ -70,6 +85,7 @@ var piece: Dictionary = {}
 var _hitbox: Area2D
 var _body: StaticBody2D
 var _light: PointLight2D
+var _art: Sprite2D
 var _tick := 0.0
 
 
@@ -118,10 +134,10 @@ func _ready() -> void:
 		_light.set("flicker", 0.15)
 		add_child(_light)
 	if CabinArt.has(piece.id):
-		var art := CabinArt.sprite(piece.id)
+		_art = CabinArt.sprite(piece.id)
 		# a fire is drawn over it, a shadow under it
-		art.show_behind_parent = _light != null
-		add_child(art)
+		_art.show_behind_parent = _light != null
+		add_child(_art)
 	Camp.changed.connect(_refresh)
 	QuestLog.changed.connect(_refresh)
 	if piece.id == "lamon_note":
@@ -174,6 +190,12 @@ func is_shown() -> bool:
 func _refresh() -> void:
 	var shown := is_shown()
 	visible = shown
+	# gold stars on Mary's map and a gold stamp on the permit, for each walked
+	# in one go
+	if piece.id == "loop_map":
+		_art.texture = CabinArt.texture("loop_map_gold" if HighSierraStory.walked_unbroken() else "loop_map")
+	elif piece.id == "trail_permit":
+		_art.texture = CabinArt.texture("trail_permit_gold" if QuestLog.is_unlocked(ThroughHike.UNBROKEN) else "trail_permit")
 	if _hitbox:
 		_hitbox.set_deferred("monitorable", shown)
 	if _body:
@@ -285,21 +307,11 @@ func _draw() -> void:
 		draw_texture(Cabin.art("yard/" + piece.id), place[0])
 	if SHADOWS.has(piece.id):
 		_shadow(SHADOWS[piece.id].x, SHADOWS[piece.id].y)
+	for r: Rect2 in HUNG.get(piece.id, []):
+		draw_rect(Rect2(r.position + Vector2(2, 3), r.size), HUNG_SHADE)
 	match piece.id:
-		"valley_map": _draw_map()
 		"hearth": _draw_hearth()
-		"prints": _draw_prints()
 		"kitchen": _draw_stove()
-		"loop_map": _draw_loop_map()
-		"pass_print": _draw_pass_print()
-		"trail_permit": _draw_permit()
-		"lamon_note": _draw_lamon_note()
-		"hetch_sketch": _draw_hetch_sketch()
-		"patrol_map": _draw_patrol_map()
-		"blaze_rubbings": _draw_rubbings()
-		"rail_lantern": _draw_rail_lantern()
-		"mule_bell": _draw_mule_bell()
-		"rim_field_sheet": _draw_field_sheet()
 	_draw_twinkle()
 
 
@@ -309,40 +321,27 @@ func _shadow(width: float, height := 6.0) -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-func _box(rect: Rect2, fill: Color) -> void:
-	draw_rect(rect.grow(1), INK)
-	draw_rect(rect, fill)
-	draw_rect(Rect2(rect.position, Vector2(rect.size.x, 1)), fill.lightened(0.25))
-	draw_rect(Rect2(rect.position.x, rect.end.y - 1, rect.size.x, 1), fill.darkened(0.3))
-
-
 func _fire(at: Vector2, width: float) -> void:
+	# the logs, and tongues of flame over them, a column at a time
+	draw_rect(Rect2(at.x - width / 2.0 + 2, at.y - 3, width - 4, 3), Color("5a3018"))
+	draw_rect(Rect2(at.x - width / 2.0, at.y - 1, width, 2), Color("3a2018"))
 	if not Cabin.fire_lit():
-		# cold ashes and a log
-		draw_rect(Rect2(at.x - width / 2.0, at.y - 3, width, 3), Color("5a5550"))
-		draw_rect(Rect2(at.x - width / 3.0, at.y - 6, width * 0.66, 3), WOOD_DARK)
 		return
-	var t := Time.get_ticks_msec() / 160
-	draw_rect(Rect2(at.x - width / 2.0, at.y - 4, width, 4), Color("c8502a"))
-	for i in 4:
-		var h := 7.0 + float((t + i * 3) % 5) * 1.6
-		var x := at.x - width / 2.0 + 2 + i * (width - 4) / 4.0
-		draw_rect(Rect2(x, at.y - 3 - h, 3, h), FLAME)
-		draw_rect(Rect2(x + 1, at.y - 3 - h * 0.6, 1, h * 0.6), FLAME_HI)
-
-
-func _draw_map() -> void:
-	var r := Rect2(-20, -80, 40, 30)
-	draw_rect(r.grow(2), INK)
-	draw_rect(r.grow(1), WOOD)
-	draw_rect(r, Color("e8dcb8"))
-	# the valley floor and its walls, contour lines and the river
-	for i in 4:
-		draw_arc(Vector2(0, -65), 6.0 + i * 4.0, 0.3, PI * 2 - 0.3, 12, Color("a08a60"), 1.0)
-	draw_line(Vector2(-18, -60), Vector2(18, -68), Color("4a7ab0"), 1.0)
-	draw_rect(Rect2(-12, -76, 10, 5), Color(0.4, 0.55, 0.8, 0.35))
-	# a pin in the cabin's spot
-	draw_rect(Rect2(3, -63, 2, 2), Color("c83a2a"))
+	var t := Time.get_ticks_msec() / 1000.0
+	var half := int(width / 2.0) - 3
+	for i in range(-half, half + 1):
+		var x := at.x + i
+		# three tongues that lean and leap, lower toward the sides
+		var leap := absf(sin(i * 0.52 + 0.9 * sin(t * 2.1))) * 0.65 + 0.35 * absf(sin(i * 1.3 - t * 3.7))
+		var h := roundf((1.0 - pow(absf(i) / (half + 1.0), 2.0)) * (5.0 + 13.0 * leap))
+		if h < 2.0:
+			continue
+		draw_rect(Rect2(x, at.y - 2 - h, 1, h), Color("d8501e"))
+		if h > 4.0:
+			draw_rect(Rect2(x, at.y - 2 - roundf(h * 0.72), 1, roundf(h * 0.72)), FLAME)
+		if h > 7.0:
+			draw_rect(Rect2(x, at.y - 2 - roundf(h * 0.4), 1, roundf(h * 0.4)), FLAME_HI)
+	draw_rect(Rect2(at.x - half, at.y - 2, half * 2 + 1, 1), Color("f8d868"))
 
 
 ## The fire in the baked hearth, and the lantern's flame on its mantel.
@@ -352,106 +351,6 @@ func _draw_hearth() -> void:
 		draw_rect(Rect2(22, -56, 3, 5), FLAME)
 
 
-## Mary Tresidder's map of the High Sierra loop (HighSierraStory): a ring of
-## trail through six camps, a star by each, and gold for a loop in one go.
-func _draw_loop_map() -> void:
-	var r := Rect2(-18, -82, 36, 30)
-	draw_rect(r.grow(2), INK)
-	draw_rect(r.grow(1), WOOD_HI)
-	draw_rect(r, Color("ece2c4"))
-	# a granite shading and a lake or two
-	draw_rect(Rect2(-16, -80, 14, 8), Color("d8ccb0"))
-	draw_rect(Rect2(6, -66, 6, 3), Color(0.4, 0.55, 0.8, 0.5))
-	# the loop: Tuolumne at the top right, round anticlockwise
-	var camps := [Vector2(10, -76), Vector2(-4, -78), Vector2(-13, -70), Vector2(-9, -61), Vector2(0, -56), Vector2(12, -62)]
-	for i in camps.size():
-		draw_line(camps[i], camps[(i + 1) % camps.size()], Color("a0522d"), 1.0)
-	var star := Color("e0b030") if HighSierraStory.walked_unbroken() else Color("c83a2a")
-	for i in camps.size():
-		draw_rect(Rect2(camps[i] - Vector2(1, 1), Vector2(2, 2)), Color("3a3a5a") if i == 0 else star)
-	# your name at the bottom
-	draw_line(Vector2(-12, -54), Vector2(4, -54), Color("3a3a5a"), 1.0)
-
-
-## The Army's patrol map: a tracing, the route in red ink from the top right
-## down to the left, a T at each blaze, and the pencil line where it stops.
-func _draw_patrol_map() -> void:
-	var r := Rect2(-15, -80, 30, 24)
-	draw_rect(r.grow(1), INK)
-	draw_rect(r, Color("ece2c4"))
-	draw_rect(Rect2(-13, -78, 9, 6), Color("d8ccb0"))
-	var stops := [Vector2(10, -77), Vector2(8, -71), Vector2(1, -68), Vector2(-4, -63), Vector2(-8, -66)]
-	for i in stops.size() - 1:
-		draw_line(stops[i], stops[i + 1], Color("a0522d"), 1.0)
-	for at: Vector2 in stops:
-		draw_rect(Rect2(at - Vector2(1, 1), Vector2(3, 1)), Color("3a3a5a"))
-		draw_rect(Rect2(at, Vector2(1, 2)), Color("3a3a5a"))
-	# where the ink stops, a pencil line runs on a little
-	draw_line(Vector2(-8, -66), Vector2(-12, -60), Color("9a9a9a"), 1.0)
-	draw_rect(Rect2(-1, -82, 2, 2), IRON_HI)
-
-
-## Two charcoal rubbings in one pine frame: the T and the herder's sheep.
-func _draw_rubbings() -> void:
-	var r := Rect2(-14, -80, 28, 20)
-	draw_rect(r.grow(2), INK)
-	draw_rect(r.grow(1), WOOD_HI)
-	draw_rect(r, Color("f1ece0"))
-	# charcoal shading over the bark, with the marks left pale
-	for x in [-12.0, 2.0]:
-		draw_rect(Rect2(x, -78, 10, 16), Color(0.22, 0.2, 0.19, 0.85))
-	draw_rect(Rect2(-10, -76, 6, 2), Color("e8e2d2"))
-	draw_rect(Rect2(-8, -74, 2, 9), Color("e8e2d2"))
-	# the sheep: a round body, legs, a curl
-	draw_rect(Rect2(4, -73, 6, 4), Color("e8e2d2"))
-	draw_rect(Rect2(9, -75, 2, 2), Color("e8e2d2"))
-	for x in [4.0, 6.0, 8.0]:
-		draw_rect(Rect2(x, -69, 1, 3), Color("e8e2d2"))
-	draw_rect(Rect2(3, -74, 1, 1), Color("e8e2d2"))
-
-
-## Ansel's print of Donohue Pass: a pass between dark peaks, a river below.
-func _draw_pass_print() -> void:
-	var r := Rect2(-11, -80, 22, 26)
-	draw_rect(r.grow(2), INK)
-	draw_rect(r.grow(1), Color("e8e4dc"))
-	draw_rect(Rect2(-8, -77, 16, 20), Color("6a6a6a"))
-	draw_colored_polygon(PackedVector2Array([Vector2(-8, -66), Vector2(-4, -74), Vector2(-1, -69), Vector2(2, -71), Vector2(8, -63), Vector2(8, -57), Vector2(-8, -57)]), Color("2a2a2a"))
-	draw_rect(Rect2(-3, -70, 4, 2), Color("f0f0f0"))
-	draw_line(Vector2(-6, -57), Vector2(2, -62), Color("d0d0d0"), 1.0)
-
-
-## Hodges's permit, pinned up, with a scrap of bark beside it.
-func _draw_permit() -> void:
-	var r := Rect2(-9, -76, 14, 18)
-	draw_rect(r.grow(1), INK)
-	draw_rect(r, PAPER)
-	for y in [-72.0, -69.0, -66.0]:
-		draw_line(Vector2(-7, y), Vector2(3, y), Color("8a8070"), 1.0)
-	# Hodges's stamp: gold for a walk in one go
-	draw_circle(Vector2(0, -62), 3.0, Color("e0b030") if QuestLog.is_unlocked(ThroughHike.UNBROKEN) else Color(0.7, 0.2, 0.2, 0.8))
-	draw_rect(Rect2(-3, -78, 2, 2), IRON_HI)
-	draw_rect(Rect2(7, -72, 4, 10).grow(1), INK)
-	draw_rect(Rect2(7, -72, 4, 10), Color("8a5a3a"))
-
-
-func _draw_prints() -> void:
-	for x in [-14.0, 14.0]:
-		var r := Rect2(x - 10, -78, 20, 24)
-		draw_rect(r.grow(2), INK)
-		draw_rect(r.grow(1), Color("e8e4dc"))
-		draw_rect(Rect2(x - 7, -75, 14, 18), Color("2a2a2a"))
-		if x < 0.0:
-			# Half Dome in snow
-			draw_colored_polygon(PackedVector2Array([Vector2(x - 6, -58), Vector2(x - 2, -72), Vector2(x + 4, -72), Vector2(x + 6, -58)]), Color("b8b8b8"))
-			draw_rect(Rect2(x - 7, -60, 14, 3), Color("f0f0f0"))
-		else:
-			# an oak at dawn
-			draw_rect(Rect2(x - 7, -75, 14, 6), Color("8a8a8a"))
-			draw_circle(Vector2(x, -67), 5.0, Color("4a4a4a"))
-			draw_rect(Rect2(x - 1, -64, 2, 7), Color("1a1a1a"))
-
-
 ## The fire behind the baked cookstove's firebox door.
 func _draw_stove() -> void:
 	if Cabin.fire_lit():
@@ -459,78 +358,7 @@ func _draw_stove() -> void:
 		draw_rect(Rect2(8, -14, 6, 3), FLAME_HI)
 
 
-# ------------------------------------------------- the homestead's additions
-
 const GRANITE := CampPiece.GRANITE
 const GRANITE_HI := CampPiece.GRANITE_HI
 const GRANITE_SHADE := CampPiece.GRANITE_SHADE
 const GRANITE_DARK := CampPiece.GRANITE_DARK
-
-
-func _draw_hetch_sketch() -> void:
-	var r := Rect2(-11, -80, 22, 18)
-	draw_rect(r.grow(1), INK)
-	draw_rect(r, PAPER)
-	# Kolana Rock, the valley floor, a fall on the right, in pencil
-	draw_colored_polygon(PackedVector2Array([Vector2(-10, -64), Vector2(-6, -76), Vector2(-2, -66), Vector2(-2, -64)]), Color("9a9a9a"))
-	draw_line(Vector2(-10, -66), Vector2(10, -66), Color("8a8a8a"), 1.0)
-	draw_line(Vector2(6, -78), Vector2(6, -67), Color("b0b0b0"), 1.0)
-	draw_rect(Rect2(-1, -62, 1, 4), IRON_HI)
-
-
-func _draw_rail_lantern() -> void:
-	_shadow(12, 4)
-	var red := Color("b8322a")
-	# bail, cap, red globe, base
-	draw_rect(Rect2(-4, -26, 8, 1), IRON)
-	draw_rect(Rect2(-5, -25, 1, 4), IRON)
-	draw_rect(Rect2(4, -25, 1, 4), IRON)
-	draw_rect(Rect2(-5, -21, 10, 3).grow(1), INK)
-	draw_rect(Rect2(-5, -21, 10, 3), IRON)
-	draw_rect(Rect2(-4, -18, 8, 11).grow(1), INK)
-	draw_rect(Rect2(-4, -18, 8, 11), red)
-	draw_rect(Rect2(-3, -17, 2, 8), red.lightened(0.45))
-	draw_rect(Rect2(-6, -7, 12, 4).grow(1), INK)
-	draw_rect(Rect2(-6, -7, 12, 4), IRON)
-	draw_rect(Rect2(-6, -7, 12, 1), IRON_HI)
-
-
-func _draw_mule_bell() -> void:
-	_shadow(10, 4)
-	# an oak post with a crossarm, the bell on a leather strap
-	draw_rect(Rect2(-1, -34, 3, 34).grow(1), INK)
-	draw_rect(Rect2(-1, -34, 3, 34), WOOD)
-	draw_rect(Rect2(-1, -34, 10, 2), WOOD_DARK)
-	draw_rect(Rect2(6, -32, 1, 5), Color("6a4022"))
-	var brass := Color("c8a040")
-	draw_colored_polygon(PackedVector2Array([Vector2(4, -27), Vector2(9, -27), Vector2(11, -19), Vector2(2, -19)]), INK)
-	draw_colored_polygon(PackedVector2Array([Vector2(5, -26), Vector2(8, -26), Vector2(10, -20), Vector2(3, -20)]), brass)
-	draw_rect(Rect2(5, -25, 1, 4), brass.lightened(0.4))
-	draw_rect(Rect2(6, -19, 1, 2), IRON)
-
-
-## Matthes's plane-table sheet of the south rim, tacked to the front of the
-## writing desk: contours in pencil, the lake in blue, the trail up to the
-## Survey's cook fly and a red square for the kitchen.
-func _draw_field_sheet() -> void:
-	var r := Rect2(-2, -28, 18, 14)
-	draw_rect(r.grow(1), INK)
-	draw_rect(r, PAPER)
-	for i in 2:
-		draw_arc(Vector2(4, -20), 2.5 + i * 3.0, PI * 0.9, PI * 2.1, 8, Color("a08a6a"), 1.0)
-	draw_rect(Rect2(10, -27, 5, 3), Color("6a9ac0"))
-	draw_line(Vector2(-1, -15), Vector2(10, -24), Color("8a5a3a"), 1.0)
-	draw_rect(Rect2(11, -23, 2, 2), Color("b3362b"))
-	draw_rect(Rect2(6, -29, 2, 2), IRON_HI)
-
-
-func _draw_lamon_note() -> void:
-	# a sheet tacked to the log wall with one nail
-	var r := Rect2(-5, -76, 11, 14)
-	draw_rect(r.grow(1), INK)
-	draw_rect(r, PAPER)
-	for i in 4:
-		draw_rect(Rect2(-3, -73 + i * 3, 7 - (i % 2) * 2, 1), Color("6a6a7a"))
-	draw_rect(Rect2(0, -77, 1, 2), IRON)
-
-
