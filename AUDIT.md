@@ -53,6 +53,7 @@ No crash, and nothing that blocks the story, was found.
 | 30 | A wrong type inside one of the smaller parts of a save (not quests, friends, press book or pack) still loses that part | Open: needs a file edited by hand |
 | 31 | People in an area you first saw from beside it planned their walks straight through its walls and river (2,848 spots in the Village), for the rest of the game (found later, fixing 15) | Fixed, tested |
 | 32 | Coming out of a building at night, the lit windows threw no light on the ground for the first second and a half (found later, fixing 15) | Fixed, tested |
+| 33 | When the clock jumped (a night's sleep, a trip), somebody who had been walking past you pushed you up to 8 px as they went (found later, fixing 15) | Fixed, tested |
 
 ## Facts for Cory to check
 

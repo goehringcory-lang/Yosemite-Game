@@ -506,12 +506,17 @@ func _set_seated(seated: bool) -> void:
 	_pose_left = 0.0
 
 
+## You, or null where there's no world (a test).
+func _the_player() -> Node2D:
+	if not is_instance_valid(_world):
+		_world = get_tree().get_first_node_in_group("world")
+	return _world.player if _world and "player" in _world else null
+
+
 ## You, if you're about and free to wander (not in a conversation or a
 ## scene), else null.
 func _free_player() -> Node2D:
-	if not is_instance_valid(_world):
-		_world = get_tree().get_first_node_in_group("world")
-	var player: Node2D = _world.player if _world and "player" in _world else null
+	var player := _the_player()
 	if player == null or ("can_act" in player and not player.can_act):
 		return null
 	return player
@@ -682,9 +687,7 @@ func _greet_friend() -> bool:
 	var today := Friendship.today()
 	if _greeted_day == today or Friendship.hearts(character.id) < GREET_HEARTS:
 		return false
-	if not is_instance_valid(_world):
-		_world = get_tree().get_first_node_in_group("world")
-	var player: Node2D = _world.player if _world and "player" in _world else null
+	var player := _the_player()
 	if player == null or player.global_position.distance_squared_to(global_position) > GREET_REACH * GREET_REACH:
 		return false
 	_greeted_day = today
@@ -839,6 +842,9 @@ func _keep_up() -> void:
 	var at: Variant = _spot_position(_stops[_stop][1], not first)
 	if at == null:
 		return
+	# (you may be standing just there)
+	if not first:
+		_go_through()
 	global_position = at
 	_home = at
 	_target = at
@@ -1140,16 +1146,13 @@ func roam_radius() -> float:
 
 func _physics_process(delta: float) -> void:
 	_follow_region()
-	if not _route.is_empty() and not _passing:
-		_passing = true
-		_rest_mask = collision_mask
-		collision_mask = 0
-		collision_layer = 0
-	elif _route.is_empty() and _passing and _body_is_here():
+	if not _route.is_empty():
+		_go_through()
+	elif _passing and _body_is_here():
 		# solid again only once nobody's inside them, or the game would shove
 		# them clear in a single frame (a visible hop)
 		collision_mask = _rest_mask
-		if test_move(global_transform, Vector2.ZERO):
+		if _on_player() or test_move(global_transform, Vector2.ZERO):
 			collision_mask = 0
 		else:
 			_passing = false
@@ -1208,6 +1211,26 @@ func _physics_process(delta: float) -> void:
 	_face_walking(to_target)
 	_walk_time += delta
 	_update_frame(true)
+
+
+## From here on they go through people, and people through them, until they stand
+## still with nobody inside them (see _physics_process).
+func _go_through() -> void:
+	if _passing:
+		return
+	_passing = true
+	_rest_mask = collision_mask
+	collision_mask = 0
+	collision_layer = 0
+
+
+## Do you stand in them, if only by the edge? (test_move lets the last 3 px of
+## somebody go, and those would still push you.)
+func _on_player() -> bool:
+	var player := _the_player()
+	var yours := player.get_node_or_null("Collision") as CollisionShape2D if player else null
+	var theirs := get_node_or_null("Collision") as CollisionShape2D
+	return yours != null and theirs != null and theirs.shape.collide(theirs.global_transform, yours.shape, yours.global_transform)
 
 
 ## Is their body where they are for the physics server too? Put somewhere else
