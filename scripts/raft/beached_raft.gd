@@ -34,7 +34,8 @@ func _init(where: Vector2, heading: float, riders: Array[RaftSprite.Rider]) -> v
 	use.monitoring = false
 	var reach := CollisionShape2D.new()
 	var box := RectangleShape2D.new()
-	box.size = Vector2(lerpf(54.0, 92.0, absf(way.x)), lerpf(80.0, 50.0, absf(way.x)))
+	# (wide enough to reach over the rocks that lie at the bow on some beaches)
+	box.size = Vector2(lerpf(54.0, 92.0, absf(way.x)), lerpf(80.0, 50.0, absf(way.x))) + Vector2(28, 28)
 	reach.shape = box
 	use.add_child(reach)
 	add_child(use)

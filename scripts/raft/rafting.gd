@@ -332,22 +332,31 @@ func _on_south_bank() -> bool:
 	return RiverChart.off_bank(raft_at).y < 0.0
 
 
-## A towel on the sand by the raft, wherever there's room for one.
+## A towel on the sand by the raft, wherever there's room for one, and out from
+## under the ferns and trees if it can be.
 func _lay_towel(entities: Node) -> void:
 	_pack_up()
 	var player: Player = _world().player
-	var corner := ValleyAtlas.pos(_world().region.region_id)
+	var region: Region = _world().region
+	var corner := ValleyAtlas.pos(region.region_id)
 	var south := _on_south_bank()
+	var best := Vector2.INF
 	for along: float in [64.0, -64.0, 82.0, -82.0, 100.0, -100.0, 124.0, -124.0]:
 		var foot := RiverLife.shore(raft_at.x + along, south, -19.0)
 		var bare := func(off: float) -> bool:
 			var spot := foot + Vector2(off, 0.0)
 			return RiverChart.sand(spot) > 0.4 and RiverChart.to_bank(spot) < -9.0 \
 					and not player.test_move(Transform2D(0.0, spot + Vector2(0, 6) - corner), Vector2.ZERO)
-		if [-20.0, 0.0, 20.0].all(bare):
-			_towel = BeachTowel.new(foot - corner, RiverLife.shore(foot.x, south, 18.0))
-			entities.add_child(_towel)
-			return
+		if not [-20.0, 0.0, 20.0].all(bare):
+			continue
+		var in_sight := RaftView.nothing_over(region, Rect2(foot - corner - Vector2(23, 14), Vector2(46, 28)))
+		if in_sight or best == Vector2.INF:
+			best = foot
+		if in_sight:
+			break
+	if best != Vector2.INF:
+		_towel = BeachTowel.new(best - corner, RiverLife.shore(best.x, south, 18.0))
+		entities.add_child(_towel)
 
 
 ## The towel's rolled up, and whatever's on the bottom is behind you.

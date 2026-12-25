@@ -503,8 +503,8 @@ In summer the rental on the beach at Curry Village is open, and the Merced is a 
 `River` (`scripts/raft/river.gd`) is the river, `RaftRide` you in the raft, and the autoload `Rafting` the trip, saved wherever you are on it. The player gets into it by `Player.start_ride` (`PlayerRide`, `scripts/player/player_ride.gd`), which any other thing to ride can use. How it works, how to add to it, and which of it is real are in [docs/RAFTING.md](docs/RAFTING.md). `tests/river_test.tscn` and `tests/raft_trip_test.tscn` check it, and `tools/shots/raft_film.tscn` plays any part of a trip for pictures.
 
 ![Setting off from Curry Village with Opal](docs/raft_launch.png)
-![Drifting past a heron where Yosemite Creek comes in](docs/raft_float.png)
-![A swim off the beach, with something shiny on the bottom](docs/raft_swim.png)
+![Drifting past the Village, where Yosemite Creek comes in](docs/raft_float.png)
+![A swim off the beach at Housekeeping Camp](docs/raft_swim.png)
 ![The River Card, just punched](docs/raft_card.png)
 
 ### The Valley floor: one scene for each place, and trails between

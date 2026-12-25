@@ -81,7 +81,7 @@ func _things(area: Region, most: int) -> Array:
 	var own := area.entities.get_child_count()
 	if int(_own.get(area, -1)) != own:
 		_own[area] = own
-		_groups[area] = area.entities.get_children().filter(func(child: Node) -> bool: return child.get_class() == "Node2D" and child.get_script() == null)
+		_groups[area] = _groups_in(area)
 	var from: Array[Node] = [area.entities]
 	for group: Variant in _groups[area]:
 		if is_instance_valid(group):
@@ -111,6 +111,27 @@ func _measure(group: Node, found: Array, most: int) -> int:
 			if box.size.y >= TALL:
 				found.append([child, box])
 	return most
+
+
+## The groups [param area]'s wild plants stand in, beside what's its own.
+static func _groups_in(area: Region) -> Array[Node]:
+	return area.entities.get_children().filter(func(child: Node) -> bool: return child.get_class() == "Node2D" and child.get_script() == null)
+
+
+## True if nothing that stands in [param area] is drawn over [param ground] (in
+## the area's px).
+static func nothing_over(area: Region, ground: Rect2) -> bool:
+	for group: Node in [area.entities] + _groups_in(area):
+		for child in group.get_children():
+			if not child is Node2D:
+				continue
+			var foot := area.to_local((child as Node2D).global_position)
+			if foot.y < ground.position.y or absf(foot.x - ground.get_center().x) > 200.0:
+				continue
+			var box := _rect_of(child)
+			if box.has_area() and Rect2(box.position + foot, box.size).intersects(ground):
+				return false
+	return true
 
 
 ## What of the picture [param thing] has covers what's behind it, from its foot.
