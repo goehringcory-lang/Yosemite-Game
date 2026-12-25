@@ -2301,7 +2301,7 @@ func _build_markers() -> void:
 			_markers.append({"kind": "quest", "id": target.quest.id, "label": target.quest.title, "lonlat": at, "region": target.region, "what": target.what})
 	_markers.append_array(_place_markers())
 	if str(MapFog.tracked.get("kind", "")) == "waypoint":
-		_markers.append({"kind": "waypoint", "id": "waypoint", "label": "Waypoint", "lonlat": MapFog._v2(MapFog.tracked.lonlat), "region": ""})
+		_markers.append({"kind": "waypoint", "id": "waypoint", "label": str(MapFog.tracked.get("label", "Waypoint")), "lonlat": MapFog._v2(MapFog.tracked.lonlat), "region": ""})
 
 
 ## The trails between the areas you've walked, as the map's dotted lines:

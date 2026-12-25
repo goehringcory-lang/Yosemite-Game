@@ -20,7 +20,7 @@ const WIPE_COLOR := Color(0.067, 0.059, 0.09)
 ## under it, the date at the top of the screen went soft and pale with the
 ## far hills. Under the lookouts' film bars and every menu.
 const LAYER := 5
-const COVERING_GROUPS := ["journal", "pause_menu", "park_map", "day_summary", "photo_album", "gear_tent", "park_guide", "museum_view"]
+const COVERING_GROUPS := ["journal", "pause_menu", "park_map", "day_summary", "photo_album", "gear_tent", "park_guide", "museum_view", "hike_planner"]
 
 var _player: Player
 ## The food energy you carry, under the time.
