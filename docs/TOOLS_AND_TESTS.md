@@ -35,7 +35,7 @@ godot --headless --path . -s res://tools/hubs/build_cabin.gd
 |----------|------|--------------|
 | `tests.yml` | every PR, pushes to `main` | `tests/run_all.sh` (60 min limit; main takes about 40). |
 | `renderer.yml` | every PR | `tools/shots/renderer_compare.sh`: tours the park under the Compatibility renderer (twice, to measure animation noise) and Forward+, with sprites unlit, then `tools/shots/compare_shots.gd` compares picture by picture; fails if Forward+ differs by more than the noise plus 1 %. **Its failures are real** (it caught a rebuilt region looking different); it is not flaky. |
-| `lighting.yml` | every PR | Takes lit and unlit pictures of every outdoor area at dawn, noon, dusk and night, rooms and the Firefall Slab climb, and pushes side-by-side pictures to a `shots/<branch>` branch. For eyes, not a pass/fail gate. |
+| `lighting.yml` | every PR | Takes lit and unlit pictures of every outdoor area at dawn, noon, dusk and night, rooms and the Firefall Slab climb, half of them on each of two runners (`shots 1/2` and `shots 2/2`), and `shots` pushes them all, side by side, to a `shots/<branch>` branch. For eyes, not a pass/fail gate. |
 | `build.yml` | manual or a `v*` tag | Exports Windows, macOS (ad-hoc signed) and Linux; a tag drafts a GitHub release. |
 
 The project rule is **merge PRs once every CI job passes, renderer compare included.** Locally the renderer compare works with `VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json` and `xvfb-run`.
