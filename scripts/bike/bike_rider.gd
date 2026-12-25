@@ -2,7 +2,7 @@ class_name BikeRider
 extends FigurePainter32
 ## You on a bike's saddle, for BikePainter: the figure you walk about as, from
 ## the same look, with a helmet on, your hands on the grips and your feet on
-## the pedals. Like the walking figure it is modelled, posed and lit in Blender
+## the pedals. Like the walking figure it is modeled, posed and lit in Blender
 ## and comes in layers (ON_BIKE, baked by tools/blender/bikes/rider.py): every
 ## top, and what the legs wear, in each pose here and for each heading. Your
 ## face, hair, helmet and pack are the walking figure's own.
