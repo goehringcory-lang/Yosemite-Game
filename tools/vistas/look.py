@@ -130,7 +130,9 @@ def compose(b: dict, hour: float, season: int = 1, haze_km: float = 30.0, cover:
 	alb = b["albedo"].astype(np.float64).copy()
 	mat = b["material"]
 	land = b["land"]
-	dith = _bayer(land.shape) * dither
+	# (the cliffs and domes are flat planes, and so is the rock at your feet where it lies in the sun)
+	cliff = land & (mat == ROCK) & ((b["depth"] > 56.0) | bool(b.get("lit_near")))
+	dith = _bayer(land.shape) * dither * ~cliff
 	d = np.where(land, b["depth"], 0.0).astype(np.float64)
 	# the season: snow, and the meadows' colour
 	snow = np.clip((b["snow"] - SNOW_LINE[season]) / 0.06, 0.0, 1.0)
@@ -167,12 +169,14 @@ def compose(b: dict, hour: float, season: int = 1, haze_km: float = 30.0, cover:
 	direct = direct * (0.3 + 0.7 * frame)
 	if bands:
 		# flat planes of light, as a pixel painter lays them
-		direct = np.clip(np.floor(direct * bands + 0.5 + dith * 0.3) / bands, 0, 1)
+		by = np.where(cliff, 2.0 * bands, bands)  # (finer on the cliffs, whose planes are laid already)
+		direct = np.clip(np.floor(direct * by + 0.5 + dith * 0.3) / by, 0, 1)
 	sun = np.asarray(L["sun"])
 	amb = np.asarray(L["amb"])
 	skyl = b["open"]
 	if bands:
-		skyl = np.floor(skyl * 6.0 + 0.5 + dith * 0.3) / 6.0
+		by = np.where(cliff, 12.0, 6.0)
+		skyl = np.floor(skyl * by + 0.5 + dith * 0.3) / by
 	sky_light = (0.12 + 0.88 * skyl)[..., None] * amb
 	# sunlit rock throws warm light back into the shade beside it
 	bounce = sun * (0.07 * (1.0 - direct) * np.asarray(L["w"]).sum())[..., None]

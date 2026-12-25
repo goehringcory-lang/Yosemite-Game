@@ -246,6 +246,11 @@ void fragment() {
 		bool leafy = mat == 1 || mat == 6;
 		bool cloud = mat == 7; // a sea of cloud, filling the land below you
 		float d = aux.g * aux.g * 120000.0;
+		// the cliffs and domes are flat planes, cracks and all, and so is the
+		// rock at your feet where it lies in the sun (tools/vistas/crags.py and
+		// underfoot.py); those lie a little closer in tone
+		bool cliff = mat == 0 && (d > 56.0 || near_shade < 0.5);
+		dith *= cliff ? 0.0 : 1.0;
 		vec3 alb = alb4.rgb;
 		// the season: the meadows' colour, and snow down to its line
 		if (mat == 2) {
@@ -262,25 +267,6 @@ void fragment() {
 			snow *= step(0.02 + cling * 0.15, aux.b);
 			float wintry = 1.0 - smoothstep(0.0, 0.5, snow_line);
 			alb = mix(alb, vec3(dot(alb, LUM)) * vec3(0.98, 1.0, 1.06), 0.4 * wintry) * (1.0 - 0.07 * wintry);
-		}
-		// Granite joints follow the panorama's texels through a pan.
-		// Lichen-dark runnels and a narrow polished shoulder on the
-		// sunward lip. Distant ridges keep their clean silhouettes.
-		if (mat == 0 && d < 12500.0) {
-			vec2 stone = vec2(src);
-			float bend = vnoise(stone / 27.0) * 3.0;
-			vec2 seam = vec2((stone.x + bend) / 7.0, stone.y / 48.0);
-			float vein = vnoise(seam);
-			float joint = smoothstep(0.66, 0.82, vein);
-			float shoulder = smoothstep(0.55, 0.67, vein) * (1.0 - joint);
-			// (not on the level rock at your feet, nor down the open slopes
-			// above the trees)
-			float close = (1.0 - smoothstep(2800.0, 12500.0, d)) * smoothstep(60.0, 260.0, d);
-			close *= 1.0 - smoothstep(0.5, 0.66, aux.r);
-			float grain = hash(stone) - 0.5;
-			alb *= 1.0 + close * (grain * 0.09 - joint * (0.18 + storm * 0.12));
-			alb += vec3(0.11, 0.093, 0.072) * shoulder * close * dot(sun4, sun_w) * (1.0 - storm);
-			snow *= 1.0 - joint * 0.32 * (1.0 - smoothstep(0.5, 0.66, aux.r));
 		}
 		// a high lake lies under ice in winter: snow blown into streaks, and the
 		// blue ice bare between them (the bake marks still water in wat.g)
@@ -304,8 +290,10 @@ void fragment() {
 		direct *= 1.0 - 0.55 * shade;
 		direct *= 1.0 - 0.9 * storm;
 		// flat planes of light, as a pixel painter lays them
-		direct = clamp(floor(direct * 5.0 + 0.5 + dith * 0.3) / 5.0, 0.0, 1.0);
-		float skyl = floor(aux.r * 6.0 + 0.5 + dith * 0.3) / 6.0;
+		float sun_steps = cliff ? 10.0 : 5.0;
+		float sky_steps = cliff ? 12.0 : 6.0;
+		direct = clamp(floor(direct * sun_steps + 0.5 + dith * 0.3) / sun_steps, 0.0, 1.0);
+		float skyl = floor(aux.r * sky_steps + 0.5 + dith * 0.3) / sky_steps;
 		vec3 sky_light = (0.12 + 0.88 * skyl) * amb_col;
 		vec3 bounce = sun_col * (0.07 * (1.0 - direct) * all_sun * (1.0 - storm));
 		if (cloud) {

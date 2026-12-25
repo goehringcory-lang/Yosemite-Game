@@ -81,8 +81,10 @@ OVERLOOKS = {
 		find=["half_dome", "glacier_point", "el_capitan", "north_dome", "mt_watkins", "sentinel_rock"]),
 }
 
-# mean brightness of the sunlit land, so the views sit with each other
+# mean brightness of the sunlit land, so the views sit with each other, and of
+# its rock: pale, but short of white, so every plane and stain on it shows
 LAND_LEVEL = 0.50
+ROCK_LEVEL = 0.83
 # the light the land is painted in: late morning
 HOUR = 11.0
 # a plain sky blue (one of outdoor_sky.gdshader's), and the alpha that marks sky
@@ -93,9 +95,11 @@ LAND_ALPHA = 240
 AIR_SPAN = 160
 # how far off (metres) the air hides about two thirds of what's there
 AIR_M = 30000.0
-# steps of sunlight a painter would lay, and of snow; and the step after snow's
-# last, which marks a named fall
+# steps of sunlight a painter would lay (dawn's, which share a channel with the
+# snow, and the other hours', finer, so the planes of a cliff turn one by one),
+# and of snow; and the step after snow's last, which marks a named fall
 SUN_STEPS = 5
+FINE_STEPS = 10
 SNOW_STEPS = 40
 FALL_STEP = SNOW_STEPS + 1
 
@@ -107,7 +111,7 @@ def scene(name: str, log=print) -> dict:
 	path = os.path.join(HERE, "cache", "overlook_%s.npz" % name)
 	key = repr(sorted((k, x) for k, x in v.items() if k not in ("out", "falls", "sheer", "find")))
 	# (kept only as long as nothing that paints it has changed)
-	for tool in ("bake.py", "cast.py", "hydro.py", "paint.py", "scene.py"):
+	for tool in ("bake.py", "cast.py", "crags.py", "hydro.py", "paint.py", "scene.py"):
 		with open(os.path.join(HERE, tool), "rb") as f:
 			key += hashlib.md5(f.read()).hexdigest()
 	if os.path.exists(path):
@@ -144,14 +148,17 @@ def full_sun(b: dict) -> np.ndarray:
 	lit["albedo"] = b["albedo"] * (0.66 + 0.34 * np.clip(b["open"], 0.0, 1.0))[..., None]
 	img = look.compose(lit, HOUR, haze_km=1e6, dither=0.0, tones=0)
 	land, mat = b["land"], b["material"]
-	lum = (img[land] * np.array([0.299, 0.587, 0.114])).sum(-1).mean()
-	img = np.clip(img * (LAND_LEVEL / max(lum, 1e-6)), 0.0, 1.0)
+	rock = land & (mat == S.ROCK)
+	lum = (img * np.array([0.299, 0.587, 0.114])).sum(-1)
+	img = img * (LAND_LEVEL / max(lum[land].mean(), 1e-6))
+	if rock.any():
+		img[rock] *= ROCK_LEVEL / max(np.median((img[rock] * np.array([0.299, 0.587, 0.114])).sum(-1)), 1e-6)
+	img = np.clip(img, 0.0, 1.0)
 	lab = vivid.srgb_to_oklab(img)
-	rock = mat == S.ROCK
 	white = cascades(b)
 	# the Sierra's pale granite, a little warm where it weathers
-	lab[rock, 1:] = lab[rock, 1:] * 0.55 + np.array([0.001, 0.010])
-	lab[rock, 0] = lab[rock, 0] * 0.95 + 0.115
+	# (and a touch rosy: the sky's blue shade over plain buff would turn it green)
+	lab[rock, 1:] = lab[rock, 1:] * 0.66 + np.array([0.009, 0.002])
 	# the woods a touch lighter and yellower, as Tunnel View's are
 	woods = (mat == S.TREE) | (mat == S.FOREST)
 	lab[woods, 0] = lab[woods, 0] * 1.02 + 0.018
@@ -256,7 +263,8 @@ def planes(lab: np.ndarray, rock: np.ndarray) -> np.ndarray:
 def sun_map(b: dict) -> np.ndarray:
 	"""How much sun each pixel has at dawn, morning, afternoon and dusk (0..1),
 	in flat steps."""
-	sun = np.floor(np.clip(b["sun"].astype(np.float64), 0.0, 1.0) * SUN_STEPS + 0.5) / SUN_STEPS
+	steps = np.array([SUN_STEPS, FINE_STEPS, FINE_STEPS, FINE_STEPS])
+	sun = np.floor(np.clip(b["sun"].astype(np.float64), 0.0, 1.0) * steps + 0.5) / steps
 	# white water is bright in any light, and a river mirrors the sky
 	sun[cascades(b)] = 1.0
 	river = b["material"] == S.WATER
