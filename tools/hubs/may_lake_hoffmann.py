@@ -1,50 +1,35 @@
 #!/usr/bin/env python3
-"""Paints Mount Hoffmann as it rises over May Lake from the High Sierra Camp
-on the east shore, and cuts out the part of it the lake mirrors.
+"""What hangs round Mount Hoffmann as it rises over May Lake from the High
+Sierra Camp on the east shore: the sky and the low forested ridge behind it,
+where its foot meets the ground, and the scene it hangs in.
 
-What the photographs show: a great pale massif, very light grey-white granite
-with darker water streaks, rising straight out of the far shore. Its summit
-is a blunt horn a little left of centre with a smaller knob beside it; west
-(left) of it the face falls steeply to a shoulder, east (right) of it a long
-ridge steps down toward the forest. The face is slabby and ledgy, broken by
-chutes where snow lies into July, with talus aprons at its foot and a dark
-band of mountain hemlock and whitebark along the water. At sunrise it glows
-pink and lies upside down in the still lake.
-
-Two pictures:
+The mountain itself is modelled and lit in Blender, from the USGS's lidar
+heights (tools/blender/bake_backdrops.py, which takes the rest from here): a
+great pale massif rising straight out of the far shore, a blunt horn a little
+left of centre with a smaller knob beside it, chutes where snow lies into
+July, and a dark band of mountain hemlock and whitebark along the water.
 
   assets/sprites/may_lake/backdrop/hoffmann.png  the mountain and the sky above
-      May Lake's map (scenes/world/may_lake_hoffmann.tscn)
+      May Lake's map (scenes/world/may_lake_hoffmann.tscn), and its winter one
   assets/sprites/valley/may_lake_wall.png  just the mountain, which the lake
       mirrors (the ground shader's reflected_wall: SeasonalDressing.BASINS)
 
 The sprite hangs from y = -TOP_PX (region pixels) and reaches down over the
 cliff rows tools/hubs/build_may_lake.gd laid along the top of the map
-(tools/hubs/may_lake_shape.json, written by the builder). Painted at full
-size from the USGS's lidar heights.
+(tools/hubs/may_lake_shape.json, written by the builder).
 
-    python3 tools/hubs/may_lake_hoffmann.py
+    python3 tools/hubs/may_lake_hoffmann.py            # the scene
+    python tools/blender/bake_backdrops.py hoffmann    # the pictures
 """
 from __future__ import annotations
 
 import json
 import os
 
-import sys
-
 import numpy as np
-from PIL import Image
 from scipy import ndimage
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(HERE, "..", "art32", "walls32"))
-import calm  # noqa: E402
-import massif  # noqa: E402
-from tuolumne_skyline import _conifer  # noqa: E402
-
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-OUT = os.path.join(ROOT, "assets", "sprites", "may_lake", "backdrop")
 WALL = os.path.join(ROOT, "assets", "sprites", "valley", "may_lake_wall.png")
 SCENE = os.path.join(ROOT, "scenes", "world", "may_lake_hoffmann.tscn")
 SHAPE = os.path.join(ROOT, "tools", "hubs", "may_lake_shape.json")
@@ -56,17 +41,8 @@ TOP_PX = 180  # region pixels the picture reaches above the map
 # stops short of it.
 SKY_COLS = 99
 
-SKY_TOP = (0x4A, 0x80, 0xA5)  # the seam backdrop's sky (scripts/world/seam_backdrop.gd)
-SKY_LOW = (0x9C, 0xBF, 0xD6)
 # the sky's bands, top down: blues OutdoorSky knows and repaints by the hour
 SKY_BANDS = [(86, 147, 188), (93, 156, 198), (107, 165, 204), (120, 173, 209), (131, 182, 211)]
-# very pale granite, warm in the sun, cool in the shade
-ROCK = [(0x5E, 0x62, 0x70), (0x78, 0x7C, 0x88), (0x92, 0x96, 0xA0), (0xAC, 0xAE, 0xB2), (0xC4, 0xC2, 0xBE),
-        (0xD8, 0xD4, 0xCA), (0xE8, 0xE4, 0xD8), (0xF4, 0xF1, 0xE6)]
-STAIN = (0x4A, 0x4C, 0x58)
-OXIDE = (0xC0, 0x9A, 0x6E)
-SNOW = [(0xF6, 0xF8, 0xFA), (0xC8, 0xD4, 0xE2), (0xA8, 0xB8, 0xCC)]
-TREES = [(0x12, 0x22, 0x22), (0x1A, 0x30, 0x2E), (0x24, 0x40, 0x3A), (0x30, 0x52, 0x46), (0x42, 0x66, 0x52)]
 FAR_RIDGE = [(0x3A, 0x55, 0x58), (0x45, 0x62, 0x62), (0x52, 0x70, 0x6A)]
 
 
@@ -90,38 +66,33 @@ def _noise1(x: np.ndarray, sd: int) -> np.ndarray:
     return a * (1 - f) + b * f
 
 
-def _noise2(x: np.ndarray, y: np.ndarray, sd: int) -> np.ndarray:
-    """Smooth 2-D value noise, 0..1, from a hashed lattice."""
-    xi = np.floor(x).astype(np.int64)
-    yi = np.floor(y).astype(np.int64)
-    fx = x - xi
-    fy = y - yi
-    fx = fx * fx * (3 - 2 * fx)
-    fy = fy * fy * (3 - 2 * fy)
-
-    def h(ax, ay):
-        v = (ax * 374761393 + ay * 668265263 + sd * 1442695041) & 0xFFFFFFFF
-        v = ((v ^ (v >> 13)) * 1274126177) & 0xFFFFFFFF
-        return ((v ^ (v >> 16)) & 0xFFFF) / 65535.0
-
-    a, b = h(xi, yi), h(xi + 1, yi)
-    c, d = h(xi, yi + 1), h(xi + 1, yi + 1)
-    return (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy
-
-
-def _fbm(x, y, sd, octaves=4):
-    v = np.zeros_like(x, dtype=np.float64)
-    amp, tot = 1.0, 0.0
-    for o in range(octaves):
-        v += _noise2(x * (2 ** o), y * (2 ** o), sd + o * 17) * amp
-        tot += amp
-        amp *= 0.5
-    return v / tot
+def _conifer(rgb: np.ndarray, x: int, base: int, tall: int, half: int, cols) -> None:
+    """One fir or lodgepole: tiers of boughs, lit on the left, to a sharp tip."""
+    dark, body, lit, tip = cols
+    H, W = rgb.shape[:2]
+    top = base - tall
+    tier = max(3, tall // 6)
+    for y in range(max(0, top), H):
+        k = y - top
+        t = min(1.0, k / max(tall, 1))
+        r = int(round(half * t * (0.55 + 0.45 * ((k % tier) + 1) / tier)))
+        x0, x1 = max(0, x - r), min(W, x + r + 1)
+        if x0 >= x1:
+            continue
+        rgb[y, x0:x1] = body
+        rgb[y, x0:max(x0, min(x1, x - r // 3))] = lit
+        rgb[y, max(x0, min(x1, x + (r + 1) // 2)):x1] = dark
+        if k % tier == 0 and r > 1:
+            rgb[y, x0:x1] = dark
+        elif k % tier == tier - 1 and r > 1:
+            rgb[y, x0] = tip
+    if 0 <= top < H and 0 <= x < W:
+        rgb[top, x] = tip
 
 
-def paint() -> Image.Image:
-    """The sky and the mountain at full size, the mountain from the USGS's
-    lidar heights as May Lake sees it (tools/art32/walls32/massif.py)."""
+def behind() -> tuple[np.ndarray, np.ndarray]:
+    """The sky and the far ridge at full size, and the row the mountain meets
+    the ground in every column."""
     shape = json.load(open(SHAPE))
     tile = shape["tile"]
     W = SKY_COLS * tile
@@ -130,7 +101,7 @@ def paint() -> Image.Image:
     # cover every cliff tile
     foot = ndimage.maximum_filter1d(foot, 41) + 8 + _noise1(np.arange(W) / 8.0, 5) * 10
     H = int(foot.max()) + 16
-    yy, xx = np.mgrid[0:H, 0:W]
+    yy = np.mgrid[0:H, 0:W][0]
 
     # the sky above the map: clean bands, high blue to the pale horizon
     bands = len(SKY_BANDS)
@@ -144,8 +115,7 @@ def paint() -> Image.Image:
 
     # a low forested ridge far behind the mountain
     ridge = TOP_PX - 44 - (_noise1(np.arange(W) / 120.0, 21) - 0.5) * 48 - (_noise1(np.arange(W) / 26.0, 22) - 0.5) * 12
-    behind = (yy >= ridge[None, :]) & sky
-    rgb[behind] = FAR_RIDGE[0]
+    rgb[(yy >= ridge[None, :]) & sky] = FAR_RIDGE[0]
     rng = np.random.default_rng(23)
     x = 0
     while x < W:
@@ -154,32 +124,7 @@ def paint() -> Image.Image:
                      int(rng.integers(2, 4)), (FAR_RIDGE[0], FAR_RIDGE[1], FAR_RIDGE[2], FAR_RIDGE[2]))
         x += int(rng.integers(4, 9))
     rgb[~sky] = 0
-
-    pk = massif.Peak("may_lake/backdrop/hoffmann", "", "", (37.8468, -119.5095), 275, 2300, 2830,
-                     dist=2200, reach=700, apron=700, shift=250, snow=0.35, trees=0.8, flank=0.03, seed=30)
-    v, ex, _foot, _dm = massif.view_of(pk, W, H)
-    base = float(np.median(foot))
-    line = massif.outline_of(pk, v, np.full(W, float(H), np.float32), H - 10.0)
-    ys = yy.astype(np.float32)
-    keep = (ys >= line[None, :]) & (ys <= foot[None, :])
-    lit = calm.relief(v, ex, keep)
-    img = calm.rock(lit, keep, pk.rock, pk.seed)
-    steep = keep & (v.slope > 50)
-    calm.stains(img, steep, 0.7, pk.seed)
-    calm.joints(img, lit, steep, 0.8, pk.seed)
-    calm.snow(img, lit, v, keep, pk.snow, pk.seed)
-    calm.edges(img, lit, v, keep)
-    calm.foot(img, keep, foot.astype(np.float32) - 4, pk.rock, pk.seed, height=260.0)
-    # the dark band of hemlock and whitebark along the water
-    up = foot[None, :] - yy
-    woods = keep & (up < 14 + 46 * calm.fold(W, H, 70, 200, 71) ** 2)
-    woods |= keep & (v.slope < 34) & (calm.fold(W, H, 30, 18, 72) > 0.62) & (up < 120)
-    calm.trees(img, lit, calm.tidy(woods, 90), keep, pk.width / W, ex, 1.0, base, pk.seed)
-    out = img.out()
-    solid = out[..., 3] > 0
-    rgb[solid] = out[..., :3][solid]
-    alpha[solid] = 255
-    return Image.fromarray(np.dstack([rgb, alpha]), "RGBA")
+    return np.dstack([rgb, alpha]), foot
 
 
 SCENE_TEXT = """[gd_scene format=3]
@@ -187,6 +132,7 @@ SCENE_TEXT = """[gd_scene format=3]
 [ext_resource type="Texture2D" path="res://assets/sprites/may_lake/backdrop/hoffmann.png" id="1_hoff"]
 [ext_resource type="Shader" path="res://assets/shaders/backdrop_unlit.gdshader" id="3_unlit"]
 [ext_resource type="Script" path="res://scripts/world/landmark_view.gd" id="4_view"]
+[ext_resource type="Script" path="res://scripts/world/seasonal_backdrop.gd" id="5_season"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_unlit"]
 shader = ExtResource("3_unlit")
@@ -199,6 +145,11 @@ position = Vector2(0, -{top})
 texture = ExtResource("1_hoff")
 centered = false
 material = SubResource("ShaderMaterial_unlit")
+script = ExtResource("5_season")
+summer = "res://assets/sprites/may_lake/backdrop/hoffmann.png"
+thaw = "res://assets/sprites/may_lake/backdrop/hoffmann_thaw.png"
+winter = "res://assets/sprites/may_lake/backdrop/hoffmann_winter.png"
+snow_of = "may_lake"
 
 [node name="HoffmannView" type="Node2D" parent="."]
 script = ExtResource("4_view")
@@ -210,13 +161,6 @@ landmark = "mount_hoffmann"
 
 
 def main() -> None:
-    os.makedirs(OUT, exist_ok=True)
-    im = paint()
-    path = os.path.join(OUT, "hoffmann.png")
-    im.save(path, optimize=True)
-    print("painted", os.path.relpath(path, ROOT), im.size)
-    im.crop(MIRRORED).save(WALL, optimize=True)
-    print("painted", os.path.relpath(WALL, ROOT))
     open(SCENE, "w").write(SCENE_TEXT.format(top=TOP_PX, view_top=TOP_PX + 10))
     print("wrote", os.path.relpath(SCENE, ROOT))
 

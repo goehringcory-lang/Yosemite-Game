@@ -135,12 +135,16 @@ WALLS: dict[str, Wall] = {
                          (360, 1680), (325, 1635), (300, 1590), (290, 1635), (310, 1690), (300, 1740), (260, 1790),
                          (230, 1850), (200, 1920), (150, 1950), (120, 1980)]),
         ]),
-    # the Three Brothers over Leidig Meadow, seen square to the north wall
-    # from the meadow: three tilted blocks stepping up to the north, Lower
-    # Brother, Middle Brother and Eagle Peak
+    # the Three Brothers over Leidig Meadow: the wall on either side square to
+    # the meadow, and the Brothers themselves from the south, where their
+    # three slabs show one over another, each sloping west and cut off sheer
+    # to the east: Eagle Peak behind, Middle Brother, Lower Brother in front
     "leidig_meadow": Wall(
         "assets/sprites/valley/three_brothers_wall.png",
-        [Look((37.73983, -119.61397, 976.0), azimuth=329.0, scale=2.0)], base_z=1212.0, seed=102, warm=0.3),
+        [Look((37.73983, -119.61397, 976.0), azimuth=329.0, scale=2.0, fits=[(700.0, 21.0)]),
+         Look((37.73983, -119.61397, 985.0), azimuth=8.0, scale=2.2, x0=735.0, back=1600.0, eye=350.0, fit=3.0, fit_span=300.0),
+         Look((37.73983, -119.61397, 976.0), azimuth=329.0, scale=2.0, x0=1115.0, fits=[(1130.0, 31.0), (1400.0, 12.0)])],
+        base_z=1212.0, seed=102, warm=0.3, blend=20.0),
     # Sentinel Rock's tower over the Four Mile Trailhead
     "four_mile_trailhead": Wall(
         "assets/sprites/valley/sentinel_wall.png",
@@ -212,7 +216,7 @@ WALLS: dict[str, Wall] = {
     # Fall in its gully, the wall going on up out of sight
     "yosemite_village": Wall(
         "assets/sprites/buildings/village_wall.png",
-        [Look((37.7514, -119.5971, 1424.0), azimuth=2.0, scale=1.25, squash=1.7)],
+        [Look((37.7514, -119.5971, 1424.0), azimuth=2.0, scale=1.25, squash=1.7, start=2800.0)],
         base_z=1215.0, fall="LowerYosemiteFall", seed=113),
 }
 
