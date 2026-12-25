@@ -160,10 +160,12 @@ func _process(_delta: float) -> void:
 	var where: String = "%s %s" % [_world.region.region_id, _world.region.to_local(_player.global_position).round()]
 	if ms > _slow_ms or _laid != "":
 		print("%6.1f ms at %s v %d%s" % [ms, where, _player.ride.speed if _player.ride else 0.0, _laid])
+	# (the frame of a crossing, the view is still in the last area's pixels)
+	var crossed := _laid.contains("crossed")
 	_laid = ""
 	# an area whose ground is in view and isn't there yet
 	var view: Rect2 = _world._view_rect()
-	for id: String in ValleyAtlas.ids():
+	for id: String in ValleyAtlas.ids() if not crossed else []:
 		var rect := ValleyAtlas.rect_in(_world.region.region_id, id).intersection(view)
 		if id == _world.region.region_id or not rect.has_area() or minf(rect.size.x, rect.size.y) <= 66.0:
 			continue # (the maps overlap by two tiles)

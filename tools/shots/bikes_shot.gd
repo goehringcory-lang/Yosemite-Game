@@ -183,6 +183,10 @@ func _shoot_tina() -> void:
 	if box:
 		box.reveal_all()
 	await _snap("tina")
+	if box:
+		box.close() # (or it's in the next picture)
+		_player.can_act = true
+		await _frames(20)
 
 
 func _shoot_tips() -> void:
