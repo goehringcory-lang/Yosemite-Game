@@ -4,15 +4,14 @@ extends Node
 ## as you go.
 ##
 ## The room and its furniture come from tools/hubs/build_interiors.gd. Each
-## exhibit there is an [InfoSign] with a short text of its own; [method dress]
-## finds it by its title and has it open the full exhibit ([MuseumView])
-## instead. Exhibits of kind "sign" stay plain signs and only count as read.
+## exhibit there is a display with a short text of its own (an [InfoSign]);
+## [method dress] finds it by its title, sets it moving ([MuseumDisplay]) and
+## has the view move in on it ([MuseumView]) when it's used. Exhibits of kind "sign" stay plain signs and only count as read.
 ##
 ## A panel marked "held" waits on tribal review: its text stays in the data
 ## for the reviewers, and visitors see the covered panel ([method cover]).
-## To hang it: set "held" to false and "reviewed" to true, give it its panel
-## (tools/museum/panels.py, MUSEUM_PANELS in tools/blender/rooms/things.py)
-## and rebuild the room.
+## To hang it: set "held" to false and "reviewed" to true, give it a display
+## (tools/blender/rooms/museum_displays.py) and rebuild the room.
 
 signal changed
 
@@ -23,6 +22,8 @@ const DESK := "Museum card"
 
 ## Exhibits read, by id.
 var seen := {}
+## Myth or fact?: this visit's answers, by page (MuseumView).
+var answers := {}
 ## The pin for a full card has been handed over.
 var rewarded := false
 
@@ -115,6 +116,7 @@ func claim_reward() -> String:
 func dress(region: Region) -> void:
 	if region.region_id != REGION:
 		return
+	answers.clear()
 	for node in region.entities.get_children():
 		var plate := node as InfoSign
 		if plate == null:
@@ -126,14 +128,18 @@ func dress(region: Region) -> void:
 			var exhibit: Dictionary = _by_sign[plate.title]
 			plate.prompt_instead = _prompt.bind(exhibit)
 			plate.read_instead = _open.bind(exhibit)
+			if not is_held(exhibit) and exhibit.get("kind", "panel") != "sign":
+				MuseumDisplay.add_to(plate, exhibit.id)
 
 
 func _prompt(exhibit: Dictionary) -> String:
 	if is_held(exhibit):
 		return "Look: Covered panel"
 	match str(exhibit.get("kind", "panel")):
-		"panel", "sign":
+		"sign":
 			return "Read: %s" % exhibit.sign
+		"panel":
+			return "Look: %s" % exhibit.sign
 		"quiz":
 			return "Play: %s" % exhibit.sign
 		"stereo":
@@ -143,15 +149,15 @@ func _prompt(exhibit: Dictionary) -> String:
 
 
 ## Opens [param exhibit]. False leaves the press to the sign itself.
-func _open(_sign: InfoSign, exhibit: Dictionary) -> bool:
+func _open(plate: InfoSign, exhibit: Dictionary) -> bool:
 	if is_held(exhibit):
-		var plate := cover()
-		get_tree().call_group("hud", "show_info", plate.title, plate.text)
+		var over := cover()
+		get_tree().call_group("hud", "show_info", over.title, over.text)
 		return true
 	mark_seen(exhibit.id)
 	if exhibit.get("kind", "panel") == "sign":
 		return false
-	MuseumView.open(_player(), exhibit)
+	MuseumView.open(_player(), exhibit, plate.get_node_or_null("Display") as MuseumDisplay)
 	return true
 
 

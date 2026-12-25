@@ -714,7 +714,7 @@ func _tool_rack(im: Image, x: int, y: int, w: int) -> void:
 ## The sprite for one piece of furniture: [param kind] picks the drawing and
 ## [param o] its look. Every piece is lit from the upper left and outlined.
 func prop(kind: String, o: Dictionary) -> Image:
-	var im: Image = call("_p_" + kind, o)
+	var im: Image = _exhibit(kind.trim_prefix("exhibit_")) if kind.begins_with("exhibit_") else call("_p_" + kind, o)
 	if frames_of(kind) == 1:
 		_light_prop(im)
 	return im
@@ -1542,35 +1542,23 @@ func _p_hat_stand(_o: Dictionary) -> Image:
 	return im
 
 
-## The Yosemite Museum's hands-on exhibits, plainly: their Blender models
-## (tools/blender/rooms/things.py) are what the game shows.
-func _p_sequoia_slab(_o: Dictionary) -> Image:
-	var im := _stand(48, 50, 6)
-	K.ellipse(im, 24, 23, 21.0, 21.0, c("5c3826"))
-	for k in 5:
-		K.ellipse(im, 24, 23, 18.0 - k * 3.4, 18.0 - k * 3.4, c(["c67d44", "d9955a"][k % 2]))
-	return im
+## The Yosemite Museum's displays, by exhibit, and their sizes. Their Blender
+## models (tools/blender/rooms/museum_displays.py) are what the game shows.
+const EXHIBITS := {
+	"word_gets_out": Vector2i(84, 56), "grant": Vector2i(76, 63), "muir": Vector2i(76, 62), "roads": Vector2i(80, 62),
+	"national_park": Vector2i(78, 62), "buffalo_soldiers": Vector2i(76, 52), "hetch_hetchy": Vector2i(76, 60), "rangers": Vector2i(78, 56),
+	"crowds": Vector2i(80, 60), "pictures": Vector2i(78, 62), "walls": Vector2i(66, 104), "changed_minds": Vector2i(78, 62),
+	"wild": Vector2i(78, 54), "museum": Vector2i(74, 56), "valley_carved": Vector2i(108, 86), "rockfall": Vector2i(74, 70),
+	"rocks": Vector2i(84, 37), "rings": Vector2i(74, 80), "firefall": Vector2i(66, 94), "stereo": Vector2i(76, 66), "myths": Vector2i(84, 62),
+}
 
 
-func _p_firefall_model(_o: Dictionary) -> Image:
-	var im := _stand(36, 50, 10)
-	K.rect(im, 1, 1, 34, 40, mat.timber[2])
-	K.rect(im, 3, 8, 30, 26, c("1f2a4a"))
-	K.vline(im, 16, 14, 16, c("f0702a"))
-	return im
-
-
-func _p_stereoscope(_o: Dictionary) -> Image:
-	var im := _stand(20, 36, 18)
-	K.rect(im, 2, 6, 16, 12, mat.timber[3])
-	return im
-
-
-func _p_flip_board(_o: Dictionary) -> Image:
-	var im := _stand(48, 36, 12)
-	K.rect(im, 1, 1, 46, 24, mat.timber[2])
-	for k in 8:
-		K.rect(im, 3 + (k % 4) * 11, 3 + (k / 4) * 10, 9, 8, mat.timber[4])
+## A plain plinth with a box on it, a display's size.
+func _exhibit(id: String) -> Image:
+	var size: Vector2i = EXHIBITS[id]
+	var im := _stand(size.x, size.y, 10)
+	K.rect(im, 1, size.y - 14, size.x - 2, 12, mat.timber[2])
+	K.rect(im, 3, 1, size.x - 6, size.y - 15, mat.timber[4])
 	return im
 
 
@@ -1580,13 +1568,6 @@ func _p_stamp_desk(_o: Dictionary) -> Image:
 	K.rect(im, 5, 3, 12, 9, c("f3ead2"))
 	return im
 
-
-func _p_touch_table(_o: Dictionary) -> Image:
-	var im := _stand(50, 32, 10)
-	K.rect(im, 1, 10, 48, 12, mat.timber[3])
-	for k in 4:
-		K.ellipse(im, 9 + k * 10, 12, 4.0, 4.0, mat.granite[3 + k % 3])
-	return im
 
 
 ## An empty picture [param w] x [param h] with a shadow and two legs

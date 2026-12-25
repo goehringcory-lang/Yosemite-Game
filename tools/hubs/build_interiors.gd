@@ -67,36 +67,33 @@ func _museum_props() -> Array:
 		var e: Dictionary = by_id[id]
 		return [e.sign, data.cover.text if e.get("held", false) else str(e.pages[0].get("text", ""))]
 	var props := [
-		["read", "basket", 134, 156, {"big": true, "look": "great", "foot": Vector2(16, 8)}, "Lucy Telles's great basket",
+		["read", "basket", 135, 206, {"big": true, "look": "great", "foot": Vector2(16, 8)}, "Lucy Telles's great basket",
 			"Lucy Telles, a Mono Lake Paiute and Southern Miwok weaver who lived in the Valley, spent about four years on this basket in the early 1930s. It is one of the largest baskets of its kind ever woven, with tens of thousands of stitches of sedge root, bracken fern root and redbud bark."],
-		["panel", 44, 104, "Weavers of the Valley", "Ahwahneechee, Miwok and Paiute weavers made baskets for gathering, cooking and storing acorns, and for trade. In the early 1900s weavers like Lucy Telles and Carrie Bethel made fancy baskets for the Indian Field Days, and their work is kept here.", {"look": "weavers"}],
-		["case", 60, 222, {"w": 64, "contents": "baskets", "wood": "5a3e28"}],
-		["case", 208, 222, {"w": 64, "contents": "artifacts", "wood": "5a3e28"}],
-		["basket", 32, 286, {"big": true, "look": "big"}],
-		["basket", 236, 286, {}],
-		["bench", 134, 262, {"w": 48, "back": true}],
-		["case", 600, 252, {"w": 64, "contents": "minerals", "wood": "5a3e28"}],
-		["bench", 690, 262, {"w": 48, "back": true}],
-		["plant", 746, 292, {}],
-		["read", "stamp_desk", 446, 292, {}, "Museum card", "Stop at every exhibit in the museum and stamp your card for it here."],
+		["read", "case", 76, 290, {"w": 64, "contents": "baskets", "wood": "5a3e28"}, "Weavers of the Valley", "Ahwahneechee, Miwok and Paiute weavers made baskets for gathering, cooking and storing acorns, and for trade. In the early 1900s weavers like Lucy Telles and Carrie Bethel made fancy baskets for the Indian Field Days, and their work is kept here."],
+		["case", 194, 290, {"w": 64, "contents": "artifacts", "wood": "5a3e28"}],
+		["basket", 34, 378, {"big": true, "look": "big"}],
+		["basket", 236, 378, {}],
+		["bench", 135, 340, {"w": 48, "back": true}],
+		["case", 860, 376, {"w": 64, "contents": "minerals", "wood": "5a3e28"}],
+		["bench", 940, 372, {"w": 48, "back": true}],
+		["plant", 1000, 380, {}],
+		["read", "stamp_desk", 566, 380, {}, "Museum card", "Stop at every exhibit in the museum and stamp your card for it here."],
 	]
-	# the panels, in order through each gallery; the rows leave an aisle from
-	# the door to the sequoia round
-	for spot: Array in [
-			["homeland", 104, 104], ["battalion", 164, 104], ["remaining", 224, 104],
-			["word_gets_out", 284, 104], ["grant", 328, 104], ["muir", 440, 104], ["roads", 484, 104],
-			["national_park", 284, 172], ["buffalo_soldiers", 328, 172], ["hetch_hetchy", 440, 172], ["rangers", 484, 172],
-			["crowds", 284, 236], ["pictures", 328, 236], ["walls", 440, 236], ["changed_minds", 484, 236],
-			["museum", 322, 292], ["wild", 496, 292], ["rockfall", 736, 104]]:
+	# the panels that wait on review, under their cloths
+	for spot: Array in [["homeland", 68, 108], ["battalion", 135, 108], ["remaining", 202, 108]]:
 		var said: Array = words.call(spot[0])
-		var held: bool = by_id[spot[0]].get("held", false)
-		props.append(["panel", spot[1], spot[2], said[0], said[1], {"look": "covered" if held else spot[0]}])
+		props.append(["panel", spot[1], spot[2], said[0], said[1], {"look": "covered"}])
+	# the displays, in order through each gallery; the rows leave an aisle
+	# from the door to the sequoia round
 	for spot: Array in [
-			["rings", "sequoia_slab", 384, 110, {}], ["valley_carved", "relief", 580, 110, {"w": 72}],
-			["firefall", "firefall_model", 672, 108, {}], ["rocks", "touch_table", 566, 184, {}],
-			["stereo", "stereoscope", 640, 180, {}], ["myths", "flip_board", 708, 184, {}]]:
+			["word_gets_out", 296, 112], ["grant", 392, 112], ["rings", 512, 114], ["muir", 632, 112], ["walls", 728, 112],
+			["roads", 296, 206], ["national_park", 392, 206], ["buffalo_soldiers", 632, 206], ["hetch_hetchy", 728, 206],
+			["rangers", 296, 296], ["crowds", 392, 296], ["pictures", 632, 296], ["changed_minds", 728, 296],
+			["museum", 392, 384], ["wild", 664, 384],
+			["firefall", 830, 112], ["valley_carved", 938, 114], ["rocks", 842, 206], ["rockfall", 952, 206],
+			["stereo", 842, 296], ["myths", 952, 296]]:
 		var said: Array = words.call(spot[0])
-		props.append(["read", spot[1], spot[2], spot[3], spot[4], said[0], said[1]])
+		props.append(["read", "exhibit_" + spot[0], spot[1], spot[2], {}, said[0], said[1]])
 	return props
 
 
@@ -409,17 +406,16 @@ func _village_rooms() -> Array:
 					"Field guides to the park's birds and wildflowers, trail maps, histories of the Valley, and picture books for small hikers. What the bookstore earns goes back into the park's trails, wildlife and programs."],
 				["plush_bin", 310, 236, {}],
 			]},
-		{"id": "yosemite_museum", "name": "Yosemite Museum", "size": Vector2i(48, 20), "rows": 5, "seed": 37,
+		{"id": "yosemite_museum", "name": "Yosemite Museum", "size": Vector2i(64, 26), "rows": 5, "seed": 37,
 			"outside": {"region": V, "node": "YosemiteMuseum", "hours": Vector2i(9, 17)},
 			"floor": ["planks", "8a6440"], "wall": ["plaster", "d8c8a4"], "wainscot": "5a3e28", "beams": true,
 			# three galleries side by side: the people, the park, the land
-			"deco": [["baskets", 20, 24, 100], ["baskets", 148, 24, 100], ["sign", 134, 10, "THE PEOPLE OF AHWAHNEE"],
-				["frame", 264, 14, 36, 30, "photo"], ["frame", 309, 14, 36, 30, "photo"], ["sign", 384, 10, "A PARK FOR ALL TIME"],
-				["frame", 423, 14, 36, 30, "photo"], ["frame", 468, 14, 36, 30, "photo"],
-				["frame", 526, 14, 44, 32, "painting"], ["sign", 634, 10, "ROCK AND ICE"], ["frame", 698, 14, 44, 32, "painting"],
+			"deco": [["baskets", 20, 24, 100], ["baskets", 150, 24, 100], ["sign", 135, 10, "THE PEOPLE OF AHWAHNEE"],
+				["frame", 278, 14, 36, 30, "photo"], ["sign", 460, 10, "A PARK FOR ALL TIME"],
+				["frame", 566, 14, 36, 30, "photo"], ["frame", 614, 12, 36, 30, "photo"], ["sign", 880, 10, "ROCK AND ICE"],
 				["band", 52, 6, ["6a3a20", "c8a060", "2a1a10", "c8a060"]],
-				["sconce", 134, 26], ["sconce", 256, 24], ["sconce", 512, 24], ["sconce", 634, 26]],
-			"rugs": [[64, 140, 140, 46, "6a3a20", "e8d8a8", "3a2a1e"], [356, 160, 56, 84, "2f4a34", "e8d8a8", "6a3a2a"]],
+				["sconce", 135, 26], ["sconce", 264, 24], ["sconce", 345, 24], ["sconce", 446, 26], ["sconce", 680, 24], ["sconce", 780, 24]],
+			"rugs": [[65, 190, 140, 46, "6a3a20", "e8d8a8", "3a2a1e"], [476, 150, 72, 190, "2f4a34", "e8d8a8", "6a3a2a"]],
 			"props": _museum_props()},
 		{"id": "bests_studio", "name": "Best's Studio", "size": Vector2i(30, 17), "rows": 4, "seed": 41,
 			"outside": {"region": V, "node": "BestsStudio", "hours": Vector2i(9, 18)},

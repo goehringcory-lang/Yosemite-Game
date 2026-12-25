@@ -651,8 +651,8 @@ ROOMS: dict[str, dict] = {
     },
     "yosemite_museum": {
         "pieces": [
-            prop("LampWest", "lamp", 56, 330, [16, 8]),
-            prop("LampEast", "lamp", 1484, 440, [16, 8]),
+            prop("LampWest", "lamp", 60, 420, [16, 8]),
+            prop("LampEast", "lamp", 1996, 660, [16, 8]),
         ],
     },
     "wells_fargo": {

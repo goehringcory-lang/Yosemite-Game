@@ -1,6 +1,6 @@
 extends Node
-## Photographs the Yosemite Museum's exhibits (MuseumView) up close, each on
-## the pages and in the states worth a look, into SHOT_DIR. Only SHOT_ONLY's
+## Photographs the Yosemite Museum: its galleries, and its displays up close
+## (MuseumView), each on the pages and in the states worth a look, into SHOT_DIR. Only SHOT_ONLY's
 ## exhibits (ids, comma separated) when it's set.
 ##
 ##   SHOT_DIR=/tmp/shots xvfb-run -a godot --path . res://tools/shots/museum_shot.tscn
@@ -19,19 +19,25 @@ func _ready() -> void:
 	await world.go_to_region(Museum.REGION, "door")
 	GameClock.minutes = 12 * 60
 	if only.is_empty() or "room" in only: # each gallery, from its middle
-		for spot: Array in [["people", Vector2(330, 330)], ["story", Vector2(768, 400)], ["land", Vector2(1290, 400)]]:
+		for spot: Array in [["people", Vector2(300, 480)], ["story", Vector2(1024, 480)], ["story_front", Vector2(1024, 700)], ["land", Vector2(1780, 480)]]:
 			world.player.position = spot[1]
 			await _wait(2.0)
 			await _save("room_" + spot[0])
-	world.visible = false # only the exhibit; the room has tools/shots/indoor_tour_shot
+	var plates := {}
+	for plate: InfoSign in world.region.find_children("*", "InfoSign", true, false):
+		plates[plate.title] = plate
 	for exhibit: Dictionary in Museum.exhibits():
 		if exhibit.get("kind", "panel") == "sign" or (not only.is_empty() and not exhibit.id in only):
 			continue
-		var view := MuseumView.open(world.player, exhibit)
-		await _wait(0.7)
+		if Museum.is_held(exhibit):
+			continue
+		var plate: InfoSign = plates[exhibit.sign]
+		world.player.position = plate.position + Vector2(0, 26)
+		var view := MuseumView.open(world.player, exhibit, plate.get_node("Display"))
+		await _wait(0.9)
 		for page in view.pages().size():
 			view.show_page(page)
-			await _wait(1.6 if view.kind() == "rings" else 0.6)
+			await _wait(4.0 if exhibit.id in ["hetch_hetchy", "rockfall"] else (2.2 if view.kind() == "rings" else 1.0))
 			var tag := "%s_%d" % [exhibit.id, page + 1]
 			await _save(tag)
 			if view.kind() == "quiz":

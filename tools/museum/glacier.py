@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The Museum's working model of how the Valley was made: five blocks of
 country cut open at the front, modelled in Blender and brought down to the
-game's pixels (assets/sprites/museum/glacier_<stage>.png, MuseumView).
+game's pixels (tools/blender/rooms/art/block_<stage>.png;
+tools/blender/rooms/museum_displays.py stands them on their table).
 
     python tools/museum/glacier.py [stage ...]     # pip install bpy numpy pillow
 
@@ -18,8 +19,8 @@ import numpy as np
 from PIL import Image
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-OUT = os.path.join(ROOT, "assets", "sprites", "museum")
-W, H = 416, 312          # the picture
+OUT = os.path.join(ROOT, "tools", "blender", "rooms", "art")
+W, H = 208, 156          # the picture
 NX, NY = 260, 170        # the ground's grid
 SX, SY = 10.0, 6.5       # the block's size
 DEEP = -2.3              # its underside
@@ -336,4 +337,4 @@ if __name__ == "__main__":
         sc = scene(s)
         sc.render.filepath = "/tmp/museum_glacier.png"
         bpy.ops.render.render(write_still=True)
-        pixels("/tmp/museum_glacier.png").save(os.path.join(OUT, "glacier_%d.png" % s))
+        pixels("/tmp/museum_glacier.png").save(os.path.join(OUT, "block_%d.png" % s))
