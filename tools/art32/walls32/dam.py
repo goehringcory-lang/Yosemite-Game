@@ -1,32 +1,27 @@
 #!/usr/bin/env python3
-"""Paints O'Shaughnessy Dam's pieces of Hetch Hetchy from the USGS's lidar,
-which mapped the dam along with the rock it stands on:
+"""O'Shaughnessy Dam's pieces of Hetch Hetchy, from the USGS's lidar, which
+mapped the dam along with the rock it stands on. Painted here:
 
-  valley/hetch_hetchy_gorge.png  the Tuolumne's gorge under the dam, looked down
-                                 into from the crest: the concrete face, the pool
-                                 where the outlets come down, the river going off
-                                 west between granite walls. The vista shader
-                                 shows it in the drop west of the dam, with the
-                                 sun and the snow in its "_sun" sheet as for the
-                                 other overlooks (tools/vistas/overlooks.py)
-  valley/hetch_hetchy_below.png  that drop's rim, where it runs along the dam:
-                                 a concrete coping, not a broken cliff top (the
-                                 rest of the sheet is views32.py's)
-  valley/hetch_hetchy_tunnel_roof.png
-                                 the foot of the granite rib that the Wapama
-                                 trail's tunnel goes through, with a mouth at each
-                                 end (scripts/world/tunnel_roof.gd thins it while
-                                 you're inside). walls_calm.py paints the rest of
-                                 the rib over its wall with rib()
+  valley/hetch_hetchy_below.png  the rim of the drop west of the dam, where it
+                                 runs along the dam: a concrete coping, not a
+                                 broken cliff top (the rest of the sheet is
+                                 views32.py's)
   valley/hetch_hetchy_tunnel_floor.png
-                                 what you walk on in there
+                                 what you walk on in the Wapama trail's tunnel
+
+and laid out here, for tools/blender/bake_hetch_hetchy.py to model:
+
+  Gorge   the Tuolumne's gorge under the dam, looked down into from the crest:
+          the concrete face, the pool where the outlets come down, the river
+          going off west between granite walls
+  Rib     the granite the tunnel goes through, with a mouth at each end
 
 They look at the real ground from the south and well above, the way the maps
-do, in the calm style of docs/LOOK_TEST.md (calm.py). The map's dam runs north
-and south and the real one a third of the way round from that, in an arc: the
-picture is turned to match, and the arc drawn out straight.
+do. The map's dam runs north and south and the real one a third of the way
+round from that, in an arc: the picture is turned to match, and the arc drawn
+out straight.
 
-    python3 tools/art32/walls32/dam.py            # all of it, in place
+    python3 tools/art32/walls32/dam.py            # in place
     python3 tools/art32/walls32/dam.py --out DIR  # to look first
     godot --headless --path . --import
 
@@ -64,7 +59,6 @@ RIVER = [(-166, -98), (-187, -111), (-220, -137), (-253, -157), (-277, -187), (-
 
 CONCRETE = calm.hexes(["4a4c5c", "666673", "838086", "a09a96", "b9b1a6", "cfc6b7", "e2dacb"])
 WATER = calm.hexes(["1f5f6b", "2a7a80", "3f9a98", "8fd0c8", "e9f6f2"])
-OAK = calm.hexes(["22392f", "34513a", "4f6e44", "7a9455"])
 DEEP = np.array([58, 74, 104], np.float32)  # the shade down in a gorge
 
 
@@ -154,37 +148,6 @@ def off_line(u: np.ndarray, v: np.ndarray, pts: list[tuple[float, float]]) -> tu
     return best, along
 
 
-def oak(im: calm.Canvas, x: int, y: int, r: int, tone: int, rng: np.random.Generator) -> None:
-    """A round-headed live oak seen from above and in front."""
-    H, W = im.a.shape
-    yy, xx = np.mgrid[-r:r + 1, -r:r + 1]
-    lump = np.hypot(xx, yy * 1.2) * (1 + 0.10 * np.cos(np.arctan2(yy, xx) * int(rng.integers(4, 7)) + rng.random() * 6.28))
-    for dy, dx in zip(*np.nonzero(lump <= r)):
-        py, px = y - r + dy, x - r + dx
-        if 0 <= py < H and 0 <= px < W:
-            lit = -(dx - r) * 0.6 - (dy - r) * 0.8
-            lv = 3 if lit > r * 0.55 else 2 if lit > -r * 0.15 else 1 if lit > -r * 0.75 else 0
-            im.rgb[py, px] = OAK[int(np.clip(lv + tone, 0, 3))]
-            im.is_rock[py, px] = False
-
-
-def grow(im: calm.Canvas, lit: dict, dens: np.ndarray, seed: int, pines: float, tall: float) -> None:
-    """Gray pines and oaks standing [dens] thick."""
-    H, W = dens.shape
-    rng = np.random.default_rng(seed)
-    gy, gx = np.meshgrid(np.arange(6, H, 5.0), np.arange(3, W - 3, 6.0), indexing="ij")
-    y = np.clip(gy + rng.uniform(-2.5, 2.5, gy.shape), 0, H - 1).astype(int).ravel()
-    x = np.clip(gx + rng.uniform(-3, 3, gx.shape), 0, W - 1).astype(int).ravel()
-    go = rng.random(len(y)) < dens[y, x]
-    y, x = y[go], x[go]
-    for k in np.argsort(y, kind="stable"):
-        tone = 0 if lit["lam"][y[k], x[k]] > 0.35 else -1
-        if rng.random() < pines:
-            calm.pine(im, x[k], y[k], int(tall * rng.uniform(0.75, 1.3)), tone, rng)
-        else:
-            oak(im, x[k], y[k] - 2, int(rng.integers(3, 6)), tone, rng)
-
-
 # ---------------------------------------------------------------------------
 # the gorge
 
@@ -205,81 +168,79 @@ def gorge_look() -> Look:
     return look
 
 
-def gorge(g: Ground) -> tuple[np.ndarray, np.ndarray]:
-    W, H = GORGE
-    look = gorge_look()
+class Gorge:
+    """What the gorge's picture shows where: tools/blender/bake_hetch_hetchy.py
+    models its rock and its trees, and the rest is painted over them here."""
 
-    def lower(z: np.ndarray, v: np.ndarray) -> np.ndarray:
-        # the hill on the near side would stand up in front of the dam
-        cap = np.interp(v, (-330, -200, -118, -100), (1080, 1112, 1150, 1400))
-        return np.where(z > cap, cap + (z - cap) * 0.22, z)
-    view, u, v = look.view(g, W, H, -330.0, 330.0, lower)
-    keep = np.ones((H, W), bool)
-    lit = calm.relief(view, 1.0, keep)
-    im = calm.rock(lit, keep, "granite", 401)
-    steep = view.slope > 50
-    calm.stains(im, steep, 0.8, 401)
-    calm.joints(im, lit, steep, 1.0, 401)
-    calm.edges(im, lit, view, keep)
-    # the concrete, from the crest to its toe
-    x, y = view.e - AT[0], view.n - AT[1]
-    size = 900
-    plan = within((size, size), [(px + size / 2, size / 2 - py) for px, py in CREST + [(40, -190), (40, 20)]]) \
-        | within((size, size), [(px + size / 2, size / 2 - py) for px, py in CREST + TOE[::-1]])
-    r = np.clip((size / 2 - y).astype(int), 0, size - 1)
-    c = np.clip((x + size / 2).astype(int), 0, size - 1)
-    dam = calm.tidy(ndi.gaussian_filter(plan[r, c].astype(np.float32), 1.5) > 0.5, 200)
-    concrete(im, dam, view, u, v)
-    # the river
-    ru, rv = look.uv(*np.array(RIVER, float).T)
-    d, along = off_line(u, v, list(zip(ru.tolist(), rv.tolist())))
-    d = d + (calm.fold(W, H, 26, 18, 405) - 0.5) * 5.0
-    wide = 7.5 + 4.0 * np.exp(-((along - 0.04) / 0.07) ** 2)
-    low = view.z < 1090
-    bank = low & ~dam & (d < wide + 3.0)
-    wet = low & ~dam & (d < wide)
-    wet, bank = calm.tidy(wet, 80), calm.tidy(bank, 80)
-    # trees on the ledges and along the banks
-    import geo
-    cov = geo.cover(AT[0] - 700, AT[1] - 700, AT[0] + 700, AT[1] + 700)
-    cr = np.clip(((AT[1] + 700 - view.n) / 10).astype(int), 0, cov.shape[0] - 1)
-    cc = np.clip(((view.e - AT[0] + 700) / 10).astype(int), 0, cov.shape[1] - 1)
-    woods = (cov[cr, cc] == 10) & (view.slope < 52)
-    stand = np.clip(2.2 * (calm.fold(W, H, 44, 30, 406) - 0.34), 0, 1)
-    dens = ndi.gaussian_filter(woods.astype(np.float32), 5.0) * stand * 0.75
-    dens += 0.30 * np.clip(2.6 * (calm.fold(W, H, 30, 22, 407) - 0.60), 0, 1) * (view.slope < 45)
-    dens[ndi.binary_dilation(dam | bank, iterations=5)] = 0
-    im.rgb[bank] = calm.hexes(["6f7486"])[0]
-    im.rgb[bank & (calm.fold(W, H, 7, 5, 408) > 0.55)] = calm.hexes(["9a9aa2"])[0]
-    flow(im, wet, d, along, wide, W, H)
-    lit["lam"] = np.where(dam, 1.0, lit["lam"])
-    grow(im, lit, np.clip(dens, 0, 0.9), 409, 0.45, 15.0)
-    # the farther down, the deeper in shade
-    down = np.round(np.clip((1128.0 - view.z) / 60.0, 0, 1) * 4) / 4
-    deep = (down * np.where(wet, 0.10, np.where(dam, 0.22, 0.34)))[..., None]
-    im.rgb = tamed(np.round(im.rgb * (1 - deep) + DEEP * deep).astype(np.uint8))
-    outlets(im, look)
-    spray(im, look)
-    jets = np.zeros((H, W), bool)
-    for a, b in JETS:
-        jets |= jet((H, W), look.dot(*a), look.dot(*b))
-    # the sun gets down to the river only from mid-morning on
-    sun = np.ones((H, W, 4), np.float32)
-    sun[..., 0], sun[..., 3] = 1.0 - 0.8 * down, 1.0 - 0.6 * down
-    sun[..., 1] = 1.0 - 0.4 * down * (down > 0.5)
-    # snow lies on the flatter rock, and on the lit side of the trees
-    lies = np.clip(0.62 - view.slope / 80.0 + (calm.fold(W, H, 24, 14, 420) - 0.5) * 0.25, 0, 0.6)
-    lies[(view.slope > 44) & im.is_rock] = 0
-    lum = im.rgb @ np.array([0.299, 0.587, 0.114])
-    tree = ~im.is_rock & ~dam & ~bank & ~wet
-    lies = np.where(tree, np.where(lum > np.median(lum[tree]), 0.42, 0.0), lies)
-    lies[dam | ndi.binary_dilation(wet | bank, iterations=2)] = 0
-    steps = np.where(lies > 0, 1 + np.floor(lies * 39 + 0.5), 0).astype(int)
-    steps[jets] = FALL_STEP
-    light = np.floor(sun * 5 + 0.5) / 5
-    sheet = np.round(light * 255).astype(np.uint8)
-    sheet[..., 0] = np.round(light[..., 0] * 5).astype(int) * (FALL_STEP + 1) + steps
-    return np.dstack([im.rgb, np.full((H, W), 240, np.uint8)]), sheet
+    def __init__(self, g: Ground) -> None:
+        W, H = GORGE
+        self.look = look = gorge_look()
+
+        def lower(z: np.ndarray, v: np.ndarray) -> np.ndarray:
+            # the hill on the near side would stand up in front of the dam
+            cap = np.interp(v, (-330, -200, -118, -100), (1080, 1112, 1150, 1400))
+            return np.where(z > cap, cap + (z - cap) * 0.22, z)
+        self.view, self.u, self.v = view, u, v = look.view(g, W, H, -330.0, 330.0, lower)
+        # the concrete, from the crest to its toe
+        x, y = view.e - AT[0], view.n - AT[1]
+        size = 900
+        plan = within((size, size), [(px + size / 2, size / 2 - py) for px, py in CREST + [(40, -190), (40, 20)]]) \
+            | within((size, size), [(px + size / 2, size / 2 - py) for px, py in CREST + TOE[::-1]])
+        r = np.clip((size / 2 - y).astype(int), 0, size - 1)
+        c = np.clip((x + size / 2).astype(int), 0, size - 1)
+        self.dam = calm.tidy(ndi.gaussian_filter(plan[r, c].astype(np.float32), 1.5) > 0.5, 200)
+        # the river
+        ru, rv = look.uv(*np.array(RIVER, float).T)
+        d, self.along = off_line(u, v, list(zip(ru.tolist(), rv.tolist())))
+        self.d = d + (calm.fold(W, H, 26, 18, 405) - 0.5) * 5.0
+        self.wide = 7.5 + 4.0 * np.exp(-((self.along - 0.04) / 0.07) ** 2)
+        low = (view.z < 1090) & ~self.dam
+        self.wet, self.bank = calm.tidy(low & (self.d < self.wide), 80), calm.tidy(low & (self.d < self.wide + 3.0), 80)
+        # 0..1, how likely a tree is: on the ledges and along the banks
+        import geo
+        cov = geo.cover(AT[0] - 700, AT[1] - 700, AT[0] + 700, AT[1] + 700)
+        cr = np.clip(((AT[1] + 700 - view.n) / 10).astype(int), 0, cov.shape[0] - 1)
+        cc = np.clip(((view.e - AT[0] + 700) / 10).astype(int), 0, cov.shape[1] - 1)
+        woods = ndi.gaussian_filter(((cov[cr, cc] == 10) & (view.slope < 52)).astype(np.float32), 5.0) * 0.75
+        woods += 0.30 * np.clip(2.6 * (calm.fold(W, H, 30, 22, 407) - 0.60), 0, 1) * (view.slope < 45)
+        woods[ndi.binary_dilation(self.dam | self.bank, iterations=5)] = 0
+        self.woods = np.clip(woods, 0, 0.9)
+
+    def finish(self, rgb: np.ndarray, tree: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """The gorge's picture, and its "_sun" sheet, from its rock and trees
+        [rgb]. [tree]: the pixels that are a tree."""
+        W, H = GORGE
+        view, dam, wet, bank = self.view, self.dam, self.wet, self.bank
+        im = calm.Canvas(H, W)
+        im.rgb[:], im.is_rock[:] = rgb, ~tree
+        concrete(im, dam, view, self.u, self.v)
+        im.rgb[bank] = calm.hexes(["6f7486"])[0]
+        im.rgb[bank & (calm.fold(W, H, 7, 5, 408) > 0.55)] = calm.hexes(["9a9aa2"])[0]
+        flow(im, wet, self.d, self.along, self.wide, W, H)
+        im.rgb[tree] = rgb[tree]
+        # the farther down, the deeper in shade
+        down = np.round(np.clip((1128.0 - view.z) / 60.0, 0, 1) * 4) / 4
+        deep = (down * np.where(wet, 0.10, np.where(dam, 0.22, 0.34)))[..., None]
+        im.rgb = tamed(np.round(im.rgb * (1 - deep) + DEEP * deep).astype(np.uint8))
+        outlets(im, self.look)
+        spray(im, self.look)
+        jets = np.zeros((H, W), bool)
+        for a, b in JETS:
+            jets |= jet((H, W), self.look.dot(*a), self.look.dot(*b))
+        # the sun gets down to the river only from mid-morning on
+        sun = np.ones((H, W, 4), np.float32)
+        sun[..., 0], sun[..., 3] = 1.0 - 0.8 * down, 1.0 - 0.6 * down
+        sun[..., 1] = 1.0 - 0.4 * down * (down > 0.5)
+        # snow lies on the flatter rock, and on the lit side of the trees, when
+        # it does on the Valley floor (step 1: it is no higher here)
+        lum = im.rgb @ np.array([0.299, 0.587, 0.114])
+        flat = (0.62 - view.slope / 80.0 + (calm.fold(W, H, 24, 14, 420) - 0.5) * 0.25 > 0) & (view.slope <= 44)
+        steps = np.where(tree, lum > np.median(lum[tree]), flat & ~(dam | ndi.binary_dilation(wet | bank, iterations=2))).astype(int)
+        steps[jets] = FALL_STEP
+        light = np.floor(sun * 5 + 0.5) / 5
+        sheet = np.round(light * 255).astype(np.uint8)
+        sheet[..., 0] = np.round(light[..., 0] * 5).astype(int) * (FALL_STEP + 1) + steps
+        return np.dstack([im.rgb, np.full((H, W), 240, np.uint8)]), sheet
 
 
 def tamed(rgb: np.ndarray) -> np.ndarray:
@@ -420,57 +381,33 @@ MOUTH = (608, 676)  # the rows the trail goes in at
 TUNNEL_TOP = 598  # where its floor starts: the wall's own picture stops there
 
 
-def rib(g: Ground) -> np.ndarray:
-    """The rib of rock that comes down from the wall to the dam, as RGBA."""
-    W, H = RIB
-    look = Look((-190, 60), 288.0, 1.45, 0.95, 0.75, W / 2 - 4, H - 26, 1152.0)
-    view, _u, _v = look.view(g, W, H, -90.0, 420.0)
-    x, y = np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32)
-    left = 26 + (calm.fold(1, H, 1, 34, 431)[:, 0] - 0.5) * 26 + (calm.fold(1, H, 1, 9, 432)[:, 0] - 0.5) * 9
-    right = W - 26 + (calm.fold(1, H, 1, 34, 433)[:, 0] - 0.5) * 26 + (calm.fold(1, H, 1, 9, 434)[:, 0] - 0.5) * 9
-    # it narrows a little as it goes up, and ends in a broken crest
-    up = np.clip(1 - y / H, 0, 1)
-    left, right = left + up * 16, right - up * 16
-    # cut plumb where the tunnel's mouths are
-    plumb = np.clip((y - (MOUTH[0] - RIB_Y - 34)) / 24, 0, 1)
-    left, right = left + (22 - left) * plumb, right + (W - 22 - right) * plumb
-    mid = (x - W / 2) / (W / 2)
-    top = 34 + 60 * np.abs(mid) ** 2.2 + (calm.fold(W, 1, 26, 1, 435)[0] - 0.5) * 34 + (calm.fold(W, 1, 7, 1, 436)[0] - 0.5) * 8
-    keep = (x[None, :] > left[:, None]) & (x[None, :] < right[:, None]) & (y[:, None] > top[None, :])
-    foot = H - 6 + (calm.fold(W, 1, 18, 1, 437)[0] - 0.5) * 5
-    keep &= y[:, None] < foot[None, :]
-    keep = calm.tidy(keep, 200)
-    lit = calm.relief(view, 1.0, keep)
-    im = calm.rock(lit, keep, "granite", 440)
-    steep = keep & (view.slope > 48)
-    calm.stains(im, steep, 0.6, 440)
-    calm.joints(im, lit, steep, 1.2, 440)
-    calm.edges(im, lit, view, keep)
-    # pines and oaks on its ledges, thicker where it leaves the wall
-    high = np.clip((150 - (y[:, None] - top[None, :])) / 150, 0, 1)
-    dens = np.clip(2.4 * (calm.fold(W, H, 34, 26, 441) - 0.52 + 0.30 * high), 0, 0.75) * (view.slope < 58)
-    inner = ndi.binary_erosion(keep, iterations=7)
-    dens = np.where(inner, dens, 0)
-    dens[H - 130:] *= 0.0
-    grow(im, lit, dens, 442, 0.6, 20.0)
-    im.a &= keep | (im.rgb.any(axis=2) & im.a)
-    # blocks fallen along both flanks, in heaps
-    rng = np.random.default_rng(443)
-    ramp = calm.hexes(calm.ROCK["granite"])
-    heap = calm.fold(2, H, 1, 30, 444)
-    fallen = []
-    for side, line in ((-1, left), (1, right)):
-        for _ in range(150):
-            yy = rng.uniform(110, MOUTH[0] - RIB_Y - 14)
-            if rng.random() < 3.0 * (heap[int(yy), max(side, 0)] - 0.46):
-                s = min(2.6 * (1 + rng.pareto(2.6)), 11.0)
-                fallen.append((yy, line[int(yy)] + side * rng.uniform(-9, 5), s))
-    for yy, xx, s in sorted(fallen):
-        if s < xx < W - s:
-            calm._stone(im, xx, yy, s, s * 0.74, ramp, rng)
-    out = im.out()
-    mouths(out, left, right)
-    return out
+class Rib:
+    """The rib of rock that comes down from the wall to the dam: where it
+    stands in its picture, and the real ground each pixel shows."""
+
+    def __init__(self, g: Ground) -> None:
+        W, H = RIB
+        self.look = Look((-190, 60), 288.0, 1.45, 0.95, 0.75, W / 2 - 4, H - 26, 1152.0)
+        self.view, _u, _v = self.look.view(g, W, H, -90.0, 420.0)
+        x, y = np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32)
+        left = 26 + (calm.fold(1, H, 1, 34, 431)[:, 0] - 0.5) * 26 + (calm.fold(1, H, 1, 9, 432)[:, 0] - 0.5) * 9
+        right = W - 26 + (calm.fold(1, H, 1, 34, 433)[:, 0] - 0.5) * 26 + (calm.fold(1, H, 1, 9, 434)[:, 0] - 0.5) * 9
+        # it narrows a little as it goes up, and ends in a broken crest
+        up = np.clip(1 - y / H, 0, 1)
+        left, right = left + up * 16, right - up * 16
+        # cut plumb where the tunnel's mouths are
+        plumb = np.clip((y - (MOUTH[0] - RIB_Y - 34)) / 24, 0, 1)
+        self.left, self.right = left + (22 - left) * plumb, right + (W - 22 - right) * plumb
+        mid = (x - W / 2) / (W / 2)
+        self.top = 34 + 60 * np.abs(mid) ** 2.2 + (calm.fold(W, 1, 26, 1, 435)[0] - 0.5) * 34 + (calm.fold(W, 1, 7, 1, 436)[0] - 0.5) * 8
+        foot = H - 6 + (calm.fold(W, 1, 18, 1, 437)[0] - 0.5) * 5
+        keep = (x[None, :] > self.left[:, None]) & (x[None, :] < self.right[:, None]) & (y[:, None] > self.top[None, :]) & (y[:, None] < foot[None, :])
+        self.keep = calm.tidy(keep, 200)
+        # pines and oaks on its ledges, thicker where it leaves the wall
+        high = np.clip((150 - (y[:, None] - self.top[None, :])) / 150, 0, 1)
+        woods = np.clip(2.4 * (calm.fold(W, H, 34, 26, 441) - 0.52 + 0.30 * high), 0, 0.75) * (self.view.slope < 58)
+        self.woods = np.where(ndi.binary_erosion(self.keep, iterations=7), woods, 0)
+        self.woods[H - 130:] = 0
 
 
 def mouths(out: np.ndarray, left: np.ndarray, right: np.ndarray) -> None:
@@ -534,21 +471,11 @@ def main() -> None:
     dest = args[1] if args[:1] == ["--out"] else VALLEY
     os.makedirs(dest, exist_ok=True)
     keep = dest == VALLEY
-    g = Ground()
-    look = gorge_look()
-    land, sun = gorge(g)
-    Image.fromarray(land, "RGBA").save(os.path.join(dest, "hetch_hetchy_gorge.png"), optimize=keep)
-    Image.fromarray(sun, "RGBA").save(os.path.join(dest, "hetch_hetchy_gorge_sun.png"), optimize=keep)
     below = np.array(Image.open(os.path.join(VALLEY, "hetch_hetchy_below.png")).convert("RGBA"))
     coping(below)
     Image.fromarray(below, "RGBA").save(os.path.join(dest, "hetch_hetchy_below.png"), optimize=keep)
-    r = rib(g)
-    x0, y0, x1, y1 = ROOF
-    Image.fromarray(r[y0 - RIB_Y:y1 - RIB_Y, x0 - RIB_X:x1 - RIB_X], "RGBA").save(
-        os.path.join(dest, "hetch_hetchy_tunnel_roof.png"), optimize=keep)
     Image.fromarray(floor(), "RGBA").save(os.path.join(dest, "hetch_hetchy_tunnel_floor.png"), optimize=keep)
-    if not keep:
-        Image.fromarray(r, "RGBA").save(os.path.join(dest, "hetch_hetchy_rib.png"))
+    look = gorge_look()
     print("the outlets, for the drop's falls:", [[round(q) for p in jet for q in look.dot(*p)] for jet in JETS])
 
 

@@ -87,7 +87,8 @@ PLACES: dict[str, Wall] = {
 NO_SKY = {"cathedral_lakes", "merced_lake", "big_oak_flat_junction", "taft_point", "tenaya_creek"}
 NEW_SKY = set(PLACES) - NO_SKY
 # where a rib of rock comes down over the map in front of its wall (tile
-# columns): the wall runs on behind it, and dam.py paints the rib
+# columns): the wall runs on behind it, and tools/blender/bake_hetch_hetchy.py
+# paints the rib
 RIBS = {"hetch_hetchy": (21, 31)}
 
 
@@ -211,11 +212,9 @@ def paint(rid: str, wall: Wall, dump: dict) -> tuple[np.ndarray, np.ndarray]:
             half = 26 + wob
             m = (np.abs(xs[None, :] - cx) < half[:, None]) & (np.arange(H)[:, None] < bot + 6) & (old[..., 3] > 0) & ground
             out[m] = old[m]
-    if rid in RIBS:
-        import dam
-        rib = dam.rib(dam.Ground())[:dam.TUNNEL_TOP - dam.RIB_Y]
-        part = out[dam.RIB_Y:dam.TUNNEL_TOP, dam.RIB_X:dam.RIB_X + rib.shape[1]]
-        part[rib[..., 3] > 0] = rib[rib[..., 3] > 0]
+    if rid in RIBS:  # the rib in front of it stays as it was
+        m = (out[..., 3] == 0) & (old[..., 3] > 0) & (np.arange(W) // T >= RIBS[rid][0] - 1) & (np.arange(W) // T <= RIBS[rid][1])
+        out[m] = old[m]
     skyline = np.where(sky.any(axis=0), sky.sum(axis=0), 0)
     return out, skyline
 

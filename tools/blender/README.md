@@ -42,6 +42,7 @@ themselves, use `tools/shots/climb_wall_sheet.tscn`.
 | the drops below the north rim, the walls beside the Falls Trail | `bake_north_rim.py` | 8 min |
 | the skylines over Tuolumne, Sunrise, May Lake, the Village | `bake_backdrops.py [name ...]` | 2 min each |
 | Arch Rock, Indian Rock's arch, Overhanging Rock | `bake_landmarks.py [name ...]` | 1 min each |
+| the gorge under O'Shaughnessy Dam, the rock over the Wapama tunnel | `bake_hetch_hetchy.py [gorge] [rib]` | 1 min |
 
 1. The shape is the USGS's lidar (`tools/art32/walls32/dem.py` fetches it once,
    `elevation.py` looks at it from the map), so each picture keeps its size, the
@@ -73,7 +74,13 @@ about 8 GB of lidar into git-ignored caches. Don't run `walls32/rich_rock.py`,
 `wall_polish.py`, `wall_tone.py` or `wall_snow.py` on these pictures: they were
 for the painted rock before. After a skyline or a wall, see how far down its
 sky goes: `bake_backdrops.py` prints it for `scripts/world/outdoor_sky.gd`, and
-`tools/seams/wall_skies.py` notes the walls'.
+`tools/seams/wall_skies.py` notes the walls'. The rock over the Wapama tunnel
+stands in front of Hetch Hetchy's wall, in the wall's own pictures: after baking
+`hetch_hetchy`, bake that rock again (`bake_hetch_hetchy.py rib`).
+
+The far views have their own bake (`tools/vistas/bake.py`): it cuts their cliffs
+into planes with `formation_shape.py`, and `tools/vistas/underfoot.py` builds the
+granite you stand on in them here in Blender.
 
 ## Ground, boulders and water
 

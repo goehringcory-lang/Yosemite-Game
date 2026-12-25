@@ -151,8 +151,11 @@ style of `LOOK_TEST.md` (`walls32/calm.py`):
 | the skylines over Tuolumne, Sunrise, May Lake and the Village | `tools/blender/bake_backdrops.py` |
 | Arch Rock, Indian Rock's arch, Overhanging Rock | `tools/blender/bake_landmarks.py` |
 | the rock you climb | `tools/blender/bake_all.py` |
-| O'Shaughnessy Dam's gorge, its curb, and the Wapama tunnel | `dam.py` |
+| O'Shaughnessy Dam's gorge, and the rock over the Wapama tunnel | `tools/blender/bake_hetch_hetchy.py` |
+| the dam's curb, and the tunnel's floor | `tools/art32/walls32/dam.py` |
 | the rims of the other overlooks, and the mist under them | `tools/art32/views32.py` |
+| the far cliffs, domes and peaks in every view over the park (vistas, viewers, story pictures, beside and on top of the climbs) | `tools/vistas/crags.py`, run by `tools/vistas/bake.py` |
+| the granite you stand on in those views | `tools/vistas/underfoot.py` (modelled in Blender), run by `tools/vistas/bake.py` |
 | Crow's Camp's overhang and the boulders | `tools/art32/rocks32.py NAME`, from tones modelled by `tools/blender/rock_model.py` |
 | the leafy boughs and the forest floor on the slackline screen (one texel to a game pixel) | `tools/slackline/paint_woods.py` |
 | the mini-game screens, and the conifers on the slackline (modelled in Blender) | `tools/blender/mini_bake.py` |

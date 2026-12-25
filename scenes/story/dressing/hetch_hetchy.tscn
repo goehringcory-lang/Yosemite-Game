@@ -20,6 +20,7 @@ texture = ExtResource("roof")
 centered = false
 script = ExtResource("roof_script")
 inside = Rect2(700, 592, 264, 96)
+snow_of = "hetch_hetchy"
 
 [node name="TunnelLampWest" type="PointLight2D" parent="."]
 position = Vector2(716, 600)
