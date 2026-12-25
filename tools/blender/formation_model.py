@@ -195,11 +195,44 @@ def _bush(rng):
     return v, f
 
 
-def scatter(name, shapes, spots, tags, span):
+def _oak(rng):
+    """A round-headed oak 1 tall with its foot at 0: a dome of leafy lumps on
+    a short trunk."""
+    lumps = [(0.0, 0.60, 0.0, 0.31)]
+    n = int(rng.integers(5, 8))
+    turn = rng.uniform(0, 6.28)
+    for i in range(n):  # round its skirt
+        a = turn + (i + rng.uniform(-0.25, 0.25)) / n * 2 * math.pi
+        lumps.append((math.cos(a) * 0.30, rng.uniform(0.34, 0.52), math.sin(a) * 0.30, rng.uniform(0.17, 0.24)))
+    for i in range(3):  # and its crown
+        a = turn + (i + rng.uniform(-0.3, 0.3)) / 3 * 2 * math.pi
+        lumps.append((math.cos(a) * 0.17, rng.uniform(0.68, 0.80), math.sin(a) * 0.17, rng.uniform(0.15, 0.21)))
+    g = (1 + math.sqrt(5)) / 2
+    ball = np.array([(-1, g, 0), (1, g, 0), (-1, -g, 0), (1, -g, 0), (0, -1, g), (0, 1, g), (0, -1, -g), (0, 1, -g),
+                     (g, 0, -1), (g, 0, 1), (-g, 0, -1), (-g, 0, 1)]) / math.hypot(1, g)
+    sides = np.array([(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6), (7, 1, 8),
+                      (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1)])
+    verts, faces = [], []
+    for k, (x, y, z, r) in enumerate(lumps):
+        verts.append(ball * r * rng.uniform(0.85, 1.12, (12, 1)) * (1.0, 0.88, 1.0) + (x, y, z))
+        faces.append(sides + 12 * k)
+    b = 12 * len(lumps)
+    a = np.array((0.5, 2.6, 4.7))
+    verts += [np.stack([np.cos(a) * 0.035, np.full(3, y), np.sin(a) * 0.035], 1) for y in (0.0, 0.5)]
+    for i in range(3):
+        j = (i + 1) % 3
+        faces.append(np.array([(b + i, b + j, b + 3 + j), (b + i, b + 3 + j, b + 3 + i)]))
+    return np.concatenate(verts).astype(np.float32), np.concatenate(faces).astype(np.int32)
+
+
+def scatter(name, shapes, spots, tags, span, tip=0.0):
     """One mesh of many: [spots] (x, y down, z, size, which, turn), and what
     tags() paints each (or, given a function, each face). Only those in the
-    columns [span] of the picture, the first of which is the scene's own 0."""
+    columns [span] of the picture, the first of which is the scene's own 0.
+    [tip]: how far they lean toward the viewer, in radians, to show their tops
+    in a picture that looks down on them."""
     vs, fs, ts, n = [], [], [], 0
+    ct, st = math.cos(tip), math.sin(tip)
     for (x, y, z, size, which, turn), tag in zip(spots, tags):
         if not span[0] - size < x < span[1] + size:
             continue
@@ -207,9 +240,10 @@ def scatter(name, shapes, spots, tags, span):
         v, f = shapes[int(which) % len(shapes)]
         c, s = math.cos(turn), math.sin(turn)
         q = np.empty_like(v)
+        up, out = v[:, 1], -v[:, 0] * s + v[:, 2] * c
         q[:, 0] = (v[:, 0] * c + v[:, 2] * s) * size + x
-        q[:, 1] = v[:, 1] * size - y
-        q[:, 2] = (-v[:, 0] * s + v[:, 2] * c) * size + z
+        q[:, 1] = (up * ct - out * st) * size - y
+        q[:, 2] = (up * st + out * ct) * size + z
         vs.append(q)
         fs.append(f + n)
         ts.append(tag(len(f)) if callable(tag) else np.full(len(f), tag, np.float32))
@@ -218,19 +252,19 @@ def scatter(name, shapes, spots, tags, span):
         mesh(name, np.concatenate(vs), np.concatenate(fs), np.concatenate(ts))
 
 
-def boulders(spots, seed, span=(0, 1e9)):
+def boulders(spots, seed, span=(0, 1e9), tip=0.0):
     rng = np.random.default_rng(seed)
-    scatter("boulders", [_boulder(rng) for _ in range(24)], spots, [lambda n: rng.uniform(*BOULDER, n).astype(np.float32)] * len(spots), span)
+    scatter("boulders", [_boulder(rng) for _ in range(24)], spots, [lambda n: rng.uniform(*BOULDER, n).astype(np.float32)] * len(spots), span, tip)
 
 
 def trees(spots, seed, kinds=(0.6, 0.4, 0.0), span=(0, 1e9), tags=TREE):
-    """[kinds]: how many of the shapes are firs, pines and bushes; [tags]:
-    what tags() paints them, from and to."""
+    """[kinds]: how many of the shapes are firs, pines, bushes and (if there
+    is a fourth) oaks; [tags]: what tags() paints them, from and to."""
     rng = np.random.default_rng(seed)
     n = 30
-    a, b = round(n * kinds[0]), round(n * (kinds[0] + kinds[1]))
+    a, b, c = (round(n * sum(kinds[:k])) for k in (1, 2, 3))
     shapes = [_conifer(rng, rng.uniform(0.15, 0.20), 0.05) if i < a else _conifer(rng, rng.uniform(0.17, 0.24), rng.uniform(0.18, 0.32)) if i < b
-              else _bush(rng) for i in range(n)]
+              else _bush(rng) if i < c else _oak(rng) for i in range(n)]
     scatter("trees", shapes, spots, rng.uniform(*tags, len(spots)), span)
 
 
@@ -242,9 +276,9 @@ def _shoot(path):
     return np.asarray(Image.open(path)).astype(np.float32) / 65535.0
 
 
-def render(path, sun=None, sky=0.0, samples=8):
+def render(path, sun=None, sky=0.0, samples=8, clean=True):
     """The light on the scene, straight (not a photo's curve): from the sun
-    toward [sun], from the open sky, or both."""
+    toward [sun], from the open sky, or both. [clean]: smooth its noise."""
     sc = bpy.context.scene
     bpy.data.materials["stone"].node_tree.nodes["which"].inputs[0].default_value = 0.0
     lamp = bpy.data.objects["sun"]
@@ -255,7 +289,7 @@ def render(path, sun=None, sky=0.0, samples=8):
         lamp.rotation_euler = mathutils.Vector(sun).to_track_quat("Z", "Y").to_euler()
     sc.world.node_tree.nodes["Background"].inputs["Strength"].default_value = sky
     sc.cycles.samples = samples
-    sc.cycles.use_denoising = True
+    sc.cycles.use_denoising = clean
     sc.cycles.pixel_filter_type = "BLACKMAN_HARRIS"
     sc.cycles.filter_width = 1.0
     return _shoot(path)

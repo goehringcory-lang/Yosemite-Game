@@ -248,53 +248,6 @@ def _splat_trees(col, row, hpx, wpx, dist, tone, kind, D, tree_d, tree_id, tree_
 				tree_part[r, x] = part
 
 
-def close_granite(U, V, px, seed, wall):
-	"""The look of granite close to, over a surface laid out in metres
-	(U along, V across or up): its colour, its joints (0..1) and its relief."""
-	# grey, a little warm where it weathers, mottled
-	warm = smooth(0.4, 0.7, fbm(U / 9.0, V / 9.0, seed, 3))
-	g = lerp(np.array([0.60, 0.60, 0.59]), np.array([0.74, 0.69, 0.60]), warm * 0.8)
-	g = g * (0.88 + 0.24 * fbm(U / 0.7, V / 0.7, seed + 1, 4))[..., None]
-	# biotite and feldspar flecks, a texel or two across however close
-	size = 0.012 * 2.0 ** np.ceil(np.log2(np.maximum(px * 1.4, 0.012) / 0.012))
-	fine = smooth(0.06, 0.012, px)
-	swarm = smooth(0.36, 0.66, fbm(U / 0.9, V / 0.9, seed + 6, 3))  # (they gather in patches)
-	for turn in (0.5, 1.2):
-		u, v = U * math.cos(turn) + V * math.sin(turn), V * math.cos(turn) - U * math.sin(turn)
-		h = hash2(np.floor(u / size), np.floor(v / size), seed + 2)
-		g = g * (1.0 - 0.24 * ((h < 0.09 * swarm) * fine))[..., None]
-		g = lerp(g, np.array([0.90, 0.88, 0.84]), (h > 1.0 - 0.05 * swarm) * fine * 0.45)
-	# lichen: black crusts and a few chartreuse rosettes
-	g = lerp(g, np.array([0.22, 0.23, 0.21]), smooth(0.66, 0.76, fbm(U / 1.6, V / 1.6, seed + 3, 4)) * 0.4)
-	g = lerp(g, np.array([0.70, 0.70, 0.40]), smooth(0.74, 0.80, fbm(U / 0.5 + 9.0, V / 0.5, seed + 4, 3)) * 0.3)
-	# joints: long, gently bending lines a few metres apart, that come and go,
-	# and a second set across them
-	crack = np.zeros(U.shape)
-	lip = np.zeros(U.shape)
-	sets = [(1.2, 3.6, 0.42, 1.0), (1.2 + 1.35, 5.5, 0.52, 0.8), (0.75, 1.3, 0.66, 0.5)]
-	if wall:
-		sets = [(math.pi / 2.0, 2.6, 0.36, 1.0), (0.06, 4.5, 0.55, 0.8), (math.pi / 2.0 - 0.2, 0.9, 0.62, 0.5)]
-	for k, (turn, gap, rare, deep) in enumerate(sets):
-		along = U * math.cos(turn) + V * math.sin(turn)
-		over = -U * math.sin(turn) + V * math.cos(turn)
-		bend = (fbm(along / (gap * 5.0), over / (gap * 5.0), seed + 10 + k, 3) - 0.5) * gap * 2.6
-		bend = bend + (vnoise(along / 0.5, over / 2.0, seed + 20 + k) - 0.5) * 0.07
-		t = (over + bend) / gap
-		cell = np.floor(t)
-		off = (t - cell - 0.25 - 0.5 * hash2(cell, cell * 3.0 + k, seed + 30 + k)) * gap
-		here = smooth(rare, rare + 0.1, vnoise(along / (gap * 1.7), cell * 7.31, seed + 40 + k)) * deep
-		wide = np.maximum(0.022, px * 0.6)
-		crack = np.maximum(crack, smooth(wide * 1.6, wide * 0.5, np.abs(off)) * here * np.minimum(1.0, 0.05 / px + 0.25))
-		# the sheet stands a little proud on one side of its joint
-		lip = np.maximum(lip, smooth(wide * 4.5, wide * 1.5, np.abs(off - wide * 2.6)) * here)
-	g = g * (1.0 - 0.5 * crack)[..., None] * (1.0 + 0.10 * lip * (1.0 - crack))[..., None]
-	# knobs and dishes
-	n0 = fbm(U / 1.8, V / 1.8, seed + 5, 3)
-	gu = (fbm((U + 0.25) / 1.8, V / 1.8, seed + 5, 3) - n0) / 0.25
-	gv = (fbm(U / 1.8, (V + 0.25) / 1.8, seed + 5, 3) - n0) / 0.25
-	return g, crack, gu, gv
-
-
 def trees(sc: S.Scene, seed: int = 1, clear: float = 220.0, block: float = 1500.0, clear_deg: float = -2.5, log=print):
 	"""Stands trees on the forested ground, each drawn at its real size."""
 	ex, ey, ez = sc.eye
@@ -574,13 +527,14 @@ def falls(sc: S.Scene, tree_d: np.ndarray, log=print):
 	return fall, perm, mist
 
 
-def sunlight(sc: S.Scene, n_fine, n_broad, X, Y, Z, mat, log=print) -> np.ndarray:
+def sunlight(sc: S.Scene, n_fine, n_broad, X, Y, Z, mat, log=print) -> tuple[np.ndarray, np.ndarray]:
 	"""How much direct sun reaches each pixel under each of the four suns
-	(H, W, 4), 0..1: which way the ground faces, times the cast shadows."""
+	(H, W, 4), 0..1: which way the ground faces, times the cast shadows; and
+	those shadows alone (1 in the sun)."""
 	land = sc.land | (mat == TREE)
 	n = n_broad * 0.4 + n_fine * 0.6
 	n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-6)
-	out = np.zeros(sc.depth.shape + (4,), np.float32)
+	out, open_ = np.zeros(sc.depth.shape + (4,), np.float32), np.zeros(sc.depth.shape + (4,), np.float32)
 	soft = (mat == FOREST) | (mat == TREE) | (mat == SCRUB)
 	for k, (az, el) in enumerate(SUNS):
 		a, e = math.radians(az), math.radians(el)
@@ -590,9 +544,9 @@ def sunlight(sc: S.Scene, n_fine, n_broad, X, Y, Z, mat, log=print) -> np.ndarra
 		lam = np.where(soft, (lam + 0.35) / 1.35, lam)
 		lam = np.clip(lam, 0.0, 1.0)
 		sh = cast.shadow(sc.terrain, X, Y, np.where(land, Z + 1.5, np.nan), sc.foot, az, el)
-		out[..., k] = lam * sh
+		out[..., k], open_[..., k] = lam * sh, sh
 	out[~land] = 0.0
-	return out
+	return out, open_
 
 
 def cloud_heaps(x, y):

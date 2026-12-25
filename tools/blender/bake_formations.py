@@ -105,8 +105,9 @@ class Job:
     woods: np.ndarray = None  # 0..1, where trees stand
     rim_trees: np.ndarray = None  # 0..1 for every column
     tree: float = 17.0  # px
-    kinds: tuple = (0.6, 0.4, 0.0)  # how many are firs, pines, and round-headed oaks and brush
+    kinds: tuple = (0.6, 0.4, 0.0)  # how many are firs, pines and brush (and, fourth, oaks)
     flora: str = "conifer"
+    grass: bool = True  # dry grass on the foothills' slopes
     yellow: float = 0.35  # how many trees have the pines' warmer green
     snow: float = 0.0  # last winter's, in the high hollows
     dark: np.ndarray = None  # rock of the darker kind
@@ -125,6 +126,8 @@ class Job:
     floor: np.ndarray = None  # ground under far woods, dark between the trees
     dyes: list = field(default_factory=list)  # (mask, ramp) of rock in another colour
     edit: object = None  # changes the relief and its planes first (see model_of())
+    blocks: list = field(default_factory=list)  # more blocks (spots: formation_shape.talus())
+    tip: float = 0.0  # how far the view looks down on its blocks, in radians
 
 
 # --------------------------------------------------------------- the walls
@@ -319,8 +322,6 @@ def wall_job(rid, dumps):
         job.flora, job.kinds, job.tree = "foothill", (0.0, 0.16, 0.84), job.tree * 0.78
     job.falls = [(a["x"] + a["w"] / 2.0, a["y"] + a["h"]) for a in hung]
     job.far = np.where(soft[None] - ys < 80, 0, air(view, keep, m_px))  # what stands at the foot is near
-    if rid in WC.RIBS:
-        job.more = (np.arange(W) // T >= WC.RIBS[rid][0] - 1) & (np.arange(W) // T <= WC.RIBS[rid][1])
     # trees along the rim where forest really stands behind it
     top = np.where(keep.any(axis=0), keep.argmax(axis=0), H - 1)
     behind = np.array([real[t:t + 26, c].mean() if t > 2 else 0.0 for c, t in enumerate(top)], np.float32)
@@ -383,6 +384,24 @@ def peak_job(name, dumps):
 
 # ---------------------------------------------------------------- the bake
 
+def from_above(v, off, across, up, away, proud):
+    """For a picture that looks down on its rock: [v] turned to the picture's
+    own right, up and toward us, in px (Job.seen), and SUN as it falls there.
+    [off]: metres each pixel lies away; [across], [up], [away]: px a metre
+    across, a metre of height and a metre farther off; [proud]: px a metre
+    toward us."""
+    fine = math.hypot(up, away)
+    c, s = up / fine, away / fine
+    nx, ny, nz = v.nx / across, (c * v.ny - s * v.nz) / fine, (s * v.ny + c * v.nz) / proud
+    ln = np.sqrt(nx * nx + ny * ny + nz * nz) + 1e-9
+    toward = proud * (s * v.z - c * off)
+    f = np.float32
+    seen = EV.View(v.hit, v.e, v.n, v.z, (3000 + toward.max() - toward).astype(f), (nx / ln).astype(f), (ny / ln).astype(f), (nz / ln).astype(f),
+                   v.slope, v.eye_z, v.scale_v)
+    x, y, t = SUN
+    return seen, (x, c * y - s * t, s * y + c * t)
+
+
 def model_of(job, folder):
     """Builds the job's scene and renders it: the arrays the painter needs.
     job.edit(relief, planes) may put something of its own in the rock."""
@@ -408,7 +427,7 @@ def model_of(job, folder):
         ice = shape.old_snow(job.view, g, job.snow, s + 45)
         z = np.where(ice, ndi.gaussian_filter(z, 2.0), z)
     rocks = shape.talus(g, z, job.foot, s + 6, hem=job.hem) if job.talus else []
-    rocks += shape.litter(g, z, r.litter, s + 12)
+    rocks += shape.litter(g, z, r.litter, s + 12) + job.blocks
     firs, clear = [], ~ndi.binary_dilation(ice, iterations=3)
     for i, (woods, size) in enumerate(job.stands or [(job.woods, job.tree)]):
         firs += shape.grove(g, z, woods * clear, job.foot, size, s + 7 + 100 * i, 1.8, job.gaps)
@@ -434,7 +453,7 @@ def shoot(job, z, rocks, firs, folder):
         a, b = max(0, x0 - LAP), min(W, x1 + LAP)
         model.start(b - a, H)
         model.rock(z[:, a:b], ok[:, a:b])
-        model.boulders(rocks, job.seed, (a, b))
+        model.boulders(rocks, job.seed, (a, b), job.tip)
         if job.hem > 0:
             model.ground(b - a, float(job.foot[0]) + job.hem + 0.5)
         model.trees(firs, job.seed, job.kinds, (a, b), (model.TREE[0], NEAR) if job.front else model.TREE)
@@ -458,7 +477,7 @@ def picture(job, a):
     if r.loose:
         pic.scree()
     pic.slopes(shape.slope_marks(job.view, job.keep, job.tall, sun, s + 30))
-    if job.flora == "foothill":
+    if job.flora == "foothill" and job.grass:
         pic.grass(s + 24)
     if job.dark is not None:
         part = pixels.share_of(job.dark, a["small"])

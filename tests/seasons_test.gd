@@ -87,6 +87,8 @@ func test_rock_under_snow() -> void:
 	rocks.erase("res://assets/sprites/valley/el_portal_wall.png")  # it never snows there
 	for id: String in LandmarkFraming.PEAKS:
 		rocks.append("res://assets/sprites/%s.png" % id)
+	var over_tunnel := "res://assets/sprites/valley/hetch_hetchy_tunnel_roof.png"
+	rocks.append(over_tunnel)
 	var wrong := []
 	for path: String in rocks:
 		var size := (load(path) as Texture2D).get_size()
@@ -99,6 +101,16 @@ func test_rock_under_snow() -> void:
 		if not good:
 			wrong.append(path.get_file())
 	check(wrong.is_empty(), "%d walls and peaks have a thawing and a snowy picture of the same rock, lit the same way %s" % [rocks.size(), wrong])
+	# the rock over the Wapama tunnel is the foot of what the wall behind it shows
+	set_date(SUMMER, 28)
+	var tunnel: Node = load("res://scenes/story/dressing/hetch_hetchy.tscn").instantiate()
+	add_child(tunnel)
+	var foot: TunnelRoof = tunnel.get_node("WapamaTunnelRoof")
+	check(foot.texture.resource_path == over_tunnel, "the rock over the Wapama tunnel is bare in summer")
+	set_date(WINTER, 28)
+	foot._dress()
+	check(foot.texture.resource_path.ends_with("tunnel_roof_snow.png"), "and deep in snow in winter, like the wall it goes on from")
+	tunnel.queue_free()
 	# below the north rim it is the Valley floor's snow you see
 	var drop := "res://assets/sprites/north_rim/eagle_peak_drop.png"
 	set_date(SPRING, 14)

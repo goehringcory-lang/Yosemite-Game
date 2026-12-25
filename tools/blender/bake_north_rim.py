@@ -15,7 +15,6 @@ The Python is bake_formations.py's.
 """
 
 import argparse
-import math
 import os
 import tempfile
 
@@ -24,16 +23,13 @@ from scipy import ndimage as ndi
 
 import bake_formations as B
 import calm
-import elevation as EV
 import formation_pixels as pixels
 import formation_shape as shape
 import normals
 import north_rim as NR
 
-# the picture looks down on the wall: how steeply, and its px a metre up the
-# picture (NR's) and toward us (ours: enough for the buttresses to stand out)
-PITCH = math.atan2(NR.NORTH, NR.DOWN)
-FINE = math.hypot(NR.NORTH, NR.DOWN)
+# the picture looks down on the wall: px a metre toward us, enough for the
+# buttresses to stand out
 PROUD = 0.6
 FADE = tuple(NR.AIR_MOST * k / 6 for k in range(7))  # a mile of summer air down to the floor
 FAR_ROCK = B.Rock(big=1500, tall=1.3, lean=0.26, dip=0.10, proud=4.0, small=240, small_tall=1.2, small_lean=0.14, corners=0.9, roofs=0.5, joints=0.5,
@@ -52,18 +48,6 @@ def land_cover(v):
     cov = geo.cover(*NR.BOX)
     r = np.clip(((NR.BOX[3] - v.n) / 10).astype(int), 0, cov.shape[0] - 1)
     return cov[r, np.clip(((v.e - NR.BOX[0]) / 10).astype(int), 0, cov.shape[1] - 1)]
-
-
-def turned(v, across):
-    """[v], seen from above, in the picture's own right, up and toward us, in
-    px. [across]: its px a metre across."""
-    c, s = math.cos(PITCH), math.sin(PITCH)
-    nx, ny, nz = v.nx / across, (c * v.ny - s * v.nz) / FINE, (s * v.ny + c * v.nz) / PROUD
-    ln = np.sqrt(nx * nx + ny * ny + nz * nz) + 1e-9
-    toward = PROUD * (s * v.z - c * (v.n - NR.BOX[1]))
-    f = np.float32
-    return EV.View(v.hit, v.e, v.n, v.z, (3000 + toward.max() - toward).astype(f), (nx / ln).astype(f), (ny / ln).astype(f), (nz / ln).astype(f),
-                   v.slope, v.eye_z, v.scale_v)
 
 
 class Floor:
@@ -136,10 +120,9 @@ def above_job(land, rim, solid):
     across = float(1.0 / np.median(np.gradient(land.e)))
     keep = ndi.binary_dilation(solid, iterations=30)
     floor = Floor(land, v, NR.SEED)
-    c, s = math.cos(PITCH), math.sin(PITCH)
-    x, y, t = B.SUN
+    seen, sun = B.from_above(v, v.n - NR.BOX[1], across, NR.DOWN, NR.NORTH, PROUD)
     job = B.Job("north_rim", "", keep, v, 1.0, 1.0, np.full(W, 1e6), FAR_ROCK, NR.SEED, None, (), woods=floor.woods, tree=9.5, far=deep(v), fade=FADE,
-                sun=(x, c * y - s * t, s * y + c * t), seen=turned(v, across), talus=False)
+                sun=sun, seen=seen, talus=False)
     return job, floor
 
 

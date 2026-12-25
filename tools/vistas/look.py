@@ -130,7 +130,9 @@ def compose(b: dict, hour: float, season: int = 1, haze_km: float = 30.0, cover:
 	alb = b["albedo"].astype(np.float64).copy()
 	mat = b["material"]
 	land = b["land"]
-	dith = _bayer(land.shape) * dither
+	# (the cliffs and domes are flat planes, and so is the rock at your feet where it lies in the sun)
+	cliff = land & (mat == ROCK) & ((b["depth"] > 56.0) | bool(b.get("lit_near")))
+	dith = _bayer(land.shape) * dither * ~cliff
 	d = np.where(land, b["depth"], 0.0).astype(np.float64)
 	# the season: snow, and the meadows' colour
 	snow = np.clip((b["snow"] - SNOW_LINE[season]) / 0.06, 0.0, 1.0)
@@ -138,10 +140,13 @@ def compose(b: dict, hour: float, season: int = 1, haze_km: float = 30.0, cover:
 	bough = (0.55 if season == 3 else 0.15) * (0.2 + 1.2 * _smooth(0.165, 0.235, b["albedo"] @ np.array([0.3, 0.55, 0.15])))
 	snow = snow * np.where((mat == TREE) | (mat == FOREST), bough, 1.0) * (mat != WATER)
 	# rock too steep to hold it stays bare, and on the slabs it hangs on in
-	# ragged tongues; the granite between is winter's, wet and grey
+	# ragged tongues (in broad patches on the rock at your feet); the granite
+	# between is winter's, wet and grey
 	rock = mat == ROCK
 	row, column = np.indices(land.shape).astype(np.float64)
-	cling = _vnoise(column / 5.0, row / 16.0) * 0.6 + _vnoise(column / 2.0, row / 5.0) * 0.4
+	cling = np.where(b["depth"] < 200.0,
+		_vnoise(column / 41.0, row / 17.0) * 0.65 + _vnoise(column / 14.0, row / 6.0) * 0.35,
+		_vnoise(column / 5.0, row / 16.0) * 0.6 + _vnoise(column / 2.0, row / 5.0) * 0.4)
 	snow = snow * np.where(rock, b["snow"] > 0.02 + cling * 0.15, 1.0)
 	if season == 3:
 		grey = (alb @ np.array([0.3, 0.55, 0.15]))[..., None] * np.array([0.98, 1.0, 1.06])
@@ -167,12 +172,14 @@ def compose(b: dict, hour: float, season: int = 1, haze_km: float = 30.0, cover:
 	direct = direct * (0.3 + 0.7 * frame)
 	if bands:
 		# flat planes of light, as a pixel painter lays them
-		direct = np.clip(np.floor(direct * bands + 0.5 + dith * 0.3) / bands, 0, 1)
+		by = np.where(cliff, 2.0 * bands, bands)  # (finer on the cliffs, whose planes are laid already)
+		direct = np.clip(np.floor(direct * by + 0.5 + dith * 0.3) / by, 0, 1)
 	sun = np.asarray(L["sun"])
 	amb = np.asarray(L["amb"])
 	skyl = b["open"]
 	if bands:
-		skyl = np.floor(skyl * 6.0 + 0.5 + dith * 0.3) / 6.0
+		by = np.where(cliff, 12.0, 6.0)
+		skyl = np.floor(skyl * by + 0.5 + dith * 0.3) / by
 	sky_light = (0.12 + 0.88 * skyl)[..., None] * amb
 	# sunlit rock throws warm light back into the shade beside it
 	bounce = sun * (0.07 * (1.0 - direct) * np.asarray(L["w"]).sum())[..., None]

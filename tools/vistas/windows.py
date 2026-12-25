@@ -33,11 +33,11 @@ SOURCES = {
 # y0 is more sky), and how many of its pixels go into one, across and down
 WINDOWS = {
 	"ahwahnee": ("story_ahwahnee", (0, 0, 1200, 810), (5, 6)),
-	"village": ("story_village", (0, 0, 1560, 690), (5, 6)),
+	"village": ("story_village", (276, 0, 1836, 690), (5, 6)),
 	"curry": ("story_curry", (0, 90, 1320, 990), (5, 6)),
-	"glacier_point": ("glacier_point", (1500, 0, 3300, 558), (5, 6)),
+	"glacier_point": ("glacier_point", (1500, -22, 3300, 536), (5, 6)),
 	"el_portal": ("story_el_portal", (0, -190, 1200, 430), (4, 5)),
-	"tuolumne": ("vista_pothole_dome", (0, 0, 2075, 450), (5, 6)),
+	"tuolumne": ("vista_pothole_dome", (0, -12, 2075, 438), (5, 6)),
 	"wawona": ("from_wawona", (0, 0, 1440, 660), (5, 6)),
 }
 # The clouds (assets/vistas/clouds.webp) are painted for the full views; out of
