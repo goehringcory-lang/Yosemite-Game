@@ -16,7 +16,7 @@ extends Node
 ## Run: godot --headless --path . res://tools/perf/bike_ride.tscn (loading
 ## and the game's own work), or with a window for the drawing too.
 
-const STOPS := "curry_village:1500,1300;the_ahwahnee:1500,1100;yosemite_village:3400,1236;yosemite_village:704,1500;el_capitan_meadow:1200,700"
+const STOPS := "curry_village:1500,1300;the_ahwahnee:1500,1190;yosemite_village:3400,1236;yosemite_village:704,1500;el_capitan_meadow:1200,700"
 ## How far along the way ahead it steers for, in pixels.
 const LEAD := 110.0
 ## Making less than this much way in STUCK_AFTER seconds is being stuck.
