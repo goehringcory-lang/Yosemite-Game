@@ -140,10 +140,13 @@ def compose(b: dict, hour: float, season: int = 1, haze_km: float = 30.0, cover:
 	bough = (0.55 if season == 3 else 0.15) * (0.2 + 1.2 * _smooth(0.165, 0.235, b["albedo"] @ np.array([0.3, 0.55, 0.15])))
 	snow = snow * np.where((mat == TREE) | (mat == FOREST), bough, 1.0) * (mat != WATER)
 	# rock too steep to hold it stays bare, and on the slabs it hangs on in
-	# ragged tongues; the granite between is winter's, wet and grey
+	# ragged tongues (in broad patches on the rock at your feet); the granite
+	# between is winter's, wet and grey
 	rock = mat == ROCK
 	row, column = np.indices(land.shape).astype(np.float64)
-	cling = _vnoise(column / 5.0, row / 16.0) * 0.6 + _vnoise(column / 2.0, row / 5.0) * 0.4
+	cling = np.where(b["depth"] < 200.0,
+		_vnoise(column / 41.0, row / 17.0) * 0.65 + _vnoise(column / 14.0, row / 6.0) * 0.35,
+		_vnoise(column / 5.0, row / 16.0) * 0.6 + _vnoise(column / 2.0, row / 5.0) * 0.4)
 	snow = snow * np.where(rock, b["snow"] > 0.02 + cling * 0.15, 1.0)
 	if season == 3:
 		grey = (alb @ np.array([0.3, 0.55, 0.15]))[..., None] * np.array([0.98, 1.0, 1.06])

@@ -262,8 +262,11 @@ void fragment() {
 		float snow = clamp((aux.b - snow_line) / 0.06, 0.0, 1.0) * (leafy ? bough : 1.0) * (mat == 3 ? 0.0 : 1.0);
 		if (mat == 0) {
 			// rock too steep to hold it stays bare, and on the slabs it hangs on
-			// in ragged tongues; the granite between is winter's, wet and grey
-			float cling = vnoise(vec2(src) / vec2(5.0, 16.0)) * 0.6 + vnoise(vec2(src) / vec2(2.0, 5.0)) * 0.4;
+			// in ragged tongues (in broad patches on the rock at your feet); the
+			// granite between is winter's, wet and grey
+			float cling = d < 200.0
+				? vnoise(vec2(src) / vec2(41.0, 17.0)) * 0.65 + vnoise(vec2(src) / vec2(14.0, 6.0)) * 0.35
+				: vnoise(vec2(src) / vec2(5.0, 16.0)) * 0.6 + vnoise(vec2(src) / vec2(2.0, 5.0)) * 0.4;
 			snow *= step(0.02 + cling * 0.15, aux.b);
 			float wintry = 1.0 - smoothstep(0.0, 0.5, snow_line);
 			alb = mix(alb, vec3(dot(alb, LUM)) * vec3(0.98, 1.0, 1.06), 0.4 * wintry) * (1.0 - 0.07 * wintry);

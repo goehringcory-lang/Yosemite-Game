@@ -21,14 +21,14 @@
 	"top_land": true,
 	"anchors": {
 		"sentinel_rock": [
-			706.0,
+			706.5,
 			0.0,
 			1903,
 			153.4,
 			0
 		],
 		"cathedral_rocks": [
-			1563.0,
+			1563.5,
 			240.0,
 			4287,
 			225.4,

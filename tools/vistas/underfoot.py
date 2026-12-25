@@ -397,11 +397,10 @@ def lay(b, terrain, eye, eye_h, P, seed=1, log=print):
 			s = np.array([math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e)])
 			suns.append((s, M.render(path, sun=tuple(s), samples=4, clean=False) / (0.6 * 3.6 / math.pi)))
 		sky = M.render(path, sky=1.0, samples=16) / 0.6
-	# the view's own rows
+	# the view's own rows (the last may lie a hair below the pass: it takes the pass's last)
 	deg = P.angle(np.arange(P.height) + 0.5)
-	take = np.floor((top - deg) * P.vpx).astype(int)
-	inside = (take >= 0) & (take < rows)
-	pull = lambda a: np.where(inside[:, None], a[np.clip(take, 0, rows - 1)], 0)
+	take = np.minimum(np.floor((top - deg) * P.vpx).astype(int), rows - 1)
+	pull = lambda a: np.where((take >= 0)[:, None], a[np.maximum(take, 0)], 0)
 	tag, far, sky, suns = pull(tag), pull(far), pull(sky), [(s, pull(e)) for s, e in suns]
 	# (a wall some way off, and a lake, stay as they are)
 	upright = np.concatenate([[False], upright, np.zeros(len(kind), bool)])[:len(kind)]
@@ -445,7 +444,7 @@ def _paint(b, terrain, P, eye, deg, tag, far, sky, suns, normal, kind, tone, see
 	wide = 5.0 + 0.055 * math.degrees(1.0) * P.hpx / np.maximum(far, 1.0)
 	for size in (6, 8, 10, 13, 17):
 		whole &= ~tidy(ndi.binary_opening(whole, np.ones((size, size))) & (wide < size), on, 110)
-	whole &= ~_toothed(whole)
+	whole = tidy(whole & ~_toothed(whole), on, 18)
 	brink = tidy(ndi.median_filter(ndi.binary_closing(lip, np.ones((3, 3))), 3) & on & ~loose & ~whole, on, 12)
 	first = tag
 	for new, was in ((whole, line), (brink, lip), (on & ~brink & ~whole & ~loose, on & ~lip & ~line & ~loose)):
@@ -520,23 +519,26 @@ def _paint(b, terrain, P, eye, deg, tag, far, sky, suns, normal, kind, tone, see
 		out[k] = np.where(on, 0.0, b[k]).astype(b[k].dtype)
 	for k, a in (("X", X), ("Y", Y)):
 		out[k] = np.where(on, a, b[k]).astype(b[k].dtype)
-	# the hairline the old ground still shows along the edge takes the rock beside it
+	# the hairline the old ground still shows along the edge takes the rock beside it (a wider strip is a wall of its own)
 	left = old & ~on
 	if left.any() and on.any():
-		by = ndi.distance_transform_edt(~on, return_distances=False, return_indices=True)
+		away, by = ndi.distance_transform_edt(~on, return_indices=True)
+		piece = ndi.label(left)[0]
+		left &= ndi.maximum(away, piece, np.arange(piece.max() + 1))[piece] <= 8.0
 		for k in ("sun", "open", "albedo", "depth", "material", "snow", "X", "Y"):
 			out[k][left] = out[k][by[0][left], by[1][left]]
 	return _clean(out, on | left, rock | left, loose & rock)
 
 
 def _toothed(mark):
-	"""The pieces of [mark] cut into a comb: three gaps or more, long and alike,
-	side by side."""
+	"""What of [mark] is no crack: a piece cut into a comb, with three gaps or
+	more, long and alike, side by side; three upright bars or more that hang
+	side by side from a crack, which keeps its own line; and a small ring."""
 	r = np.mgrid[-5:6, -5:6]
 	shut = ndi.binary_closing(np.pad(mark, 6), (r ** 2).sum(0) <= 27)[6:-6, 6:-6]
 	lab, n = ndi.label(shut, np.ones((3, 3)))
 	gap = ndi.label(shut & ~mark)[0]
-	gaps = [[] for _ in range(n + 1)]
+	gaps, bars = [[] for _ in range(n + 1)], [[] for _ in range(n + 1)]
 	for k, at in enumerate(ndi.find_objects(gap)):
 		y, x = np.nonzero(gap[at] == k + 1)
 		if len(y) < 8:
@@ -554,6 +556,30 @@ def _toothed(mark):
 				a = np.sqrt(way / abs(way))
 				if np.ptp(y * a.real - x * a.imag) > np.ptp(x * a.real + y * a.imag):
 					out |= lab == k
+	broad = ndi.label(ndi.binary_dilation(mark, np.ones((3, 3))), np.ones((3, 3)))[0]
+	for k, at in enumerate(ndi.find_objects(broad)):
+		if max(side.stop - side.start for side in at) <= 32:
+			ring = broad[at] == k + 1
+			if (ndi.binary_fill_holes(ring) & ~ring).sum() >= 6:
+				out[at] |= ring
+	thin = ndi.label(mark & ~out & ~ndi.binary_opening(mark, np.ones((1, 9))))[0]
+	for k, at in enumerate(ndi.find_objects(thin)):
+		y, x = np.nonzero(thin[at] == k + 1)
+		tall = at[0].stop - at[0].start
+		if tall >= 7 and tall ** 2 >= 1.2 * len(y):
+			y, x = y + at[0].start, x + at[1].start
+			bars[lab[y[0], x[0]]].append((x.mean(), y.min(), y.max() + 1, k + 1))
+	for found in bars:
+		row = []
+		for bar in sorted(found) + [(np.inf, 0, 0, 0)]:
+			if row:
+				x, top, foot, _ = row[-1]
+				beside = min(foot, bar[2]) - max(top, bar[1])
+				if bar[0] - x > 17 or beside < 0.5 * min(foot - top, bar[2] - bar[1]):
+					if len(row) >= 3:
+						out |= np.isin(thin, [b[3] for b in row])
+					row = []
+			row.append(bar)
 	return out & mark
 
 

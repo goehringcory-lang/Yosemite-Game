@@ -5,37 +5,37 @@
 	"hpx": 12.0,
 	"vpx": 18.0,
 	"top": 24.0,
-	"bottom": -6.0,
+	"bottom": -6.5,
 	"knee": -14.0,
 	"squeeze": 0.5,
 	"size": [
 		1656,
-		540
+		549
 	],
 	"horizon_row": 432.0,
 	"eye": {
 		"lon": -119.78756,
 		"lat": 37.94707,
-		"elevation_m": 1166
+		"elevation_m": 1168
 	},
 	"top_land": true,
 	"anchors": {
 		"tueeulala_fall": [
-			383.3,
-			326.9,
+			384.5,
+			329.0,
 			2302,
 			36.0,
 			0
 		],
 		"wapama_falls": [
-			463.9,
-			395.0,
+			464.3,
+			396.5,
 			2884,
 			44.0,
 			0
 		],
 		"hetch_hetchy_dome": [
-			610.0,
+			614.0,
 			223.0,
 			3665,
 			58.0,
@@ -50,10 +50,11 @@
 		],
 		"kolana_rock": [
 			854.0,
-			186.0,
+			187.0,
 			2545,
 			78.1,
 			0
 		]
-	}
+	},
+	"lit_near": true
 }

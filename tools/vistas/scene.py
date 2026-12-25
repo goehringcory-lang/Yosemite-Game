@@ -228,4 +228,12 @@ def build(eye_xy, proj: cast.Proj, eye_h: float = 3.0, near: float = 30.0, terra
 	# are under the snow as well
 	wide = ndimage.binary_dilation(ndimage.binary_erosion(cov_grid == 80, iterations=2), iterations=4)
 	lake = (mat == WATER) & (wide[cj, ci] | (Z > 2850.0))
+	# (it lies level: where a reservoir is drawn down, the shore the map still
+	# calls water stands bare above it)
+	which = ndimage.label(wide)[0][cj, ci] * lake
+	for k in np.unique(which[which > 0]):
+		still = (which == k) & (slope < 1.5)
+		if still.any():
+			mat[(which == k) & (Z > np.median(Z[still]) + 1.5)] = ROCK
+	lake &= mat == WATER
 	return Scene(proj, (ex, ey, ez), T, D, land, X, Y, Z, foot.astype(np.float32), n_fine, n_broad, slope, op, cov, mat, river, local, lake=lake)
