@@ -22,7 +22,9 @@ centered = false
 material = SubResource("ShaderMaterial_unlit")
 script = ExtResource("1_sky")
 summer = "res://assets/sprites/tuolumne/skyline_summer.png"
+thaw = "res://assets/sprites/tuolumne/skyline_thaw.png"
 winter = "res://assets/sprites/tuolumne/skyline_winter.png"
+snow_of = "tioga_pass"
 gives_way_to = PackedStringArray("glen_aulin")
 
 [node name="HighSierraView" type="Node2D" parent="."]

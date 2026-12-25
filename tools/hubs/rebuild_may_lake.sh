@@ -45,8 +45,11 @@ done
 # Paint normal maps for all generated region art.
 "$PYTHON" tools/normals/normals.py "${mine[@]}"
 
-# Mount Hoffmann over the lake, and its reflection in the water.
-[ -f tools/hubs/may_lake_hoffmann.py ] && "$PYTHON" tools/hubs/may_lake_hoffmann.py
+# Mount Hoffmann over the lake. (Its picture, and what the water mirrors of it,
+# is baked in Blender. If the cliff tiles along the top of the map moved
+# (tools/hubs/may_lake_shape.json), bake it again:
+# python tools/blender/bake_backdrops.py hoffmann)
+"$PYTHON" tools/hubs/may_lake_hoffmann.py
 
 # Update water_cells.json for the new ground only.
 cp data/park/water_cells.json "$stamp.cells"

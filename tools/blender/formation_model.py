@@ -54,7 +54,13 @@ def start(w, h):
     sc.collection.objects.link(sun)
     sc.world = bpy.data.worlds.new("sky")
     sc.world.use_nodes = True
-    sc.world.node_tree.nodes["Background"].inputs["Color"].default_value = (1, 1, 1, 1)
+    # (it lights the rock but the camera sees black: the edge of a small face
+    # against it would else come out pale)
+    sky = sc.world.node_tree
+    seen, white = sky.nodes.new("ShaderNodeLightPath"), sky.nodes.new("ShaderNodeInvert")
+    white.inputs["Color"].default_value = (1, 1, 1, 1)
+    sky.links.new(seen.outputs["Is Camera Ray"], white.inputs["Color"])
+    sky.links.new(white.outputs["Color"], sky.nodes["Background"].inputs["Color"])
 
     # one plain grey stone; or, for tags(), each face's own tag as light
     mat = bpy.data.materials.new("stone")
@@ -96,14 +102,29 @@ def mesh(name, verts, faces, tag):
 
 
 def rock(z, ok):
-    """The rock itself: z px toward the viewer at every pixel of [ok]."""
+    """The rock itself: z px toward the viewer at every pixel of [ok]. It runs
+    on a little past the picture's edges, where the sight lines would else
+    slip by it."""
+    z, ok = np.pad(z, 2, mode="edge"), np.pad(ok, 2, mode="edge")
     h, w = z.shape
     ys, xs = np.nonzero(ok)
     idx = np.full((h, w), -1, np.int32)
     idx[ys, xs] = np.arange(len(ys), dtype=np.int32)
-    verts = np.stack([xs + 0.5, -(ys + 0.5), z[ys, xs]], 1)
+    verts = np.stack([xs - 1.5, -(ys - 1.5), z[ys, xs]], 1)
     quads = np.stack([idx[:-1, :-1], idx[1:, :-1], idx[1:, 1:], idx[:-1, 1:]], -1).reshape(-1, 4)
     mesh("rock", verts, quads[(quads >= 0).all(1)], ROCK)
+
+
+def ground(w, row):
+    """Level ground in front of the rock, [row] down. The camera doesn't see
+    it: it keeps the sky's light off the undersides of what lies on it."""
+    verts = [(-w, -row, -400), (2 * w, -row, -400), (2 * w, -row, 400), (-w, -row, 400)]
+    ob = mesh("ground", verts, np.array([[0, 1, 2, 3]]), 0.0)
+    soil = bpy.data.materials.new("soil")
+    soil.use_nodes = True
+    soil.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.1, 0.1, 0.1, 1)
+    ob.data.materials[0] = soil
+    ob.visible_camera = False
 
 
 # ---------------------------------------------------------- boulders, trees
@@ -174,11 +195,15 @@ def _bush(rng):
     return v, f
 
 
-def scatter(name, shapes, spots, tags):
+def scatter(name, shapes, spots, tags, span):
     """One mesh of many: [spots] (x, y down, z, size, which, turn), and what
-    tags() paints each (or, given a function, each face)."""
+    tags() paints each (or, given a function, each face). Only those in the
+    columns [span] of the picture, the first of which is the scene's own 0."""
     vs, fs, ts, n = [], [], [], 0
     for (x, y, z, size, which, turn), tag in zip(spots, tags):
+        if not span[0] - size < x < span[1] + size:
+            continue
+        x -= span[0]
         v, f = shapes[int(which) % len(shapes)]
         c, s = math.cos(turn), math.sin(turn)
         q = np.empty_like(v)
@@ -193,19 +218,20 @@ def scatter(name, shapes, spots, tags):
         mesh(name, np.concatenate(vs), np.concatenate(fs), np.concatenate(ts))
 
 
-def boulders(spots, seed):
+def boulders(spots, seed, span=(0, 1e9)):
     rng = np.random.default_rng(seed)
-    scatter("boulders", [_boulder(rng) for _ in range(24)], spots, [lambda n: rng.uniform(*BOULDER, n).astype(np.float32)] * len(spots))
+    scatter("boulders", [_boulder(rng) for _ in range(24)], spots, [lambda n: rng.uniform(*BOULDER, n).astype(np.float32)] * len(spots), span)
 
 
-def trees(spots, seed, kinds=(0.6, 0.4, 0.0)):
-    """[kinds]: how many of the shapes are firs, pines and bushes."""
+def trees(spots, seed, kinds=(0.6, 0.4, 0.0), span=(0, 1e9), tags=TREE):
+    """[kinds]: how many of the shapes are firs, pines and bushes; [tags]:
+    what tags() paints them, from and to."""
     rng = np.random.default_rng(seed)
     n = 30
     a, b = round(n * kinds[0]), round(n * (kinds[0] + kinds[1]))
     shapes = [_conifer(rng, rng.uniform(0.15, 0.20), 0.05) if i < a else _conifer(rng, rng.uniform(0.17, 0.24), rng.uniform(0.18, 0.32)) if i < b
               else _bush(rng) for i in range(n)]
-    scatter("trees", shapes, spots, rng.uniform(*TREE, len(spots)))
+    scatter("trees", shapes, spots, rng.uniform(*tags, len(spots)), span)
 
 
 # ------------------------------------------------------------- the pictures
@@ -223,6 +249,8 @@ def render(path, sun=None, sky=0.0, samples=8):
     bpy.data.materials["stone"].node_tree.nodes["which"].inputs[0].default_value = 0.0
     lamp = bpy.data.objects["sun"]
     lamp.hide_render = sun is None
+    if "ground" in bpy.data.objects:
+        bpy.data.objects["ground"].hide_render = sun is not None
     if sun is not None:
         lamp.rotation_euler = mathutils.Vector(sun).to_track_quat("Z", "Y").to_euler()
     sc.world.node_tree.nodes["Background"].inputs["Strength"].default_value = sky

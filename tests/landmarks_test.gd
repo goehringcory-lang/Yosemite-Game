@@ -89,6 +89,15 @@ func test_peaks(world: Node) -> void:
 		"at the foot of Mount Dana the view reaches up it (top at %d, summit at %d)" % [_screen_top(world), top])
 	await _stand(world, foot + Vector2(0, 600))
 	check(absf(framing.tilt) < 1.0, "well below it the view is the usual (tilt %.2f)" % framing.tilt)
+	# the same peaks, whatever picture the snow has them wear
+	var dana := body.get_node("Sprite") as Sprite2D
+	for date: Array in [[GameClock.Season.WINTER, 20, "mount_dana_snow.png"], [GameClock.Season.SUMMER, 13, "mount_dana_thaw.png"], [GameClock.Season.SUMMER, 28, "mount_dana.png"]]:
+		GameClock.season = date[0]
+		GameClock.day = date[1]
+		for i in 2:
+			await get_tree().process_frame
+		framing._peaks.clear()
+		check(dana.texture.resource_path.ends_with(date[2]) and framing._peaks_in(world.region) == peaks, "the view still finds them in %s" % date[2])
 
 
 func test_yosemite_falls(world: Node) -> void:
@@ -118,6 +127,7 @@ func test_yosemite_falls(world: Node) -> void:
 
 func test_tuolumne(world: Node) -> void:
 	GameClock.season = GameClock.Season.SUMMER
+	GameClock.day = 28
 	await world.go_to_region("tuolumne_meadows", "arrival")
 	var region: Node = world.region
 	var sky := region.find_child("HighSierraBackdrop", true, false) as SeasonalBackdrop
@@ -137,10 +147,15 @@ func test_tuolumne(world: Node) -> void:
 		check(_screen_top(world) >= view.top - 0.5, "the screen never goes above the skyline")
 	await _stand(world, Vector2(2400, 1500))
 	check(_screen_top(world) >= -0.5, "out in the meadow the camera doesn't look up")
+	GameClock.day = 3
+	sky._dress()
+	check(sky.texture.resource_path.ends_with("skyline_thaw.png"), "early in summer the snow is melting off them")
 	GameClock.season = GameClock.Season.WINTER
+	GameClock.day = 20
 	sky._dress()
 	check(sky.texture.resource_path.ends_with("skyline_winter.png"), "in winter the peaks are deep in snow")
 	GameClock.season = GameClock.Season.SPRING
+	GameClock.day = 1
 	var unicorn := region.find_child("UnicornPeak", true, false) as Node2D
 	check(unicorn != null and unicorn.get_parent().get_parent() == region.entities, "Unicorn Peak stands among the meadow's things, sorted with them")
 	var cathedral := region.find_child("CathedralPeak", true, false) as Node2D

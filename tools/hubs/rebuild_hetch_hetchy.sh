@@ -7,10 +7,13 @@
 # makes normal maps and water cells.
 #
 #   GODOT=~/godot/godot PYTHON=/usr/bin/python3 tools/hubs/rebuild_hetch_hetchy.sh
+#
+# BLENDER_PYTHON (else PYTHON) needs bpy: tools/blender/README.md.
 set -eu
 cd "$(dirname "$0")/../.."
 GODOT="${GODOT:-godot}"
 PYTHON="${PYTHON:-python3}"
+BLENDER_PYTHON="${BLENDER_PYTHON:-$PYTHON}"
 stamp="$(mktemp)"
 tmp="$(mktemp -d)"
 trap 'rm -f "$stamp" "$stamp.cells"; rm -rf "$tmp"' EXIT
@@ -41,8 +44,7 @@ done
 "$GODOT" --headless --path . res://tools/art32/ground32/dump.tscn -- "$tmp/dump" hetch_hetchy
 "$PYTHON" tools/art32/ground32/paint.py "$tmp/dump" hetch_hetchy
 "$GODOT" --headless --path . res://tools/hubs/dress_wilds.tscn -- hetch_hetchy
-"$PYTHON" tools/art32/walls32/walls_calm.py "$tmp/dump" hetch_hetchy
-"$PYTHON" tools/art32/walls32/wall_snow.py assets/sprites/valley/hetch_hetchy_wall.png
+"$BLENDER_PYTHON" tools/blender/bake_formations.py "$tmp/dump" hetch_hetchy
 "$PYTHON" tools/art32/views32.py valley/hetch_hetchy_below
 "$PYTHON" tools/art32/walls32/dam.py
 "$PYTHON" tools/normals/normals.py "${mine[@]}" assets/sprites/valley/hetch_hetchy_entrance.png assets/sprites/valley/hetch_hetchy_tunnel_roof.png assets/sprites/valley/hetch_hetchy_tunnel_floor.png

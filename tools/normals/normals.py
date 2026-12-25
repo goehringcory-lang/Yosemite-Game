@@ -20,7 +20,8 @@ the sprites in the regions it lights.
                                                      # the sprite lit three ways
 
 Pictures that give light or are light (glows, windows, shadows, halos) get
-none: they shouldn't be shaded.
+none: they shouldn't be shaded. The rock modelled in Blender (tools/blender)
+is skipped too: its map comes with it, from the shape itself.
 """
 from __future__ import annotations
 
@@ -219,7 +220,10 @@ def write_import(png: str) -> None:
 def make(sprite: str) -> str | None:
     if skip(sprite):
         return None
-    img = np.array(Image.open(sprite).convert("RGBA"))
+    src = Image.open(sprite)
+    if "blender" in src.info:
+        return None
+    img = np.array(src.convert("RGBA"))
     ground = os.path.basename(sprite).startswith(GROUND_PREFIX)
     out = normal_path(sprite)
     os.makedirs(os.path.dirname(out), exist_ok=True)
@@ -304,7 +308,7 @@ def main() -> None:
     for f in sorted(set(files)):
         if make(f):
             made += 1
-    print(f"{made} normal maps written ({len(set(files)) - made} skipped as lights)")
+    print(f"{made} normal maps written ({len(set(files)) - made} skipped)")
 
 
 if __name__ == "__main__":
