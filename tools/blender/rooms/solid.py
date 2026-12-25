@@ -63,6 +63,7 @@ class Model:
         self.decals = []
         self.air = False  # nothing under it: it stands on another piece
         self.fire = None  # painted flames (h, w, 4) laid over the finished picture
+        self.after = None  # a last touch: takes the finished picture, returns it
 
     def decal(self, art, x, row, lit=True, oid=None):
         """Flat art (h, w, 4) on the last shape's surface, its corner at
@@ -550,4 +551,5 @@ def picture(model: Model, w: int, h: int, up=1.0, line=True, **kw):
     if model.fire is not None:
         on = (model.fire[..., 3] > 0) & (a[..., 3] > 0)
         a[on] = model.fire[on]
-    return rim(a) if line else a
+    a = rim(a) if line else a
+    return model.after(a) if model.after else a

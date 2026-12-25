@@ -714,7 +714,7 @@ func _tool_rack(im: Image, x: int, y: int, w: int) -> void:
 ## The sprite for one piece of furniture: [param kind] picks the drawing and
 ## [param o] its look. Every piece is lit from the upper left and outlined.
 func prop(kind: String, o: Dictionary) -> Image:
-	var im: Image = call("_p_" + kind, o)
+	var im: Image = _exhibit(kind.trim_prefix("exhibit_")) if kind.begins_with("exhibit_") else call("_p_" + kind, o)
 	if frames_of(kind) == 1:
 		_light_prop(im)
 	return im
@@ -1539,6 +1539,44 @@ func _p_hat_stand(_o: Dictionary) -> Image:
 		K.ellipse(im, 5, 6 + row * 10, 4.0, 2.5, c(["d8b878", "3a6a4a", "a84a3a"][row]))
 		K.ellipse(im, 13, 6 + row * 10, 4.0, 2.5, c(["d8b878", "3a5a8a", "e0a040"][row]))
 	K.outline(im)
+	return im
+
+
+## The Yosemite Museum's displays, by exhibit, and their sizes. Their Blender
+## models (tools/blender/rooms/museum_displays.py) are what the game shows.
+const EXHIBITS := {
+	"word_gets_out": Vector2i(84, 56), "grant": Vector2i(76, 63), "muir": Vector2i(76, 62), "roads": Vector2i(80, 62),
+	"national_park": Vector2i(78, 62), "buffalo_soldiers": Vector2i(76, 52), "hetch_hetchy": Vector2i(76, 60), "rangers": Vector2i(78, 56),
+	"crowds": Vector2i(80, 60), "pictures": Vector2i(78, 62), "walls": Vector2i(66, 104), "changed_minds": Vector2i(78, 62),
+	"wild": Vector2i(78, 54), "museum": Vector2i(74, 56), "valley_carved": Vector2i(108, 86), "rockfall": Vector2i(74, 70),
+	"rocks": Vector2i(84, 37), "rings": Vector2i(74, 80), "firefall": Vector2i(66, 94), "stereo": Vector2i(76, 66), "myths": Vector2i(84, 62),
+}
+
+
+## A plain plinth with a box on it, a display's size.
+func _exhibit(id: String) -> Image:
+	var size: Vector2i = EXHIBITS[id]
+	var im := _stand(size.x, size.y, 10)
+	K.rect(im, 1, size.y - 14, size.x - 2, 12, mat.timber[2])
+	K.rect(im, 3, 1, size.x - 6, size.y - 15, mat.timber[4])
+	return im
+
+
+func _p_stamp_desk(_o: Dictionary) -> Image:
+	var im := _stand(32, 34, 14)
+	K.rect(im, 1, 12, 30, 9, mat.timber[4])
+	K.rect(im, 5, 3, 12, 9, c("f3ead2"))
+	return im
+
+
+
+## An empty picture [param w] x [param h] with a shadow and two legs
+## [param leg] tall.
+func _stand(w: int, h: int, leg: int) -> Image:
+	var im := K.make(w, h)
+	K.shadow(im, w / 2.0, h - 2.0, w / 2.0 - 2.0, 2.0, 0.3)
+	K.rect(im, 3, h - 2 - leg, 3, leg, mat.timber[1])
+	K.rect(im, w - 6, h - 2 - leg, 3, leg, mat.timber[1])
 	return im
 
 

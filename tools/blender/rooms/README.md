@@ -8,7 +8,8 @@ size its picture had before: scenes, collision and offsets do not know.
   lights them all as one grey material from the upper left; every pixel is then
   its material's palette colour moved along the ladder by half steps, lone
   pixels cleaned away, with a dark rim round a sprite.
-- `seats.py`, `casework.py`, `things.py`: the furniture. `pieces.py` lists it by
+- `seats.py`, `casework.py`, `things.py`: the furniture, and
+  `museum_displays.py`: the Yosemite Museum's dioramas. `pieces.py` lists it by
   sprite name. `art/` holds flat things kept as they were painted (flames,
   easel pictures, relief maps).
 - `shell.py`: floors and walls. The room painters in `tools/hubs/interiors32`

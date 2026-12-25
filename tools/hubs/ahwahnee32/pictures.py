@@ -41,9 +41,11 @@ ROOMS: dict[str, list[Shot]] = {
 		("story_el_cap_meadow", 700, 560, 1080, 16.5, SUMMER, 0.35),
 		("story_village", 1240, 350, 600, 9.5, SPRING, 0.4),
 	],
+	# prints over the park's story
 	"yosemite_museum": [
 		("north_dome", 1170, 290, 760, 16.0, SUMMER, 0.35),
 		("story_village", 1230, 350, 660, 9.0, SPRING, 0.2),
+		("vista_tunnel_view", 500, 330, 700, 9.0, WINTER, 0.5),
 	],
 	# the Adams family's studio: his prints, and an oil by Harry Best
 	"bests_studio": [

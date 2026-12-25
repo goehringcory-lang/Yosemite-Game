@@ -1469,8 +1469,8 @@
     ],
     "name": "LampWest",
     "tex": "res://assets/sprites/interiors/props/lamp.png",
-    "x": 96,
-    "y": 300
+    "x": 60,
+    "y": 420
    },
    {
     "foot": [
@@ -1479,8 +1479,8 @@
     ],
     "name": "LampEast",
     "tex": "res://assets/sprites/interiors/props/lamp.png",
-    "x": 864,
-    "y": 300
+    "x": 1996,
+    "y": 660
    }
   ]
  }

@@ -32,7 +32,8 @@ def load() -> dict[str, dict]:
         lit = re.sub(r"(?m)^\s*#.*$", "", lit)
         lit = re.sub(r"\bVector2i?\(", "(", lit)
         lit = lit.replace("true", "True").replace("false", "False")
-        env = {"front": _front, "__builtins__": {}}
+        # (the Museum's furniture, which nothing here draws, is made by a function)
+        env = {"front": _front, "_museum_props": list, "__builtins__": {}}
         for k, v in consts.items():
             env[k] = eval(v, {"__builtins__": {}})
         for spec in eval(lit, env):

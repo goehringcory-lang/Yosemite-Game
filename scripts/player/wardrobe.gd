@@ -82,6 +82,10 @@ const WEARABLES := {
 	"golden_slippers": {"from": "item", "slot": "feet", "name": "Golden Slippers", "shiny": true, "perk": "smear",
 		"text": "Climbing slippers that shine like the granite at sunset, stashed on a boulder above Snow Creek. Nobody sells these. Nobody knows who made them.",
 		"look": {"shoes": "f1cf6a", "climb_shoe": "d8a63b"}},
+	# ---- the Yosemite Museum's pin, for a full Museum card (Museum)
+	"museum_pin": {"from": "item", "slot": "pin", "name": "Museum Pin",
+		"text": "An enamel pin of the Yosemite Museum, granite below and dark timber above. For reading every exhibit in the place.",
+		"look": {"patch": "8a5a36"}},
 	# ---- harnesses: a belt on the walk, the harness on the wall
 	"alpine_harness": {"from": "item", "slot": "harness", "name": "Alpine Harness",
 		"text": "A light orange harness with skinny leg loops, made to fold into a fist. From the Mountain Shop.",

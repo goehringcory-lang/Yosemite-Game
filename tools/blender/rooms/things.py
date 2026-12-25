@@ -1327,6 +1327,54 @@ def mirror(w, h):
     return M
 
 
+# ------------------------------------------------- the Yosemite Museum's exhibits
+
+
+def covered_panel(w, h):
+    """An exhibit still being written, under a linen cloth (tools/museum/panels.py
+    makes the cloth). Its displays are in museum_displays.py."""
+    M = Model()
+    for x in (11, w - 14):
+        M.box(x, x + 3.4, 3, 6, 0, 24, WALNUT)
+        M.box(x - 3, x + 6.4, 1, 8, 0, 2.6, WALNUT)
+    M.box(1.6, w - 1.6, 1.4, 5, 20, h - 7, SACK, ch=1.2)
+    M.box(4, w - 4, 0.8, 2, 23, h - 9, PAPER, ch=0.15)
+    M.decal(old_art("panel_covered").copy(), 0, 0)
+    return M
+
+
+def stamp_desk(w, h):
+    """A little standing desk by the door: Museum cards, an ink pad and the
+    stamp."""
+    M = Model()
+    tz, d = 27, 17
+    for x in (4, w - 7.6):
+        for y in (0, d - 4):
+            M.box(x, x + 3.6, y, y + 3.6, 0, tz, OAK)
+    M.box(5, w - 5, 0.8, d - 1, 5, 7, OAK)
+    M.box(5, w - 5, 0.4, 2, tz - 8, tz, OAK)
+    M.box(w / 2 - 9, w / 2 + 9, -0.4, 1, tz - 7, tz - 1.4, HONEY)
+    M.disc(w / 2, tz - 4.2, -1.4, 0, 1.2, BRASS)
+    M.box(1.5, w - 1.5, -1.4, d + 0.4, tz, tz + 2.2, OAK, ch=0.7)
+    z = tz + 2.2
+    for i in range(4):
+        M.box(8 + i * 0.4, 20 + i * 0.4, 2 + i * 0.3, 11, z + i * 0.8, z + 0.8 + i * 0.8, PAPER, ch=0.05, turn=i * 1.5)
+    M.box(25, 37, 3, 11, z, z + 2.4, mat("K1", "gloss"), ch=0.5)
+    M.box(26.4, 35.6, 4, 10, z + 2.2, z + 2.8, mat("1f4a7a", "cloth"), ch=0.2)
+    M.cyl(w - 17, 6, z, z + 2.6, 4.2, WALNUT, flat=0.6)
+    M.lathe(w - 17, 6, [(1.6, z + 2.4), (1.4, z + 6), (2.8, z + 9), (2.4, z + 12), (0.6, z + 13)], HONEY)
+    # a card stood up behind to say what it's for
+    M.box(9, 33, 13, 14, z, z + 16, PAPER, ch=0.2)
+    M.box(8, 34, 14, 15, z, z + 17, WALNUT, ch=0.4)
+    M.disc(21, z + 9.4, 12.2, 13, 4.6, mat("37591d"))
+    M.disc(21, z + 9.4, 11.8, 12.4, 3.4, PAPER)
+    M.box(18.6, 23.4, 11.4, 12, z + 8, z + 9.6, mat("37591d"), ch=0.05)
+    M.plate([(18, z + 9.6), (24, z + 9.6), (21, z + 11.8)], 11.4, 12, mat("37591d"))
+    M.box(12, 30, 12.4, 13, z + 1.6, z + 2.8, mat("B2"), ch=0.05)
+    return M
+
+
+
 THINGS = {
     "lamp": floor_lamp(False), "lamp_ahw": floor_lamp(True), "plant": plant("rubber"), "plant_ahw": plant("palm"), "plant_ahw_brass": plant("brass"), "plant_ahw_fern": plant("fern"),
     "barrels": barrels, "store_barrels": barrels, "crates": crates, "cooler": cooler, "store_cooler": cooler, "safe": safe, "anvil": anvil, "log_box": log_box, "plush_bin": plush_bin,
@@ -1341,6 +1389,7 @@ THINGS = {
     "sequoia_round": sequoia_round, "strongbox": strongbox, "mail_sacks": mail_sacks, "flour_sacks": flour_sacks, "parcel_scale": parcel_scale, "bread_rack": bread_rack,
     "paint_table": paint_table, "coal_bin": coal_bin, "bellows": bellows, "pack_rack": packs_hung, "soup_table": soup_table, "pie_cart": pie_cart, "butter_churn": butter_churn,
     "ball_chain": ball_chain, "gear_stand": gear_stand, "palm_stand": palm_stand, "trunk_stack": trunk_stack,
+    "stamp_desk": stamp_desk, "panel_covered": covered_panel,
     "boot_bench": boot_bench, "crash_pad": crash_pad, "practice_wall": practice_wall, "produce_table": produce_table, "rope_bin": rope_bin, "store_chalkboard": chalkboard,
     "walking_stick": walking_stick, "tally_rock": tally_rock, "kindling": kindling, "ferns": ferns, "fire_ring": fire_ring, "ledge": ledge, "bough_bed": bough_bed, "mirror": mirror,
 }

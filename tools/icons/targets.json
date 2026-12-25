@@ -3839,5 +3839,20 @@
    "item:raft_crew_cap",
    "clothes:raft_crew_cap"
   ]
+ },
+ {
+  "key": "museum_pin",
+  "cat": "item",
+  "name": "Museum Pin",
+  "src": "assets/sprites/wardrobe/museum_pin.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:museum_pin",
+   "clothes:museum_pin"
+  ]
  }
 ]
