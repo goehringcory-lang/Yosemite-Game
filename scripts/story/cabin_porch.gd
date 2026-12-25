@@ -35,28 +35,25 @@ func _ready() -> void:
 	add_child(_body)
 	Camp.changed.connect(_refresh)
 	QuestLog.changed.connect(_refresh)
+	GameClock.day_started.connect(_on_day_started)
 	_refresh()
+
+
+func _on_day_started(_day: int, _season: int, _year: int) -> void:
+	queue_redraw()
 
 
 func _refresh() -> void:
 	var shown := Camp.has("porch")
 	visible = shown
+	queue_redraw()
 	for child in _body.get_children():
 		(child as CollisionShape2D).set_deferred("disabled", not shown)
 
 
 func _draw() -> void:
-	var ink := Cabin.INK
-	# posts holding up the eave
-	for x in [-88.0, -20.0, 20.0, 88.0]:
-		draw_rect(Rect2(x - 2.5, -75, 5, 75).grow(1), ink)
-		draw_rect(Rect2(x - 2.5, -75, 5, 75), Cabin.LOG)
-		draw_rect(Rect2(x - 2.5, -75, 1, 75), Cabin.LOG_HI)
-	# the rail and its balusters
-	for span: Vector2 in SPANS:
-		var from := span.x + (2.0 if span.x < 0 else 2.5)
-		var to := span.y - (2.5 if span.x < 0 else 2.0)
-		draw_rect(Rect2(from, -14, to - from, 3).grow(1), ink)
-		draw_rect(Rect2(from, -14, to - from, 3), Cabin.LOG_HI)
-		for x in range(int(from) + 5, int(to), 8):
-			draw_rect(Rect2(x, -11, 2, 10), Cabin.LOG)
+	# posts holding up the eave, and the rail with its balusters
+	draw_texture(Cabin.art("porch_front", Cabin.snowed_in()), Vector2(-94, -80))
+	# the nameplate hangs from the eave, in front of the posts
+	if Camp.has("register_stand"):
+		draw_texture(Cabin.art("nameplate"), Cabin.POS + Cabin.AT.nameplate - position)

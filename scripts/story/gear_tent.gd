@@ -7,7 +7,8 @@ extends Node2D
 ## collected out on a tarp to look at, and to choose what goes in your gear
 ## bag for the next climb.
 ##
-## Like Cabin it draws itself, so the homestead map needs no rebuild.
+## Like Cabin it draws itself (its canvas is a picture made in Blender, see
+## Cabin.ART), so the homestead map needs no rebuild.
 
 ## Where the middle of the tent's front stands at the homestead.
 const POS := Vector2(1000, 292)
@@ -19,15 +20,9 @@ const FOOT := Vector2(92, 26)
 const CLIMBING := ["cam", "nut", "rope", "draw", "wall", "ice"]
 
 const INK := CampPiece.INK
-const CANVAS := CampPiece.CANVAS
-const CANVAS_SHADE := CampPiece.CANVAS_SHADE
-const CANVAS_DARK := CampPiece.CANVAS_DARK
 const WOOD := CampPiece.WOOD
-const WOOD_HI := CampPiece.WOOD_HI
-const WOOD_DARK := CampPiece.WOOD_DARK
 const ROPE := CampPiece.ROPE_RED
 const ROPE_HI := CampPiece.ROPE_HI
-const INSIDE := Color("3a2a1e")
 const SHADOW := Color(0, 0, 0, 0.22)
 
 var _body: StaticBody2D
@@ -91,6 +86,7 @@ func _ready() -> void:
 	add_child(_hitbox)
 	Gear.changed.connect(_refresh)
 	Camp.changed.connect(_refresh)
+	GameClock.day_started.connect(func(_day: int, _season: int, _year: int) -> void: queue_redraw())
 	_refresh()
 
 
@@ -123,60 +119,14 @@ func interact(player: Player) -> void:
 func _draw() -> void:
 	if not is_pitched():
 		return
-	var w := 88.0
-	var wall := 22.0
-	var ridge := 58.0
 	# shadow on the grass
-	draw_rect(Rect2(-w / 2 - 4, -6, w + 12, 9), SHADOW)
+	draw_rect(Rect2(-48, -6, 100, 9), SHADOW)
 	if Camp.has("tent_floor"):
-		_floor(w)
-	# the far roof, seen past the ridge on the right
-	_poly([Vector2(-w / 2, -wall), Vector2(0, -ridge), Vector2(w / 2 + 6, -ridge + 4), Vector2(w / 2 + 6, -wall + 3)], CANVAS_SHADE)
-	# the front: walls, then the gable up to the ridge
-	_poly([Vector2(-w / 2, 0), Vector2(-w / 2, -wall), Vector2(0, -ridge), Vector2(w / 2, -wall), Vector2(w / 2, 0)], CANVAS)
-	# light from the upper left: the right half of the gable in shade
-	_poly([Vector2(0, -ridge), Vector2(w / 2, -wall), Vector2(w / 2, 0), Vector2(18, 0), Vector2(14, -ridge + 12)], CANVAS_SHADE.lerp(CANVAS, 0.5))
-	# seams
-	for x: float in [-w / 2 + 14, w / 2 - 14]:
-		draw_line(Vector2(x, -1), Vector2(x, -wall - (ridge - wall) * (1.0 - absf(x) / (w / 2)) + 1), CANVAS_DARK, 1.0)
-	# the doorway, dark inside, with the gear hanging there
-	var door := PackedVector2Array([Vector2(-14, 0), Vector2(-10, -40), Vector2(10, -40), Vector2(14, 0)])
-	draw_colored_polygon(door, INSIDE)
+		# Anderson's plank floor, and a step out front of the door
+		draw_texture(Cabin.art("tent_floor"), Vector2(-49, -5))
+	draw_texture(Cabin.art("gear_tent", Cabin.snowed_in()), Vector2(-60, -66))
 	_inside_gear()
-	# flaps tied back either side
-	_poly([Vector2(-14, 0), Vector2(-10, -40), Vector2(-17, -30), Vector2(-22, 0)], CANVAS_SHADE)
-	_poly([Vector2(14, 0), Vector2(10, -40), Vector2(17, -30), Vector2(22, 0)], CANVAS_DARK)
-	draw_line(Vector2(-19, -18), Vector2(-14, -18), ROPE, 1.0)
-	draw_line(Vector2(19, -18), Vector2(14, -18), ROPE, 1.0)
-	# outline
-	draw_polyline(PackedVector2Array([Vector2(-w / 2, 0), Vector2(-w / 2, -wall), Vector2(0, -ridge), Vector2(w / 2, -wall), Vector2(w / 2, 0)]), INK, 1.0)
-	draw_line(Vector2(0, -ridge), Vector2(w / 2 + 6, -ridge + 4), INK, 1.0)
-	draw_line(Vector2(w / 2 + 6, -ridge + 4), Vector2(w / 2 + 6, -wall + 3), INK, 1.0)
-	# the ridge pole poking out, and guy lines to stakes
-	draw_rect(Rect2(-2, -ridge - 3, 4, 4), WOOD_DARK)
-	draw_line(Vector2(-w / 2, -wall), Vector2(-w / 2 - 8, 0), CANVAS_DARK, 1.0)
-	draw_line(Vector2(w / 2, -wall), Vector2(w / 2 + 10, 0), CANVAS_DARK, 1.0)
-	draw_rect(Rect2(-w / 2 - 9, -2, 2, 3), WOOD_DARK)
-	draw_rect(Rect2(w / 2 + 9, -2, 2, 3), WOOD_DARK)
-	# a little plank sign by the door
-	draw_rect(Rect2(-36, -12, 2, 12), WOOD_DARK)
-	draw_rect(Rect2(-42, -18, 16, 7), WOOD)
-	draw_rect(Rect2(-42, -18, 16, 1), WOOD_HI)
-	draw_rect(Rect2(-40, -15, 12, 1), INK)
 	_draw_twinkle()
-
-
-## Anderson's plank floor: a deck under the tent that runs out in front
-## of the door as a step.
-func _floor(w: float) -> void:
-	draw_rect(Rect2(-w / 2 - 3, -4, w + 6, 10).grow(1), INK)
-	draw_rect(Rect2(-w / 2 - 3, -4, w + 6, 10), WOOD)
-	for x in range(int(-w / 2), int(w / 2) + 4, 8):
-		draw_rect(Rect2(x, -4, 1, 10), WOOD_DARK)
-	draw_rect(Rect2(-w / 2 - 3, -4, w + 6, 1), WOOD_HI)
-	draw_rect(Rect2(-14, 6, 28, 5).grow(1), INK)
-	draw_rect(Rect2(-14, 6, 28, 5), WOOD_HI)
-	draw_rect(Rect2(-14, 10, 28, 1), WOOD_DARK)
 
 
 ## A twinkle over the tent while it (or its floor) is new.
@@ -225,7 +175,3 @@ func _inside_gear() -> void:
 		draw_rect(Rect2(x, -33, 1, 6), Color("93918f"))
 		draw_rect(Rect2(x, -27, 1, 2), gear.color)
 		x += 2.0
-
-
-func _poly(points: Array, color: Color) -> void:
-	draw_colored_polygon(PackedVector2Array(points), color)
