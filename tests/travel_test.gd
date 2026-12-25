@@ -413,8 +413,9 @@ func _check_menus(world: Node) -> void:
 	scrolled = journal._scroll.scroll_vertical
 	Input.parse_input_event(stick)
 	Input.flush_buffered_events()
+	journal._process(1.0)
 	await get_tree().process_frame
-	check(journal._scroll.scroll_vertical == scrolled + Journal.SCROLL_STEP, "pushing the stick down scrolls the journal one step")
+	check(journal._scroll.scroll_vertical == scrolled + Journal.SCROLL_STEP, "pushing the stick down scrolls the journal one step, however long the frame took")
 	stick.axis_value = 0.0
 	Input.parse_input_event(stick)
 	Input.flush_buffered_events()

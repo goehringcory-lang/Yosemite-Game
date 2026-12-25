@@ -519,7 +519,8 @@ func _process(delta: float) -> void:
 	if held == 0:
 		_repeat = REPEAT_DELAY
 		return
-	_repeat -= delta
+	# (a long frame isn't a long hold)
+	_repeat -= minf(delta, REPEAT_EVERY)
 	if _repeat <= 0.0:
 		_repeat = REPEAT_EVERY
 		scroll_by(held * SCROLL_STEP)
