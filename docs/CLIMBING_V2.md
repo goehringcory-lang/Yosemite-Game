@@ -49,7 +49,7 @@ Boulder problems have no rope or gear: a fall lands on the crash pad (`boulder/b
 - **Falls:** the view hangs back, chases the *drawn* climber (`ClimberMotion.hip`), and settles on you and the piece that held. `fall_catch_delay` must match the peel and freefall in `ClimberMotion.start_fall`.
 - **Belay:** the anchor first, then back to show the pitch below you.
 - **Cuts:** `LookDissolve` fades the last frame out over a new pitch and the summit.
-- **Summit:** `ClimbSummitView` (`screen/summit_view.gd`) shows the baked `topout_<route>` picture and stands you on rock from its distance channel. A route with no baked picture keeps the drawn silhouette.
+- **Summit:** `ClimbSummitView` (`scripts/climb/art/climb_summit_view.gd`, shared with the climbing screen in play) shows the baked `topout_<route>` picture and stands you on rock from its distance channel. A route with no baked picture keeps the drawn silhouette.
 - **Camera moves off** (`reduce_motion`): no pan, lean, pull-back, shake or settle. Looking by hand still works.
 - **Phase order in a fall:** the session's pose is already the settled one when `phase_changed` says `fall`. Showing it before `show_fall` skips the drop, and never showing it sends the climber back up when the drop ends, so the screen shows it just after `show_fall`.
 

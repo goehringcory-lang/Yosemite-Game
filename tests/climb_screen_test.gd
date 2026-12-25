@@ -90,6 +90,8 @@ func test_presentation() -> void:
 	press(game, "interact")
 	check(game._phase != ClimbMinigame.Phase.RESULT, "a key too soon doesn't skip the view")
 	game._summit_age = ClimbMinigame.SUMMIT_SKIP
+	await get_tree().process_frame
+	check(game._summit_view.visible and game._summit_view._people, "it opens on the two of you, on the rock of the real top")
 	press(game, "interact")
 	for i in 3:
 		await get_tree().process_frame

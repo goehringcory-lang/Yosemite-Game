@@ -690,13 +690,20 @@ func test_live_views() -> void:
 		var climb := load("res://data/routes/%s.tres" % id.trim_prefix("topout_")) as RouteData
 		if not ClimbSummitView.has_view(climb):
 			continue
-		var view := ClimbSummitView.new()
-		view.setup(climb, 10.0, 1, {})
-		var shown := VistaPicture.size_of(view._pic.meta) * view._zoom()
-		var inside := true
-		for at: float in [0.0, 2.0, 4.0, 60.0]:
-			var cam := view.camera_at(at)
-			inside = inside and cam.x <= 0.0 and cam.y <= 0.0 and cam.x + shown.x >= 479.9 and cam.y + shown.y >= 269.9
-		check(inside and view._people, "%s: rock to stand on, and no edge of the picture shows" % climb.id)
-		check(is_equal_approx(view._zoom(), 1.0), "%s: its top is drawn pixel for pixel, not stretched to fill the screen" % climb.id)
-		view.free()
+		var far := (load(VistaPicture.DIR + id + "/terrain.webp") as Texture2D).get_image()
+		# (the older screen has no footer, and lets you stand lower)
+		for feet: float in [ClimbSummitView.FEET_Y, ClimbSummitView.FEET_LOW]:
+			var view := ClimbSummitView.new()
+			view.feet_low = feet
+			view.setup(climb, 10.0, 1, {})
+			var shown := VistaPicture.size_of(view._pic.meta) * view._zoom()
+			var inside := true
+			for at: float in [0.0, 2.0, 4.0, 60.0]:
+				var cam := view.camera_at(at)
+				inside = inside and cam.x <= 0.0 and cam.y <= 0.0 and cam.x + shown.x >= 479.9 and cam.y + shown.y >= 269.9
+			var rock := view._people
+			for spot: Vector2 in [view._you, view._mate]:
+				rock = rock and far.get_pixelv(Vector2i(spot * VistaPicture.TEXELS)).g < ClimbSummitView.NEAR
+			check(inside and rock, "%s: rock under both of you, and no edge of the picture shows" % climb.id)
+			check(is_equal_approx(view._zoom(), 1.0), "%s: its top is drawn pixel for pixel, not stretched to fill the screen" % climb.id)
+			view.free()
