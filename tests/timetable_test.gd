@@ -3,7 +3,9 @@ extends Node
 ## they walk through: each town is dressed with its clutter, the walk grid
 ## routes round buildings (and the clutter), every stop in each town is reachable from every
 ## other, and a visitor walks to each stop when its time comes, walks home
-## at night and goes in, and comes back out of home in the morning.
+## at night and goes in, and comes back out of home in the morning. When the
+## clock jumps, somebody walking past you is put where they'd be by then, and
+## doesn't push you as they go.
 ## Run: godot --headless --path . res://tests/timetable_test.tscn
 ## Exit code is the number of failed checks.
 
@@ -104,6 +106,32 @@ func test_town(world: Node) -> void:
 	var rainy: bool = Weather.today().rain > 0.4
 	check(rainy or (npc.visible and npc.global_position.distance_to(home) < 64.0), "%s: %s comes out of home in the morning" % [town, npc.name])
 	npc.travel_speed = NPC.TRAVEL_SPEED
+	await test_jump(world, npc, stops)
+
+
+## [param npc] is walking past the player, close enough to touch, when the clock
+## jumps (a night's sleep, a trip, the time set in a test).
+func test_jump(world: Node, npc: NPC, stops: Array) -> void:
+	var player: Player = world.player
+	var region: Region = world.region
+	var hours: Array = stops.filter(func(stop: Array) -> bool: return stop[0] < 20 * 60)
+	GameClock.minutes = hours[0][0] + 10
+	npc._routine_check = 0.0
+	npc._process(0.016)
+	var at := player.global_position
+	var far: Vector2 = region.get_spawn(hours[-1][1]).global_position
+	npc.global_position = at + Vector2(6, 4)
+	npc._go_to(hours[-1][1])
+	for i in 2:
+		await get_tree().physics_frame
+	check(npc.is_travelling() and npc.global_position.distance_to(at) < 12.0 and player.global_position == at, "%s: %s walks past, right through you" % [region.region_id, npc.name])
+	GameClock.minutes = hours[-1][0] + 10
+	npc._routine_check = 0.0
+	npc._process(0.016)
+	for i in 4:
+		await get_tree().physics_frame
+	check(not npc.is_travelling() and npc.global_position.distance_to(far) < 64.0, "%s: when the clock jumps they're at the stop they'd be at by then" % region.region_id)
+	check(player.global_position == at, "%s: and you aren't pushed as they go (%s)" % [region.region_id, player.global_position - at])
 
 
 func _until(done: Callable, seconds: float) -> void:

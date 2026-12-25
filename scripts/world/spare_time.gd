@@ -19,6 +19,13 @@ const A_FRAME := 4000
 ## for ever.
 const LEAST := 250
 
+## No sharing out: everybody has all the time they want, and gets done the
+## frame they start. For pictures that have to come out the same on every
+## computer (tools/shots/renderer_tour.gd): a slice is a stretch of real time,
+## so how many frames a job is spread over depends on how fast this one is, and
+## so does when the people of an area set off (WalkGrid).
+static var unlimited := false
+
 static var _frame := -1
 ## Handed out this frame, to what goes first and to the rest, and to what
 ## goes first the frame before.
@@ -32,6 +39,8 @@ static var _none_until := -1
 ## The clock (usec, Time.get_ticks_usec) that a slice begun now may run to:
 ## [param want] on from now, or as much of that as there is.
 static func until(want: int, after := false) -> int:
+	if unlimited:
+		return 1 << 62
 	var frame := Engine.get_process_frames()
 	if frame != _frame:
 		_first_before = _first if frame == _frame + 1 else 0

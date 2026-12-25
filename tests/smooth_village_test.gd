@@ -86,6 +86,10 @@ func _check_share() -> void:
 	check(SpareTime.busy(), "nor has the next")
 	await _frames(1)
 	check(not SpareTime.busy(), "and the one after has")
+	SpareTime.unlimited = true
+	var soonest := mini(SpareTime.until(2500), SpareTime.until(2500, true))
+	check(soonest - Time.get_ticks_usec() > 3600 * 1000000, "for pictures that must match on every computer, each job has all day")
+	SpareTime.unlimited = false
 
 
 ## Is the slice handed out now to one that wants 2500 usec [param usec] long?

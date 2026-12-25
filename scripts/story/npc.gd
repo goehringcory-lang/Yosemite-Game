@@ -1140,7 +1140,7 @@ func _physics_process(delta: float) -> void:
 		_rest_mask = collision_mask
 		collision_mask = 0
 		collision_layer = 0
-	elif _route.is_empty() and _passing:
+	elif _route.is_empty() and _passing and _body_is_here():
 		# solid again only once nobody's inside them, or the game would shove
 		# them clear in a single frame (a visible hop)
 		collision_mask = _rest_mask
@@ -1203,6 +1203,15 @@ func _physics_process(delta: float) -> void:
 	_face_walking(to_target)
 	_walk_time += delta
 	_update_frame(true)
+
+
+## Is their body where they are for the physics server too? Put somewhere else
+## (the clock jumped, see _keep_up), it only gets there with the server's next
+## step. Solid before that, they'd be so for a tick in the place they left, and
+## shove whoever they were walking past there.
+func _body_is_here() -> bool:
+	var body: Transform2D = PhysicsServer2D.body_get_state(get_rid(), PhysicsServer2D.BODY_STATE_TRANSFORM)
+	return body.origin.is_equal_approx(global_position)
 
 
 ## One step along the route. Someone in the way (the player, another
