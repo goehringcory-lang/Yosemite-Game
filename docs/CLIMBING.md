@@ -32,6 +32,7 @@ Climbing is the heart of the game: the guidebook's tick list is the main story l
 | `scripts/climb/wall_booty.gd` (autoload `WallBooty`), `data/climb/wall_booty.json` | Stuck gear found on walls, once per game. Ids are saved: never change one. |
 | `scripts/climb/wall_weather.gd` (`WallWeather`) | Wet rock, wind, heat and storms on the wall from the day's weather and the route's sun hours. |
 | `scripts/climb/art/*.gd` | All painting: rock, sky, landscape, props, hands, HUD, light, night, hi-res climber. Facts about each route live in `ClimbProfiles`, not in the painters. |
+| `scripts/climb/art/climb_summit_view.gd` (`ClimbSummitView`) | The view from the top of a route: its baked picture, the camera's move over it, and where the two of you stand on its rock. |
 | `scripts/climb/rescue_lower.gd` | The rescue lowering minigame (its own screen, painted at full size with `MiniArt`). |
 | `scripts/story/gear.gd` (autoload `Gear`), `scripts/story/gear_data.gd`, `data/gear/*.tres` | What you carry, the gear bag (`BAG_ROOM`), sizes, trade values. |
 | `scripts/story/achievements.gd` | Medals, records, summits, flow streaks. |
