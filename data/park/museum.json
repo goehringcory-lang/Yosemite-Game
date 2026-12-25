@@ -1,0 +1,191 @@
+{
+	"about": "The Yosemite Museum's exhibits (Museum, MuseumView). Each exhibit hangs on a sign the room's builder places (tools/hubs/build_interiors.gd): 'sign' is that sign's title. Facts are from The Yosemite Handbook draft (December 2026) and the NPS pages it cites. 'review': 'tribal' marks text that waits on review by Yosemite's traditionally associated Tribes; while 'held' is true players see the covered panel instead.",
+	"galleries": [
+		{"id": "people", "name": "The People of Ahwahnee"},
+		{"id": "story", "name": "A Park for All Time"},
+		{"id": "land", "name": "Rock and Ice"}
+	],
+	"cover": {
+		"title": "A panel in the making",
+		"text": "This part of the exhibit is being written with Yosemite's seven traditionally associated Tribes: the Bishop Paiute Tribe, the Bridgeport Indian Colony, the Mono Lake Kootzaduka'a Tribe, the North Fork Rancheria of Mono Indians, the Picayune Rancheria of the Chukchansi Indians, the Southern Sierra Miwuk Nation and the Tuolumne Band of Me-Wuk Indians. Their stories are theirs to tell, and each Tribe shares its own."
+	},
+	"reward": {"item": "museum_pin", "text": "Your Museum card is full. The volunteers at the stamp desk give you an enamel pin of the Museum to wear."},
+	"exhibits": [
+		{"id": "great_basket", "gallery": "people", "sign": "Lucy Telles's great basket", "kind": "sign"},
+		{"id": "weavers", "gallery": "people", "sign": "Weavers of the Valley", "kind": "sign"},
+		{"id": "homeland", "gallery": "people", "sign": "People and homeland", "date": "8,000 years and more", "review": "tribal", "held": true,
+			"picture": {"kind": "vista", "view": "story_village", "at": [1230, 350], "width": 660, "hour": 9.0, "season": 0},
+			"pages": [
+				{"text": "People have lived in and cared for the Yosemite region for at least 8,000 years, and several of the park's traditionally associated Tribes say their people have been here since time immemorial. The people of Yosemite Valley called their home Ahwahnee."},
+				{"text": "Each season brought its own harvest at its own height: greens in spring, seeds and berries in summer, acorns in fall. Black oak acorns were the Valley's daily bread, pounded to flour, leached of their bitterness with water and cooked in baskets with hot stones."},
+				{"text": "Every piece of obsidian found in Yosemite's archaeology came from east of the Sierra crest. Each summer families crossed the high passes to trade acorns for obsidian, salt and pine nuts. Pollen and charcoal in the meadows show centuries of fires set with care to tend the oaks and grasses."}
+			]},
+		{"id": "battalion", "gallery": "people", "sign": "1851", "date": "1851", "review": "tribal", "held": true,
+			"picture": {"kind": "vista", "view": "vista_tunnel_view", "at": [500, 330], "width": 760, "hour": 8.0, "season": 3, "old": true},
+			"pages": [
+				{"text": "The Gold Rush brought thousands of miners into the foothills west of Yosemite, onto Native land and its food. In 1851 the State of California raised a militia, the Mariposa Battalion, to force the Valley's people onto a reservation in the Central Valley foothills."},
+				{"text": "On March 27, 1851, the battalion walked onto the Valley floor, the first outsiders known to enter it. The next day the soldiers burned homes and the winter stores of acorns. A second company that May captured the last families beside the lake called Py-we-ack. When officers said they would name it for Tenaya, he answered that it already had a name."},
+				{"text": "The soldiers named the Valley too, after a word neighboring peoples used for its residents. Most written accounts of 1851 come from two of those soldiers. The people who lived through it carried their own memories, and their descendants keep them."}
+			]},
+		{"id": "remaining", "gallery": "people", "sign": "Still here", "date": "1851 to today", "review": "tribal", "held": true,
+			"picture": {"kind": "vista", "view": "story_el_cap_meadow", "at": [700, 560], "width": 980, "hour": 16.5, "season": 1},
+			"pages": [
+				{"text": "Many families came back to the Valley. They worked in the hotels and on the roads and trails, wove baskets for sale and raised their children here. In about 1891 they petitioned the President and Congress: \"this valley was not given to us by our fathers for a day, or a year, but for all time.\" Congress paid nothing."},
+				{"text": "In 1969 the Park Service tore down the last Native village in the Valley, where families had lived for more than 30 years. In 2018 the park and the Southern Sierra Miwuk Nation agreed to care for the site together, and the new roundhouse at Wahhoga held its first ceremony in 2025."},
+				{"text": "In December 2025 nearly 900 acres bordering the park came back to the Southern Sierra Miwuk Nation, and Native crews brought cultural burning back to the Valley. Each summer young people from all seven Tribes work across the park as Yosemite Ancestral Stewards."}
+			]},
+		{"id": "word_gets_out", "gallery": "story", "sign": "Word gets out", "date": "1855 to 1863",
+			"picture": {"kind": "vista", "view": "raft_yosemite_falls", "hour": 11.0, "season": 0, "old": true, "landmark": "yosemite_falls"},
+			"pages": [
+				{"text": "In June 1855 two Native guides led James Hutchings and the artist Thomas Ayres into the Valley. Ayres sketched Yosemite Falls, Hutchings printed the drawing that fall, and the first tourists started coming."},
+				{"text": "On June 18, 1859, Charles Weed made the first photograph of Yosemite, on a glass plate that had to be coated, exposed and developed while still wet. In 1861 Carleton Watkins packed in a camera the size of a crate and glass plates 18 by 22 inches."},
+				{"text": "Watkins's prints were shown in New York and reached a United States senator. Albert Bierstadt saw them too and came in 1863 to paint the Valley in great golden canvases. Pictures did what words couldn't: they made people believe it."}
+			]},
+		{"id": "grant", "gallery": "story", "sign": "For all time", "date": "1864",
+			"picture": {"kind": "portrait", "id": "galen_clark"},
+			"pages": [
+				{"text": "On June 30, 1864, in the middle of the Civil War, President Lincoln signed the Yosemite Grant. Congress gave the Valley and the Mariposa Grove to California \"for public use, resort, and recreation,\" for all time. It was the first time the United States set wild land aside for everyone."},
+				{"text": "It wasn't a national park yet: that came 26 years later. In 1865 Frederick Law Olmsted, who designed Central Park, wrote that great landscapes belong to everyone and the government must guard them. His report was shelved and not printed until 1952."},
+				{"text": "In 1866 California made Galen Clark the Guardian, the first person paid to look after a public park of its kind, on a budget of $2,000 for the whole year. He held the office for 24 years over two terms, the second starting when he was 75."}
+			]},
+		{"id": "muir", "gallery": "story", "sign": "The Range of Light", "date": "1868 to 1914",
+			"picture": {"kind": "portrait", "id": "john_muir"},
+			"pages": [
+				{"text": "John Muir landed in San Francisco in the spring of 1868, aged 29, and asked the shortest way out of town to \"any place that is wild.\" He walked to the Sierra. The next summer he followed 2,000 sheep to Tuolumne Meadows for $30 a month and filled his journals."},
+				{"text": "In August 1872 he drove five stakes in a line across the Maclure Glacier. In 46 days the middle stake moved 47 inches downhill, proof that Yosemite still had living glaciers, while the state geologist was calling him a mere sheepherder."},
+				{"text": "In 1889, at a Tuolumne Meadows campfire, Muir and the editor Robert Underwood Johnson planned a national park. Muir didn't do it alone: photographers, a senator and others had protected the Valley before him, and Native people had cared for it for thousands of years."}
+			]},
+		{"id": "roads", "gallery": "story", "sign": "Roads and summits", "date": "1874 to 1883",
+			"picture": {"kind": "portrait", "id": "george_anderson"},
+			"pages": [
+				{"text": "In June and July 1874 the Coulterville and Big Oak Flat roads reached the Valley a month apart, and visitors could ride in by stagecoach. In 1875 Chinese crews, growing from 50 to 300 workers, finished the last 23 miles of the Wawona Road by hand in four and a half months."},
+				{"text": "In 1883 about 250 Chinese laborers and 90 others built 56 and a half miles of the Tioga Road in 130 days, to reach a silver mine near Tioga Pass. The mine closed the next summer. The road stayed."},
+				{"text": "In October 1875 George Anderson spent a week drilling holes up Half Dome, setting iron eyebolts and climbing between them, and stood on a summit a state report had called perfectly inaccessible. Sally Dutcher climbed it later that same month."}
+			]},
+		{"id": "national_park", "gallery": "story", "sign": "A national park", "date": "1890 to 1913",
+			"picture": {"kind": "vista", "view": "glacier_point", "at": [2280, 330], "width": 1000, "hour": 10.0, "season": 1, "old": true},
+			"pages": [
+				{"text": "On October 1, 1890, Congress set aside about 1,500 square miles around the Valley. The law never uses the word park: it calls it reserved forest lands. California kept the Valley and the Mariposa Grove until 1906, when they joined the rest."},
+				{"text": "There were no rangers and no money, so the Army came. From 1891 to 1913 cavalry rode about 250 miles from the Presidio each May. In June 1891 the commanding officer guessed that nearly 90,000 sheep were waiting at the boundary."},
+				{"text": "The law had no penalty for breaking park rules, so the soldiers got creative: they drove trespassing sheep out one side of the park and walked the herder out the other. Officers named high lakes for each other and passes for their scouts: Benson Lake, Fernandez Pass, Donohue Pass."}
+			]},
+		{"id": "buffalo_soldiers", "gallery": "story", "sign": "The Buffalo Soldiers", "date": "1899, 1903 and 1904",
+			"picture": {"kind": "art", "art": "hat"},
+			"pages": [
+				{"text": "In the summers of 1899, 1903 and 1904, hundreds of the soldiers guarding Yosemite were Black, men of the 24th Infantry and the 9th Cavalry. About 500 served in Yosemite and Sequoia in all, at a time when Jim Crow laws barred Black Americans from many public places."},
+				{"text": "They fought fires, stopped poachers, drove out illegal livestock and built trails. In 1904 the 9th Cavalry laid out an arboretum with labeled trails near Wawona, which historians count as the first marked nature trail in any national park."},
+				{"text": "Rangers today still wear the four-dent crease in their campaign hats that came down from the Army. The soldiers' story came back into view through an 1899 photograph Ranger Shelton Johnson found in Yosemite's archives."}
+			]},
+		{"id": "hetch_hetchy", "gallery": "story", "sign": "Hetch Hetchy", "date": "1901 to 1934",
+			"picture": {"kind": "vista", "view": "hetch_hetchy", "hour": 15.0, "season": 1},
+			"pages": [
+				{"text": "In 1901 San Francisco asked to dam Hetch Hetchy, a valley inside the national park that many called a second Yosemite. After the 1906 earthquake and fire the city asked again, and in 1908 it got a permit."},
+				{"text": "Muir and the Sierra Club fought back with articles, photographs and letters, joined by women's clubs across the country. On December 19, 1913, the House voted 183 to 43 and the Senate 43 to 25, and President Wilson signed the Raker Act. Muir died a year later."},
+				{"text": "O'Shaughnessy Dam was finished in 1923, and the water reached San Francisco in 1934. The loss helped bring about something new: in 1916 Congress created the National Park Service to look after all the parks."}
+			]},
+		{"id": "rangers", "gallery": "story", "sign": "Rangers and naturalists", "date": "1898 to 1942",
+			"picture": {"kind": "portrait", "id": "clare_hodges"},
+			"pages": [
+				{"text": "When the troops left for the Spanish-American War in 1898, Archie Leonard and Charles Leidig became Yosemite's first civilian rangers, on horseback, for $50 a month. On August 25, 1916, the National Park Service was born, with Stephen Mather as its first director."},
+				{"text": "In 1918, with many men away at war, the Valley schoolteacher Clare Marie Hodges rode mounted patrol: Yosemite's first woman ranger. In 1920 Harold Bryant and Loye Miller led the first park nature walks and campfire talks, and the idea spread to every park."},
+				{"text": "Enid Michael was a ranger-naturalist here for about 20 summers from 1921, wrote 537 articles and gathered about 1,000 plant specimens. From 1929 to 1942 Maggie Howard showed visitors acorn cooking and basket weaving at this Museum, which opened in 1926."}
+			]},
+		{"id": "crowds", "gallery": "story", "sign": "Camps and crowds", "date": "1899 to 1954",
+			"picture": {"kind": "portrait", "id": "jennie_curry"},
+			"pages": [
+				{"text": "In June 1899 two teachers, Jennie and David Curry, opened Camp Curry with seven tents. More than 290 guests came that first summer, and they pitched 18 more. The first car drove into the Valley in 1900. Cars were banned soon after for frightening horses, until August 23, 1913."},
+				{"text": "On July 31, 1926, the All-Year Highway opened up the Merced canyon, and visits jumped from 274,000 to 490,000 in one year. The Ahwahnee opened in July 1927. In 1933 the Wawona Tunnel opened onto Tunnel View, and Civilian Conservation Corps crews came to work in the park."},
+				{"text": "It took 48 years to go from 5,000 visits a year to one million, in 1954, and only 13 more years to reach two million. In 2016 visits passed five million for the only time."}
+			]},
+		{"id": "pictures", "gallery": "story", "sign": "Pictures that changed minds", "date": "1927 to 1961",
+			"picture": {"kind": "portrait", "id": "ansel_adams"},
+			"pages": [
+				{"text": "In 1927 Ansel Adams photographed the face of Half Dome through a red filter that turned the sky nearly black. He wasn't after a record of the cliff: he wanted the feeling of standing under it. He called the picture Monolith."},
+				{"text": "Adams spent his life in the park's service, and in the fight for wild places. When the new Tioga Road was blasted across the glacier-polished granite by Tenaya Lake, he got the work stopped for a while. It went on, and the road opened on June 24, 1961."},
+				{"text": "From Watkins's glass plates to Adams's prints, Yosemite was protected as much by pictures as by laws. People who never came saw it, and wanted it kept."}
+			]},
+		{"id": "walls", "gallery": "story", "sign": "Up the walls", "date": "1875 to today",
+			"picture": {"kind": "portrait", "id": "warren_harding"},
+			"pages": [
+				{"text": "On November 12, 1958, Warren Harding, Wayne Merry and George Whitmore stood on top of El Capitan after 47 days of climbing up the Nose, spread over 16 months. It was the first climb of the wall."},
+				{"text": "Camp 4 became the home of a new kind of climbing. In the 1970s climbers gave up hammering in pitons, which scarred the cracks, for clean nuts and cams that come out again. The walls you see today are cleaner for it."},
+				{"text": "On January 14, 2015, Tommy Caldwell and Kevin Jorgeson topped out on the Dawn Wall after 19 days, climbing with only hands and feet and the rope there just to catch falls. In 2017 Alex Honnold climbed El Capitan alone with no rope at all, in under four hours."}
+			]},
+		{"id": "changed_minds", "gallery": "story", "sign": "Ideas that changed", "date": "1918 to 1990",
+			"picture": {"kind": "art", "art": "bears"},
+			"pages": [
+				{"text": "Some old ways seemed fine in their day. Until 1940 bears were fed garbage under floodlights while visitors watched, more than 40 on some nights. The Valley kept a small zoo from 1918, and a pen of tule elk until 1933."},
+				{"text": "For decades every fire was put out, and almost no young sequoias sprouted. In 1963 the Leopold Report urged parks to let natural processes run, and in 1970 Yosemite set its first prescribed burn. Planes stocked fish in lakes that never had any until 1990."},
+				{"text": "What changed minds was counting: frogs, bears, seedlings, falcons, year after year. In 1924 Joseph Grinnell and Tracy Storer had already warned that stocked trout wiped out the native frogs. Science is slow, and it's how a park learns."}
+			]},
+		{"id": "wild", "gallery": "story", "sign": "Wild for good", "date": "1984 to today",
+			"picture": {"kind": "vista", "view": "vista_lembert_dome", "hour": 17.5, "season": 1},
+			"pages": [
+				{"text": "In 1984 Congress made most of Yosemite wilderness: no new roads or buildings across 94 percent of the park. The same season the Tuolumne River became Wild and Scenic, and Yosemite became a World Heritage Site. The Merced followed in 1987."},
+				{"text": "Sierra Nevada bighorn sheep, gone from here by about 1914, came back in 1986, when 27 were set free just east of the park. In 2018 the Mariposa Grove reopened with four miles of asphalt taken up so water could reach the sequoias' roots again."},
+				{"text": "In July 2022 the Washburn Fire reached the Mariposa Grove. After 50 years of prescribed burns the flames stayed low, and no mature sequoia died. In 2026 the 10,000th California red-legged frog was let go in the Valley, after about 50 years without them."}
+			]},
+		{"id": "museum", "gallery": "story", "sign": "The museum", "date": "1926",
+			"picture": {"kind": "vista", "view": "story_village", "at": [1230, 350], "width": 660, "hour": 16.5, "season": 2, "old": true},
+			"pages": [
+				{"text": "The Yosemite Museum opened in 1926, one of the first buildings in the National Park Service built to be a museum. Its granite ground story and dark timber were meant to sit quietly under the cliffs."},
+				{"text": "From 1929 Maggie Howard showed visitors here how acorns were pounded, leached and cooked. From 1960 the weaver Julia Parker demonstrated basket making here for decades: she wanted visitors to leave understanding the baskets, and the plants they come from."},
+				{"text": "Read every exhibit in the three galleries and stop at the stamp desk by the door: there's a Museum card to fill."}
+			]},
+		{"id": "valley_carved", "gallery": "land", "sign": "How the Valley was made", "kind": "glacier", "date": "100 million years",
+			"pages": [
+				{"stage": 0, "head": "Born underground", "text": "About 100 million years ago an ocean plate was sliding under North America, and the melt it made rose in batch after batch and cooled miles underground into granite, under a chain of volcanoes. El Capitan alone is seven granites, not one."},
+				{"stage": 1, "head": "Worn down and tipped up", "text": "Everything above the granite wore away, volcanoes and all, and the granite reached daylight about 50 million years ago. The whole range tipped west on faults along its eastern side, and the Merced River cut a narrow V-shaped canyon."},
+				{"stage": 2, "head": "Rivers of ice", "text": "From about 2.5 million years ago glaciers filled the canyon again and again. The biggest reached nearly to the top of Half Dome. Ice widened and deepened the V into a U, with walls that drop straight to the floor."},
+				{"stage": 3, "head": "Lake Yosemite", "text": "The last glacier was the smallest: it filled the Valley only about halfway and ended near Bridalveil Meadow, gone by about 15,000 years ago. Behind the ridge of rubble it left, a lake pooled, as lakes had behind every glacier before it."},
+				{"stage": 4, "head": "Today", "text": "Rivers filled the lake with sand and gravel up to 2,000 feet deep, and that's the flat floor you walk on. Glaciers did not carve the Valley alone: rivers, ice and falling rock all did, and rockfall still does, about once a week."}
+			]},
+		{"id": "rocks", "gallery": "land", "sign": "Touch the granite", "kind": "rock", "date": "105 million years",
+			"pages": [
+				{"rock": "el_capitan", "head": "El Capitan granite", "text": "Pale and coarse: milky feldspar, glassy gray quartz and a few black flecks of biotite. The main rock of El Capitan is about 105.5 million years old. The dark patch shaped like North America on its face is diorite, a darker magma that pushed in later."},
+				{"rock": "half_dome", "head": "Half Dome granodiorite", "text": "A little darker, with more black hornblende and biotite. Half Dome's crystals range from 92.8 to 88.8 million years old: four million years of batches. And it was never cut in half: its flat face follows a fracture already running through the rock."},
+				{"rock": "cathedral_peak", "head": "Cathedral Peak granodiorite", "text": "Feel the big blocky crystals of feldspar, some up to 3 inches long, grown in magma that cooled very slowly. This is the high country's rock, at the heart of the Tuolumne family, the youngest and largest in the park."},
+				{"rock": "diorite", "head": "Diorite", "text": "Dark and speckled, with many more dark minerals than granite. Granite, granodiorite, tonalite and diorite are cousins: the more dark minerals, the darker the rock. Yosemite's granite never reached the surface as lava. It cooled 3 to 10 miles down."}
+			]},
+		{"id": "firefall", "gallery": "land", "sign": "The Firefall", "kind": "firefall", "date": "About 1872 to 1968",
+			"pages": [
+				{"head": "Press the button", "text": "On summer nights a voice called up from Camp Curry, 3,200 feet below: \"Hello Glacier Point, is the fire ready?\" \"The fire is ready!\" \"Let the fire fall!\" Push the red button and watch."},
+				{"text": "For about 96 years, from around 1872, a fire tender at Glacier Point raked glowing coals of red fir bark over the edge in an unbroken ribbon of sparks. Most accounts credit the hotel man James McCauley with starting it. Down in the meadows people sang as the embers fell."},
+				{"text": "The coals never reached the Valley floor: in 1949 rangers lowered a line and found they landed on a ledge 890 feet down. The Firefall stopped from 1913 to 1917 over a quarrel with Camp Curry's owner, and kept going right through World War II."},
+				{"text": "Crowds and cars trampled the meadows every evening. The Park Service director who ended it said it suited the Valley like \"horns on a rabbit.\" The last one fell on January 25, 1968, before about fifty people. Today's February glow on Horsetail Fall is the sunset, not a fire."}
+			]},
+		{"id": "stereo", "gallery": "land", "sign": "Early views", "kind": "stereo", "date": "1859 to 1872",
+			"pages": [
+				{"picture": {"kind": "vista", "view": "raft_yosemite_falls", "hour": 10.0, "season": 0, "old": true, "landmark": "yosemite_falls"}, "head": "Yosemite Falls", "text": "Look in. The first photograph of Yosemite, made by Charles Weed on June 18, 1859, was of the falls. Every glass plate had to be coated, exposed and developed while the emulsion was still wet, in a tent darkroom carried in by mule."},
+				{"picture": {"kind": "vista", "view": "story_el_cap_meadow", "at": [700, 560], "width": 980, "hour": 15.0, "season": 2, "old": true}, "head": "El Capitan", "text": "Viewers like this one put two pictures side by side, taken a few inches apart, and your eyes made them one, in depth. In the 1860s and 1870s sets of Yosemite cards sold across the country and the world."},
+				{"picture": {"kind": "vista", "view": "vista_tunnel_view", "at": [500, 330], "width": 760, "hour": 16.0, "season": 1, "old": true}, "head": "The Valley", "text": "In 1861 Carleton Watkins hauled in a camera the size of a crate and glass plates 18 by 22 inches. Shown in New York the next year, his prints reached a senator three years before the Yosemite Grant."},
+				{"picture": {"kind": "vista", "view": "vista_half_dome", "hour": 12.0, "season": 1, "old": true}, "head": "Half Dome", "text": "Painters came because of photographs: Albert Bierstadt saw Watkins's prints and arrived in 1863. Thomas Hill followed, and painted the park for the rest of his life from a studio at Wawona."}
+			]},
+		{"id": "myths", "gallery": "land", "sign": "Myth or fact?", "kind": "quiz", "date": "Lift a flap",
+			"pages": [
+				{"claim": "Lincoln made Yosemite a national park.", "answer": "myth", "text": "Lincoln signed the 1864 Yosemite Grant, setting the Valley and the Mariposa Grove aside for the public. Yosemite became a national park 26 years later, in 1890."},
+				{"claim": "The Firefall dropped all the way to the Valley floor.", "answer": "myth", "text": "The glowing coals landed on a ledge about 890 feet down. The whole cliff drops about 3,200 feet."},
+				{"claim": "Half Dome is the half that's left after the other half fell off.", "answer": "myth", "text": "There was no other half. More than half the dome still stands, and its sheer face follows a fracture already in the rock."},
+				{"claim": "Glaciers carved Yosemite Valley.", "answer": "half", "text": "Half the story. Rivers, glacial ice and falling rock all shaped the Valley, and rockfall is still at work."},
+				{"claim": "The Buffalo Soldiers were the first park rangers.", "answer": "half", "text": "Nearly. Before there were rangers the Army protected Yosemite, and in three important summers hundreds of those soldiers were Black."},
+				{"claim": "Yosemite's Native people are gone.", "answer": "myth", "text": "They are still here. Seven sovereign Tribes keep living ties to the park today, and tell their own stories."},
+				{"claim": "El Capitan is one solid block of granite.", "answer": "myth", "text": "It took shape in at least seven separate pulses of magma, over about 3 million years."},
+				{"claim": "The Firefall kept going through World War II.", "answer": "fact", "text": "True. It did stop once, from 1913 to 1917, as a penalty in a quarrel with Camp Curry's owner, but not for the war."}
+			]},
+		{"id": "rings", "gallery": "story", "sign": "A sequoia's years", "kind": "rings", "date": "About 1,100 years",
+			"pages": [
+				{"year": 925, "head": "A seed sprouts", "text": "This round shows the rings of a giant sequoia, one for each year. At the center is the year its seed sprouted, about 1,100 years ago, in ash after a fire. Turn the dial to travel out through its rings."},
+				{"year": 1600, "head": "Scars of fire", "text": "Those dark notches are fire scars. Low fires crept through the grove every few years, many of them set on purpose by people who tended the land. The thick bark took the heat, and the fires cleared ground for seedlings."},
+				{"year": 1776, "head": "A name on the range", "text": "This ring grew the spring a priest near San Francisco Bay, Pedro Font, looked at the far snowy peaks and wrote \"sierra nevada.\" In 1833 Joseph Walker's trappers became the first outsiders to write about the giant trees."},
+				{"year": 1864, "head": "Set aside", "text": "This ring grew the year Lincoln signed the Yosemite Grant, protecting the Mariposa Grove with the Valley. Look at the rings around it: the fire scars thin out after the 1850s, once the people who tended the land with fire were driven from it."},
+				{"year": 1970, "head": "Fire comes back", "text": "After a century of putting out every fire, almost no young sequoias were sprouting. Yosemite set its first prescribed burn this year. In 2022 the Washburn Fire burned through the grove and, after 50 years of prescribed burns, no mature sequoia died."}
+			]},
+		{"id": "rockfall", "gallery": "land", "sign": "Rockfall and flood", "date": "1872 to 1997",
+			"picture": {"kind": "vista", "view": "glacier_point", "at": [2280, 330], "width": 560, "hour": 14.0, "season": 0},
+			"pages": [
+				{"text": "Rock falls from Yosemite's cliffs about once a week. Water is the most common trigger, seeping into cracks and pushing outward. In about a quarter of rockfalls geologists find no trigger at all. On March 26, 1872, an earthquake shook rock loose all around the Valley."},
+				{"text": "On July 10, 1996, about 90,000 tons of granite fell at Happy Isles. The blast of air it pushed reached up to 280 miles an hour and flattened about 1,000 trees. The park has moved buildings out of the worst zones, cutting rockfall risk in the Valley by 95 percent."},
+				{"text": "On January 2, 1997, warm rain on deep snow brought the biggest flood on record: half the Valley's campsites under water, the El Portal road washed out in 19 places. The river had done it before, in 1937, 1950 and 1955, and it will again."}
+			]}
+	]
+}

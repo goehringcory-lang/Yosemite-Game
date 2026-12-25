@@ -55,6 +55,51 @@ func _ready() -> void:
 	get_tree().quit()
 
 
+## The Yosemite Museum's furniture. Its exhibits' titles and words come from
+## data/park/museum.json, which the Museum autoload opens in full; a panel
+## held for tribal review stands under its cloth.
+func _museum_props() -> Array:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/park/museum.json"))
+	var by_id := {}
+	for e: Dictionary in data.exhibits:
+		by_id[e.id] = e
+	var words := func(id: String) -> Array:
+		var e: Dictionary = by_id[id]
+		return [e.sign, data.cover.text if e.get("held", false) else str(e.pages[0].get("text", ""))]
+	var props := [
+		["read", "basket", 134, 156, {"big": true, "look": "great", "foot": Vector2(16, 8)}, "Lucy Telles's great basket",
+			"Lucy Telles, a Mono Lake Paiute and Southern Miwok weaver who lived in the Valley, spent about four years on this basket in the early 1930s. It is one of the largest baskets of its kind ever woven, with tens of thousands of stitches of sedge root, bracken fern root and redbud bark."],
+		["panel", 44, 104, "Weavers of the Valley", "Ahwahneechee, Miwok and Paiute weavers made baskets for gathering, cooking and storing acorns, and for trade. In the early 1900s weavers like Lucy Telles and Carrie Bethel made fancy baskets for the Indian Field Days, and their work is kept here.", {"look": "weavers"}],
+		["case", 60, 222, {"w": 64, "contents": "baskets", "wood": "5a3e28"}],
+		["case", 208, 222, {"w": 64, "contents": "artifacts", "wood": "5a3e28"}],
+		["basket", 32, 286, {"big": true, "look": "big"}],
+		["basket", 236, 286, {}],
+		["bench", 134, 262, {"w": 48, "back": true}],
+		["case", 600, 252, {"w": 64, "contents": "minerals", "wood": "5a3e28"}],
+		["bench", 690, 262, {"w": 48, "back": true}],
+		["plant", 746, 292, {}],
+		["read", "stamp_desk", 446, 292, {}, "Museum card", "Stop at every exhibit in the museum and stamp your card for it here."],
+	]
+	# the panels, in order through each gallery; the rows leave an aisle from
+	# the door to the sequoia round
+	for spot: Array in [
+			["homeland", 104, 104], ["battalion", 164, 104], ["remaining", 224, 104],
+			["word_gets_out", 284, 104], ["grant", 328, 104], ["muir", 440, 104], ["roads", 484, 104],
+			["national_park", 284, 172], ["buffalo_soldiers", 328, 172], ["hetch_hetchy", 440, 172], ["rangers", 484, 172],
+			["crowds", 284, 236], ["pictures", 328, 236], ["walls", 440, 236], ["changed_minds", 484, 236],
+			["museum", 322, 292], ["wild", 496, 292], ["rockfall", 736, 104]]:
+		var said: Array = words.call(spot[0])
+		var held: bool = by_id[spot[0]].get("held", false)
+		props.append(["panel", spot[1], spot[2], said[0], said[1], {"look": "covered" if held else spot[0]}])
+	for spot: Array in [
+			["rings", "sequoia_slab", 384, 110, {}], ["valley_carved", "relief", 580, 110, {"w": 72}],
+			["firefall", "firefall_model", 672, 108, {}], ["rocks", "touch_table", 566, 184, {}],
+			["stereo", "stereoscope", 640, 180, {}], ["myths", "flip_board", 708, 184, {}]]:
+		var said: Array = words.call(spot[0])
+		props.append(["read", spot[1], spot[2], spot[3], spot[4], said[0], said[1]])
+	return props
+
+
 # ---------------------------------------------------------------- art
 
 func _draw_art(specs: Array) -> void:
@@ -364,25 +409,18 @@ func _village_rooms() -> Array:
 					"Field guides to the park's birds and wildflowers, trail maps, histories of the Valley, and picture books for small hikers. What the bookstore earns goes back into the park's trails, wildlife and programs."],
 				["plush_bin", 310, 236, {}],
 			]},
-		{"id": "yosemite_museum", "name": "Yosemite Museum", "size": Vector2i(30, 17), "rows": 5, "seed": 37,
+		{"id": "yosemite_museum", "name": "Yosemite Museum", "size": Vector2i(48, 20), "rows": 5, "seed": 37,
 			"outside": {"region": V, "node": "YosemiteMuseum", "hours": Vector2i(9, 17)},
 			"floor": ["planks", "8a6440"], "wall": ["plaster", "d8c8a4"], "wainscot": "5a3e28", "beams": true,
-			"deco": [["baskets", 24, 20, 120], ["baskets", 336, 20, 120], ["frame", 168, 14, 40, 30, "photo"],
-				["frame", 272, 14, 40, 30, "photo"], ["sign", 240, 10, "THE PEOPLE OF AHWAHNEE"], ["band", 52, 6, ["6a3a20", "c8a060", "2a1a10", "c8a060"]],
-				["sconce", 150, 24], ["sconce", 330, 24]],
-			"rugs": [[170, 160, 140, 46, "6a3a20", "e8d8a8", "3a2a1e"]],
-			"props": [
-				["read", "basket", 240, 140, {"big": true, "look": "great", "foot": Vector2(16, 8)}, "Lucy Telles's great basket",
-					"Lucy Telles, a Mono Lake Paiute and Southern Miwok weaver who lived in the Valley, spent about four years on this basket in the early 1930s. It is one of the largest baskets of its kind ever woven, with tens of thousands of stitches of sedge root, bracken fern root and redbud bark."],
-				["case", 120, 132, {"w": 64, "contents": "baskets", "wood": "5a3e28"}],
-				["case", 360, 132, {"w": 64, "contents": "artifacts", "wood": "5a3e28"}],
-				["case", 120, 216, {"w": 64, "contents": "minerals", "wood": "5a3e28"}],
-				["case", 360, 216, {"w": 64, "contents": "baskets", "wood": "5a3e28"}],
-				["panel", 196, 104, "The museum", "The Yosemite Museum opened in 1926, one of the first buildings in the National Park Service built to be a museum. Its granite ground story and dark timber were meant to sit quietly under the cliffs.", {"color": "3a2a1e"}],
-				["panel", 284, 104, "Weavers of the Valley", "Ahwahneechee, Miwok and Paiute weavers made baskets for gathering, cooking and storing acorns, and for trade. In the early 1900s weavers like Lucy Telles and Carrie Bethel made fancy baskets for the Indian Field Days, and their work is kept here.", {"color": "3a2a1e", "picture": "painting"}],
-				["basket", 52, 246, {"big": true, "look": "big"}],
-				["basket", 428, 246, {}],
-			]},
+			# three galleries side by side: the people, the park, the land
+			"deco": [["baskets", 20, 24, 100], ["baskets", 148, 24, 100], ["sign", 134, 10, "THE PEOPLE OF AHWAHNEE"],
+				["frame", 264, 14, 36, 30, "photo"], ["frame", 309, 14, 36, 30, "photo"], ["sign", 384, 10, "A PARK FOR ALL TIME"],
+				["frame", 423, 14, 36, 30, "photo"], ["frame", 468, 14, 36, 30, "photo"],
+				["frame", 526, 14, 44, 32, "painting"], ["sign", 634, 10, "ROCK AND ICE"], ["frame", 698, 14, 44, 32, "painting"],
+				["band", 52, 6, ["6a3a20", "c8a060", "2a1a10", "c8a060"]],
+				["sconce", 134, 26], ["sconce", 256, 24], ["sconce", 512, 24], ["sconce", 634, 26]],
+			"rugs": [[64, 140, 140, 46, "6a3a20", "e8d8a8", "3a2a1e"], [356, 160, 56, 84, "2f4a34", "e8d8a8", "6a3a2a"]],
+			"props": _museum_props()},
 		{"id": "bests_studio", "name": "Best's Studio", "size": Vector2i(30, 17), "rows": 4, "seed": 41,
 			"outside": {"region": V, "node": "BestsStudio", "hours": Vector2i(9, 18)},
 			"floor": ["planks", "9a7048"], "wall": ["plaster", "e2d6bc"], "wainscot": "6a4a30",

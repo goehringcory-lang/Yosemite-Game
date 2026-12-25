@@ -1542,6 +1542,63 @@ func _p_hat_stand(_o: Dictionary) -> Image:
 	return im
 
 
+## The Yosemite Museum's hands-on exhibits, plainly: their Blender models
+## (tools/blender/rooms/things.py) are what the game shows.
+func _p_sequoia_slab(_o: Dictionary) -> Image:
+	var im := _stand(48, 50, 6)
+	K.ellipse(im, 24, 23, 21.0, 21.0, c("5c3826"))
+	for k in 5:
+		K.ellipse(im, 24, 23, 18.0 - k * 3.4, 18.0 - k * 3.4, c(["c67d44", "d9955a"][k % 2]))
+	return im
+
+
+func _p_firefall_model(_o: Dictionary) -> Image:
+	var im := _stand(36, 50, 10)
+	K.rect(im, 1, 1, 34, 40, mat.timber[2])
+	K.rect(im, 3, 8, 30, 26, c("1f2a4a"))
+	K.vline(im, 16, 14, 16, c("f0702a"))
+	return im
+
+
+func _p_stereoscope(_o: Dictionary) -> Image:
+	var im := _stand(20, 36, 18)
+	K.rect(im, 2, 6, 16, 12, mat.timber[3])
+	return im
+
+
+func _p_flip_board(_o: Dictionary) -> Image:
+	var im := _stand(48, 36, 12)
+	K.rect(im, 1, 1, 46, 24, mat.timber[2])
+	for k in 8:
+		K.rect(im, 3 + (k % 4) * 11, 3 + (k / 4) * 10, 9, 8, mat.timber[4])
+	return im
+
+
+func _p_stamp_desk(_o: Dictionary) -> Image:
+	var im := _stand(32, 34, 14)
+	K.rect(im, 1, 12, 30, 9, mat.timber[4])
+	K.rect(im, 5, 3, 12, 9, c("f3ead2"))
+	return im
+
+
+func _p_touch_table(_o: Dictionary) -> Image:
+	var im := _stand(50, 32, 10)
+	K.rect(im, 1, 10, 48, 12, mat.timber[3])
+	for k in 4:
+		K.ellipse(im, 9 + k * 10, 12, 4.0, 4.0, mat.granite[3 + k % 3])
+	return im
+
+
+## An empty picture [param w] x [param h] with a shadow and two legs
+## [param leg] tall.
+func _stand(w: int, h: int, leg: int) -> Image:
+	var im := K.make(w, h)
+	K.shadow(im, w / 2.0, h - 2.0, w / 2.0 - 2.0, 2.0, 0.3)
+	K.rect(im, 3, h - 2 - leg, 3, leg, mat.timber[1])
+	K.rect(im, w - 6, h - 2 - leg, 3, leg, mat.timber[1])
+	return im
+
+
 ## A free-standing exhibit panel on two legs: a picture over lines of text.
 func _p_panel(o: Dictionary) -> Image:
 	var im := K.make(30, 36)

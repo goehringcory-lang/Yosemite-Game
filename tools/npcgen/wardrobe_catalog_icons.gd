@@ -47,6 +47,8 @@ func _draw(w: Dictionary) -> void:
 				binoculars(Color(str(look.binoculars)))
 			else:
 				scarf(Color(str(look.bandana)))
+		"pin":
+			museum_pin()
 		"top":
 			shirt(Color(str(look.top)), Color(str(look.top2)), str(look.top_style))
 
@@ -117,6 +119,33 @@ func _sparkle() -> void:
 
 
 # ------------------------------------------------------------ the things
+
+## A round enamel pin of the Yosemite Museum under a cliff: a gilt rim, blue
+## sky, the dark timbered gable and the granite story below it.
+func museum_pin() -> void:
+	blob(16, 16, 12, 12, Color("d8a63b"))
+	blob(16, 16, 10, 10, Color("6fa8c8"))
+	for y in range(7, 26):
+		for x in range(5, 27):
+			var d := Vector2(x + 0.5 - 16, y + 0.5 - 16)
+			if d.length() > 10.0:
+				continue
+			if y >= 9 + absi(x - 21) / 2 + (2 if x < 17 else 0) and y < 23:
+				px(x, y, Color("c9bfae") if x < 21 else Color("948a80"))
+			if y >= 23:
+				px(x, y, Color("437f45"))
+	for y in range(12, 18): # the gable
+		rect(16 - (y - 10), y, (y - 10) * 2, 1, Color("6e4224") if y > 12 else Color("a56c3f"))
+	rect(8, 17, 16, 1, Color("4a2c1c"))
+	rect(10, 18, 12, 5, Color("e0d6c2"))
+	for x in [11, 14, 18, 20]:
+		px(x, 19 + x % 3, Color("948a80"))
+	rect(15, 19, 2, 4, Color("4a2c1c"))
+	px(12, 20, Color("f1cf6a"))
+	px(19, 20, Color("f1cf6a"))
+	px(9, 9, Color("fff4d8"))
+	px(10, 8, Color("fff4d8"))
+
 
 ## A climbing shoe from the side, toe to the left: the upper in [param c],
 ## a black rubber rand and sole, and a strap across the instep.

@@ -1327,6 +1327,207 @@ def mirror(w, h):
     return M
 
 
+# ------------------------------------------------- the Yosemite Museum's exhibits
+
+MUSEUM_PANELS = ("covered", "weavers", "word_gets_out", "grant", "muir", "roads", "national_park", "buffalo_soldiers", "hetch_hetchy", "rangers",
+                 "crowds", "pictures", "walls", "changed_minds", "wild", "museum", "rockfall")
+
+
+def museum_panel(name):
+    """An exhibit panel in its gallery's color, wearing the print that
+    tools/museum/panels.py made for it."""
+    def make(w, h):
+        M = Model()
+        art = old_art("panel_" + name)
+        for x in (11, w - 14):
+            M.box(x, x + 3.4, 3, 6, 0, 24, WALNUT)
+            M.box(x - 3, x + 6.4, 1, 8, 0, 2.6, WALNUT)
+        edge = "".join("%02x" % v for v in art[2, 30, :3])
+        M.box(1.6, w - 1.6, 1.4, 5, 20, h - 7, SACK if name == "covered" else mat(edge, "gloss"), ch=1.2)
+        M.box(4, w - 4, 0.8, 2, 23, h - 9, PAPER, ch=0.15)
+        M.decal(art.copy(), 0, 0)
+        return M
+    return make
+
+
+def firefall_model(w, h):
+    """The Firefall in a glazed box: the point, the bonfire, the red ribbon of
+    coals down the cliff in the dark, and a button on the sill to work it."""
+    M = Model()
+    d = 15
+    for x in (4, w - 8):
+        for y in (0, d - 4):
+            M.box(x, x + 4, y, y + 4, 0, 18, WALNUT)
+    M.box(5, w - 5, 1, 3, 5, 8, WALNUT)
+    M.box(1.5, w - 1.5, -1.5, d + 0.5, 17, 27, WALNUT, ch=1)
+    M.box(3, w - 3, 1, d, 27, h - 19, WALNUT, ch=0.4)
+    M.box(1.5, w - 1.5, -0.8, d + 0.6, h - 22, h - 17.6, WALNUT, ch=1.2)
+    for x in (1.8, w - 5.4):
+        M.box(x, x + 3.6, -0.4, 2, 26, h - 20, WALNUT, ch=0.6)
+    # the plate, and the button that sets it off
+    M.box(w / 2 - 9, w / 2 + 9, -2.2, -1, 18.6, 25.4, BRASS, ch=0.4)
+    M.disc(w / 2, 22, -3.4, -1.8, 2.7, mat("R", "gloss"))
+    # the night behind the glass
+    x0, x1, z0, z1 = 6, w - 6, 27, h - 23
+    cv = np.zeros((h, w, 4), np.uint8)
+    rng = np.random.default_rng(3)
+    foot = lambda x: 9 + 4 * math.sin(x * 0.3) + 2 * math.sin(x * 0.9 + 1)
+    lip = x0 + int((x1 - x0) * 0.42)
+    for z in range(z0, z1):
+        for x in range(x0, x1):
+            up = (z - z0) / (z1 - z0)
+            c = (26, 34, 66) if up > 0.72 else (34, 44, 82)
+            if up < 0.80 - max(0, x - lip) * 0.05 - (0.03 if (x // 3) % 2 else 0) and x <= lip + 9:
+                shade = (x * 3 + z // 4 * 5) % 7
+                c = [(58, 58, 84), (70, 70, 96), (50, 50, 76), (64, 62, 88), (82, 80, 104), (54, 54, 80), (60, 60, 86)][shade]
+            if z - z0 < foot(x):
+                c = (14, 24, 30) if (x + z) % 3 else (20, 34, 38)
+            cv[h - 1 - z, x] = (*c, 255)
+    for _ in range(9):
+        cv[h - 1 - int(rng.integers(z1 - 22, z1 - 1)), int(rng.integers(lip + 8, x1 - 1))] = (214, 220, 240, 255)
+    top = z0 + int((z1 - z0) * 0.80)
+    for z in range(z0 + 11, top + 2):
+        for dx, c in ((-2, (120, 40, 30)), (2, (120, 40, 30)), (-1, (226, 92, 34)), (1, (226, 92, 34)), (0, (255, 208, 110))):
+            if abs(dx) == 2 and z % 3 == 0:
+                continue
+            cv[h - 1 - z, lip + 2 + dx] = (*c, 255)
+    for dx in range(-5, 6):
+        cv[h - 1 - (z0 + 11), lip + 2 + dx] = (255, 150, 60, 255)
+        cv[h - 1 - (z0 + 10), lip + 2 + dx] = (170, 60, 34, 255)
+    for i in range(12):  # the pane catching the room's light
+        for k in (0, 1, 5):
+            x, z = x1 - 15 + i + k, z1 - 14 + i
+            if x < x1 and z < z1:
+                r = h - 1 - z
+                cv[r, x, :3] = np.minimum(255, cv[r, x, :3].astype(int) + 34)
+    M.decal(cv, 0, 0, lit=False, oid=next_front(M))
+    return M
+
+
+def next_front(M):
+    """A thin pane at the last shape's front, for flat art to lie on."""
+    M.box(6, 66, 0.4, 1.4, 27, 79, mat("N", "gloss"), ch=0.1)
+    return M.oid
+
+
+def stereoscope(w, h):
+    """A parlor stereoscope on a turned stand: the hood, the slide and a card
+    in its wires, with a box of cards on the shelf below."""
+    M = Model()
+    cx = w / 2
+    for a in (-1, 1):
+        M.tube([(cx, 5, 9), (cx + a * 8, 3, 3.4), (cx + a * 13, 1, 1)], 1.8, WALNUT, grain="x")
+    M.tube([(cx, 5, 9), (cx, 9, 1)], 1.8, WALNUT)
+    M.lathe(cx, 5, [(3.4, 7), (4, 10), (2.2, 13), (3.2, 18), (2, 24), (2.6, 30), (4.4, 32)], WALNUT)
+    M.lathe(cx, 5, [(13, 31.6), (14, 32.6), (14, 34.4), (13, 35)], WALNUT, flat=0.6)
+    M.cyl(cx + 1, 5, 35, 41, 1.6, BRASS)
+    # the slide, side on, with the hood at its left and the card at its right
+    M.box(cx - 13, cx + 15, 3.4, 6.4, 40.4, 42.6, WALNUT)
+    M.box(cx - 17, cx - 7, 0, 10, 40.6, 53, mat("6a3a22", "gloss"), ch=2.4)
+    M.box(cx - 18.4, cx - 15.8, -0.6, 10.6, 42, 54.4, mat("P2", "cloth"), ch=1)
+    M.disc(cx - 12, 47, -0.8, 0.2, 2.6, BRASS)
+    M.disc(cx - 12, 47, -1, -0.4, 1.6, mat("B0", "gloss"))
+    M.box(cx + 10, cx + 11.6, -2, 11, 42.6, 55, mat("c9a87a", "cloth"), ch=0.2)
+    M.box(cx + 9.4, cx + 10.2, -0.6, 3.6, 45, 52.6, mat("G1"), ch=0.1)
+    M.tube([(cx + 11, -1.6, 42), (cx + 11, -1.6, 50)], 0.6, BRASS)
+    M.box(cx - 3.4, cx + 7, -0.6, 5, 35, 39.6, mat("P1", "gloss"), ch=0.6)
+    return M
+
+
+def flip_board(w, h):
+    """Myth or fact?: eight little oak doors on a green board, two of them
+    left open by the last visitor."""
+    M = Model()
+    for x in (9, w - 13):
+        M.box(x, x + 4, 4, 8, 0, 30, WALNUT)
+        M.box(x - 4, x + 8, 1, 11, 0, 3, WALNUT)
+    M.box(12, w - 12, 5, 7, 9, 12, WALNUT)
+    top = h - 9
+    M.box(1.5, w - 1.5, 2, 7, 17, top, WALNUT, ch=1.4)
+    M.box(4.5, w - 4.5, 1.2, 3, 20, top - 3, mat("2c4a5e", "cloth"), ch=0.2)
+    cols, pw = 4, (w - 13) / 4
+    ph = (top - 3 - 20 - 9) / 2
+    for r in range(2):
+        for i in range(cols):
+            x, z = 6.5 + i * pw, 21.4 + r * (ph + 1.2)
+            if (r, i) in ((1, 1), (0, 3)):
+                M.box(x, x + pw - 1.6, 0.8, 1.6, z, z + ph, PAPER, ch=0.1)
+                M.box(x + 2, x + pw - 4, 0.5, 1, z + ph / 2 - 1, z + ph / 2 + 1.4, mat("R" if i == 1 else "P2"), ch=0.1)
+                M.box(x - 0.6, x + pw - 1, -3.4, 0.6, z + ph - 1, z + ph + 0.6, HONEY, ch=0.3)
+            else:
+                M.box(x, x + pw - 1.6, 0, 1.6, z, z + ph, HONEY, ch=0.5, grain="x")
+                M.disc(x + pw / 2 - 0.8, z + 2.6, -1.2, 0.2, 1.1, BRASS)
+                cv = kit.Canvas(5, 7)
+                for yy, row in enumerate(("01110", "10001", "00001", "00110", "00100", "00000", "00100")):
+                    for xx, b in enumerate(row):
+                        if b == "1":
+                            cv.px(xx, yy, "B0")
+                M.decal(cv.a, round(x + pw / 2 - 3.2), h - 1 - round(z + ph - 1.6), oid=M.oid - 1)
+    return M
+
+
+def stamp_desk(w, h):
+    """A little standing desk by the door: Museum cards, an ink pad and the
+    stamp."""
+    M = Model()
+    tz, d = 27, 17
+    for x in (4, w - 7.6):
+        for y in (0, d - 4):
+            M.box(x, x + 3.6, y, y + 3.6, 0, tz, OAK)
+    M.box(5, w - 5, 0.8, d - 1, 5, 7, OAK)
+    M.box(5, w - 5, 0.4, 2, tz - 8, tz, OAK)
+    M.box(w / 2 - 9, w / 2 + 9, -0.4, 1, tz - 7, tz - 1.4, HONEY)
+    M.disc(w / 2, tz - 4.2, -1.4, 0, 1.2, BRASS)
+    M.box(1.5, w - 1.5, -1.4, d + 0.4, tz, tz + 2.2, OAK, ch=0.7)
+    z = tz + 2.2
+    for i in range(4):
+        M.box(8 + i * 0.4, 20 + i * 0.4, 2 + i * 0.3, 11, z + i * 0.8, z + 0.8 + i * 0.8, PAPER, ch=0.05, turn=i * 1.5)
+    M.box(25, 37, 3, 11, z, z + 2.4, mat("K1", "gloss"), ch=0.5)
+    M.box(26.4, 35.6, 4, 10, z + 2.2, z + 2.8, mat("1f4a7a", "cloth"), ch=0.2)
+    M.cyl(w - 17, 6, z, z + 2.6, 4.2, WALNUT, flat=0.6)
+    M.lathe(w - 17, 6, [(1.6, z + 2.4), (1.4, z + 6), (2.8, z + 9), (2.4, z + 12), (0.6, z + 13)], HONEY)
+    # a card stood up behind to say what it's for
+    M.box(9, 33, 13, 14, z, z + 16, PAPER, ch=0.2)
+    M.box(8, 34, 14, 15, z, z + 17, WALNUT, ch=0.4)
+    M.disc(21, z + 9.4, 12.2, 13, 4.6, mat("37591d"))
+    M.disc(21, z + 9.4, 11.8, 12.4, 3.4, PAPER)
+    M.box(18.6, 23.4, 11.4, 12, z + 8, z + 9.6, mat("37591d"), ch=0.05)
+    M.plate([(18, z + 9.6), (24, z + 9.6), (21, z + 11.8)], 11.4, 12, mat("37591d"))
+    M.box(12, 30, 12.4, 13, z + 1.6, z + 2.8, mat("B2"), ch=0.05)
+    return M
+
+
+def touch_table(w, h):
+    """Rocks to put your hands on: a low table with four blocks of the
+    Valley's stone, polished on top, and a brass-rimmed glass."""
+    M = Model()
+    d, tz = 22, 19
+    for x in (4, w - 8):
+        for y in (0, d - 4):
+            M.box(x, x + 4, y, y + 4, 0, tz, WALNUT)
+    M.box(5, w - 5, 1, d - 1, 4, 6, WALNUT)
+    M.box(4, w - 4, 0.4, 2, tz - 5, tz, WALNUT)
+    M.box(1.5, w - 1.5, -1.4, d + 0.4, tz, tz + 2.4, WALNUT, ch=0.8)
+    M.box(4, w - 4, 0.6, d - 2, tz + 2, tz + 2.8, mat("2c4a5e", "cloth"), ch=0.1)
+    z, n = tz + 2.8, 4
+    step = (w - 16) / n
+    for i, (c, spots) in enumerate((("d8d2c4", ("a49c90", "f0ece0")), ("b4b0ac", ("4a464a", "e4e0d8")), ("c4bcb0", ("f0d8c4", "e8c8b0")), ("5c5a60", ("a8a6a8", "38363c")))):
+        x = 8 + step * (i + 0.5)
+        r, tall = step / 2 - 1.6 - (i % 2), 7 + (i * 3) % 4
+        # broken blocks, a wide foot and a shouldered top, no two alike
+        M.lathe(x, 10, [(r, z), (r * 1.02, z + tall * 0.45), (r * 0.8, z + tall * 0.9), (r * 0.42, z + tall)], mat(c, "stone"), flat=0.62, seg=7, smooth=False, lump=0.13)
+        for k in range(10):
+            a, q = k * 2.4 + i, r * 0.8 * math.sqrt((k + 0.5) / 10)
+            M.ball(x + math.cos(a) * q, 10 - r * 0.62 + 0.6 + abs(math.cos(a)) * q * 0.4, z + 1.4 + (k * 37 % 10) / 10 * tall * 0.6, 1.2 if i == 2 else 0.75, mat(spots[k % 2], "stone"), 0.7, 0.6)
+        M.box(x - 5, x + 5, 0.4, 1.4, z - 0.2, z + 2.2, PAPER, ch=0.1)
+    # the glass, on a brass arm over the end of the table
+    M.tube([(w - 6, 15, tz + 2), (w - 6, 15, z + 17), (w - 12, 9, z + 19)], 0.9, BRASS)
+    M.disc(w - 17, z + 19, 7, 8.8, 6, BRASS)
+    M.disc(w - 17, z + 19, 6.6, 7.4, 4.7, mat("c8e0e4", "gloss"))
+    return M
+
+
+
 THINGS = {
     "lamp": floor_lamp(False), "lamp_ahw": floor_lamp(True), "plant": plant("rubber"), "plant_ahw": plant("palm"), "plant_ahw_brass": plant("brass"), "plant_ahw_fern": plant("fern"),
     "barrels": barrels, "store_barrels": barrels, "crates": crates, "cooler": cooler, "store_cooler": cooler, "safe": safe, "anvil": anvil, "log_box": log_box, "plush_bin": plush_bin,
@@ -1341,6 +1542,8 @@ THINGS = {
     "sequoia_round": sequoia_round, "strongbox": strongbox, "mail_sacks": mail_sacks, "flour_sacks": flour_sacks, "parcel_scale": parcel_scale, "bread_rack": bread_rack,
     "paint_table": paint_table, "coal_bin": coal_bin, "bellows": bellows, "pack_rack": packs_hung, "soup_table": soup_table, "pie_cart": pie_cart, "butter_churn": butter_churn,
     "ball_chain": ball_chain, "gear_stand": gear_stand, "palm_stand": palm_stand, "trunk_stack": trunk_stack,
+    "sequoia_slab": sequoia_round, "firefall_model": firefall_model, "stereoscope": stereoscope, "flip_board": flip_board, "stamp_desk": stamp_desk, "touch_table": touch_table,
+    **{"panel_" + k: museum_panel(k) for k in MUSEUM_PANELS},
     "boot_bench": boot_bench, "crash_pad": crash_pad, "practice_wall": practice_wall, "produce_table": produce_table, "rope_bin": rope_bin, "store_chalkboard": chalkboard,
     "walking_stick": walking_stick, "tally_rock": tally_rock, "kindling": kindling, "ferns": ferns, "fire_ring": fire_ring, "ledge": ledge, "bough_bed": bough_bed, "mirror": mirror,
 }
