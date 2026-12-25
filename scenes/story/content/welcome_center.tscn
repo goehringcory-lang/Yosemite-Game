@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/story/npc.tscn" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/story/welcome_ranger.gd" id="2_ranger"]
+[ext_resource type="Resource" path="res://data/characters/rangers/welcome_ranger.tres" id="3_rosa"]
+[ext_resource type="Script" path="res://scripts/objects/planner_kiosk.gd" id="4_kiosk"]
+[ext_resource type="Script" path="res://scripts/objects/conditions_board.gd" id="5_board"]
+[ext_resource type="Texture2D" path="res://assets/sprites/interiors/dressing/welcome_kiosk.png" id="6_kiosk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/interiors/dressing/welcome_screen.png" id="7_screen"]
+[ext_resource type="Texture2D" path="res://assets/sprites/interiors/dressing/welcome_board.png" id="8_board"]
+
+[sub_resource type="RectangleShape2D" id="Shape_kiosk"]
+size = Vector2(28, 10)
+
+[sub_resource type="RectangleShape2D" id="Shape_kiosk_hit"]
+size = Vector2(52, 56)
+
+[sub_resource type="RectangleShape2D" id="Shape_board"]
+size = Vector2(76, 8)
+
+[sub_resource type="RectangleShape2D" id="Shape_board_hit"]
+size = Vector2(84, 60)
+
+[node name="WelcomeCenterStory" type="Node2D"]
+
+[node name="RangerRosa" parent="." instance=ExtResource("1_npc")]
+script = ExtResource("2_ranger")
+character = ExtResource("3_rosa")
+spot = "door"
+offset = Vector2(0, -328)
+stands_still = true
+
+[node name="DeskScreen" type="Sprite2D" parent="."]
+position = Vector2(520, 201)
+texture = ExtResource("7_screen")
+offset = Vector2(0, -61)
+
+[node name="PlannerKiosk" type="StaticBody2D" parent="."]
+position = Vector2(228, 204)
+script = ExtResource("4_kiosk")
+
+[node name="Sprite" type="Sprite2D" parent="PlannerKiosk"]
+texture = ExtResource("6_kiosk")
+offset = Vector2(0, -34)
+
+[node name="Collision" type="CollisionShape2D" parent="PlannerKiosk"]
+position = Vector2(0, -5)
+shape = SubResource("Shape_kiosk")
+
+[node name="Hitbox" type="Area2D" parent="PlannerKiosk"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape2D" parent="PlannerKiosk/Hitbox"]
+position = Vector2(0, -24)
+shape = SubResource("Shape_kiosk_hit")
+
+[node name="ConditionsBoard" type="StaticBody2D" parent="."]
+position = Vector2(724, 200)
+script = ExtResource("5_board")
+title = "Today in the park"
+
+[node name="Sprite" type="Sprite2D" parent="ConditionsBoard"]
+texture = ExtResource("8_board")
+offset = Vector2(0, -38)
+
+[node name="Collision" type="CollisionShape2D" parent="ConditionsBoard"]
+position = Vector2(0, -4)
+shape = SubResource("Shape_board")
+
+[node name="Hitbox" type="Area2D" parent="ConditionsBoard"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape2D" parent="ConditionsBoard/Hitbox"]
+position = Vector2(0, -26)
+shape = SubResource("Shape_board_hit")

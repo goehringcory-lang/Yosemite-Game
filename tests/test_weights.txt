@@ -98,3 +98,4 @@ climb_v2_partner_test,15
 heart_stage_test,30
 climb_v2_hud_test,12
 mini_art_test,12
+welcome_center_test,12
