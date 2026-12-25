@@ -57,6 +57,10 @@ func _ready() -> void:
 	GameClock.paused = true
 	GameClock.season = GameClock.Season.SUMMER
 	GameClock.day = 6
+	# (a fair day, or a cloud's shadow may sit on the picture)
+	Weather.shape_off = true
+	Weather.park_today()
+	Weather._today = {"snow": 0.0, "rain": 0.0, "clouds": 0.12}
 	QuestLog.mark_event(Bikes.ABILITY)
 	for quest in ["tina_borrowed_wheels", "tina_strays"]:
 		QuestLog.completed.append(quest)
