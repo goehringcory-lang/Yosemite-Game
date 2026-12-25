@@ -1,0 +1,395 @@
+{
+	"_note": "Hikes and walks the Welcome Center can plan (HikePlanner, WelcomeDesk). Distances, climbs, times and difficulty are the National Park Service's own, from its day-hike pages (source on each); times and difficulty are left out where the park gives none. start and goal are real [longitude, latitude] (trailheads.json, geo_pins.json and regions.json give most); the planner draws the way between them along the game's own trails (MapRoute). length (hour, half or day) and see (falls, views, lakes with meadows, trees) are what the ranger picks by. closure is a Park.SEASONAL key, falls a Seasons.FALLS kind.",
+	"areas": [
+		["valley", "Valley"],
+		["glacier", "Glacier Pt"],
+		["tuolumne", "Tuolumne"],
+		["tioga", "Tioga"],
+		["groves", "Groves"],
+		["hetchy", "Hetch Hetchy"]
+	],
+	"hikes": [
+		{
+			"id": "lower_yosemite_fall", "area": "valley", "length": "hour", "see": ["falls"], "name": "Lower Yosemite Fall",
+			"miles": 1.0, "distance": "1 mile loop", "gain_ft": 50, "climb": "50 feet", "difficulty": "Easy",
+			"start": {"label": "Lower Yosemite Fall trailhead", "lonlat": [-119.5980, 37.7466], "region": "yosemite_village"},
+			"goal": {"label": "the foot of the fall", "lonlat": [-119.5966, 37.7497], "region": "yosemite_village"},
+			"falls": "yosemite",
+			"about": "A paved loop to the bottom of the lower fall, close enough to feel the spray in spring. The view of the whole falls is best from the start of the loop.",
+			"tip": "In May the spray soaks the bridge. By late summer the fall is a trickle, and by fall it's dry rock.",
+			"source": "https://www.nps.gov/yose/planyourvisit/valleyhikes.htm"
+		},
+		{
+			"id": "cooks_meadow", "area": "valley", "length": "hour", "see": ["views", "lakes"], "name": "Cook's Meadow Loop",
+			"miles": 1.0, "distance": "1 mile loop", "gain_ft": 0, "climb": "Flat", "difficulty": "Easy",
+			"start": {"label": "the Cook's Meadow boardwalk", "lonlat": [-119.5885, 37.7462], "region": "yosemite_village"},
+			"goal": {"label": "Sentinel Bridge", "lonlat": [-119.5878, 37.7432], "region": "yosemite_village"},
+			"about": "A flat loop across the meadow on the boardwalk, with Yosemite Falls behind you and Half Dome ahead from Sentinel Bridge.",
+			"tip": "Stay on the boardwalk: meadow soil packs down under feet and takes years to recover.",
+			"source": "https://www.nps.gov/yose/planyourvisit/valleyhikes.htm"
+		},
+		{
+			"id": "bridalveil_fall", "area": "valley", "length": "hour", "see": ["falls"], "name": "Bridalveil Fall",
+			"miles": 0.5, "distance": "0.5 mile round trip", "gain_ft": 80, "climb": "80 feet", "difficulty": "Easy",
+			"start": {"label": "Bridalveil Fall parking", "lonlat": [-119.65072, 37.71564], "region": "bridalveil_fall"},
+			"goal": {"label": "the viewpoint below the fall", "lonlat": [-119.6466, 37.7170], "region": "bridalveil_fall"},
+			"falls": "steady",
+			"about": "A short walk up to the foot of Bridalveil Fall. It runs all year, thin as a horse's tail by fall.",
+			"tip": "The rocks near the fall are slick with spray. Look from the viewpoint, not the boulders.",
+			"source": "https://www.nps.gov/yose/planyourvisit/valleyhikes.htm"
+		},
+		{
+			"id": "mirror_lake", "area": "valley", "length": "hour", "see": ["lakes", "views"], "name": "Mirror Lake",
+			"miles": 2.0, "distance": "2 miles round trip (5 mile loop)", "gain_ft": 100, "climb": "100 feet (200 for the loop)", "difficulty": "Easy to moderate",
+			"start": {"label": "Mirror Lake trailhead", "lonlat": [-119.55201, 37.74388], "region": "mirror_lake"},
+			"goal": {"label": "Mirror Lake", "lonlat": [-119.5480, 37.7460], "region": "mirror_lake"},
+			"falls": "ephemeral",
+			"about": "A gentle walk up Tenaya Creek to a seasonal lake under Half Dome's sheer face. The loop goes on around the lake and back down the other bank.",
+			"tip": "The lake is fullest in spring. By late summer it's a meadow with a creek through it, and that's worth seeing too.",
+			"source": "https://www.nps.gov/yose/planyourvisit/valleyhikes.htm"
+		},
+		{
+			"id": "vernal_footbridge", "area": "valley", "length": "hour", "see": ["falls"], "name": "Vernal Fall footbridge",
+			"miles": 1.6, "distance": "1.6 miles round trip", "gain_ft": 400, "climb": "400 feet", "difficulty": "Moderate", "time": "1 to 1.5 hours",
+			"start": {"label": "Happy Isles", "lonlat": [-119.55788, 37.7318], "region": "happy_isles"},
+			"goal": {"label": "the Vernal Fall footbridge", "lonlat": [-119.5515, 37.7262], "region": "happy_isles"},
+			"about": "A steep paved climb up the Merced to the footbridge, where Vernal Fall comes into view upriver.",
+			"tip": "Turn around here if you're short on time or legs: the bridge has the view, and the Mist Trail beyond is a staircase.",
+			"source": "https://www.nps.gov/yose/planyourvisit/vernalnevadatrail.htm"
+		},
+		{
+			"id": "vernal_fall", "area": "valley", "length": "half", "see": ["falls"], "name": "Top of Vernal Fall (Mist Trail)",
+			"miles": 2.4, "distance": "2.4 miles round trip", "gain_ft": 1000, "climb": "1,000 feet", "difficulty": "Strenuous", "time": "About 3 hours",
+			"start": {"label": "Happy Isles", "lonlat": [-119.55788, 37.7318], "region": "happy_isles"},
+			"via": [{"label": "the Vernal Fall footbridge", "lonlat": [-119.5515, 37.7262], "region": ""}],
+			"goal": {"label": "the top of Vernal Fall", "lonlat": [-119.5441, 37.7276], "region": "little_yosemite_valley"},
+			"closure": "mist_trail",
+			"about": "Up granite steps beside the fall, through its spray, to the brink. You will get wet in spring.",
+			"tip": "Never swim above the fall. Emerald Pool looks calm and isn't: swimming there is prohibited.",
+			"source": "https://www.nps.gov/yose/planyourvisit/vernalnevadatrail.htm"
+		},
+		{
+			"id": "nevada_fall", "area": "valley", "length": "day", "see": ["falls", "views"], "name": "Top of Nevada Fall",
+			"miles": 5.4, "distance": "5.4 miles round trip", "gain_ft": 2000, "climb": "2,000 feet", "difficulty": "Strenuous", "time": "5 to 6 hours",
+			"start": {"label": "Happy Isles", "lonlat": [-119.55788, 37.7318], "region": "happy_isles"},
+			"via": [
+				{"label": "the Vernal Fall footbridge", "lonlat": [-119.5515, 37.7262], "region": ""},
+				{"label": "the top of Vernal Fall", "lonlat": [-119.5441, 37.7276], "region": "little_yosemite_valley"}
+			],
+			"goal": {"label": "the top of Nevada Fall", "lonlat": [-119.5333, 37.7247], "region": "little_yosemite_valley"},
+			"closure": "mist_trail",
+			"about": "Up the Mist Trail past Vernal Fall and on to the brink of Nevada Fall, with Liberty Cap above. Come down the John Muir Trail for a loop and a gentler grade.",
+			"tip": "Start early in summer: the climb is in full sun by late morning. Carry more water than you think.",
+			"source": "https://www.nps.gov/yose/planyourvisit/vernalnevadatrail.htm"
+		},
+		{
+			"id": "half_dome", "area": "valley", "length": "day", "see": ["views"], "name": "Half Dome",
+			"miles": 14.0, "distance": "14 to 16.4 miles round trip", "gain_ft": 4800, "climb": "4,800 feet", "difficulty": "Strenuous",
+			"start": {"label": "Happy Isles", "lonlat": [-119.55788, 37.7318], "region": "happy_isles"},
+			"via": [{"label": "Little Yosemite Valley", "lonlat": [-119.5135, 37.7317], "region": "little_yosemite_valley"}],
+			"goal": {"label": "the summit of Half Dome", "lonlat": [-119.5332, 37.7459], "region": "half_dome"},
+			"closure": "half_dome_cables",
+			"permit": "Permits go by lottery while the cables are up.",
+			"about": "The big one: the Mist Trail, Little Yosemite Valley, Sub Dome's steps, then the cables up the last 400 feet of bare granite.",
+			"tip": "Leave by dawn and set a turnaround time. If there's thunder or the rock is wet, don't go up the cables.",
+			"source": "https://www.nps.gov/yose/planyourvisit/halfdome.htm"
+		},
+		{
+			"id": "columbia_rock", "area": "valley", "length": "half", "see": ["views"], "name": "Columbia Rock",
+			"miles": 2.0, "distance": "2 miles round trip", "gain_ft": 1000, "climb": "1,000 feet", "difficulty": "Moderate to strenuous",
+			"start": {"label": "the Yosemite Falls trailhead at Camp 4", "lonlat": [-119.6018, 37.7420], "region": "yosemite_falls_trail"},
+			"goal": {"label": "Columbia Rock", "lonlat": [-119.6040, 37.7461], "region": "yosemite_falls_trail"},
+			"about": "Steep switchbacks up the Yosemite Falls Trail to a railed point over the Valley, Half Dome and Sentinel Rock in view.",
+			"tip": "A good turnaround if Upper Yosemite Fall is too far today. The view is as good as most of the climb.",
+			"source": "https://www.nps.gov/yose/planyourvisit/valleyhikes.htm"
+		},
+		{
+			"id": "upper_yosemite_fall", "area": "valley", "length": "day", "see": ["falls", "views"], "name": "Top of Yosemite Falls",
+			"miles": 7.2, "distance": "7.2 miles round trip", "gain_ft": 2700, "climb": "2,700 feet", "difficulty": "Strenuous",
+			"start": {"label": "the Yosemite Falls trailhead at Camp 4", "lonlat": [-119.6018, 37.7420], "region": "yosemite_falls_trail"},
+			"via": [{"label": "Columbia Rock", "lonlat": [-119.6040, 37.7461], "region": "yosemite_falls_trail"}],
+			"goal": {"label": "the top of Yosemite Falls", "lonlat": [-119.5960, 37.7565], "region": "yosemite_point"},
+			"falls": "yosemite",
+			"about": "One of the oldest trails in the park, built from 1873 to 1877. It climbs past Columbia Rock and under the upper fall to the rim where Yosemite Creek goes over.",
+			"tip": "Stay behind the railing at the top. The creek's last few yards before the edge are smooth and fast.",
+			"source": "https://www.nps.gov/yose/planyourvisit/valleyhikes.htm"
+		},
+		{
+			"id": "snow_creek", "area": "valley", "length": "day", "see": ["views"], "name": "Snow Creek Trail",
+			"miles": 9.4, "distance": "9.4 miles round trip", "gain_ft": 2700, "climb": "2,700 feet", "difficulty": "Strenuous",
+			"start": {"label": "Mirror Lake trailhead", "lonlat": [-119.55201, 37.74388], "region": "mirror_lake"},
+			"goal": {"label": "the north rim above Tenaya Canyon", "lonlat": [-119.5290, 37.7620], "region": "snow_creek"},
+			"about": "Past Mirror Lake and up a long stack of switchbacks out of Tenaya Canyon to the north rim, with Half Dome straight across.",
+			"tip": "The switchbacks face south and bake in the afternoon. Go up in the morning shade.",
+			"source": "https://www.nps.gov/yose/planyourvisit/valleyhikes.htm"
+		},
+		{
+			"id": "four_mile", "area": "valley", "length": "day", "see": ["views"], "name": "Four Mile Trail",
+			"miles": 4.8, "distance": "4.8 miles one way", "gain_ft": 3200, "climb": "3,200 feet", "difficulty": "Strenuous",
+			"start": {"label": "the Four Mile trailhead", "lonlat": [-119.60303, 37.73416], "region": "four_mile_trailhead"},
+			"via": [{"label": "Union Point", "lonlat": [-119.5880, 37.7300], "region": "union_point"}],
+			"goal": {"label": "Glacier Point", "lonlat": [-119.5738, 37.7306], "region": "glacier_point"},
+			"closure": "four_mile_trail",
+			"about": "Straight up the south wall from the Valley floor to Glacier Point in switchbacks, past Union Point. (It was four miles once; it's longer now.)",
+			"tip": "Most people hike it one way and ride or walk back. Check that the upper trail is clear of ice before you go.",
+			"source": "https://www.nps.gov/yose/planyourvisit/valleyhikes.htm"
+		},
+		{
+			"id": "glacier_point_overlook", "area": "glacier", "length": "hour", "see": ["views"], "name": "Glacier Point overlook",
+			"miles": 0.3, "distance": "300 yards each way", "gain_ft": 0, "climb": "Paved, a gentle slope",
+			"start": {"label": "Glacier Point parking", "lonlat": [-119.57405, 37.7298], "region": "glacier_point"},
+			"goal": {"label": "the railing at Glacier Point", "lonlat": [-119.5738, 37.7310], "region": "glacier_point"},
+			"closure": "glacier_point_road",
+			"about": "A paved path to the railing 3,200 feet over the Valley, with Half Dome, Vernal and Nevada Falls and the high country spread out.",
+			"tip": "Sunset is the famous time. Sunrise is quieter, and the light comes up Tenaya Canyon onto Half Dome.",
+			"source": "https://www.nps.gov/yose/planyourvisit/glacierhikes.htm"
+		},
+		{
+			"id": "sentinel_dome", "area": "glacier", "length": "hour", "see": ["views"], "name": "Sentinel Dome",
+			"miles": 2.0, "distance": "2 miles round trip", "gain_ft": 400, "climb": "400 feet",
+			"start": {"label": "the Sentinel Dome trailhead", "lonlat": [-119.57589, 37.72689], "region": "glacier_point"},
+			"goal": {"label": "the top of Sentinel Dome", "lonlat": [-119.5844, 37.7230], "region": "glacier_point"},
+			"closure": "glacier_point_road",
+			"about": "Through red fir and up the bare back of a granite dome to a view all the way around: El Capitan, Yosemite Falls, Half Dome and the crest.",
+			"tip": "The last stretch is open granite. Stay off it in a thunderstorm.",
+			"source": "https://www.nps.gov/yose/planyourvisit/glacierhikes.htm"
+		},
+		{
+			"id": "taft_point", "area": "glacier", "length": "half", "see": ["views"], "name": "Taft Point",
+			"miles": 2.2, "distance": "2.2 miles round trip", "gain_ft": 200, "climb": "200 feet, on the way back",
+			"start": {"label": "the Taft Point trailhead", "lonlat": [-119.5870, 37.7126], "region": "taft_point"},
+			"goal": {"label": "Taft Point", "lonlat": [-119.6046, 37.7124], "region": "taft_point"},
+			"closure": "glacier_point_road",
+			"about": "Gently downhill through the woods, past the Fissures, to a railed point over a 3,000 foot drop with El Capitan across the Valley.",
+			"tip": "The Fissures are cracks straight down through the rim. Watch children and dogs, and stay back from edges with no railing.",
+			"source": "https://www.nps.gov/yose/planyourvisit/glacierhikes.htm"
+		},
+		{
+			"id": "mcgurk_meadow", "area": "glacier", "length": "hour", "see": ["lakes"], "name": "McGurk Meadow",
+			"miles": 1.6, "distance": "1.6 miles round trip", "gain_ft": 150, "climb": "150 feet, on the way back",
+			"start": {"label": "the McGurk Meadow trailhead", "lonlat": [-119.62656, 37.66993], "region": "bridalveil_creek"},
+			"goal": {"label": "McGurk Meadow", "lonlat": [-119.6318, 37.6799], "region": "bridalveil_creek"},
+			"closure": "glacier_point_road",
+			"about": "Through lodgepole pine to a long meadow and an old log cabin. Wildflowers in early summer.",
+			"tip": "Mosquitoes love this meadow in early summer. So do the flowers.",
+			"source": "https://www.nps.gov/yose/planyourvisit/glacierhikes.htm"
+		},
+		{
+			"id": "dewey_point", "area": "glacier", "length": "day", "see": ["views", "lakes"], "name": "Dewey Point",
+			"miles": 7.6, "distance": "7.6 miles round trip", "gain_ft": 750, "climb": "750 feet (250 down first, then 500 up)",
+			"start": {"label": "the McGurk Meadow trailhead", "lonlat": [-119.62656, 37.66993], "region": "bridalveil_creek"},
+			"via": [{"label": "McGurk Meadow", "lonlat": [-119.6318, 37.6799], "region": "bridalveil_creek"}],
+			"goal": {"label": "Dewey Point", "lonlat": [-119.6600, 37.7020], "region": "dewey_point"},
+			"closure": "glacier_point_road",
+			"about": "Past McGurk Meadow and along the south rim to a point with El Capitan and Bridalveil Fall below. A favorite ski and snowshoe trip in winter, from Badger Pass.",
+			"tip": "The rim at Dewey Point has no railing. Pick a spot well back to sit.",
+			"source": "https://www.nps.gov/yose/planyourvisit/glacierhikes.htm"
+		},
+		{
+			"id": "ostrander_lake", "area": "glacier", "length": "day", "see": ["lakes"], "name": "Ostrander Lake",
+			"miles": 12.0, "distance": "12 miles round trip", "gain_ft": 1500, "climb": "1,500 feet",
+			"start": {"label": "the Ostrander Lake trailhead", "lonlat": [-119.6000, 37.6700], "region": "bridalveil_creek"},
+			"goal": {"label": "Ostrander Lake", "lonlat": [-119.5506, 37.6283], "region": "ostrander_lake"},
+			"closure": "glacier_point_road",
+			"about": "A long walk through the forest to a lake under Horse Ridge, with a stone ski hut on its shore.",
+			"tip": "In winter the hut is a ski-in trip, by reservation. In summer, bring a bear canister if you camp.",
+			"source": "https://www.nps.gov/yose/planyourvisit/glacierhikes.htm"
+		},
+		{
+			"id": "panorama_trail", "area": "glacier", "length": "day", "see": ["views", "falls"], "name": "Panorama Trail",
+			"miles": 8.2, "distance": "8.2 miles one way", "gain_ft": 800, "climb": "800 feet up, then a long way down",
+			"start": {"label": "Glacier Point", "lonlat": [-119.5738, 37.7306], "region": "glacier_point"},
+			"via": [
+				{"label": "Illilouette Fall", "lonlat": [-119.5600, 37.7180], "region": "illilouette"},
+				{"label": "the top of Nevada Fall", "lonlat": [-119.5333, 37.7247], "region": "little_yosemite_valley"},
+				{"label": "the Vernal Fall footbridge", "lonlat": [-119.5515, 37.7262], "region": ""}
+			],
+			"goal": {"label": "Happy Isles", "lonlat": [-119.55788, 37.7318], "region": "happy_isles"},
+			"closure": "mist_trail",
+			"about": "From Glacier Point down to Illilouette Creek, up over the Panorama Cliff, then down past Nevada and Vernal Falls to the Valley. Half Dome in view most of the way.",
+			"tip": "It's a one-way hike. Take the bus up to Glacier Point in the morning and walk home.",
+			"source": "https://www.nps.gov/yose/planyourvisit/glacierhikes.htm"
+		},
+		{
+			"id": "soda_springs", "area": "tuolumne", "length": "hour", "see": ["lakes"], "name": "Parsons Lodge and Soda Springs",
+			"miles": 1.4, "distance": "1.4 miles round trip", "gain_ft": 0, "climb": "Mostly flat", "time": "About an hour",
+			"start": {"label": "Lembert Dome parking", "lonlat": [-119.35124, 37.87638], "region": "tuolumne_meadows"},
+			"goal": {"label": "Soda Springs", "lonlat": [-119.3700, 37.8780], "region": "tuolumne_meadows"},
+			"closure": "tioga_road",
+			"about": "Across Tuolumne Meadows to bubbling Soda Springs and Parsons Memorial Lodge, the Sierra Club's stone lodge from 1915.",
+			"tip": "Don't drink from the springs. Do look at the rusty ground around them: that's the iron in the water.",
+			"source": "https://www.nps.gov/yose/planyourvisit/tmhikes.htm"
+		},
+		{
+			"id": "dog_lake_lembert", "area": "tuolumne", "length": "half", "see": ["lakes", "views"], "name": "Dog Lake and Lembert Dome",
+			"miles": 3.8, "distance": "3.8 miles round trip", "gain_ft": 850, "climb": "850 feet, steep", "time": "3 to 4 hours",
+			"start": {"label": "Dog Lake and Lembert Dome parking", "lonlat": [-119.35124, 37.87638], "region": "tuolumne_meadows"},
+			"goal": {"label": "the top of Lembert Dome", "lonlat": [-119.3490, 37.8790], "region": "tuolumne_meadows"},
+			"closure": "tioga_road",
+			"about": "Up through lodgepole to a quiet lake, and up the dome's gentle back side to look down over the whole of Tuolumne Meadows.",
+			"tip": "The dome's front is steep, smooth and drops off. Go up and down the back.",
+			"source": "https://www.nps.gov/yose/planyourvisit/tmhikes.htm"
+		},
+		{
+			"id": "elizabeth_lake", "area": "tuolumne", "length": "day", "see": ["lakes"], "name": "Elizabeth Lake",
+			"miles": 6.8, "distance": "6.8 miles round trip", "gain_ft": 1000, "climb": "1,000 feet", "time": "6 to 7 hours",
+			"start": {"label": "Tuolumne Meadows Visitor Center", "lonlat": [-119.36532, 37.87267], "region": "tuolumne_meadows"},
+			"goal": {"label": "Elizabeth Lake", "lonlat": [-119.3650, 37.8420], "region": ""},
+			"closure": "tioga_road",
+			"about": "Up from the campground to a lake in a basin under Unicorn Peak's horn.",
+			"tip": "Afternoon thunderstorms are common up here in summer. Be off the high ground by early afternoon.",
+			"source": "https://www.nps.gov/yose/planyourvisit/tmhikes.htm"
+		},
+		{
+			"id": "cathedral_lakes", "area": "tuolumne", "length": "day", "see": ["lakes", "views"], "name": "Cathedral Lakes",
+			"miles": 7.6, "distance": "7.6 miles round trip", "gain_ft": 1000, "climb": "1,000 feet", "time": "6 to 7 hours",
+			"start": {"label": "Tuolumne Meadows Visitor Center", "lonlat": [-119.36532, 37.87267], "region": "tuolumne_meadows"},
+			"goal": {"label": "Lower Cathedral Lake", "lonlat": [-119.4190, 37.8400], "region": "cathedral_lakes"},
+			"closure": "tioga_road",
+			"about": "Along the John Muir Trail to two lakes under Cathedral Peak's spires. Lower Cathedral Lake has the famous reflection.",
+			"tip": "The meadow by the lower lake is fragile. Walk around its edge on rock where you can.",
+			"source": "https://www.nps.gov/yose/planyourvisit/tmhikes.htm"
+		},
+		{
+			"id": "gaylor_lakes", "area": "tuolumne", "length": "half", "see": ["lakes", "views"], "name": "Gaylor Lakes",
+			"miles": 2.6, "distance": "2.6 miles round trip", "gain_ft": 500, "climb": "500 feet, short and steep", "time": "2 to 3 hours",
+			"start": {"label": "Tioga Pass Entrance", "lonlat": [-119.2579, 37.9110], "region": "tioga_pass"},
+			"goal": {"label": "Middle Gaylor Lake", "lonlat": [-119.2680, 37.9220], "region": "gaylor_lakes"},
+			"closure": "tioga_road",
+			"about": "Steeply up from the park's highest entrance to alpine lakes, with the ruins of the Great Sierra Mine above them.",
+			"tip": "You start at nearly 10,000 feet. Go slowly, and turn back if your head aches.",
+			"source": "https://www.nps.gov/yose/planyourvisit/tmhikes.htm"
+		},
+		{
+			"id": "mono_pass", "area": "tuolumne", "length": "day", "see": ["views"], "name": "Mono Pass",
+			"miles": 8.0, "distance": "8 miles round trip", "gain_ft": 1000, "climb": "1,000 feet", "time": "5 to 7 hours",
+			"start": {"label": "the Mono Pass trailhead at Dana Meadows", "lonlat": [-119.2625, 37.8908], "region": "tioga_pass"},
+			"goal": {"label": "Mono Pass", "lonlat": [-119.2135, 37.8552], "region": "mono_pass"},
+			"closure": "tioga_road",
+			"about": "An old trading route over the crest, past the log cabins of the Golden Crown Mine, with Mono Lake far below on the other side.",
+			"tip": "Leave the cabins as you find them: they're over a century old.",
+			"source": "https://www.nps.gov/yose/planyourvisit/tmhikes.htm"
+		},
+		{
+			"id": "glen_aulin", "area": "tuolumne", "length": "day", "see": ["falls"], "name": "Glen Aulin",
+			"miles": 11.0, "distance": "11 miles round trip", "gain_ft": 800, "climb": "800 feet, on the way back", "time": "6 to 8 hours",
+			"start": {"label": "Lembert Dome parking", "lonlat": [-119.35124, 37.87638], "region": "tuolumne_meadows"},
+			"via": [{"label": "Soda Springs", "lonlat": [-119.3700, 37.8780], "region": "tuolumne_meadows"}],
+			"goal": {"label": "the White Cascade at Glen Aulin", "lonlat": [-119.4220, 37.9100], "region": "glen_aulin"},
+			"closure": "tioga_road",
+			"about": "Down the Tuolumne River past Tuolumne Falls to the White Cascade and its pool, beside the Glen Aulin High Sierra Camp.",
+			"tip": "Going on to Waterwheel Falls makes it 19 miles there and back. Most people save that for an overnight.",
+			"source": "https://www.nps.gov/yose/planyourvisit/tmhikes.htm"
+		},
+		{
+			"id": "may_lake", "area": "tioga", "length": "half", "see": ["lakes"], "name": "May Lake",
+			"miles": 2.4, "distance": "2.4 miles round trip", "gain_ft": 485, "climb": "485 feet",
+			"start": {"label": "the May Lake trailhead", "lonlat": [-119.49126, 37.8327], "region": "may_lake"},
+			"goal": {"label": "May Lake", "lonlat": [-119.4925, 37.8443], "region": "may_lake"},
+			"closure": "tioga_road",
+			"about": "A short climb over granite to a lake under Mount Hoffmann, the middle of the park, with a High Sierra Camp on its shore.",
+			"tip": "From the lake, the use trail up Mount Hoffmann is a big step up. Know your way down before you go.",
+			"source": "https://www.nps.gov/yose/planyourvisit/whitewolf.htm"
+		},
+		{
+			"id": "lukens_lake", "area": "tioga", "length": "hour", "see": ["lakes"], "name": "Lukens Lake",
+			"miles": 1.6, "distance": "1.6 miles round trip", "gain_ft": 200, "climb": "200 feet",
+			"start": {"label": "the Lukens Lake trailhead", "lonlat": [-119.61774, 37.85153], "region": "white_wolf"},
+			"goal": {"label": "Lukens Lake", "lonlat": [-119.6161, 37.8599], "region": "white_wolf"},
+			"closure": "tioga_road",
+			"about": "Up over a low saddle to a small lake ringed by meadow. Wildflowers in midsummer.",
+			"tip": "A good first hike for small legs.",
+			"source": "https://www.nps.gov/yose/planyourvisit/whitewolf.htm"
+		},
+		{
+			"id": "harden_lake", "area": "tioga", "length": "half", "see": ["lakes"], "name": "Harden Lake",
+			"miles": 5.8, "distance": "5.8 miles round trip", "gain_ft": 390, "climb": "390 feet, on the way back",
+			"start": {"label": "White Wolf", "lonlat": [-119.6502, 37.8694], "region": "white_wolf"},
+			"goal": {"label": "Harden Lake", "lonlat": [-119.6758, 37.8958], "region": "white_wolf"},
+			"closure": "tioga_road",
+			"about": "Down an old road and trail to a lake that warms up enough for a swim by late summer.",
+			"tip": "The lake shrinks a lot by fall. Go in early summer for the fullest water.",
+			"source": "https://www.nps.gov/yose/planyourvisit/whitewolf.htm"
+		},
+		{
+			"id": "ten_lakes", "area": "tioga", "length": "day", "see": ["lakes"], "name": "Ten Lakes",
+			"miles": 12.6, "distance": "12.6 miles round trip", "gain_ft": 2200, "climb": "2,200 feet",
+			"start": {"label": "the Ten Lakes trailhead", "lonlat": [-119.57357, 37.85041], "region": "yosemite_creek"},
+			"goal": {"label": "Ten Lakes", "lonlat": [-119.5300, 37.9000], "region": "ten_lakes"},
+			"closure": "tioga_road",
+			"about": "Up through forest and meadow to Ten Lakes Pass, then down to a basin of lakes. Most people make it an overnight.",
+			"tip": "Camping needs a wilderness permit, and a bear canister for your food.",
+			"source": "https://www.nps.gov/yose/planyourvisit/whitewolf.htm"
+		},
+		{
+			"id": "tuolumne_grove", "area": "groves", "length": "half", "see": ["trees"], "name": "Tuolumne Grove",
+			"miles": 2.5, "distance": "2.5 miles round trip", "gain_ft": 500, "climb": "500 feet, on the way back",
+			"start": {"label": "the Tuolumne Grove trailhead at Crane Flat", "lonlat": [-119.79832, 37.75555], "region": "crane_flat"},
+			"goal": {"label": "the Tuolumne Grove", "lonlat": [-119.8080, 37.7678], "region": "tuolumne_grove"},
+			"about": "Down an old road to about two dozen giant sequoias, and the Dead Giant, a stump you can walk through.",
+			"tip": "It's all downhill going in, so save your legs for the climb back.",
+			"source": "https://www.nps.gov/yose/planyourvisit/whitewolf.htm"
+		},
+		{
+			"id": "merced_grove", "area": "groves", "length": "half", "see": ["trees"], "name": "Merced Grove",
+			"miles": 3.0, "distance": "3 miles round trip", "gain_ft": 520, "climb": "520 feet, on the way back",
+			"start": {"label": "the Merced Grove trailhead", "lonlat": [-119.80685, 37.75185], "region": "crane_flat"},
+			"goal": {"label": "the Merced Grove", "lonlat": [-119.8378, 37.7474], "region": "merced_grove"},
+			"about": "The park's smallest and quietest sequoia grove, down a dirt road, with an old log cabin among the trees.",
+			"tip": "Fewer people come here than to any other grove. Sit a while and listen.",
+			"source": "https://www.nps.gov/yose/planyourvisit/whitewolf.htm"
+		},
+		{
+			"id": "big_trees_loop", "area": "groves", "length": "hour", "see": ["trees"], "name": "Big Trees Loop",
+			"miles": 0.3, "distance": "0.3 mile round trip", "gain_ft": 0, "climb": "Flat: pavement, dirt and boardwalk",
+			"start": {"label": "the Mariposa Grove Arrival Area", "lonlat": [-119.61745, 37.50292], "region": "mariposa_grove"},
+			"goal": {"label": "the Fallen Monarch", "lonlat": [-119.6140, 37.5030], "region": "mariposa_grove"},
+			"about": "A short, level loop among giant sequoias, past the Fallen Monarch, a tree that came down centuries ago.",
+			"tip": "The shuttle from the Welcome Plaza runs here in season. In winter, walk or ski up the road.",
+			"source": "https://www.nps.gov/yose/planyourvisit/wawonahikes.htm"
+		},
+		{
+			"id": "grizzly_giant", "area": "groves", "length": "hour", "see": ["trees"], "name": "Grizzly Giant Loop",
+			"miles": 2.0, "distance": "2 miles round trip", "gain_ft": 300, "climb": "300 feet",
+			"start": {"label": "the Mariposa Grove Arrival Area", "lonlat": [-119.61745, 37.50292], "region": "mariposa_grove"},
+			"goal": {"label": "the Grizzly Giant", "lonlat": [-119.6018, 37.5035], "region": "mariposa_grove"},
+			"about": "Up to the Grizzly Giant, one of the oldest sequoias in the grove, and on to the California Tunnel Tree.",
+			"tip": "Stay on the trail: sequoia roots are shallow, and feet pack the soil they drink through.",
+			"source": "https://www.nps.gov/yose/planyourvisit/wawonahikes.htm"
+		},
+		{
+			"id": "guardians_loop", "area": "groves", "length": "day", "see": ["trees"], "name": "Guardians Loop",
+			"miles": 6.5, "distance": "6.5 miles round trip", "gain_ft": 1000, "climb": "1,000 feet",
+			"start": {"label": "the Mariposa Grove Arrival Area", "lonlat": [-119.61745, 37.50292], "region": "mariposa_grove"},
+			"via": [{"label": "the Grizzly Giant", "lonlat": [-119.6018, 37.5035], "region": "mariposa_grove"}],
+			"goal": {"label": "Galen Clark's cabin in the upper grove", "lonlat": [-119.5983, 37.5139], "region": "mariposa_grove"},
+			"about": "Through the whole grove to the upper grove and the cabin named for Galen Clark, the grove's first guardian.",
+			"tip": "The upper grove is quiet even when the lower trails are busy.",
+			"source": "https://www.nps.gov/yose/planyourvisit/wawonahikes.htm"
+		},
+		{
+			"id": "wawona_point", "area": "groves", "length": "day", "see": ["trees", "views"], "name": "Wawona Point",
+			"miles": 7.75, "distance": "7.75 miles round trip", "gain_ft": 1200, "climb": "1,200 feet",
+			"start": {"label": "the Mariposa Grove Arrival Area", "lonlat": [-119.61745, 37.50292], "region": "mariposa_grove"},
+			"via": [{"label": "Galen Clark's cabin", "lonlat": [-119.5983, 37.5139], "region": "mariposa_grove"}],
+			"goal": {"label": "Wawona Point", "lonlat": [-119.6006, 37.5186], "region": "mariposa_grove"},
+			"about": "Up through the grove and out to a point looking down on Wawona and its meadow.",
+			"tip": "The last stretch is an old road. Turn around at the cabin if you're tired: the trees are the reason to come.",
+			"source": "https://www.nps.gov/yose/planyourvisit/wawonahikes.htm"
+		},
+		{
+			"id": "wapama_falls", "area": "hetchy", "length": "half", "see": ["falls", "lakes"], "name": "Wapama Falls",
+			"miles": 5.0, "distance": "5 miles round trip", "gain_ft": 507, "climb": "507 feet, up and down",
+			"start": {"label": "O'Shaughnessy Dam", "lonlat": [-119.79765, 37.94833], "region": "hetch_hetchy"},
+			"via": [
+				{"label": "the tunnel", "lonlat": [-119.7903, 37.9526], "region": ""},
+				{"label": "the north shore", "lonlat": [-119.7781, 37.9596], "region": ""}
+			],
+			"goal": {"label": "the footbridges below Wapama Falls", "lonlat": [-119.7660, 37.9610], "region": "hetch_hetchy"},
+			"falls": "wapama",
+			"about": "Across the dam, through the tunnel and along the reservoir's north shore to footbridges at the foot of Wapama Falls.",
+			"tip": "In a big spring the falls pour over the bridges. If water is crossing them, don't.",
+			"source": "https://www.nps.gov/yose/planyourvisit/hetchhetchy.htm"
+		}
+	]
+}

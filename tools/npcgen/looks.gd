@@ -512,6 +512,11 @@ const LOOKS := {
 	# The night sky program (AstronomyProgram): Dara Whitlow, a Yosemite
 	# Conservancy naturalist in the Conservancy's forest-green fleece, and
 	# the evening's stargazers, present-day visitors.
+	# The ranger at the Valley Welcome Center's desk (WelcomeRanger): a
+	# present-day NPS ranger in the gray shirt, green trousers and flat hat.
+	"welcome_ranger": {"skin": SKIN_TAN, "hair": "2a1c14", "hair_style": "bun",
+		"hat": "campaign", "hat_color": "8a7448", "hat_band": "3a2a20", "top": "b0ae9c", "top_style": "shirt", "top2": "8e8c7c",
+		"bottom": "3e5034", "bottom_style": "pants", "belt": "3a2a20", "badge": "e0c060", "shoes": "3a2a20", "carry": ["notebook"]},
 	"dara_whitlow": {"skin": SKIN_BROWN, "hair": "2a1a12", "hair_style": "braid", "hat": "beanie", "hat_color": "3a4a5a",
 		"top": "2e5a3e", "top_style": "jacket", "top2": "1e3e2a", "bottom": "4a4438", "bottom_style": "pants", "belt": "2a2018",
 		"shoes": "3a2a20", "carry": ["notebook"]},

@@ -1,0 +1,1116 @@
+{
+	"_note": "Written by tools/welcome/build_ranger_answers.py from the Yosemite Handbook (a December 2026 draft by Cory, not an NPS publication). Each answer keeps its source for writers; players don't see it.",
+	"subjects": [
+		{
+			"id": "rock",
+			"name": "Rock and ice",
+			"questions": [
+				{
+					"q": "What happened to the other half of Half Dome?",
+					"a": "There never was another half. More than half of the original granite dome still stands. Its sheer northwest face follows a vertical fracture that already cut through the rock; glacial ice and falling rock sheared slabs away along that crack, and rockfall continues shaping it today.",
+					"back": "View Half Dome in profile from Washburn Point or Glacier Point. How much of the dome looks truly missing?",
+					"more": "Yosemite's largest ancient glaciers nearly reached the summit, whereas the last glacier filled Yosemite Valley only about halfway. Curved rock sheets peeling off like onion layers formed the dome's rounded back.",
+					"source": "NPS geology exhibits"
+				},
+				{
+					"q": "How tall is El Capitan?",
+					"a": "El Capitan rises about 3,000 feet from base to summit, roughly two Empire State Buildings stacked end to end. Scan the cliff for a tiny speck of a climber to grasp its true scale.",
+					"back": "Pick a tall pine at the foot of the cliff. How many of those trees would you need to stack to reach the rim?",
+					"more": "El Capitan is not one uniform block: geologic mapping revealed seven distinct types of granite emplaced in pulses over about three million years.",
+					"source": "Putnam and others 2015"
+				},
+				{
+					"q": "What made this valley?",
+					"a": "Rivers, glacial ice, and falling rock sculpted Yosemite Valley, in that order, and rockfall is still working today. An ancient river cut the first canyon, glaciers deepened and widened it beginning about two and a half million years ago, and rockfalls continue reshaping the walls.",
+					"back": "Which of those three forces could you see or hear at work today?",
+					"more": "A 2022 study concluded that most of the canyon's depth was carved within the last 10 million years, and likely the last 5 million, out of granite about 100 million years old.",
+					"source": "See the page on ice"
+				},
+				{
+					"q": "What are the black stripes on the cliffs?",
+					"a": "Those dark streaks are living lichens thriving wherever seasonal runoff trickles down the granite. Each stripe maps the path of water across the cliff.",
+					"back": "Find a dark stripe that looks completely dry right now. Where will its water come from next spring?",
+					"more": "Yosemite likely supports more than 500 lichen species. Because many lichens react quickly to air pollution, scientists monitor them as indicators of air quality.",
+					"source": "NPS, Lichens"
+				},
+				{
+					"q": "Is it safe to stand under these cliffs?",
+					"a": "Rockfalls happen regularly here, averaging about one recorded event a week, mostly small and far from people. If you see a rockfall start from the valley floor, move immediately away from the cliff toward the center of Yosemite Valley. If you are directly beneath falling rock, shelter behind the largest nearby boulder.",
+					"back": "Look at the boulders resting nearby. Where did they break loose, and which one looks like the most recent arrival?",
+					"more": "Park records from 1857 to 2025 document 19 deaths and 108 injuries from rockfalls.",
+					"source": "NPS, Rockfall"
+				},
+				{
+					"q": "Why is the valley floor so flat?",
+					"a": "You are standing atop deep lake and river sediment. Glaciers scoured Yosemite Valley far deeper than today's meadows, and rivers and an ancient lake later filled the basin with up to about 2,000 feet of sand, gravel, and mud. Solid bedrock lies far beneath your feet.",
+					"back": "If you started digging straight down here, how long would it take to strike solid granite?",
+					"more": "Yosemite Falls drops 2,425 feet. In the deepest basin beneath the valley floor, glacial sediment is nearly that thick.",
+					"source": "See the page on ice"
+				},
+				{
+					"q": "Are there any glaciers left?",
+					"a": "Two small glaciers remain high on Mount Lyell and Mount Maclure. The Maclure Glacier still crept downhill at about three-quarters of an inch per day in 2022, while the Lyell Glacier has stopped flowing and no longer behaves as an active glacier. Both have lost more than two-thirds of their 1883 area.",
+					"back": "How would Yosemite's rivers look in September once the last glacial ice vanishes?",
+					"more": "A 2025 study found that Sierra Nevada glaciers never completely disappeared after the last ice age. People have never seen these peaks without them.",
+					"source": "NPS, Lyell Glacier"
+				},
+				{
+					"q": "Is it all one piece of rock?",
+					"a": "From a distance it looks seamless, yet Yosemite contains about 35 distinct granite bodies, called plutons. Each rose underground millions of years apart and cooled with its own blend of mineral crystals.",
+					"back": "Find two pieces of granite near your feet that look different. What clues distinguish their crystal patterns?",
+					"more": "Even Half Dome's granite assembled slowly, with crystal ages spanning about four million years.",
+					"source": "See the page on rock"
+				},
+				{
+					"q": "Why is that rock so shiny?",
+					"a": "A glacier polished that bedrock 15,000 years ago or more. Moving ice pulverized rock into fine paste and smeared it back onto the granite like a glossy varnish thinner than a human hair.",
+					"back": "Run your fingertips in one direction across the polish, then sideways. Can you feel fine scratches showing which way the ice flowed?",
+					"more": "For decades geologists thought ice simply sanded rock smooth. In 2017 microscope studies of Yosemite's glacial polish revealed a glassy coating only a few thousandths of a millimeter thick.",
+					"source": "Siman-Tov, Stock and others 2017"
+				},
+				{
+					"q": "Why are there so many domes?",
+					"a": "Yosemite's granite fractures in curved outer shells, a process called exfoliation that peels rock like layers of an onion. Sharp corners shed first, gradually rounding massive blocks into smooth domes.",
+					"back": "Look for a stepped ledge along a nearby dome. How thick does a single peeling slab appear?",
+					"more": "Geologists still investigate how exfoliation sheets form. Traditional theory points to pressure release as overlying rock eroded away, while newer research shows compressive stress along curved surfaces can also pry sheets apart.",
+					"source": "Physics Today, on work by S. Martel"
+				},
+				{
+					"q": "What is that dark shape on El Capitan?",
+					"a": "Visitors and climbers call it the North America Wall. That dark rock is diorite, a molten intrusion that forced its way into the paler granite after the granite had already solidified, making the dark rock younger.",
+					"back": "Can you trace Florida on the wall? Now look for another shape no one has named yet.",
+					"more": "",
+					"source": "See the page on rock"
+				},
+				{
+					"q": "Do you have earthquakes here?",
+					"a": "Yes, though the largest earthquakes usually originate along faults east of the Sierra Nevada. In March 1872 a powerful quake shook Yosemite Valley at 2:30 am. John Muir ran outside shouting, \"A noble earthquake!\" and watched Eagle Rock collapse in the moonlight.",
+					"back": "If a strong earthquake struck tonight, where in Yosemite Valley would you want your tent pitched, and where would you avoid?",
+					"more": "An earthquake on that same eastern fault likely triggered the El Capitan rock avalanche about 3,600 years ago; most visitors drive right past its boulder pile. Muir described the crashing 1872 boulders as \"an arc of glowing, passionate fire.\"",
+					"source": "Muir, The Yosemite, 1912"
+				}
+			]
+		},
+		{
+			"id": "water",
+			"name": "Waterfalls and rivers",
+			"questions": [
+				{
+					"q": "Why is Yosemite Falls dry?",
+					"a": "Yosemite Falls runs on snowmelt, and the snowpack above the rim is gone. Thin soils on the upper granite plateau hold little water for late summer. The fall usually begins flowing with late-autumn storms, peaks in May, and fades by the end of July. Visit in May and you will hear it before you see it.",
+					"back": "What conditions above the rim would have to change for Yosemite Falls to flow all summer?",
+					"more": "In 2026 half of the Merced River's annual runoff had passed Happy Isles by April 12, the earliest date on record. Our data for 2026 remain preliminary.",
+					"source": "NPS, Waterfalls"
+				},
+				{
+					"q": "When is the best time to see the waterfalls?",
+					"a": "May offers peak flow in most years as high-country snow melts fastest. Bridalveil, Vernal, and Nevada Falls flow year-round, while Yosemite Falls, Ribbon Fall, and Sentinel Falls usually dry up by late summer.",
+					"back": "If Sierra snowpack keeps melting earlier, which month might rangers recommend in 2050?",
+					"more": "The date by which half the year's Merced River flow passes Happy Isles has shifted about 11 days earlier over 110 years.",
+					"source": "NPS, Waterfalls"
+				},
+				{
+					"q": "How high is Yosemite Falls?",
+					"a": "Yosemite Falls plunges 2,425 feet from crest to base, nearly half a mile, across three connected sections: Upper Yosemite Fall, the middle cascades, and Lower Yosemite Fall.",
+					"back": "Pick a burst of whitewater at the top and track it downward. How many seconds does it take to reach the ledge?",
+					"more": "Upper Yosemite Fall drops 1,430 feet, the middle cascades 675 feet, and Lower Yosemite Fall 320 feet.",
+					"source": "NPS, Waterfalls"
+				},
+				{
+					"q": "What time do you turn the falls on?",
+					"a": "No switch controls Yosemite's waterfalls, yet their flow truly rises and falls each day. Afternoon sun melts high-country snow, and that surge takes hours to travel downstream. In spring, the Merced River leaves Yosemite Valley at its peak late at night, between about 11 pm and 3 am.",
+					"back": "If you wanted to hear Yosemite Falls at its loudest, what hour would you return?",
+					"more": "This question appears on a classic list of real questions visitors ask rangers, and it opens a great window into mountain hydrology.",
+					"source": "NPS Ranger Notes, Rollercoaster Rivers"
+				},
+				{
+					"q": "Can I drink the river water?",
+					"a": "Treat all river and stream water before drinking. Clear mountain water can carry microscopic parasites such as Giardia. Boil it, filter it properly, or refill from park drinking fountains.",
+					"back": "What invisible organisms might live inside a single clear handful of river water?",
+					"more": "",
+					"source": "NPS, Your health"
+				},
+				{
+					"q": "Is it safe to swim here?",
+					"a": "Slow, shallow stretches in late summer can be safe for wading, yet cold, swift spring rivers claim lives. Never swim above a waterfall, and stay off wet granite beside river drops. Drowning is the second most common cause of death in Yosemite.",
+					"back": "Toss a small twig into the current and watch it for ten seconds. Could you stay on your feet in water moving that fast?",
+					"more": "From 2002 to 2011, sixteen people drowned in Yosemite's creeks and rivers. Swimming is prohibited in Emerald Pool above Vernal Fall.",
+					"source": "NPS, Water safety"
+				},
+				{
+					"q": "Can you really see a rainbow at night?",
+					"a": "Yes, a bright full moon can cast a lunar rainbow, called a moonbow, in the spray of Lower Yosemite Fall each spring. Because human eyes struggle to detect color in dim light, a moonbow looks silvery white in person, while a long-exposure camera reveals every color.",
+					"back": "Where is the sun when you spot a daytime rainbow, and where must the moon stand tonight?",
+					"more": "Your best chance falls around the full moons of April, May, and June when waterfall mist is dense.",
+					"source": "National Geographic, on moonbows"
+				},
+				{
+					"q": "When is the Firefall?",
+					"a": "Yosemite has known two different Firefalls. The historic human-made Firefall pushed burning embers off Glacier Point and ended in 1968. Today, during roughly two weeks in mid-to-late February, the setting sun illuminates Horsetail Fall in glowing orange whenever water flows and western skies stay clear.",
+					"back": "Which Firefall would you rather witness, and would you have supported ending the first one?",
+					"more": "The historic Firefall began around 1872 and ran for most of 96 years. In some years the park requires February weekend reservations for Horsetail Fall; none were required in 2026. Check current advisories before visiting.",
+					"source": "NPS questions page"
+				},
+				{
+					"q": "Where do I stand to see Horsetail Fall glow?",
+					"a": "Park at Yosemite Falls parking and walk 1.5 miles to the designated viewing area near El Capitan Picnic Area. On peak February evenings, one lane of Northside Drive closes to vehicles for pedestrians.",
+					"back": "If clouds block the sunset glow, how will you spend the rest of a quiet winter evening in the valley?",
+					"more": "The Merced River and its banks between Cathedral Beach and Sentinel Beach close during the event to protect riparian habitat. Even faint western haze can prevent the glow.",
+					"source": "NPS, Horsetail Fall"
+				},
+				{
+					"q": "What is that slush floating down the creek?",
+					"a": "That moving slush is frazil ice. On frigid spring nights, mist from waterfalls freezes midair into microscopic crystals that fall into the creek and thicken the water by dawn.",
+					"back": "Why do you think all that slush usually disappears by 9 am?",
+					"more": "Frazil ice forms most often in April, and occasionally in March or May, along Yosemite Creek below Lower Yosemite Fall, as well as Ribbon and Sentinel Creeks.",
+					"source": "NPS, Frazil ice"
+				},
+				{
+					"q": "What is that white hill at the bottom of the upper fall?",
+					"a": "That mound is a winter ice cone. Freezing spray coats the cliff, breaks free, and piles up month after month at the base of Upper Yosemite Fall.",
+					"back": "Compare the ice cone with nearby trees. How tall does it appear?",
+					"more": "In February 1932 a park naturalist climbed the ice cone and estimated its height at about 300 feet. You can read that account in the ranger notebook.",
+					"source": "Yosemite Nature Notes 11-5, 1932"
+				},
+				{
+					"q": "Where does all this water go?",
+					"a": "The Merced River flows west to irrigate farms across California's San Joaquin Valley. Yosemite's other major waterway, the Tuolumne River, fills Hetch Hetchy Reservoir and supplies drinking water to about 2.7 million residents of the San Francisco Bay Area.",
+					"back": "Does anyone in our group live near San Francisco? You may have poured a glass of Yosemite snowmelt this morning.",
+					"more": "",
+					"source": "NPS, Remember Hetch Hetchy"
+				}
+			]
+		},
+		{
+			"id": "animals",
+			"name": "Animals and bears",
+			"questions": [
+				{
+					"q": "Will a bear attack me?",
+					"a": "An attack is exceedingly unlikely. No black bear has ever killed or seriously injured a person in Yosemite. Keep at least 50 yards away, and if a bear approaches you, stand your ground and yell loudly.",
+					"back": "What do you think the bear is watching for when it sees people?",
+					"more": "Mule deer have injured more visitors in Yosemite than black bears have.",
+					"source": "NPS: Black bears"
+				},
+				{
+					"q": "Can I carry bear spray?",
+					"a": "No. Bear spray is prohibited in Yosemite National Park. Proper food storage and your voice are your best safety tools here.",
+					"back": "What is the boldest, loudest phrase you can shout to haze a bear?",
+					"more": "Yosemite's black bears almost always retreat when visitors shout firmly and stand tall.",
+					"source": "NPS: Wilderness regulations"
+				},
+				{
+					"q": "Why can't I hang my food in a tree?",
+					"a": "Yosemite bears learned how to defeat hanging food bags long ago, so tree-hanging is illegal across the park. Overnight backpackers must carry an approved bear-resistant canister.",
+					"back": "If you had no hands, how would you try to open a sealed canister?",
+					"more": "Bear-resistant steel food lockers are available at every campground and most major trailheads.",
+					"source": "NPS: Wilderness regulations"
+				},
+				{
+					"q": "What does the ear tag on that bear mean?",
+					"a": "Ear tags help Yosemite's bear management team identify individual bears. Seeing a tag does not mean the bear is in trouble.",
+					"back": "If you could follow one individual bear for years, what would you want to learn?",
+					"more": "Some bears also wear GPS collars so rangers can intercept them before they reach campgrounds.",
+					"source": "NPS: Bear management"
+				},
+				{
+					"q": "Why don't rangers simply relocate problem bears?",
+					"a": "Relocation rarely works because bears navigate straight back to their home range. One bear relocated in 2015 returned to Yosemite Valley within a single week.",
+					"back": "What draws you back to a place you know well?",
+					"more": "Preventing a bear from ever tasting human food is far more effective than moving it afterward.",
+					"source": "NPS: So where are you taking that bear?"
+				},
+				{
+					"q": "Do Yosemite bears hibernate?",
+					"a": "Most hibernate from late November or December until March or April. Bears that continue finding natural or human food may remain active all winter.",
+					"back": "What would your body need to survive four months without a single meal?",
+					"more": "Pregnant females enter winter dens earliest, and cubs are born inside the den during winter.",
+					"source": "NPS: Black bears"
+				},
+				{
+					"q": "Is that a grizzly bear? Its fur is brown.",
+					"a": "No, it is an American black bear. \"Black bear\" is the species name, and most bears in Yosemite have brown, blond, or cinnamon coats.",
+					"back": "What other animals have common names that do not match their appearance?",
+					"more": "Grizzly bears have been absent from the Yosemite region for roughly a century.",
+					"source": "NPS: Black bears"
+				},
+				{
+					"q": "What should I do if I see an injured bear or unsecured food?",
+					"a": "Call the Save-A-Bear hotline at 209-372-0322, or notify any park ranger. In an emergency, dial 911.",
+					"back": "Who else in your group should save the hotline number before heading out?",
+					"more": "Report bear sightings near camps and overflowing trash bins to the same hotline.",
+					"source": "Keep Bears Wild: bear encounters"
+				},
+				{
+					"q": "Where can I see a bear?",
+					"a": "Wildlife sightings are never guaranteed, yet scanning meadow edges at dawn or dusk, or watching California black oaks in October, offers the best chance. Between 300 and 500 American black bears live in Yosemite. If you spot one, stay at least 50 yards away, about four shuttle buses end to end.",
+					"back": "If you were a Yosemite bear today, which seasonal foods would you be seeking?",
+					"more": "Most American black bears in Yosemite wear brown, cinnamon, or blond fur.",
+					"source": "NPS, Bears"
+				},
+				{
+					"q": "Are there grizzly bears?",
+					"a": "No. The last grizzly known to be killed inside Yosemite was shot about 1895 near Crescent Lake, and by the early 1920s grizzlies were extirpated across the region. California's state flag still honors the grizzly, while every bear living in Yosemite today is an American black bear.",
+					"back": "How might Yosemite's ecosystems or visitor habits differ if grizzly bears still roamed here?",
+					"more": "The Museum of Vertebrate Zoology at UC Berkeley preserves the hide of the Crescent Lake grizzly. California's last documented grizzly was killed in August 1922.",
+					"source": "Beatty, Bears of Yosemite, 1943"
+				},
+				{
+					"q": "When do you feed the bears?",
+					"a": "Yosemite ended bear feeding in 1940. Earlier, crowds gathered under floodlights to watch bears eat hotel garbage, conditioning wildlife to associate people with food. It took roughly sixty years and thousands of steel food lockers to reverse that habit.",
+					"back": "Did anyone in your family ever witness the old bear pits? Ask them tonight what they remember.",
+					"more": "Visitors were still asking rangers about feeding schedules in 1952, as recorded in Yosemite Nature Notes.",
+					"source": "Yosemite Nature Notes 31-8, 1952"
+				},
+				{
+					"q": "How far away can a bear smell my food?",
+					"a": "More than a mile, and potentially several miles, though no experiment has set an exact limit. Store all food, coolers, and scented items in a bear-resistant locker as soon as you arrive.",
+					"back": "If a bear inspected your vehicle right now, what scents might draw its attention?",
+					"more": "The scent-detecting membrane inside a bear's nose covers roughly 100 times the surface area of a human's.",
+					"source": "NPS, A bear's sense of smell"
+				},
+				{
+					"q": "What do I do if I meet a bear?",
+					"a": "If a bear enters a campground or parking area, or approaches you, yell loudly and persistently until it retreats. On a trail, stay at least 50 yards back and let it forage undisturbed.",
+					"back": "Practice together right now: on the count of three, give your loudest bear-scaring shout.",
+					"more": "Report any bear sighting in developed areas by calling 209-372-0322.",
+					"source": "NPS, Bears"
+				},
+				{
+					"q": "What do I do if I see a mountain lion?",
+					"a": "Consider yourself fortunate, since very few visitors ever spot one. Never run. Stand tall, wave your arms, speak in a firm low voice, and pick up small children. If a mountain lion attacks, fight back.",
+					"back": "Why does running trigger the wrong instinct in a predator?",
+					"more": "In a 2003 Yosemite study, biologists radio-collared 18 mountain lions, roughly one per 25 square miles, and recorded zero aggression toward visitors.",
+					"source": "NPS, Mountain lion"
+				},
+				{
+					"q": "What is the most dangerous animal here?",
+					"a": "Measured by visitor injuries, mule deer lead the list. Because deer look calm, visitors walk too close and risk being struck by razor-sharp hooves. Even so, no wild animal comes close to the hazard of Yosemite's rivers, which claim far more lives than all wildlife combined.",
+					"back": "Five minutes ago, how close would you have felt comfortable standing beside a deer?",
+					"more": "Park records document one fatality caused by a deer. From 2002 to 2011 alone, sixteen people drowned in Yosemite's creeks and rivers.",
+					"source": "NPS, Mammals"
+				},
+				{
+					"q": "Are there rattlesnakes?",
+					"a": "One venomous snake species lives here, the Northern Pacific rattlesnake, ranging up to about 9,000 feet. Give any snake plenty of space, since it can strike about half its body length. Yosemite has no confirmed fatality from a rattlesnake bite.",
+					"back": "If you relied on sunshine to warm your body, where along this trail would you bask right now?",
+					"more": "The only unconfirmed report of a fatal bite dates back to 1931.",
+					"source": "NPS, Rattlesnakes"
+				},
+				{
+					"q": "Can I feed the squirrels?",
+					"a": "Keep wildlife wild by never feeding squirrels or other rodents. Feeding violates federal law, triggers painful bites, and increases the risk of rodent-borne plague. Every squirrel here knows how to find its own natural food.",
+					"back": "Watch that squirrel quietly for one minute. What natural foods does it gather without human help?",
+					"more": "",
+					"source": "NPS, Wildlife safety"
+				},
+				{
+					"q": "Are there wolves here?",
+					"a": "No resident pack is known in Yosemite. Gray wolves returned naturally to California in 2011. In early 2021 a dispersing wolf named OR-93 traveled south from Oregon and passed just east of the park, and in 2026 a wolf was reported in Sequoia National Park.",
+					"back": "If a breeding pair settled in Yosemite tomorrow, which part of the ecosystem might change first?",
+					"more": "Hunting and trapping eradicated gray wolves from California by the 1920s.",
+					"source": "KQED, March 2021"
+				},
+				{
+					"q": "Are there wolverines?",
+					"a": "Possibly. A park ranger photographed a wolverine in Yosemite's backcountry in May 2023, only the second confirmed wolverine in California in more than a century.",
+					"back": "If you glimpsed a rare wolverine on a remote pass, what evidence would help biologists confirm your sighting?",
+					"more": "California's previous confirmed wolverine was photographed north of Lake Tahoe in 2008, following the last historic specimen collected in 1922.",
+					"source": "NPS, Threatened mammals"
+				},
+				{
+					"q": "When do the deer turn into elk?",
+					"a": "They never do, though it is easy to see why visitors wonder. Yosemite's deer are mule deer and stay mule deer all their lives. Tule elk once lived inside a fenced exhibit pen in Yosemite Valley until park staff relocated them to Owens Valley in 1933.",
+					"back": "Notice those oversized ears on the mule deer. What name would you have given this animal?",
+					"more": "",
+					"source": "Russell, One Hundred Years in Yosemite"
+				},
+				{
+					"q": "What is that blue bird with the pointed head?",
+					"a": "That is a Steller's jay; the blue jay is an eastern species not native to Yosemite. Listen closely, because a Steller's jay can mimic hawks, squirrels, pets, and even mechanical sounds.",
+					"back": "Listen to its call right now. What message might it be broadcasting to the forest about us?",
+					"more": "",
+					"source": "Cornell Lab, All About Birds"
+				},
+				{
+					"q": "Who made all those holes in the tree?",
+					"a": "Acorn woodpeckers drilled those neat storage holes, each sized for a single acorn. Cooperative family groups pack their granary tree each autumn, feed from it through winter, and pass it down across generations.",
+					"back": "How could you estimate the total holes in that trunk? Count one square foot and scale up.",
+					"more": "A century ago, naturalist Joseph Grinnell counted acorns stored in one Yosemite Valley pine and tallied 10,500.",
+					"source": "Yosemite Nature Notes 36-3"
+				},
+				{
+					"q": "What is squeaking in those rocks?",
+					"a": "That high-pitched call belongs to an American pika, a six-ounce relative of rabbits. Because pikas stay active beneath the winter snowpack, they spend summer harvesting wildflowers and grasses into haypiles.",
+					"back": "Stand quietly for two minutes and scan the boulder tops. Who spots the pika first?",
+					"more": "Pikas venture up to 60 feet from rocky talus to clip plants, carrying mouthfuls back to their dry storage piles.",
+					"source": "See the page on pikas"
+				},
+				{
+					"q": "Why don't I hear any frogs?",
+					"a": "Most high-country lakes originally held no fish until crews stocked millions of trout that preyed on native tadpoles, followed by a deadly fungal disease. Removing nonnative trout from select lakes is helping native frogs recover.",
+					"back": "If you value both backcountry fishing and native amphibians, how would you balance stewardship across 2,655 lakes?",
+					"more": "From 1993 to 2012, Sierra Nevada yellow-legged frog numbers climbed about 11% per year across Yosemite.",
+					"source": "Knapp and others 2016"
+				},
+				{
+					"q": "Where is the falcon nest?",
+					"a": "Rangers keep nest sites to themselves, to protect the birds: startle an adult off its ledge and the eggs go cold. What we can celebrate is the comeback. Peregrines were gone from Yosemite for most of the 1970s, and they nest on these walls again.",
+					"back": "Scan the cliff rim for a swift silhouette with long, pointed wings. Who spots one soaring first?",
+					"more": "Climbers help each spring by keeping off a few routes near active nests while the chicks are small.",
+					"source": "NPS, Raptor protection"
+				},
+				{
+					"q": "What was that noise last night?",
+					"a": "Imitate it for the group first! Yips and choruses usually come from coyotes, deep slow hoots belong to great horned owls, and soft footsteps circling a tent are most often mule deer.",
+					"back": "How did hearing wildlife after dark make you feel? Would camping feel complete without those nighttime voices?",
+					"more": "If you heard someone shout \"Elmer!\", that call comes from fellow campers continuing a Yosemite tradition dating back to the 1930s.",
+					"source": "NPS Ranger Notes, Elmer"
+				},
+				{
+					"q": "Will the bats get in my hair?",
+					"a": "No. Bats navigate by echolocation with enough precision to pluck a moth out of pitch darkness, so they easily avoid your head. When a bat swoops close at dusk, it is catching insects attracted to your warmth.",
+					"back": "Stand still and look up against the twilight sky. How many bats can you count in one minute?",
+					"more": "Yosemite is home to 17 bat species, though human ears can detect the calls of only three.",
+					"source": "NPS, Bats"
+				}
+			]
+		},
+		{
+			"id": "trees",
+			"name": "Trees, flowers and fire",
+			"questions": [
+				{
+					"q": "Is that a giant sequoia?",
+					"a": "Most likely you are looking at an incense-cedar. Both species share reddish-brown, furrowed bark and a flared base, and incense-cedar is one of the most abundant trees in Yosemite Valley. Wild giant sequoias grow naturally in only three Yosemite groves: Mariposa, Tuolumne, and Merced.",
+					"back": "Check a fallen twig on the ground. Does it form a flat, lacy spray, or do sharp scales wrap all the way around the stem?",
+					"more": "Flat, lacy sprays identify incense-cedar. The few giant sequoias growing in Yosemite Valley were planted by people.",
+					"source": "Cone-bearing Trees of Yosemite"
+				},
+				{
+					"q": "Why do trees stop growing up on those ridges?",
+					"a": "Summers up high are too brief and cold for trees to build wood. Forests require about three months of growing season, which alpine ridges cannot provide, while fierce wind and blowing ice prune anything rising above the snowpack.",
+					"back": "Spot the highest dark patches on the slope. How tall do you estimate those last trees stand?",
+					"more": "The final trees are whitebark pines. Near their upper limit they hug the rock as low mats, and park crews recorded three at 12,000 feet.",
+					"source": "Paulsen & Körner 2014, Alpine Botany"
+				},
+				{
+					"q": "Is this smoke from a wildfire or a prescribed burn?",
+					"a": "Both occur in Yosemite. Fire crews light prescribed burns under specific conditions, and they also monitor selected lightning fires allowed to play their natural role. Prescribed fires produce far less fine-particle smoke than uncontrolled wildfires.",
+					"back": "Would you prefer a modest amount of smoke on a day crews choose, or heavy smoke on a day no one chooses?",
+					"more": "Park air-quality specialists monitor smoke closely during every managed fire. Overnight, cool air traps smoke close to the ground.",
+					"source": "NPS, Smoke management"
+				},
+				{
+					"q": "Did the fire kill these trees?",
+					"a": "Some may have died, though many survive. A low surface fire can char the outer bark while leaving the living wood unharmed. Look up into the canopy for green needles before deciding.",
+					"back": "Find a tree with a blackened trunk and a green crown. How did it survive the flames?",
+					"more": "Where fire climbs into tree crowns, entire stands can die. Even then, standing dead trees provide shelter and food for woodpeckers and beetles for decades.",
+					"source": "Cone-bearing Trees of Yosemite"
+				},
+				{
+					"q": "Can a wildfire kill giant sequoias?",
+					"a": "Yes, an unusually severe wildfire can. Thick bark protects mature trees from low surface fires, yet extreme wildfires since 2015 have killed about one in six of the large giant sequoias on Earth.",
+					"back": "What protected the Mariposa Grove when wildfire arrived in 2022?",
+					"more": "Crews conducted prescribed burns around the grove for 50 years. When the Washburn Fire arrived in 2022, every mature giant sequoia survived.",
+					"source": "NPS, Washburn Fire"
+				},
+				{
+					"q": "Why not put every fire out?",
+					"a": "Land managers tried full suppression for most of the 1900s. Without periodic low fire, needles, brush, and young trees piled up, leaving forests crowded and primed to burn far hotter.",
+					"back": "What would your yard look like if no one cleared fallen branches or weeds for a century?",
+					"more": "Firefighters still suppress every human-caused fire. They allow selected lightning fires to burn when weather, terrain, and safety permit.",
+					"source": "NPS, Fire history"
+				},
+				{
+					"q": "What started the Rim Fire?",
+					"a": "A hunter lost control of an illegal campfire in the national forest west of Yosemite in August 2013. The wildfire burned more than 255,000 acres, including about 77,000 acres inside the park.",
+					"back": "What checks would you make before lighting a campfire on a hot, windy afternoon?",
+					"more": "",
+					"source": "NPR, 2013"
+				},
+				{
+					"q": "Can we have a campfire tonight?",
+					"a": "Check Yosemite National Park's fire restrictions first, because rules shift with weather and dryness. In Yosemite Valley and at Hodgdon Meadow, summer wood fires are permitted only from 5 to 10 pm and only inside fire rings, grates, or stoves.",
+					"back": "How can you be certain a campfire is completely out?",
+					"more": "Drown the fire with water, stir the ashes, drown it again, and feel for warmth with the back of your hand. Never burn giant sequoia wood, needles, or cones.",
+					"source": "NPS, Fire restrictions"
+				},
+				{
+					"q": "Will this burned forest grow back?",
+					"a": "Recovery depends on fire severity. Where flames stayed low, mature trees survive and recover quickly. Where severe fire killed the canopy, grasses and native shrubs may dominate for decades before tall conifers return.",
+					"back": "What new growth can you spot here that was absent before the fire?",
+					"more": "Satellite imagery shows green vegetation returning within a few years, long before shade and mature trees come back.",
+					"source": "NPS, Fire ecology"
+				},
+				{
+					"q": "How do scientists know when a forest burned centuries ago?",
+					"a": "Trees keep the record. Low fires scar the base of a living tree without killing it, and each later fire adds a mark to the scar. Fire ecologists cross-date the growth rings around each scar to pinpoint exact years.",
+					"back": "What other natural features in Yosemite record their own history?",
+					"more": "In one old-growth Yosemite stand, tree rings show fire returning about every ten years before 1905 and almost never afterward.",
+					"source": "Scholl & Taylor 2010"
+				},
+				{
+					"q": "Can I take a cone home?",
+					"a": "Leave cones where they fall. Federal law protects all natural objects in national parks so wildlife, soil, and future forests stay intact.",
+					"back": "What role does that cone play if it stays on the forest floor?",
+					"more": "Giant sequoia seedlings need seeds to drop onto bare mineral soil right where they fall.",
+					"source": "Code of Federal Regulations, 36 CFR 2.1"
+				},
+				{
+					"q": "How old is this tree?",
+					"a": "Without an increment core or ring count, no one can determine an individual tree's exact age. Some giant sequoias exceed 3,000 years, yet the largest trunks often belong to the fastest growers rather than the oldest trees.",
+					"back": "Which visual clues hint at a tree's age, and which ones might mislead you?",
+					"more": "",
+					"source": "NPS, Sequoia research"
+				},
+				{
+					"q": "Are these redwoods?",
+					"a": "Giant sequoias and coast redwoods are close cousins in the cypress family. Coast redwoods grow taller along the foggy Pacific coast, while giant sequoias build far thicker trunks in the Sierra Nevada.",
+					"back": "Why might two closely related trees evolve opposite strategies, one chasing height and the other building girth?",
+					"more": "",
+					"source": "Natural History Museum, London: giant sequoia"
+				},
+				{
+					"q": "Why is the bottom burned black?",
+					"a": "Those are fire scars from past surface fires. Even when a scar hollows out a cavity large enough to stand inside, the tree survives because living tissue beneath the remaining bark still carries water upward.",
+					"back": "How do you think the tree responded in the first years after that fire passed?",
+					"more": "",
+					"source": "US Forest Service, giant sequoia review"
+				},
+				{
+					"q": "Do the cones only open in fire?",
+					"a": "No. Rising heat from a fire opens thousands of cones at once and prepares bare mineral soil, yet Douglas squirrels, a small cone-boring beetle, and falling branches release seeds as well.",
+					"back": "In a quiet year without wildfire, which of those forces opens the most cones?",
+					"more": "",
+					"source": "NPS blog: fallen green cones of the giant sequoia"
+				},
+				{
+					"q": "Is the sequoia on the ranger's badge?",
+					"a": "No. The giant sequoia cone appears on the hat band and belt, and the tree stands on the National Park Service arrowhead patch. The metal badge bears the bison seal of the Department of the Interior.",
+					"back": "Where else on a park ranger's uniform can you spot symbols of national parks?",
+					"more": "",
+					"source": "NPS uniforms: badges and ornamentation"
+				},
+				{
+					"q": "How old is the Grizzly Giant?",
+					"a": "Scientists estimate the Grizzly Giant at about 3,000 years old, give or take 250, based on a 2019 study. No increment borer can reach the center of a trunk that wide to count every ring.",
+					"back": "What was unfolding in human history when this tree was still small enough to step over?",
+					"more": "A 1949 guidebook estimated 3,800 years, and a 1921 park handbook noted someone had claimed 8,000 years while wryly observing he was \"a distinguished authority on fishes.\"",
+					"source": "NPS, Sequoia research"
+				},
+				{
+					"q": "Where is the tree you can drive through?",
+					"a": "The Wawona Tunnel Tree collapsed during the heavy winter of 1968 to 1969; cutting a road tunnel through its trunk in 1881 permanently weakened it. You can still walk through the living California Tunnel Tree in Mariposa Grove, cut in 1895.",
+					"back": "Would we carve a tunnel through a living giant sequoia today? What questions would you ask first?",
+					"more": "In 1949 the park's giant sequoia guidebook reported that visitors asked rangers at the grove museum this question more than any other.",
+					"source": "McFarland, Giant Sequoias of Yosemite, 1949"
+				},
+				{
+					"q": "Are these the tallest trees in the world?",
+					"a": "No. Coast redwoods grow tallest along the Pacific coast, and Great Basin bristlecone pines live longest east of the Sierra Nevada. Giant sequoias are the most massive, packing more wood into a single trunk than any other tree.",
+					"back": "Tallest, oldest, or most massive: if you were a tree built to endure 3,000 years, which advantage would you choose?",
+					"more": "The Grizzly Giant stands about 209 feet tall, while the tallest coast redwood exceeds 370 feet.",
+					"source": "See the page on sequoias"
+				},
+				{
+					"q": "Why are so many trees dead?",
+					"a": "Severe drought came first, followed by native bark beetles. California's 2012 to 2016 drought was its worst in centuries, leaving thirsty conifers unable to produce enough pitch to flush beetles out. Overcrowded stands intensified competition for scarce water.",
+					"back": "Look closely at the bark and cones. Do most of the dead trees belong to a single species?",
+					"more": "California lost an estimated 142 million trees from 2012 to 2018. Blackened trunks tell a different story; see the Fire page.",
+					"source": "NPS, Tree mortality"
+				},
+				{
+					"q": "Why do you let fires burn?",
+					"a": "Yosemite's forests evolved with frequent fire. Before 1900, low-intensity surface fires returned to any given spot about every ten years, many set intentionally by Native American families. A century of fire suppression let heavy fuels accumulate; carefully managed fires today help prevent catastrophic blazes tomorrow.",
+					"back": "Find fire char on a living tree nearby. Did that fire harm or help the forest around it?",
+					"more": "Fire crews conducted prescribed burns around Mariposa Grove starting in the 1970s. When the 2022 Washburn Fire swept through, not a single mature giant sequoia died.",
+					"source": "See the page on fire"
+				},
+				{
+					"q": "What is that bright red thing coming out of the ground?",
+					"a": "That is a snow plant, a striking wildflower with no chlorophyll to make food from sunlight. Instead, it taps sugars from underground fungi connected to pine roots. Admire it without touching or picking it, as it cannot survive anywhere else.",
+					"back": "The snow plant draws sugars without giving nutrients back. Why do you think the surrounding pines and fungi tolerate it?",
+					"more": "Botanists are still investigating how this one-sided relationship persists.",
+					"source": "Bruns and others 2002"
+				},
+				{
+					"q": "Do trees really talk to each other?",
+					"a": "Beneficial fungi connect to tree roots and can span between neighboring trees, yet field studies have not proven that wild forest trees intentionally share food or send warning signals through those fungal threads.",
+					"back": "What field evidence would convince you that trees communicate underground?",
+					"more": "A 2023 review by three forest scientists found that most connected seedlings gained no growth benefit. Snow plants, however, genuinely tap pine sugars through root fungi.",
+					"source": "Karst and others 2023"
+				},
+				{
+					"q": "What smells so sweet?",
+					"a": "Lean in and smell a sunlit bark furrow on that Jeffrey pine. Many visitors smell vanilla or butterscotch; others notice pineapple.",
+					"back": "What scent do you detect? Compare impressions across the group.",
+					"more": "To tell a Jeffrey pine from a ponderosa pine, hold a cone gently: ponderosa cone scales prickle your palm, whereas Jeffrey pine cones feel smooth to the touch.",
+					"source": "Cone-bearing Trees of Yosemite"
+				},
+				{
+					"q": "Can I take this pine cone home?",
+					"a": "Leave all cones, rocks, and plants in place so wildlife keeps its food supply and future visitors can discover them too. Take a photograph instead.",
+					"back": "Inspect the cone's scales closely. Can you spot signs that a squirrel or bird has already dined on its seeds?",
+					"more": "Park regulations allow visitors to hand-gather up to one pint per day of certain edible berries, such as blackberries and thimbleberries, for personal consumption. Yosemite's seven traditionally associated Tribes have worked for years to resume traditional plant gathering; the park completed its environmental review in April 2026.",
+					"source": "Park rules, 2026"
+				},
+				{
+					"q": "What is that yellow-green fuzz on the trees?",
+					"a": "That vivid growth is wolf lichen, a harmless organism that avoids being buried beneath deep winter snow. The sharp lower edge where wolf lichen stops on a tree trunk marks the average snowpack depth.",
+					"back": "Stand beside that trunk. Would the winter snowpack reach above your head?",
+					"more": "Near White Wolf, the wolf lichen line commonly starts eight or nine feet above the ground, or higher.",
+					"source": "NPS Ranger Notes, Wolf lichen and snow"
+				},
+				{
+					"q": "How do you tell the pines apart?",
+					"a": "Pick up a fallen bundle of needles and count them. Five needles identify a white pine such as sugar pine or whitebark pine; three needles indicate ponderosa, Jeffrey, or gray pine; two needles mark a lodgepole pine.",
+					"back": "Find a fallen needle bundle at your feet and count. Which pine stands above us?",
+					"more": "Elevation narrows your match further: gray pines grow in warm foothills, whereas whitebark pines cling near alpine timberline.",
+					"source": "Cone-bearing Trees of Yosemite"
+				},
+				{
+					"q": "When do the wildflowers bloom?",
+					"a": "Bloom timing depends on elevation. Western redbud opens in April down in the river canyons, while alpine gold blooms in July along the highest ridges. Spring in Yosemite is not a single date; it climbs the mountains.",
+					"back": "If peak wildflowers have already faded where you stand, which direction along the road should you travel?",
+					"more": "Roughly 8,000 feet of elevation separate canyon redbuds from alpine ridges.",
+					"source": "iNaturalist records, see the page on the snow plant"
+				}
+			]
+		},
+		{
+			"id": "people",
+			"name": "People and history",
+			"questions": [
+				{
+					"q": "Why did they stop the Firefall?",
+					"a": "Growing crowds trampled valley meadows while watching the embers, and National Park Service Director George Hartzog concluded that an artificial spectacle did not belong in a natural park, saying it suited Yosemite Valley like \"horns on a rabbit.\"",
+					"back": "Would you have ended the tradition, and who might have protested your decision?",
+					"more": "Annual visitation grew from 5,414 in 1906 to more than two million in 1967. The final Firefall fell on a Thursday in January 1968 before about 50 onlookers.",
+					"source": "NPS, Greene 1987, and the Yosemite Sentinel, 1968"
+				},
+				{
+					"q": "Where was the old village?",
+					"a": "Old Village stood on the south bank of the Merced River between Yosemite Chapel and Sentinel Bridge. Out of 19 historic buildings, only the chapel remains standing there today.",
+					"back": "Notice where the shadow of the south cliff falls. Why did park planners relocate the village across the river?",
+					"more": "Around Christmas, Old Village received less than three hours of direct sunlight compared with about seven hours at today's Yosemite Village. The old site also flooded frequently and lacked space for growing automobile traffic.",
+					"source": "NPS, Greene 1987"
+				},
+				{
+					"q": "What happened to the old houses?",
+					"a": "Three structures moved south to the Pioneer Yosemite History Center in Wawona: the transportation office, the bakery, and an artist's log studio. Yosemite Chapel remains in Yosemite Valley, while the other buildings were demolished, the last in 1963.",
+					"back": "If you could restore one vanished Old Village building, which would you choose?",
+					"more": "The oldest hotel, Cedar Cottage, dated to 1859. Preservationists fought to save it, yet crews demolished it in 1941.",
+					"source": "NPS, Pioneer Yosemite History Center"
+				},
+				{
+					"q": "Who planted the apple trees?",
+					"a": "Early Euro-American homesteaders planted Yosemite's historic orchards. James Lamon planted the oldest trees in 1859, and James Hutchings tended about 200 fruit trees north of the Merced River, carrying the first saplings in by mule.",
+					"back": "If you lived a week's journey from the nearest town, which crops would you plant first?",
+					"more": "The Curry Village parking lot sits inside an 1860 orchard; in 1927 workers removed every third row of apple trees to make room for parked cars.",
+					"source": "NPS, Historic orchards"
+				},
+				{
+					"q": "Who lived here first?",
+					"a": "The ancestors of Native American peoples who remain connected to Yosemite today. Seven traditionally associated Tribes maintain living ties to this homeland, and one Tribe's oral history affirms its presence in the region for more than ten thousand years. The people of Yosemite Valley called their home Ahwahnee.",
+					"back": "What had you heard about Yosemite's Indigenous peoples before arriving today, and who shared that story?",
+					"more": "The seven traditionally associated Tribes are the Bishop Paiute Tribe, the Bridgeport Indian Colony, the Mono Lake Kootzaduka'a Tribe, the North Fork Rancheria of Mono Indians, the Picayune Rancheria of the Chukchansi Indians, the Southern Sierra Miwuk Nation and the Tuolumne Band of Me-Wuk Indians. Their own words are the place to learn their history.",
+					"source": "NPS, tribal resources"
+				},
+				{
+					"q": "What happened to the Native people?",
+					"a": "In 1851 an armed militia called the Mariposa Battalion entered Yosemite Valley to forcibly remove Indigenous residents. Many families returned, worked in the park, raised children, and lived in a valley village until the park dismantled it in 1969. Yosemite's Native American communities remain here today, celebrating the first ceremony in a new valley roundhouse in 2025.",
+					"back": "What questions would you want to ask Tribal members directly?",
+					"more": "The people who know that history best are the Tribes themselves. Wahhoga, the Indian Cultural Center west of Camp 4, and the museum next door are good places to start.",
+					"source": "NPS, Wahhoga"
+				},
+				{
+					"q": "What does \"Yosemite\" mean?",
+					"a": "Likely not what older park signs claimed. Many books translate it as \"grizzly bear,\" whereas linguists read the term as \"those who kill,\" a label neighboring groups used for the valley's residents. The people themselves called their homeland Ahwahnee.",
+					"back": "If neighboring communities named your hometown from the outside, what might they call it?",
+					"more": "Outsiders wrote down most published translations of Native place names, and meanings frequently conflict. Turn to the associated Tribes for their own words.",
+					"source": "See the page on the first people"
+				},
+				{
+					"q": "Is this the oldest national park?",
+					"a": "No; Yellowstone became the world's first national park in 1872. However, the national park idea took root in Yosemite first. In 1864, during the Civil War, President Abraham Lincoln signed the Yosemite Grant setting aside Yosemite Valley and Mariposa Grove for permanent public use. Congress established Yosemite National Park in 1890.",
+					"back": "Why do you think Congress and President Lincoln made time to protect scenic wildland in the middle of a civil war?",
+					"more": "California managed the 1864 Yosemite Grant until 1906, when it merged into Yosemite National Park.",
+					"source": "See the page on the Yosemite Grant"
+				},
+				{
+					"q": "Did John Muir start this park?",
+					"a": "John Muir played a major role: his widely read essays helped persuade Congress to create Yosemite National Park in 1890. Yet Yosemite Valley had already gained protection in 1864, four years before Muir ever set foot here, thanks largely to compelling landscape photographs.",
+					"back": "If you wanted to rally the nation to protect a threatened place today, what evidence would you send to Congress?",
+					"more": "Steamship agent Israel Raymond mailed Senator John Conness an urgent letter accompanied by Carleton Watkins's large-format photographs of Yosemite Valley.",
+					"source": "See the page on John Muir"
+				},
+				{
+					"q": "Who built these roads?",
+					"a": "Chinese laborers built much of Yosemite's early road network by hand. Starting in late 1874, they constructed 23 miles of the Wawona Road in four and a half months. In 1883 roughly 250 Chinese workers and 90 other laborers built 56 miles of the Great Sierra Wagon Road toward Tioga Pass in just 130 days, an achievement guidebooks omitted for generations.",
+					"back": "How long would our group take to carve a single mile of mountain road using hand tools?",
+					"more": "Sing Peak on Yosemite's southern boundary honors Tie Sing, a Chinese American camp cook who kept US Geological Survey mapping crews fed in the backcountry.",
+					"source": "NPS, Chinese history"
+				},
+				{
+					"q": "Who were the Buffalo Soldiers?",
+					"a": "They were Black soldiers serving in the US Army. Roughly 500 Buffalo Soldiers patrolled Yosemite and Sequoia during the summers of 1899, 1903, and 1904, before the National Park Service existed. Performing the duties of early park rangers, they fought wildfires, deterred poachers, and cleared illegal sheep herds from mountain meadows.",
+					"back": "When you hear the phrase \"park ranger,\" whose face comes to mind first?",
+					"more": "Retired park ranger Shelton Johnson dedicated his career in Yosemite to researching and sharing the Buffalo Soldiers' legacy.",
+					"source": "NPS, Buffalo Soldiers"
+				},
+				{
+					"q": "Why is there a dam in a national park?",
+					"a": "Following the devastating 1906 earthquake and fires, San Francisco sought a dependable mountain water supply. After a fierce nationwide debate, Congress approved the Raker Act in 1913, flooding Hetch Hetchy Valley inside Yosemite National Park. John Muir led the campaign to save the valley and lost, and debate over Hetch Hetchy continues today.",
+					"back": "How would you have voted in 1913, and would living in San Francisco change your answer?",
+					"more": "The US Senate passed the bill 43 to 25. O'Shaughnessy Dam now rises 312 feet above the Tuolumne River.",
+					"source": "Library of Congress"
+				},
+				{
+					"q": "Who climbed El Capitan first?",
+					"a": "Warren Harding, Wayne Merry, and George Whitmore completed the first ascent of El Capitan in November 1958, spending about 45 days on the wall spread across more than a year. Most skilled climbers still take several days, though in 2018 a two-person team climbed it in just under two hours.",
+					"back": "Is anyone climbing El Capitan right now? Start at the base and sweep your gaze slowly upward.",
+					"more": "The 1958 team placed 675 pitons and 125 bolts. On June 6, 2018, Alex Honnold and Tommy Caldwell climbed the Nose in 1 hour, 58 minutes, and 7 seconds.",
+					"source": "Yosemite 53-1; NPR, June 2018"
+				},
+				{
+					"q": "How do climbers sleep up there? And how do they... you know?",
+					"a": "Big-wall climbers sleep on natural rock ledges or on collapsible hanging cots called portaledges anchored to the granite. Federal park regulations require them to pack out all human waste and trash in sealed containers; nothing may be dropped from the cliff.",
+					"back": "Look back toward El Capitan after dusk. How many glowing headlamps can you count along the wall?",
+					"more": "Overnight big-wall climbing permits are free and are not subject to a daily quota.",
+					"source": "NPS, Climbing"
+				}
+			]
+		},
+		{
+			"id": "sky",
+			"name": "Stars and the night",
+			"questions": [
+				{
+					"q": "Is that a star or a planet?",
+					"a": "Watch it for a few seconds. If it shines steadily without twinkling and lies near the path of the Sun and Moon, it is likely a planet. On May and June evenings in 2027, Jupiter gleams brightly in the west with orange Mars nearby.",
+					"back": "Which one do you think is closer to Earth?",
+					"more": "Because a planet appears as a tiny disk rather than a pinpoint, shifting air disturbs its light less than starlight.",
+					"source": "EarthSky"
+				},
+				{
+					"q": "Was that a shooting star?",
+					"a": "Yes, though no star actually fell. You watched a tiny speck of comet dust or rock plunge into Earth's upper atmosphere so fast that it heated up and burned away.",
+					"back": "Where do you think that speck came from?",
+					"more": "Under dark skies, you can spot several sporadic meteors per hour, and many more during an annual shower.",
+					"source": "NASA, Meteors and meteorites"
+				},
+				{
+					"q": "Can we see the Southern Cross from here?",
+					"a": "No. It sits too far south in the sky and never rises above Yosemite's horizon.",
+					"back": "How far south would you have to travel to see it?",
+					"more": "From Yosemite's latitude, anything more than about 52 degrees south of the celestial equator stays hidden year-round.",
+					"source": "Our calculation from the Hipparcos catalog"
+				},
+				{
+					"q": "Where is Orion tonight?",
+					"a": "In summer, Orion rides across the daytime sky behind the Sun from Earth's point of view. It returns to evening skies in late fall.",
+					"back": "Which season feels most like Orion's sky to you?",
+					"more": "As the Scorpion rises in the east, Orion sets in the west. Ancient Greek stories placed them on opposite sides of the sky on purpose.",
+					"source": "Theoi: Greek star myths"
+				},
+				{
+					"q": "Will the Big Dipper always keep this shape?",
+					"a": "Not forever. The stars at its two ends drift in different directions from the five stars in the middle, so over tens of thousands of years the ladle will gradually bend out of shape.",
+					"back": "What would you name its future shape?",
+					"more": "The five middle stars travel through space together as a related group.",
+					"source": "Wikipedia: Ursa Major moving group"
+				},
+				{
+					"q": "Is there life out there?",
+					"a": "No one knows yet. Astronomers have discovered more than 6,000 planets orbiting other stars, but they have not confirmed any signs of life beyond Earth.",
+					"back": "What do you think, and why?",
+					"more": "Astronomers found the first planet around a Sun-like star in 1995.",
+					"source": "NASA JPL, 6,000 planets"
+				},
+				{
+					"q": "Why is the night sky so much darker here than at home?",
+					"a": "Yosemite protects its night skies by limiting artificial outdoor lighting. Unshielded lamps that shine upward or sideways brighten the atmosphere and wash out faint stars.",
+					"back": "Which outdoor light at home could you shield or switch off tonight?",
+					"more": "Unlike an extinct species, a naturally dark sky recovers the moment we change how we light the night.",
+					"source": "NPS, Night sky"
+				},
+				{
+					"q": "What is that bright star?",
+					"a": "If it glows steadily without twinkling, you are likely watching a planet: Venus shines brightest, followed by Jupiter. On winter nights, a brilliant low southern star flashing multiple colors is Sirius.",
+					"back": "Watch it steadily for ten seconds. Does it twinkle rapidly or shine with a calm light?",
+					"more": "Set the date and time in the interactive sky chart to identify which planets stand above Yosemite tonight.",
+					"source": "See the page on the night sky"
+				},
+				{
+					"q": "How many stars can you see here?",
+					"a": "On a moonless night from Glacier Point, unaided eyes can spot about 2,000 stars at once. Yosemite Valley reveals fewer because towering cliffs block more than one-third of the sky, whereas a brightly lit city core leaves only a few dozen visible.",
+					"back": "On a clear evening at home, how many stars can you count from your own street?",
+					"more": "That estimate includes stars down to sixth magnitude; observers with sharp dark-adapted vision can spot even more.",
+					"source": "Our count from the Hipparcos catalog"
+				},
+				{
+					"q": "Is that the Milky Way, or is it a cloud?",
+					"a": "Watch patiently for a few minutes. Clouds drift and blot out background stars, while the Milky Way holds its position among the constellations and brightens as your eyes adapt to darkness.",
+					"back": "Can you trace the dark rift running down the center of the Milky Way's glowing band?",
+					"more": "That dark rift consists of vast clouds of interstellar dust blocking starlight behind them.",
+					"source": "NPS, Stargazing"
+				},
+				{
+					"q": "Is the North Star the brightest star?",
+					"a": "No; more than 40 stars shine brighter in Earth's sky. Polaris is famous because it holds nearly fixed above the North Pole while the rest of the sky appears to wheel around it once a day.",
+					"back": "If you were navigating mountains or oceans without GPS, how would you use a star that never wanders?",
+					"more": "Polaris's altitude above the northern horizon matches your latitude: about 38 degrees high in Yosemite.",
+					"source": "Our count from the Hipparcos catalog"
+				},
+				{
+					"q": "What are those lights on El Capitan?",
+					"a": "Those pinpoints of light are rock climbers' headlamps. Many routes on El Capitan require multiple days, so climbers camp overnight on ledges and hanging cots high on the cliff.",
+					"back": "How many headlamps can you count right now, and how far up the wall sits the highest team?",
+					"more": "Spring and autumn evenings just after twilight offer the best views of climbers' lights.",
+					"source": "NPS, Stargazing"
+				},
+				{
+					"q": "What is that star that moves?",
+					"a": "A steady point gliding smoothly across the sky over several minutes is an orbiting satellite. Flashing navigation lights mark an airplane, while a bright streak vanishing in a second is a meteor.",
+					"back": "Watch whether the moving light fades mid-sky before reaching the horizon, showing the moment it slips into Earth's shadow.",
+					"more": "More than 17,000 active satellites orbited Earth as of October 2026.",
+					"source": "Aero Corner, from J. McDowell's catalog"
+				},
+				{
+					"q": "Why do stars twinkle?",
+					"a": "Earth's shifting atmosphere causes starlight to twinkle as beams pass through turbulent layers of warm and cool air. Closer planets present tiny disks rather than single points, so their light stays noticeably steadier.",
+					"back": "Compare a star hugging the horizon with one high overhead. Which twinkles more?",
+					"more": "Stars low near the horizon twinkle more strongly because their light travels through a thicker slice of atmosphere.",
+					"source": "EarthSky"
+				},
+				{
+					"q": "Are we looking at stars that are already dead?",
+					"a": "Almost certainly not. Nearly every star visible to the unaided eye lies within a few thousand light-years, so its light is only centuries or millennia old, while stars burn for millions to billions of years.",
+					"back": "If you could beam a radio greeting to a bright star tonight, which nearby star might answer within a human lifetime?",
+					"more": "Even aging red supergiant Betelgeuse likely has about 100,000 years remaining before it explodes.",
+					"source": "NASA, What is Betelgeuse?"
+				},
+				{
+					"q": "When is the best time to come for the stars?",
+					"a": "Plan for the week surrounding a new Moon, starting about an hour and a half after sunset. For the bright core of the Milky Way rising above Yosemite's cliffs, visit between July and October.",
+					"back": "Would you rather experience Yosemite under a dark Milky Way sky or under bright full moonlight?",
+					"more": "The interactive dark-hours chart highlights every night of the year, marking the darkest stargazing windows in gold.",
+					"source": "NPS, Stargazing"
+				},
+				{
+					"q": "Why do you use a red light?",
+					"a": "Dim red light preserves your eyes' dark adaptation so you can keep seeing faint stars. A single glance at a bright white phone screen resets night vision for about 20 minutes.",
+					"back": "Test it carefully: keep one eye closed while glancing briefly at a bright screen, then compare what each eye sees in the dark.",
+					"more": "Just seconds of bright white light bleach the light-sensitive pigment needed for night vision, which takes 20 to 40 minutes to rebuild.",
+					"source": "NPS, Dark adaptation of the eye"
+				},
+				{
+					"q": "What happened to Pluto?",
+					"a": "Pluto is still orbiting right where it has always been. In 2006 astronomers adopted a formal definition requiring a planet to clear neighboring debris from its orbital path; because Pluto shares its icy belt with many other bodies, astronomers classify it as a dwarf planet.",
+					"back": "If you had sat on that 2006 astronomy committee, how would you have voted?",
+					"more": "",
+					"source": "Astronomy magazine, 2006"
+				}
+			]
+		},
+		{
+			"id": "visit",
+			"name": "Being here",
+			"questions": [
+				{
+					"q": "I only have one day. What should I do?",
+					"a": "Legendary Yosemite ranger-naturalist Carl Sharsmith guided visitors here for more than sixty summers. Asked that exact question, he replied that he would sit beside the Merced River and weep. Follow half his advice: pick one quiet spot, sit down, and stay long enough to notice what you walked past at first.",
+					"back": "Which single sight or sound in Yosemite would you regret missing today?",
+					"more": "Several versions of Sharsmith's reply survive; he was still leading Tuolumne Meadows walks in the summer of 1994 at age 91.",
+					"source": "Yosemite 64-4, 2002"
+				},
+				{
+					"q": "How big is the park?",
+					"a": "Yosemite spans nearly 1,200 square miles, roughly the size of Rhode Island, and more than nine-tenths of it is roadless designated wilderness. Walk one hour down almost any trail and you leave most crowds behind.",
+					"back": "Looking out from where we stand, what fraction of the park do you think is visible?",
+					"more": "Yosemite contains 214 miles of paved road and roughly 800 miles of hiking trails.",
+					"source": "NPS, Park statistics"
+				},
+				{
+					"q": "How many people come here?",
+					"a": "Yosemite recorded about 4.3 million visits in 2025, following a peak of 5 million visits in 2016. By contrast, during Yosemite's first ten years of tourism, only 653 travelers visited in total across the entire decade.",
+					"back": "Where in the park do you imagine most of today's visitors are gathered right now?",
+					"more": "On average, 653 visitors now enter Yosemite roughly every 80 minutes.",
+					"source": "NPS visitor statistics; Hutchings 1886"
+				},
+				{
+					"q": "What is climate change doing here?",
+					"a": "Park records show nighttime lows warming fastest, smaller winter snowpacks, and earlier spring runoff. Half of the Merced River's annual flow passes Happy Isles about 11 days earlier than 110 years ago, and Yosemite's remaining glaciers have lost more than two-thirds of their area.",
+					"back": "What seasonal changes have you noticed in your own hometown since childhood?",
+					"more": "Not every trend moves in lockstep: ozone smog has declined sharply, and several small mammal species have barely shifted their ranges.",
+					"source": "See the page on weather and climate"
+				},
+				{
+					"q": "Is Yosemite going to be okay?",
+					"a": "The granite cliffs will endure, while the living park is actively shifting under warmer temperatures, earlier snowmelt, and larger wildfires. Yet peregrine falcons, Sierra Nevada bighorn sheep, and native frogs nearly vanished before deliberate human stewardship brought them back.",
+					"back": "What is one experience or species in Yosemite you hope future generations still encounter?",
+					"more": "Bear conservation offers one of Yosemite's strongest successes: human-bear incidents plunged from about 1,600 in 1998 to 34 in 2025 after visitors and staff adopted consistent food-locker habits.",
+					"source": "See the pages on climate, falcon, frog and bear"
+				},
+				{
+					"q": "Why is it so much colder up here?",
+					"a": "Elevation drives the drop. Mountain air cools about three and a half degrees Fahrenheit for every 1,000 feet you climb, creating roughly a 20-degree difference between Yosemite Valley and Tioga Pass.",
+					"back": "Besides temperature, what other changes did you notice in the trees and rocks as you climbed higher?",
+					"more": "",
+					"source": "See the page on weather and climate"
+				},
+				{
+					"q": "Why are people shouting \"Elmer\"?",
+					"a": "Campers carry on a tradition passed down for generations. According to the most widely told account, in July 1937 a family in Camp 14, now Lower River, called out for a missing guest named Elmer when birthday cake was served, and the entire campground echoed his name.",
+					"back": "Does your family or hometown keep any quirky tradition whose origin no one quite remembers?",
+					"more": "Alternative explanations point to a wandering bear, a young water carrier, or a 1933 comedy film.",
+					"source": "Yosemite 48-1, 1986; NPS Ranger Notes"
+				},
+				{
+					"q": "What can I do to help?",
+					"a": "Obey posted speed limits, especially after dark when wildlife crosses roads. Store all food and scented items in bear-resistant lockers, stay on designated paths through meadows to protect fragile soils, and share one Yosemite story when you return home.",
+					"back": "Which one of those stewardship habits can you put into practice before dinner tonight?",
+					"more": "In 2025 vehicles struck 28 bears inside Yosemite, and bears gained access to human food or property in 34 incidents.",
+					"source": "NPS, Park statistics"
+				}
+			]
+		}
+	],
+	"myths": [
+		{
+			"claim": "They are all pine trees.",
+			"verdict": "Only nine species are",
+			"why": "Yosemite has 17 native conifer species bearing needles or scales, and only nine are true pines. The rest are firs, Douglas-fir, mountain hemlock, incense-cedar, giant sequoia, juniper, and California nutmeg.",
+			"say": "Check a fallen needle. If it grew in a bundle, it came from a pine."
+		},
+		{
+			"claim": "Trees stop at 9,500 feet.",
+			"verdict": "Much higher",
+			"why": "Lodgepole pine, mountain hemlock, and whitebark pine all form subalpine forests well above 9,500 feet. Field crews recorded lodgepole pine in 64 of 100 plots near 10,000 feet.",
+			"say": "Continuous forest ends near 10,800 feet, and dwarfed whitebark pines shorter than a person survive up to 12,000 feet."
+		},
+		{
+			"claim": "The Big Dipper is a constellation.",
+			"verdict": "Not quite",
+			"why": "It is a recognizable star pattern, or asterism, formed by seven bright stars inside the larger constellation Ursa Major, the Great Bear.",
+			"say": "The Big Dipper is part of the Great Bear."
+		},
+		{
+			"claim": "The North Star marks exact north.",
+			"verdict": "Close, not exact",
+			"why": "Polaris orbits less than a degree from the true north celestial pole and will make its closest approach around 2100.",
+			"say": "The North Star sits within one degree of true north."
+		},
+		{
+			"claim": "You can expect 100 Perseids an hour.",
+			"verdict": "Only under ideal skies",
+			"why": "Published peak rates assume a pitch-dark sky and a radiant directly overhead. Moonlight and Yosemite Valley's high cliffs sharply reduce the count.",
+			"say": "On a dark night you may spot dozens of meteors an hour, and fewer from the valley floor."
+		},
+		{
+			"claim": "Every wildfire should be put out right away.",
+			"verdict": "Not anymore",
+			"why": "Nearly a century of full suppression allowed needles, brush, and young trees to build up into heavy fuels. Since 1972, Yosemite has allowed selected lightning fires to burn when conditions permit.",
+			"say": "Fire belongs in these forests, and managers decide which fires burn, where, and when."
+		},
+		{
+			"claim": "Black bark means the tree is dead.",
+			"verdict": "Often still alive",
+			"why": "Thick bark insulates the living wood beneath. Many mature Yosemite trees carry charred scars from multiple fires and continue growing for centuries.",
+			"say": "Look up for green needles before deciding whether a tree survived."
+		},
+		{
+			"claim": "Most fires in Yosemite are started by people.",
+			"verdict": "Mostly lightning",
+			"why": "Among fires with a known cause from 1980 to 2019, lightning ignited 1,550, people ignited 825, and crews lit 215 prescribed fires. This count is ours and is not published.",
+			"say": "Lightning starts most fires in Yosemite. People start many others, usually closer to roads and at lower elevations."
+		},
+		{
+			"claim": "There is a sequoia on every ranger badge.",
+			"verdict": "Not on the badge",
+			"why": "The sequoia cone appears on the hat band and belt, and the tree appears on the arrowhead patch. The metal badge carries the bison seal of the Department of the Interior.",
+			"say": "Look at the hat band and the patch: that is where you find the giant sequoia."
+		},
+		{
+			"claim": "Sequoia cones open only in fire.",
+			"verdict": "Not only in fire",
+			"why": "Squirrels, a small cone-boring beetle, and branch breakage open cones too. Fire opens thousands at once and clears bare mineral soil for seedlings.",
+			"say": "Fire is the great opener, though not the only one."
+		},
+		{
+			"claim": "Galen Clark alone saved the grove.",
+			"verdict": "Not alone",
+			"why": "Clark was the grove's early champion and first guardian. Others, including Israel Raymond and Senator John Conness, wrote and advanced the 1864 law through Congress.",
+			"say": "Galen Clark was the grove's first champion and first guardian, backed by allies who moved Congress to act."
+		},
+		{
+			"claim": "Big sequoias do not die in fires.",
+			"verdict": "Not anymore",
+			"why": "Unusually severe wildfires since 1984, most of them since 2015, have killed thousands of mature giant sequoias.",
+			"say": "Giant sequoias are built for fire, just not for wildfires as hot as some burning today."
+		},
+		{
+			"claim": "Yosemite has about 80 rockfalls a year.",
+			"verdict": "Too high",
+			"why": "The park's rockfall database averages about 57 events a year from 2009 to 2025, about 50 of them rockfalls. Only one year topped 80.",
+			"say": "Rangers record about one rockfall a week, and many smaller falls go unseen."
+		},
+		{
+			"claim": "Glaciers carved Yosemite Valley.",
+			"verdict": "Half the story",
+			"why": "Rivers cut the original canyon. Glaciers entered about 2.5 million years ago, deepening and widening it, and rockfall continues reshaping the walls today.",
+			"say": "Rivers, glacial ice, and falling rock sculpted this valley, and rockfall is still at work."
+		},
+		{
+			"claim": "Animals are all moving uphill as it warms.",
+			"verdict": "Some are",
+			"why": "Among 30 small mammal species resurveyed across Yosemite, 10 contracted their ranges, 6 expanded, and 14 barely shifted. The montane shrew actually moved downhill.",
+			"say": "Every species responds to a warming climate in its own way."
+		},
+		{
+			"claim": "Fire destroys the forest.",
+			"verdict": "Excluding fire did more harm",
+			"why": "Before 1900, Sierra Nevada forests burned roughly every 10 years. Large ponderosa pines remain far more abundant where low-intensity fire has returned.",
+			"say": "This forest depends on regular fire. The danger grew during a century of keeping fire out."
+		},
+		{
+			"claim": "The other half of Half Dome fell off in the ice age.",
+			"verdict": "There was no other half",
+			"why": "More than half of the dome still stands. Its sheer northwest face follows a preexisting vertical fracture, and rockfall continues slowly trimming the wall.",
+			"say": "You are looking at most of a granite dome. A deep fracture in the rock shaped the flat face."
+		},
+		{
+			"claim": "Ice filled this valley to the rim in the last ice age.",
+			"verdict": "Not during the last advance",
+			"why": "An earlier, much larger glacier nearly reached the rim. The last glacier, about 20,000 years ago, filled Yosemite Valley only about halfway.",
+			"say": "Ice nearly reached the rim long ago, while the most recent glacier rose only halfway up these walls."
+		},
+		{
+			"claim": "El Capitan is one solid block of granite.",
+			"verdict": "At least seven types",
+			"why": "Detailed mapping of the cliff face revealed seven distinct granite intrusions that rose in pulses over about three million years.",
+			"say": "El Capitan took shape in at least seven separate pulses of magma."
+		},
+		{
+			"claim": "The waterfalls run all summer.",
+			"verdict": "Only some do",
+			"why": "Bridalveil, Vernal, and Nevada Falls flow year-round. Yosemite Falls, Ribbon Fall, and Sentinel Falls typically dry up by late summer, and peak snowmelt arrives earlier than it once did.",
+			"say": "Visit in May for peak flow. By August, Yosemite Falls is often a dark streak on warm granite."
+		},
+		{
+			"claim": "The Firefall still happens every February.",
+			"verdict": "That is a natural phenomenon",
+			"why": "The historic Firefall was a bonfire pushed over Glacier Point, a spectacle that ended in January 1968. Each February, the setting sun can illuminate Horsetail Fall on El Capitan in glowing orange.",
+			"say": "The historic Firefall was built by a hotel; the February glow belongs to the setting sun, when water and clear skies align."
+		},
+		{
+			"claim": "The Firefall fell 3,000 feet, all the way to the Valley floor.",
+			"verdict": "No, about 890 feet",
+			"why": "In 1949 rangers measured the drop with a weighted string: 890 feet and 4 inches down to a broad ledge. The entire cliff rises about 3,200 feet.",
+			"say": "The glowing embers landed on a ledge just over a quarter of the way down the cliff."
+		},
+		{
+			"claim": "The Firefall stopped during the Second World War.",
+			"verdict": "It continued",
+			"why": "The park employees' newspaper documented the Firefall running every summer from 1942 to 1945.",
+			"say": "It actually paused from 1913 to 1917 as a penalty against its operator, not during World War II."
+		},
+		{
+			"claim": "In 1926 the whole Old Village was taken away, except the chapel.",
+			"verdict": "Removal lasted until 1963",
+			"why": "Only the art studios and park administration office closed around 1926. National Park Service records track each building's end: Cedar Cottage stood until 1941, and the last commercial building came down in 1963.",
+			"say": "Clearing Old Village took nearly 40 years, one building at a time."
+		},
+		{
+			"claim": "The Native people of Yosemite are gone.",
+			"verdict": "They remain here today",
+			"why": "Seven traditionally associated Tribes maintain living ties to Yosemite today. Native American families lived in a Yosemite Valley village until the park dismantled it in 1969, and in 2025 a new ceremonial roundhouse held its first ceremony.",
+			"say": "Yosemite's Native American peoples are still here. Listen to their stories in their own voices."
+		},
+		{
+			"claim": "Lincoln made Yosemite a national park.",
+			"verdict": "Close, but not yet a national park",
+			"why": "In 1864 President Abraham Lincoln signed the Yosemite Grant, transferring Yosemite Valley and Mariposa Grove to California for permanent public protection. Congress created Yosemite National Park in 1890 under President Benjamin Harrison.",
+			"say": "Lincoln signed the landmark 1864 law setting this land aside for the public. Yosemite became a national park 26 years later."
+		},
+		{
+			"claim": "John Muir founded this park.",
+			"verdict": "He had vital partners",
+			"why": "Muir's essays helped persuade Congress to establish Yosemite National Park in 1890, yet Yosemite Valley had already been protected since 1864, four years before he ever arrived.",
+			"say": "Before Muir arrived, photographers, a steamship agent, and a US senator helped protect Yosemite Valley, and Native American peoples had cared for it for millennia."
+		},
+		{
+			"claim": "The Buffalo Soldiers were the first park rangers.",
+			"verdict": "Nearly right",
+			"why": "Black US Army soldiers patrolled Yosemite in the summers of 1899, 1903, and 1904. Other Army troops had guarded the park since 1891, and Yosemite hired its first two civilian rangers in 1898.",
+			"say": "Before the National Park Service existed, US Army soldiers protected Yosemite. During three crucial summers, hundreds of those soldiers were Black."
+		},
+		{
+			"claim": "Sequoias are the tallest and oldest trees on Earth.",
+			"verdict": "The most massive, not tallest or oldest",
+			"why": "Coast redwoods grow taller, and bristlecone pines live longer. Giant sequoias hold more wood volume in a single trunk than any other tree on Earth.",
+			"say": "Taller trees grow along the coast and older trees cling to high ridges, yet no living organism builds a more massive trunk."
+		},
+		{
+			"claim": "Old trees feed their young through a web of fungi.",
+			"verdict": "Not proven in wild forests",
+			"why": "A 2023 review of 26 field studies found that seedlings linked to older trees rarely grew better, and no forest study has proven that trees send warnings through fungal networks.",
+			"say": "Root fungi trade water and minerals for tree sugars, yet how much trees actually share with one another remains an open scientific question."
+		},
+		{
+			"claim": "Black bears are black.",
+			"verdict": "Most here are brown",
+			"why": "American black bear is the species name, not a coat description. Most Yosemite black bears have brown, cinnamon, or blond fur, and no grizzly bears live here.",
+			"say": "Black is the species' name, not its coat color."
+		},
+		{
+			"claim": "Bears sleep all winter.",
+			"verdict": "Most do, not all",
+			"why": "Most Yosemite black bears enter winter dens in late November or December, yet some bears that keep finding food, most often males, den late or remain active all winter.",
+			"say": "Store food in bear-resistant lockers in January too. Some bears never stop foraging."
+		},
+		{
+			"claim": "Pikas hibernate.",
+			"verdict": "They stay awake",
+			"why": "American pikas remain active beneath the winter snowpack, eating haypiles they harvested all summer. That winter larder is essential for survival.",
+			"say": "Beneath your skis, a pika is wide awake eating breakfast."
+		},
+		{
+			"claim": "Owls hunt with their eyes.",
+			"verdict": "This species hunts by sound",
+			"why": "A great gray owl captures voles hidden beneath deep snow without seeing them. Its facial disc funnels sound, and hovering directly overhead minimizes how snow refracts sound waves.",
+			"say": "A great gray owl aims with its entire face."
+		},
+		{
+			"claim": "Deer are the safe ones.",
+			"verdict": "They injure the most visitors",
+			"why": "According to park records, mule deer injure more visitors than bears or any other wildlife species in Yosemite, and one encounter proved fatal.",
+			"say": "That deer is not tame; it is simply accustomed to people. Give wildlife plenty of space."
+		},
+		{
+			"claim": "Trout belong in the high lakes.",
+			"verdict": "People introduced them",
+			"why": "Steep waterfalls kept fish out of nearly all high-elevation Yosemite lakes. Stocking crews introduced more than 33 million trout from 1877 to 1990, devastating native tadpoles.",
+			"say": "For ten thousand years, these high alpine lakes belonged to frogs, not fish."
+		},
+		{
+			"claim": "It is green again, so the forest is back.",
+			"verdict": "Green cover is not mature forest",
+			"why": "Shrubs and resprouting brush can turn a burn scar green on satellite imagery within a few years. Deep shade, towering trunks, and old-forest wildlife require generations to return.",
+			"say": "Green returns within years; mature forest shade takes a human lifetime."
+		},
+		{
+			"claim": "The Big Dipper never sets in Yosemite.",
+			"verdict": "Almost true",
+			"why": "Six of its seven bright stars stay above a flat horizon all night, year-round. Alkaid, at the tip of the handle, dips 3 degrees below the horizon.",
+			"say": "The Big Dipper wheels around the North Star all night, dipping only the tip of its handle below the northern horizon."
+		},
+		{
+			"claim": "The North Star is the brightest star in the sky.",
+			"verdict": "No",
+			"why": "More than 40 stars shine brighter, led by Sirius. Polaris earns its fame because it holds nearly steady over Earth's north pole.",
+			"say": "The North Star stands out for its steadiness, not its brightness."
+		}
+	]
+}
