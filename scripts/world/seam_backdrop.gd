@@ -636,9 +636,15 @@ static func painting_top(region: Region) -> float:
 ## drawing (<dir>/seasons/<name>_snow.png, see SeasonalDressing) has the
 ## same sky, outline and size, so it is looked up as the summer one.
 static func art_path(tex: Texture2D) -> String:
-	var path := tex.resource_path
-	if path.get_base_dir().ends_with("/seasons") and path.ends_with("_snow.png"):
-		return "%s/%s.png" % [path.get_base_dir().get_base_dir(), path.get_file().trim_suffix("_snow.png")]
+	return bare_path(tex.resource_path)
+
+
+## The same for the picture at [param path].
+static func bare_path(path: String) -> String:
+	if path.get_base_dir().ends_with("/seasons"):
+		for tail: String in ["_snow.png", "_thaw.png"]:
+			if path.ends_with(tail):
+				return "%s/%s.png" % [path.get_base_dir().get_base_dir(), path.get_file().trim_suffix(tail)]
 	return path
 
 

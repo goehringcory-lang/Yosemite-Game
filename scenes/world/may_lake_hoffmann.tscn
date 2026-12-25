@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/may_lake/backdrop/hoffmann.png" id="1_hoff"]
 [ext_resource type="Shader" path="res://assets/shaders/backdrop_unlit.gdshader" id="3_unlit"]
 [ext_resource type="Script" path="res://scripts/world/landmark_view.gd" id="4_view"]
+[ext_resource type="Script" path="res://scripts/world/seasonal_backdrop.gd" id="5_season"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_unlit"]
 shader = ExtResource("3_unlit")
@@ -15,6 +16,11 @@ position = Vector2(0, -180)
 texture = ExtResource("1_hoff")
 centered = false
 material = SubResource("ShaderMaterial_unlit")
+script = ExtResource("5_season")
+summer = "res://assets/sprites/may_lake/backdrop/hoffmann.png"
+thaw = "res://assets/sprites/may_lake/backdrop/hoffmann_thaw.png"
+winter = "res://assets/sprites/may_lake/backdrop/hoffmann_winter.png"
+snow_of = "may_lake"
 
 [node name="HoffmannView" type="Node2D" parent="."]
 script = ExtResource("4_view")

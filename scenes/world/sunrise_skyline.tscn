@@ -21,7 +21,9 @@ centered = false
 material = SubResource("ShaderMaterial_unlit")
 script = ExtResource("1_sky")
 summer = "res://assets/sprites/tuolumne/sunrise_skyline_summer.png"
+thaw = "res://assets/sprites/tuolumne/sunrise_skyline_thaw.png"
 winter = "res://assets/sprites/tuolumne/sunrise_skyline_winter.png"
+snow_of = "upper_long_meadow"
 gives_way_to = PackedStringArray("upper_long_meadow")
 
 [node name="LongMeadowView" type="Node2D" parent="."]

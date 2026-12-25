@@ -131,21 +131,26 @@ the Blender art is coloured from, but they paint nothing in place any more.
 
 The trees are painted as their real species by `tools/art32/trees32/`, at game
 resolution (one art pixel to one game pixel, like the people: the painters
-think in units of two pixels and `kit.S` lays a canvas under them at full size), in the clean look of `LOOK_TEST.md` (`kit.CLEAN`: no dither, five-colour ramps, broad planes of light, a fold of shade under each overhanging clump, a plum-tinted outline). The cliff walls, Tuolumne's domes and Cathedral Peak, and the landmarks on the
-climbing screen and through the binoculars are rendered from the USGS's 3DEP
-lidar heights with OpenStreetMap's land cover by `tools/art32/walls32/`
-(`paint.py`, `masses.py`, `skylines.py`), and the views past the overlooks by
-`tools/vistas/overlooks.py`; see the README's "The real park". Their colors are ramps of their own, cool in the shadows and
-warm in the light like the rest of the 32px art (`walls32/ramps.py`).
+think in units of two pixels and `kit.S` lays a canvas under them at full size), in the clean look of `LOOK_TEST.md` (`kit.CLEAN`: no dither, five-colour ramps, broad planes of light, a fold of shade under each overhanging clump, a plum-tinted outline). The cliff walls, the domes and peaks,
+the north rim's drops and the skylines are shaped from the USGS's 3DEP lidar
+heights, modelled and lit in Blender (`tools/blender/`, see its README), the
+landmarks on the climbing screen and through the binoculars are drawn from the
+same heights by `tools/art32/walls32/skylines.py`, and the views past the
+overlooks by `tools/vistas/overlooks.py`; see the README's "The real park".
+Their colors are ramps of their own, cool in the shadows and warm in the light
+like the rest of the 32px art (`walls32/calm.py`).
 
-Which tool paints which rock, all from the lidar in the calm style of
-`LOOK_TEST.md` (`walls32/calm.py`):
+Which tool paints which rock, from the lidar where it can see it, in the calm
+style of `LOOK_TEST.md` (`walls32/calm.py`):
 
 | what | tool |
 |---|---|
-| a cliff across the top of an area | `walls_calm.py DUMP REGION`, then `wall_snow.py FILE` for winter |
-| a mountain or dome standing in an area | `massif.py DUMP NAME` (`PEAKS`: where it is, the side you see) |
-| the Valley's north wall under Eagle Peak, Yosemite Point and North Dome, the Lost Arrow, and the walls beside the falls trail | `north_rim.py`, summer and winter |
+| a cliff across the top of an area, summer and winter | `tools/blender/bake_formations.py DUMP REGION` |
+| a mountain or dome standing in an area | `tools/blender/bake_formations.py DUMP NAME` (`walls32/massif.py`'s `PEAKS`: where it is, the side you see) |
+| the Valley's north wall under Eagle Peak, Yosemite Point and North Dome, the Lost Arrow, and the walls beside the falls trail | `tools/blender/bake_north_rim.py` |
+| the skylines over Tuolumne, Sunrise, May Lake and the Village | `tools/blender/bake_backdrops.py` |
+| Arch Rock, Indian Rock's arch, Overhanging Rock | `tools/blender/bake_landmarks.py` |
+| the rock you climb | `tools/blender/bake_all.py` |
 | O'Shaughnessy Dam's gorge, its curb, and the Wapama tunnel | `dam.py` |
 | the rims of the other overlooks, and the mist under them | `tools/art32/views32.py` |
 | Crow's Camp's overhang and the boulders | `tools/art32/rocks32.py NAME`, from tones modelled by `tools/blender/rock_model.py` |
@@ -153,7 +158,7 @@ Which tool paints which rock, all from the lidar in the calm style of
 | the mini-game screens, and the conifers on the slackline (modelled in Blender) | `tools/blender/mini_bake.py` |
 
 Redo the light maps of what you paint (`tools/normals/normals.py FILE...`; all
-of them with `--again`). A light map rounds a picture off at its outline, so a
+of them with `--again`); the Blender bakes write their own. A light map rounds a picture off at its outline, so a
 picture that carries on from the one beside it goes in its `GOES_ON`.
 
 ## Rooms' windows and pictures

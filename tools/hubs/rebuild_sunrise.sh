@@ -68,8 +68,8 @@ old["grounds"] = dict(sorted(old["grounds"].items()))
 open("data/park/water_cells.json", "w").write(json.dumps(old, separators=(",", ":")) + "\n")
 PY
 
-# The skyline north up Long Meadow (already at the 32px grade).
-"$PYTHON" tools/hubs/sunrise_skyline.py
+# (The skyline north up Long Meadow doesn't change with the map: it is
+# tools/blender/bake_backdrops.py's.)
 
 "$GODOT" --headless --path . --import > /dev/null 2>&1 || true
 echo "== Done rebuilding Sunrise High Sierra Camp"

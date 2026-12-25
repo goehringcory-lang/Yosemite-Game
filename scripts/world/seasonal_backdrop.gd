@@ -1,20 +1,25 @@
 class_name SeasonalBackdrop
 extends Sprite2D
-## A backdrop hung above a map whose far mountains wear the season: the
-## [member summer] picture in summer and fall, the [member winter] one (deep
-## snow above the trees) in winter and spring. Only the picture in use is
-## loaded. Tuolumne Meadows' High Sierra skyline
-## (scenes/world/tuolumne_skyline.tscn, painted by
-## tools/hubs/tuolumne_skyline.py).
+## A backdrop hung above a map whose far mountains wear the season as the
+## peaks standing on the maps do (SeasonalDressing): the [member winter]
+## picture (deep snow above the trees), the [member thaw] one while the snow
+## comes or melts, and the [member summer] one the rest of the year. Only the
+## picture in use is loaded. Tuolumne Meadows' High Sierra skyline
+## (scenes/world/tuolumne_skyline.tscn), and the others baked by
+## tools/blender/bake_backdrops.py.
 
 @export_file("*.png") var summer := ""
+@export_file("*.png") var thaw := ""
 @export_file("*.png") var winter := ""
+## The area whose snow decides, about as high as those mountains' feet.
+@export var snow_of := "_here"
 ## Areas that lie where this backdrop hangs (Glen Aulin, beside Tuolumne's
 ## north edge): while one is laid out beside the map (WorldStream), the far
 ## mountains fade away so they don't stand on its ground.
 @export var gives_way_to: PackedStringArray = []
 ## How fast it fades out and back, in alpha per second.
 const GIVE_WAY_RATE := 2.5
+const Dressing := preload("res://scripts/world/seasonal_dressing.gd")
 
 var _showing := ""
 var _world: Node
@@ -45,8 +50,8 @@ func neighbor_laid() -> bool:
 
 
 func _dress() -> void:
-	var snowy := GameClock.season == GameClock.Season.WINTER or GameClock.season == GameClock.Season.SPRING
-	var want := winter if snowy else summer
+	var snow := Seasons.snow_cover(-1, -1, -1, snow_of)
+	var want := summer if snow <= Dressing.ROCK_SNOW else winter if Dressing.snow_on_branches(snow, snow_of) >= Dressing.DEEP_SNOW else thaw
 	if want == _showing or want == "":
 		return
 	_showing = want
