@@ -263,6 +263,9 @@ rails, lamps, woodpiles and the smaller picnic tables keep their drawing.
   furniture are painted natively at 32px in the palette by
   `tools/hubs/ahwahnee32/`, and every other room, the Camp Curry Store, the
   Mountain Shop and the furniture they share by `tools/hubs/interiors32/`.
+  Those pictures are the plan; the game shows the same rooms modelled and lit
+  in Blender over them (`tools/blender/rooms/README.md`), with the cabin's
+  inside and the Guardian's cave.
 
 ## Scale next to a person
 
@@ -316,6 +319,16 @@ of the 32 px slot, palette colours only. Gear icons that were 64 px are now
 
 The shading comes from Blender: `tools/blender/props/icon_light.py` lights each
 drawing as a relief and `icon_set.py` picks the tones by it.
+
+## Buildings, tents and camps (`tools/blender/buildings/`)
+
+Every building, tent and camp structure outdoors, with the player's cabin and
+yard, is modelled and lit in Blender, then painted at one art pixel to one
+game pixel in the game's own ramps. This replaces what `facades32.py`,
+`snow_roofs.py` and `buildings32` (`paint.py`, `structures.py`,
+`dev_house_snow.py`) drew for these files, so don't rerun those on them. The
+specs in `buildings32` still say where doors, windows and signs go. See
+`tools/blender/buildings/README.md`.
 
 ## Props, vehicles and bridges in Blender (`tools/blender/props/`)
 

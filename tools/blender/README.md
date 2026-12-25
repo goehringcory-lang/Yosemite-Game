@@ -1,5 +1,7 @@
 # Climbing walls modelled in Blender
 
+Rooms, furniture, the cave and the inside of the cabin: [rooms/README.md](rooms/README.md).
+
 Blender does the behind-the-scenes work; the game still shows 32px pixel art.
 
 1. `climb_wall_list.tscn` lists every pitch: picture size, rock, style.

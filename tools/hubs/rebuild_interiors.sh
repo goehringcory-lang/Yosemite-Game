@@ -26,4 +26,11 @@ mapfile -t rooms < <(find scenes/regions -maxdepth 1 -name '*.tscn' -newer "$sta
 "$PYTHON" tools/art32/migrate_built.py "${rooms[@]}" --fresh "${fresh[@]}"
 "$PYTHON" tools/hubs/ahwahnee32/paint.py
 "$PYTHON" tools/hubs/interiors32/paint.py
+# The game's pictures are baked in Blender over these (tools/blender/rooms/README.md).
+if [ -n "${BLENDER_PYTHON:-}" ]; then
+  "$BLENDER_PYTHON" tools/blender/rooms/bake.py
+  "$BLENDER_PYTHON" tools/blender/rooms/bake.py --rooms
+else
+  echo "Now bake the rooms: python tools/blender/rooms/bake.py, and again with --rooms"
+fi
 "$GODOT" --headless --path . --import > /dev/null 2>&1 || true
