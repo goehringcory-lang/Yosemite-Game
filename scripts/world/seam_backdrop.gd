@@ -135,6 +135,8 @@ const BRUSH_LIGHT_OPEN := Color(0.79, 0.86, 0.77)
 const DEEP := 280.0
 const SHADES := 5.0
 
+## All that [method cover] was asked to lay the woods out for, in its order.
+var _asked: Array = []
 var _rect := Rect2()
 ## The maps themselves, which hide whatever is drawn under them.
 var _maps: Array[Rect2] = []
@@ -158,8 +160,9 @@ var _joints: Array[Rect2] = []
 ## the camera sees past that edge (see _curtain_reach).
 var _drops: Array = []
 ## The curtains over them: [layer, rect it may cover, open sides (top,
-## right, bottom, left as 1.0/0.0), drop index, what stands on it back to
-## front, and the stretch of each side that is open (from and to)] each.
+## right, bottom, left as 1.0/0.0), drop index, what stands on it ([foot y,
+## texture, top-left, tint] each), the stretch of each side that is open (from
+## and to), and the overlook's map] each.
 var _curtains: Array = []
 ## The ragged rims along the tops of cliff paintings that face the woods:
 ## [x from, map top, depths (one per RIM_COLUMN)] each. A painting's top is
@@ -176,14 +179,16 @@ var _aprons: Array = []
 ## Under the maps, and over them.
 var _under: Array = []
 var _fringe: Array = []
-## The child canvas items they're drawn by (see _chunk).
-var _under_chunks: Array[Node2D] = []
-var _fringe_chunks: Array[Node2D] = []
-## Pictures to a child canvas item: nearby ones in the back-to-front order.
+## Pictures to a canvas item (see [method _draw_trees]): nearby ones in the
+## back-to-front order. The renderer leaves out an item whose pictures are
+## all off screen; one item drawing them all was sent whole every frame (some
+## 550 pictures in Yosemite Village).
 const CHUNK := 16
 ## The shade on the maps' ground along their edges: [rect, alpha] each.
 var _shade_rects: Array = []
 var _snowy := false
+## Do the trees' branches hold snow, as the trees on the maps do?
+var _laden := false
 var _area := Rect2()
 ## The season and snow the woods were last laid out for.
 var _look := -1
@@ -203,22 +208,46 @@ var _skies: Array = []
 ## The stretches of that sky the woods face: [rect] each. The floor goes over
 ## them and trees stand on them, so the woods run down to the cliff tops.
 var _bands: Array[Rect2] = []
+## The same by the column of the grid (SPACING wide) they lie in, for
+## [method _on_band]: a cliff top's painted sky is hundreds of them.
+var _bands_in := {}
 ## What stands on them, back to front: [texture, top-left, tint] each.
 var _on_bands: Array = []
-var _band_chunks: Array[Node2D] = []
-## The woods being worked out a few rows a frame (see [method _lay_rows]),
-## or empty.
+## What draws the woods.
+var _drawn: _Drawn = null
+## The woods being worked out a slice a frame (see [method _work]), or empty.
 var _job := {}
-## Time for a few rows of trees a frame (at least one row goes each frame).
+## Time for a slice of them a frame (at least one step of it goes each frame).
 var layout_budget_usec := 2500
-## Woods that have taken longer than this (msec) get LATE_SHARE times as much.
-const LAYOUT_LATEST_MS := 400
+## Woods that have taken longer than this (seconds of play) get LATE_SHARE times
+## as much. (They have a while: an area is laid out 240 px or more out of view,
+## and the last woods stand until the new ones do.)
+const LAYOUT_LATEST := 0.8
 const LATE_SHARE := 3
-## And past this long (msec), whatever is left is laid in one go.
-const LAYOUT_LAST_MS := 2000
-## How many times new woods have been worked out (tests count them: a
-## crossing must not work them out again).
+## And past this long, whatever is left is laid in one go.
+const LAYOUT_LAST := 2.0
+## How many times new woods have been worked out (tests count them: neither a
+## crossing nor walking back and forth must work them out again).
 var layouts := 0
+## The sets of woods laid out before the one standing now, the latest first:
+## ready to stand again, or as far as they had been worked out when the next
+## were wanted (see [method _put_by]). Walking about Yosemite Village the areas
+## around it come and go as the view nears them and leaves them, so the same few
+## sets of maps, each with its own woods, are wanted again and again.
+var _kept: Array[Dictionary] = []
+## So many of them, the oldest let go first. A walk right round the Village
+## makes seven, which take 7 MB between them.
+const KEPT := 8
+## All that makes one set, by which it is put by and brought back.
+const SET: Array[StringName] = [
+	&"_asked", &"_rect", &"_maps", &"_skies", &"_places", &"_joints", &"_drops", &"_painted", &"_aprons",
+	&"_look", &"_laden", &"_snowy", &"_floor", &"_area", &"_bands", &"_bands_in", &"_rims", &"_curtains",
+	&"_shade_rects", &"_under", &"_fringe", &"_on_bands", &"_drawn", &"_job",
+]
+## The last woods, which stay on screen while the next ones are worked out.
+var _last: _Drawn = null
+## How far the frame has moved since [method cover] was last called.
+var _moved := Vector2.ZERO
 
 ## Painting -> how deep its sky runs down from its top, column by column
 ## ([from x, to x, rows] each), written by tools/seams/wall_skies.py (reading
@@ -255,14 +284,11 @@ func _ready() -> void:
 	_shadow.name = "Shade"
 	_shadow.z_index = SHADE_Z
 	_shadow.z_as_relative = false
-	_shadow.draw.connect(_draw_shade)
 	add_child(_shadow)
 	_band.use_parent_material = true
 	_band.name = "SkyBand"
 	_band.z_index = BAND_Z
 	_band.z_as_relative = false
-	_band.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	_band.draw.connect(_draw_bands)
 	add_child(_band)
 	set_process(_rect.has_area())
 
@@ -289,26 +315,39 @@ func _notification(what: int) -> void:
 ##
 ## World lays the woods out from one of the two maps (see World._fit_camera),
 ## so the same seam gives the same rect and maps from either side: crossing
-## it, or walking off and back, finds the woods already there (hidden while
-## no seam is open, not thrown away). [param soon] (walking up to a seam,
-## the woods still out of view) works new trees out a few rows a frame
+## it finds the woods already there. The last few sets of them are kept
+## (KEPT), so walking off and back finds them ready too, and new ones are only
+## worked out for maps not laid out together lately. [param soon] (walking up
+## to a seam, the woods still out of view) works them out a slice a frame
 ## (layout_budget_usec) instead of all at once, which stalled a frame for up
-## to 100 ms in Yosemite Village.
+## to 190 ms in Yosemite Village; until they are done the last ones stand.
 func cover(rect: Rect2, maps: Array[Rect2] = [], skies: Array = [], places: Array = [], soon := false, joints: Array[Rect2] = [], drops: Array = [], painted: Array = [], aprons: Array = []) -> void:
+	var moved := _moved
+	_moved = Vector2.ZERO
 	if not rect.has_area():
+		_end_last()
 		visible = false
 		set_process(false)
 		return
+	var seen := visible
 	visible = true
 	set_process(true)
-	if rect == _rect and maps == _maps and skies == _skies and places == _places and joints == _joints and drops == _drops and painted == _painted and aprons == _aprons \
-			and (not _job.is_empty() or _look_key() == _look):
-		# wanted now (arriving, the view settling): the rows still to come
-		# are laid at once, so the woods aren't seen filling in
-		if not soon and not _job.is_empty():
-			_lay_rows(_job, 1 << 62)
-			_finish_layout(_job)
+	var asked := [rect, maps, skies, places, joints, drops, painted, aprons]
+	if asked == _asked and (not _job.is_empty() or _look_key() == _look):
+		# wanted now (arriving, the view settling): what is still to come is
+		# laid at once, so the woods aren't seen filling in
+		if not soon:
+			_work(1 << 62)
+		else:
+			if _last != null:
+				_last.move(moved)
+			if not (seen or _job.is_empty()):
+				_go_on()
 		return
+	_put_by(seen and soon)
+	if _last != null:
+		_last.move(moved)
+	_asked = asked
 	_rect = rect
 	_maps = maps
 	_skies = skies
@@ -317,55 +356,138 @@ func cover(rect: Rect2, maps: Array[Rect2] = [], skies: Array = [], places: Arra
 	_painted = painted
 	_aprons = aprons
 	_places = places
-	layouts += 1
-	if soon:
+	if not _bring_back():
+		layouts += 1
 		_begin_layout()
-	else:
-		_lay_out()
+	if not soon:
+		_work(1 << 62)
+
+
+## Moves the frame the woods are laid out in to [param at], for the
+## [method cover] that follows. Woods on screen until the next ones are worked
+## out keep their place on the ground (_last), though the frame is another
+## map's now.
+func move_to(at: Vector2) -> void:
+	_moved += position - at
+	position = at
+
+
+## Puts the woods laid out now by, for when they are wanted again: whole, or as
+## far as they have been worked out. They stay on screen until the next ones
+## stand if [param stay] (or those on screen before them, if they aren't whole).
+func _put_by(stay: bool) -> void:
+	if _drawn != null:
+		var woods := {}
+		for part in SET:
+			woods[part] = get(part)
+		_kept.push_front(woods)
+		if _kept.size() > KEPT:
+			_kept.pop_back()
+		if _job.is_empty():
+			_last = _drawn
+		else:
+			_drawn.turn(false, false)
+	_job = {}
+	_drawn = null
+	if not stay:
+		_end_last()
+
+
+## Brings the woods kept from the last time these maps were laid out together
+## back to stand, if there are any and they are this season's. If they weren't
+## done, the rest of them is worked out now.
+func _bring_back() -> bool:
+	var look := _look_key()
+	for i in _kept.size():
+		if _kept[i][&"_asked"] != _asked:
+			continue
+		var woods: Dictionary = _kept.pop_at(i)
+		if woods[&"_look"] / 2 != look / 2 or woods[&"_laden"] != _snow_on_trees():
+			return false
+		for part in SET:
+			set(part, woods[part])
+		_behind.queue_redraw()
+		if _job.is_empty():
+			_stand()
+		else:
+			_go_on()
+		if look != _look:
+			_turn_ground(look)
+		return true
+	return false
+
+
+## The woods left half worked out are wanted again: the rest of them is worked
+## out as if they were begun now.
+func _go_on() -> void:
+	_job.age = 0.0
+	_job.fresh = true
+	_drawn.turn(_last == null, false)
+
+
+## Takes the last woods off the screen, the ones worked out after them standing
+## now (they are still kept).
+func _end_last() -> void:
+	if _last != null:
+		_last.turn(false, false)
+		_last.move(-_last.off)
+		_last = null
 
 
 ## The woods turn with the year: the firs and cedars carry snow while it lies,
 ## the ferns go gold in fall, and the floor whitens while snow lies (only
 ## the floor and shade change for that, not the trees). Woods being worked
-## out a few rows a frame get their next rows.
-func _process(_delta: float) -> void:
+## out a slice a frame get their next one, from the frame after they were asked
+## for (that one has an area to put in the world).
+func _process(delta: float) -> void:
 	_curtain_reach()
 	if not _job.is_empty():
-		var until := _layout_until(int(_job.started))
-		if _job.has("sorters"):
-			# the trees are all placed: putting them back to front goes a
-			# slice a frame too (19,000 of them were one 20 ms frame)
-			if _sort_step(_job, until):
-				_finish_layout(_job)
-		elif _lay_rows(_job, until):
-			_start_sorting(_job)
+		if _job.fresh:
+			_job.fresh = false
+		else:
+			_job.age += delta
+			_work(_layout_until(_job.age))
 		return
 	var look := _look_key()
 	if look == _look:
 		return
 	if look / 2 == _look / 2:
-		# only the snow on the floor changed
-		_look = look
-		_snowy = _snow() > SNOW_FLOOR
-		_floor = _floor_texture(_snowy)
-		_behind.queue_redraw()
-		_shadow.queue_redraw()
-		_band.queue_redraw()
-		for curtain: Array in _curtains:
-			(curtain[0] as Node2D).queue_redraw()
+		_turn_ground(look)
 		return
+	_put_by(true)
+	# (last season's, all of them)
+	_kept.clear()
 	layouts += 1
 	_begin_layout()
 
 
-## The clock (usec) this frame's slice of a layout begun at [param started]
-## (msec) may run to. One that's taking long gets more of each frame, not all
-## of what's left in one: that was a frame of 70 ms and more.
-func _layout_until(started: int) -> int:
-	var age := Time.get_ticks_msec() - started
-	if age > LAYOUT_LAST_MS:
+## Only the snow on the ground changed: the floor and the shade turn with it.
+func _turn_ground(look: int) -> void:
+	_look = look
+	_snowy = _snow() > SNOW_FLOOR
+	_floor = _floor_texture(_snowy)
+	_behind.queue_redraw()
+	_paint_shade()
+	_paint_bands()
+	for curtain: Array in _curtains:
+		(curtain[0] as Node2D).queue_redraw()
+
+
+## The clock (usec) this frame's slice of a layout [param age] seconds old may
+## run to. One that's taking long gets more of each frame, not all of what's
+## left in one: that was a frame of 70 ms and more.
+func _layout_until(age: float) -> int:
+	if age > LAYOUT_LAST:
 		return 1 << 62
-	return Time.get_ticks_usec() + layout_budget_usec * (LATE_SHARE if age > LAYOUT_LATEST_MS else 1)
+	var want := layout_budget_usec * (LATE_SHARE if age > LAYOUT_LATEST else 1)
+	# (late, or told to be quick by a tool that takes pictures: as it asks)
+	return Time.get_ticks_usec() + want if want > SpareTime.A_FRAME else SpareTime.until(want)
+
+
+## Do the branches hold snow now, as the trees on the maps do
+## (SeasonalDressing)?
+func _snow_on_trees() -> bool:
+	return SeasonalDressing.snow_on_branches(_snow()) >= SeasonalDressing.TREE_SNOW
 
 
 func _look_key() -> int:
@@ -674,49 +796,58 @@ static func joints_of(maps: Array[Rect2], depths: Array, tops: Array = [], ends:
 	return out
 
 
-## Works out what stands where: the trees and understory on their grid, each
-## under the maps or over them, and the brush along the maps' edges.
+## Works out what stands where, all of it now: the trees and understory on
+## their grid, each under the maps or over them, and the brush along the maps'
+## edges.
 func _lay_out() -> void:
 	_begin_layout()
-	if not _job.is_empty():
-		_lay_rows(_job, 1 << 62)
-		_finish_layout(_job)
+	_work(1 << 62)
 
 
-## Starts working the woods out: clears the old ones, and lays the floor,
-## the bands over painted sky, the shade on the maps' edges and the brush
-## along them now (all quick, so the ground past the maps is never bare);
-## the trees on their grid come a few rows at a time (see [method _lay_rows]).
+## Starts working the woods out: lays the floor now, so the ground past the
+## maps is never bare, and leaves the rest to [method _work]. Nothing of it
+## shows before all of it does while the last woods stand; with none, the ground
+## (the shade, the bands over painted sky) shows as it comes.
 func _begin_layout() -> void:
-	_job = {}
-	_under.clear()
-	_fringe.clear()
-	_chunk(self, [], _under_chunks)
-	_chunk(_over, [], _fringe_chunks)
-	_shade_rects.clear()
-	_bands.clear()
-	_on_bands.clear()
-	_chunk(_band, [], _band_chunks)
-	_band.queue_redraw()
-	_rims.clear()
-	for curtain: Array in _curtains:
-		(curtain[0] as Node2D).queue_free()
-	_curtains.clear()
 	_look = _look_key()
-	queue_redraw()
-	_behind.queue_redraw()
-	_over.queue_redraw()
-	_shadow.queue_redraw()
-	if not _rect.has_area():
-		return
-	var season := clampi(GameClock.season, 0, 3)
 	_snowy = _snow() > SNOW_FLOOR
 	_floor = _floor_texture(_snowy)
-	# the branches hold snow as the trees on the maps do (SeasonalDressing)
-	var laden := SeasonalDressing.snow_on_branches(_snow()) >= SeasonalDressing.TREE_SNOW
+	_laden = _snow_on_trees()
 	# What the camera can see (it stops at the edges of rect), on the art's
 	# two-pixel grain like everything standing on the maps.
 	_area = Rect2((_rect.position / 2.0).floor() * 2.0, (_rect.size / 2.0).ceil() * 2.0 + Vector2(2, 2))
+	_behind.queue_redraw()
+	# (new lists: the old ones may be kept, see _put_by)
+	_under = []
+	_fringe = []
+	_shade_rects = []
+	_bands = []
+	_bands_in = {}
+	_on_bands = []
+	_rims = []
+	_curtains = []
+	_drawn = _Drawn.new(_shadow, _band, self, _over)
+	_drawn.turn(_last == null, false)
+	_job = {"age": 0.0, "fresh": true, "under": [], "over": [], "on_bands": [],
+			"steps": [_lay_ground, _find_pictures, _line_edges, _dress_joints, _lay_rows, _sort, _draw_trees, _stand]}
+
+
+## Works on the woods of _job, step by step (each is given the job and the
+## clock, and tells when it is done), until they stand or the clock passes
+## [param until] (usec, Time.get_ticks_usec). Some of it goes each call.
+func _work(until: int) -> void:
+	while not _job.is_empty():
+		var steps: Array = _job.steps
+		if (steps[0] as Callable).call(_job, until):
+			steps.pop_front()
+		if Time.get_ticks_usec() >= until:
+			return
+
+
+## The ground of the woods over the maps: the bands along their tops, where the
+## woods stand on painted sky, the rims and the curtains. And the grid the trees
+## stand on.
+func _lay_ground(job: Dictionary, _until: int) -> bool:
 	# the painted sky along the map tops that face the woods
 	for i in mini(_maps.size(), _skies.size()):
 		for stretch: Vector2 in _facing_woods(_maps[i], Vector2i.UP):
@@ -732,43 +863,67 @@ func _begin_layout() -> void:
 	for joint in _joints:
 		if joint.has_area() and not _bands.has(joint):
 			_bands.append(joint)
+	# by column, and by the map top they lie along ([how far down they go at
+	# most, the bands]), to look them up by
+	var tops := {}
+	for band in _bands:
+		for column in range(floori(band.position.x / SPACING), floori(band.end.x / SPACING) + 1):
+			(_bands_in.get_or_add(column, []) as Array).append(band)
+		var top: Array = tops.get_or_add(band.position.y, [band.end.y, []])
+		top[0] = maxf(top[0], band.end.y)
+		(top[1] as Array).append(band)
 	_lay_rims()
 	_lay_curtains()
-	# the trees and brush of the woods nearest each map, by its height
-	var woods: Array = []
-	var brushes: Array = []
-	var kinds: Array = []
-	for feet in _heights():
-		var pair := woods_for(feet)
-		var trees: Array[Texture2D] = []
-		for tree_name: String in pair[0]:
-			trees.append(_picture(tree_name, season, laden))
-		var brush: Array[Texture2D] = []
-		for plant: Array in pair[1]:
-			brush.append(_picture(plant[0], season, laden))
-		woods.append(trees)
-		brushes.append(brush)
-		kinds.append(pair[1])
-	# [foot y, texture, top-left, tint] each; the brush along the edges
-	# goes over the maps with the trees that reach over them
-	var over := []
-	for i in _maps.size():
-		var m := mini(i, brushes.size() - 1)
-		_line_edges(_maps[i], brushes[m], kinds[m], over)
+	_drawn.hang(_curtains, _last == null)
+	_curtain_reach()
+	_paint_bands()
 	# The grid: a column past the view either side, and down to where the
 	# tallest tree standing below the view still reaches into it. Most of it
 	# lies under a map: only the cells off them are looked at.
 	var first := Vector2i(floori(_area.position.x / SPACING) - 1, floori(_area.position.y / SPACING))
 	var last := Vector2i(floori(_area.end.x / SPACING) + 1, floori((_area.end.y + TALLEST) / SPACING))
-	var on_joints := []
-	_dress_joints(woods, brushes, kinds, on_joints)
-	_job = {"started": Time.get_ticks_msec(), "woods": woods, "brushes": brushes, "kinds": kinds, "under": [], "over": over,
-			"on_bands": on_joints, "first": first, "last": last, "row": first.y, "below": _below_view(first.x, last.x + 1)}
+	job.merge({"tops": tops, "first": first, "last": last, "row": first.y, "runs": [] as Array[Vector2i], "below": _below_view(first.x, last.x + 1)})
+	return true
 
 
-## Works the grid rows of [param job] out until all are done (true) or the
-## clock passes [param until] (usec, Time.get_ticks_usec). At least one row
-## goes each call.
+## The pictures of the trees and the brush of the woods nearest each map, by
+## its height (the first woods of a kind read them from the disk).
+func _find_pictures(job: Dictionary, until: int) -> bool:
+	var heights := _heights()
+	if not job.has("pictures"):
+		var names := {}
+		for feet in heights:
+			var pair := woods_for(feet)
+			for tree_name: String in pair[0]:
+				names[tree_name] = true
+			for plant: Array in pair[1]:
+				names[plant[0]] = true
+		job.names = names.keys()
+		job.pictures = {}
+	var pictures: Dictionary = job.pictures
+	while pictures.size() < job.names.size():
+		var tex_name: String = job.names[pictures.size()]
+		# the branches hold snow as the trees on the maps do
+		pictures[tex_name] = _picture(tex_name, clampi(GameClock.season, 0, 3), _laden)
+		if Time.get_ticks_usec() >= until:
+			return false
+	job.merge({"woods": [], "brushes": [], "kinds": []})
+	for feet in heights:
+		var pair := woods_for(feet)
+		var trees: Array[Texture2D] = []
+		for tree_name: String in pair[0]:
+			trees.append(pictures[tree_name])
+		var brush: Array[Texture2D] = []
+		for plant: Array in pair[1]:
+			brush.append(pictures[plant[0]])
+		job.woods.append(trees)
+		job.brushes.append(brush)
+		job.kinds.append(pair[1])
+	return true
+
+
+## Works the grid out row by row, a stretch of cells (ROW_STEP) at a time.
+const ROW_STEP := 24
 func _lay_rows(job: Dictionary, until: int) -> bool:
 	var woods: Array = job.woods
 	var brushes: Array = job.brushes
@@ -778,31 +933,47 @@ func _lay_rows(job: Dictionary, until: int) -> bool:
 	var on_bands: Array = job.on_bands
 	var first: Vector2i = job.first
 	var last: Vector2i = job.last
-	var below: Array[Vector2i] = job.below
-	while job.row <= last.y:
-		var row: int = job.row
-		job.row = row + 1
-		var runs := _open_cells(first.x, row, last.x + 1 - first.x)
-		if row * SPACING >= _rect.end.y:
-			runs = _both(runs, below)
-		for run: Vector2i in runs:
-			for col in range(run.x, run.y):
-				var cell := Vector2i(col, row)
-				var noise := _hash(cell)
-				var foot := _snap((Vector2(cell) + Vector2(0.2 + 0.6 * fmod(noise * 7.0, 1.0), 0.2 + 0.6 * fmod(noise * 13.0, 1.0))) * SPACING)
-				var curtain := _on_curtain(foot)
-				var banded := _on_band(foot)
+	while true:
+		# the cells of a row the woods may stand on, then the next row's
+		var runs: Array[Vector2i] = job.runs
+		if runs.is_empty():
+			if job.row > last.y:
+				return true
+			runs = _open_cells(first.x, job.row, last.x + 1 - first.x, job.tops)
+			if job.row * SPACING >= _rect.end.y:
+				runs = _both(runs, job.below)
+			job.runs = runs
+			job.row += 1
+			if runs.is_empty():
+				continue
+		var row: int = job.row - 1
+		var run := runs[0]
+		var to := mini(run.x + ROW_STEP, run.y)
+		if to < run.y:
+			runs[0] = Vector2i(to, run.y)
+		else:
+			runs.pop_front()
+		for col in range(run.x, to):
+			var cell := Vector2i(col, row)
+			var noise := _hash(cell)
+			var foot := _snap((Vector2(cell) + Vector2(0.2 + 0.6 * fmod(noise * 7.0, 1.0), 0.2 + 0.6 * fmod(noise * 13.0, 1.0))) * SPACING)
+			var curtain := _on_curtain(foot)
+			var banded := _on_band(foot)
+			# the nearest map, and how far it is (see _near), once it's wanted
+			var near := Vector2(-1, 0)
+			if banded or curtain >= 0 or _off_maps(foot):
+				near = _near(foot)
 				# no clearings where the woods lie over a painting: a bare
 				# patch there shows the flat floor's edges
-				if (banded or _hash(cell + Vector2i(91, 7)) >= (CLEARINGS if curtain >= 0 else _clearings(foot))) and _in_woods(foot):
-					var trees: Array[Texture2D] = woods[mini(_nearest(foot), woods.size() - 1)]
+				if banded or _hash(cell + Vector2i(91, 7)) >= (CLEARINGS if curtain >= 0 else _clearings(foot, near)):
+					var trees: Array[Texture2D] = woods[mini(int(near.x), woods.size() - 1)]
 					var tree: Texture2D = trees[int(noise * trees.size()) % trees.size()]
 					var size := tree.get_size()
 					var at := foot - Vector2(size.x * 0.5, size.y - 8.0)
 					if at.y >= _rect.end.y:
 						# too short to reach up into the view from there
 						continue
-					var item := [foot.y, tree, at, _shade(_gap(foot) if curtain < 0 else _curtain_gap(foot, curtain))]
+					var item := [foot.y, tree, at, _shade(near.y if curtain < 0 else _curtain_gap(foot, curtain))]
 					var layer := 3 if banded else _standing(foot, Rect2(at, size))
 					if curtain >= 0:
 						layer = 4 if _clear_above(foot, at.y, _drops[_curtains[curtain][3]][0]) else 0
@@ -816,118 +987,183 @@ func _lay_rows(job: Dictionary, until: int) -> bool:
 						2: over.append(item)
 						3: on_bands.append(item)
 						4: (_curtains[curtain][4] as Array).append(item)
-				var pick := _hash(cell + Vector2i(13, 57))
-				if pick < (UNDERSTORY + 0.25 if banded else UNDERSTORY):
-					var m := mini(_nearest(foot), brushes.size() - 1)
-					var brush: Array[Texture2D] = brushes[m]
-					var kind := int(pick / UNDERSTORY * brush.size()) % brush.size()
-					var plant_curtain := _on_curtain(_snap((Vector2(cell) + Vector2(fmod(pick * 31.0, 1.0), fmod(pick * 17.0, 1.0))) * SPACING))
-					var root := _snap((Vector2(cell) + Vector2(fmod(pick * 31.0, 1.0), fmod(pick * 17.0, 1.0))) * SPACING)
-					var plant: Texture2D = brush[kind]
-					var plant_at := root - Vector2(plant.get_width() * 0.5, plant.get_height() - float(kinds[m][kind][2]))
-					if root.y - plant.get_height() < _rect.end.y and _in_woods(root):
-						var layer: Array = _curtains[plant_curtain][4] if plant_curtain >= 0 else on_bands if _on_band(root) else under
+			var pick := _hash(cell + Vector2i(13, 57))
+			if pick < (UNDERSTORY + 0.25 if banded else UNDERSTORY):
+				if near.x < 0.0:
+					near = _near(foot)
+				var m := mini(int(near.x), brushes.size() - 1)
+				var brush: Array[Texture2D] = brushes[m]
+				var kind := int(pick / UNDERSTORY * brush.size()) % brush.size()
+				var root := _snap((Vector2(cell) + Vector2(fmod(pick * 31.0, 1.0), fmod(pick * 17.0, 1.0))) * SPACING)
+				var plant: Texture2D = brush[kind]
+				var plant_at := root - Vector2(plant.get_width() * 0.5, plant.get_height() - float(kinds[m][kind][2]))
+				if root.y - plant.get_height() < _rect.end.y:
+					var plant_curtain := _on_curtain(root)
+					var plant_banded := _on_band(root)
+					if plant_curtain >= 0 or plant_banded or _off_maps(root):
+						var layer: Array = _curtains[plant_curtain][4] if plant_curtain >= 0 else on_bands if plant_banded else under
 						if layer != under or _in_the_clear(Rect2(plant_at, plant.get_size()), root):
 							layer.append([root.y, plant, plant_at, _shade(_gap(root))])
 		if Time.get_ticks_usec() >= until:
-			break
-	return job.row > last.y
-
-
-## Puts the trees worked out in [param job] in, back to front.
-func _finish_layout(job: Dictionary) -> void:
-	if not job.has("sorters"):
-		_start_sorting(job)
-	_sort_step(job, 1 << 62)
-	_job = {}
-	var sorters: Array = job.sorters
-	_under = sorters[0].sorted
-	_fringe = sorters[1].sorted
-	_chunk(self, _under, _under_chunks)
-	_chunk(_over, _fringe, _fringe_chunks)
-	_on_bands = sorters[2].sorted
-	_chunk(_band, _on_bands, _band_chunks)
-	for i in _curtains.size():
-		var curtain: Array = _curtains[i]
-		var chunks: Array[Node2D] = []
-		_chunk(curtain[0], sorters[3 + i].sorted, chunks)
-		for part in chunks:
-			part.use_parent_material = true
-			part.texture_repeat = CanvasItem.TEXTURE_REPEAT_DISABLED
-
-
-## The lists to put back to front, one after another: the trees under the
-## maps, over them, on the bands, then each curtain's.
-func _start_sorting(job: Dictionary) -> void:
-	var sorters := []
-	var lists: Array = [job.under, job.over, job.on_bands]
-	for curtain: Array in _curtains:
-		lists.append(curtain[4])
-	for items: Array in lists:
-		sorters.append({"items": items, "keys": [] as Array[float], "keyed": false, "sorted": []})
-	job["sorters"] = sorters
-
-
-## Puts the lists of [param job] in order until the clock passes
-## [param until] (usec); true when all are done. Same order as
-## [method _back_to_front].
-func _sort_step(job: Dictionary, until: int) -> bool:
-	for sorter: Dictionary in job.sorters:
-		var items: Array = sorter.items
-		var keys: Array[float] = sorter.keys
-		if not sorter.keyed:
-			var i: int = keys.size()
-			while i < items.size():
-				keys.append((float(items[i][0]) + 1000000.0) * 65536.0 + i)
-				i += 1
-				if i % 512 == 0 and Time.get_ticks_usec() >= until:
-					return false
-			keys.sort()
-			sorter.keyed = true
-			if Time.get_ticks_usec() >= until:
-				return false
-		var sorted: Array = sorter.sorted
-		if sorted.size() < items.size():
-			var j: int = sorted.size()
-			while j < items.size():
-				var item: Array = items[int(fmod(keys[j], 65536.0))]
-				sorted.append([item[1], item[2], item[3]])
-				j += 1
-				if j % 512 == 0 and Time.get_ticks_usec() >= until:
-					return false
+			return false
 	return true
 
 
-## Hands [param items] to child canvas items of CHUNK each, in order, under
-## [param layer] (after its old ones in [param chunks] are freed). The
-## renderer leaves out a child whose pictures are all off screen; one item
-## drawing them all was sent whole every frame (some 550 pictures in
-## Yosemite Village).
-func _chunk(layer: Node2D, items: Array, chunks: Array[Node2D]) -> void:
-	for old in chunks:
-		old.queue_free()
-	chunks.clear()
-	for from in range(0, items.size(), CHUNK):
-		var part := _Chunk.new()
-		part.use_parent_material = true
-		part.items = items.slice(from, from + CHUNK)
-		layer.add_child(part)
-		chunks.append(part)
+## Puts what stands in the woods back to front, a slice at a time too (19,000
+## of them were one 20 ms frame): under the maps, over them, on the bands, then
+## on each curtain.
+func _sort(job: Dictionary, until: int) -> bool:
+	if not job.has("sorters"):
+		var lists: Array = [job.under, job.over, job.on_bands]
+		for curtain: Array in _curtains:
+			lists.append(curtain[4])
+		job.sorters = lists.map(func(items: Array) -> Dictionary:
+			return {"items": items, "keys": [] as Array[float], "keyed": false, "sorted": []})
+	for sorter: Dictionary in job.sorters:
+		if not _sort_step(sorter, until):
+			return false
+	_under = job.sorters[0].sorted
+	_fringe = job.sorters[1].sorted
+	_on_bands = job.sorters[2].sorted
+	return true
 
 
-## Some of a layer's trees and brush, back to front.
-class _Chunk extends Node2D:
-	var items: Array = []
+## Puts the items of [param sorter] ([foot y, texture, top-left, tint] each) in
+## order, as [texture, top-left, tint], sorted by foot so nearer ones overlap
+## the ones behind them; true when all are. Each sorts as one number: its foot,
+## then its place in the list.
+func _sort_step(sorter: Dictionary, until: int) -> bool:
+	var items: Array = sorter.items
+	var keys: Array[float] = sorter.keys
+	if not sorter.keyed:
+		var i: int = keys.size()
+		while i < items.size():
+			keys.append((float(items[i][0]) + 1000000.0) * 65536.0 + i)
+			i += 1
+			if i % 512 == 0 and Time.get_ticks_usec() >= until:
+				return false
+		keys.sort()
+		sorter.keyed = true
+		if Time.get_ticks_usec() >= until:
+			return false
+	var sorted: Array = sorter.sorted
+	var j: int = sorted.size()
+	while j < items.size():
+		var item: Array = items[int(fmod(keys[j], 65536.0))]
+		sorted.append([item[1], item[2], item[3]])
+		j += 1
+		if j % 512 == 0 and Time.get_ticks_usec() >= until:
+			return false
+	return true
 
-	func _draw() -> void:
-		for item: Array in items:
-			draw_texture(item[0], item[1], item[2])
+
+## Hands the pictures, in order, to canvas items of CHUNK each, out of sight
+## until the woods stand.
+func _draw_trees(job: Dictionary, until: int) -> bool:
+	for list in job.sorters.size():
+		var items: Array = job.sorters[list].sorted
+		var from: int = job.sorters[list].get("drawn", 0)
+		while from < items.size():
+			var part := _drawn.add(_drawn.trees[list], from)
+			for i in range(from, mini(from + CHUNK, items.size())):
+				var item: Array = items[i]
+				(item[0] as Texture2D).draw(part, item[1], item[2])
+			from += CHUNK
+			job.sorters[list].drawn = from
+			if Time.get_ticks_usec() >= until:
+				return false
+	return true
+
+
+## The woods are whole: they stand, and the last ones go.
+func _stand(_done := {}, _until := 0) -> bool:
+	# (first: these may be the last ones, wanted again before the next were done)
+	_end_last()
+	_drawn.turn(true, true)
+	_job = {}
+	return true
+
+
+## What draws one set of woods: canvas items of the RenderingServer's own, not
+## nodes. A node shown again draws itself again, and a set has thousands of
+## pictures; these are drawn once, then only turned off and on.
+class _Drawn extends RefCounted:
+	## The shade on the maps' ground, and the floor over the painted sky.
+	var shade: RID
+	var bands: RID
+	## What stands in the woods: an item for each list of it (under the maps,
+	## over them, on the bands, on each curtain), with the pictures in items of
+	## their own under it.
+	var trees: Array[RID] = []
+	## The curtains (see SeamBackdrop._curtains); their layers are nodes.
+	var curtains: Array = []
+	## How far these stand from where they were laid out, the frame having
+	## moved (see SeamBackdrop.move_to).
+	var off := Vector2.ZERO
+	## Is the ground of the woods on, and what stands in them (see turn)?
+	var ground_on := true
+	var standing := true
+	var _items: Array[RID] = []
+
+	func _init(shadow: CanvasItem, band: CanvasItem, under: CanvasItem, over: CanvasItem) -> void:
+		shade = add(shadow.get_canvas_item())
+		bands = add(band.get_canvas_item())
+		RenderingServer.canvas_item_set_default_texture_repeat(bands, RenderingServer.CANVAS_ITEM_TEXTURE_REPEAT_ENABLED)
+		trees = [add(under.get_canvas_item()), add(over.get_canvas_item()), add(band.get_canvas_item(), 1)]
+
+	## A new item under [param parent], the [param order]-th drawn there.
+	func add(parent: RID, order := 0) -> RID:
+		var item := RenderingServer.canvas_item_create()
+		RenderingServer.canvas_item_set_parent(item, parent)
+		RenderingServer.canvas_item_set_use_parent_material(item, true)
+		RenderingServer.canvas_item_set_draw_index(item, order)
+		_items.append(item)
+		return item
+
+	## Takes the curtains [param hung] in, shown or not yet.
+	func hang(hung: Array, shown: bool) -> void:
+		curtains = hung
+		for curtain: Array in curtains:
+			var layer: Node2D = curtain[0]
+			layer.visible = shown
+			var item := add(layer.get_canvas_item())
+			RenderingServer.canvas_item_set_visible(item, false)
+			trees.append(item)
+
+	## Turns the ground of the woods on or off, and what stands in them.
+	func turn(ground: bool, stand: bool) -> void:
+		ground_on = ground
+		standing = stand
+		RenderingServer.canvas_item_set_visible(shade, ground)
+		RenderingServer.canvas_item_set_visible(bands, ground)
+		for curtain: Array in curtains:
+			(curtain[0] as Node2D).visible = ground
+		for item in trees:
+			RenderingServer.canvas_item_set_visible(item, stand)
+
+	func move(by: Vector2) -> void:
+		if by == Vector2.ZERO:
+			return
+		off += by
+		for item: RID in [shade, bands, trees[0], trees[1], trees[2]]:
+			RenderingServer.canvas_item_set_transform(item, Transform2D(0.0, off))
+		for curtain: Array in curtains:
+			(curtain[0] as Node2D).position = off
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_PREDELETE:
+			for item in _items:
+				RenderingServer.free_rid(item)
+			for curtain: Array in curtains:
+				if is_instance_valid(curtain[0]):
+					(curtain[0] as Node2D).queue_free()
 
 
 ## The grid cells of row [param row], from column [param from] for
 ## [param count], that no map wholly covers, as runs of columns [first,
-## past the last].
-func _open_cells(from: int, row: int, count: int) -> Array[Vector2i]:
+## past the last]. [param tops]: the bands by the map top they lie along (see
+## [method _lay_ground]).
+func _open_cells(from: int, row: int, count: int, tops: Dictionary) -> Array[Vector2i]:
 	var runs: Array[Vector2i] = [Vector2i(from, from + count)]
 	var top := row * SPACING
 	for map in _maps:
@@ -936,9 +1172,22 @@ func _open_cells(from: int, row: int, count: int) -> Array[Vector2i]:
 		# the columns whose whole cell lies on this map, less those over the
 		# painted sky along its top, where the woods go on
 		var covered: Array[Vector2i] = [Vector2i(ceili(map.position.x / SPACING), floori(map.end.x / SPACING))]
-		for band in _bands:
-			if band.position.y == map.position.y and top < band.end.y:
-				covered = _without(covered, Vector2i(floori(band.position.x / SPACING), ceili(band.end.x / SPACING)))
+		var sky: Array = tops.get(map.position.y, [])
+		if not sky.is_empty() and top < sky[0]:
+			# (hundreds of narrow ones, side by side: taken off as one)
+			var gone := Vector2i.ZERO
+			for band: Rect2 in sky[1]:
+				if top >= band.end.y:
+					continue
+				var under := Vector2i(floori(band.position.x / SPACING), ceili(band.end.x / SPACING))
+				if gone.y > gone.x and under.x <= gone.y and under.y >= gone.x:
+					gone = Vector2i(mini(gone.x, under.x), maxi(gone.y, under.y))
+					continue
+				if gone.y > gone.x:
+					covered = _without(covered, gone)
+				gone = under
+			if gone.y > gone.x:
+				covered = _without(covered, gone)
 		for rim: Array in _rims:
 			if float(rim[1]) == map.position.y and top < map.position.y + RIM_MAX:
 				var x0: float = rim[0]
@@ -991,89 +1240,94 @@ static func _both(a: Array[Vector2i], b: Array[Vector2i]) -> Array[Vector2i]:
 	return shared
 
 
-## [param items] ([foot y, texture, top-left, tint] each) as [texture,
-## top-left, tint], sorted by foot so nearer ones overlap the ones behind
-## them. Each sorts as one number: its foot, then its place in the list.
-static func _back_to_front(items: Array) -> Array:
-	var keys: Array[float] = []
-	for i in items.size():
-		keys.append((float(items[i][0]) + 1000000.0) * 65536.0 + i)
-	keys.sort()
-	var sorted := []
-	for key in keys:
-		var item: Array = items[int(fmod(key, 65536.0))]
-		sorted.append([item[1], item[2], item[3]])
-	return sorted
+## Dresses the edges of the maps that face the woods, a side at a time, then
+## draws the shade along them all.
+const SIDES: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
+func _line_edges(job: Dictionary, until: int) -> bool:
+	var next: int = job.get("edge", 0)
+	while next < _maps.size() * SIDES.size():
+		var i := next / SIDES.size()
+		var m := mini(i, job.brushes.size() - 1)
+		_line_edge(i, SIDES[next % SIDES.size()], job.brushes[m], job.kinds[m], job.over)
+		next += 1
+		job.edge = next
+		if Time.get_ticks_usec() >= until:
+			return false
+	_paint_shade()
+	return true
 
 
-## Dresses the edges of [param map] that face the woods: the woods' shade
-## lying a few ragged pixels onto its ground, and a fern or a shrub every
-## so often (BRUSH_STEP), standing just off the map and reaching a few pixels over
-## its edge. None where the next map is, or along an edge the
-## camera can't look past.
-func _line_edges(map: Rect2, brush: Array[Texture2D], kinds: Array, out: Array) -> void:
-	var index := _maps.find(map)
-	for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-		var side_index: int = {Vector2i.UP: 0, Vector2i.RIGHT: 1, Vector2i.DOWN: 2, Vector2i.LEFT: 3}[side]
-		var across := side.y != 0
-		var length := map.size.x if across else map.size.y
-		var from := map.position.x if across else map.position.y
-		var key := side.x * 3 + side.y * 5 + 1000 + roundi((map.position.y if across else map.position.x) / 7.0)
-		# The shade, along each stretch that faces the woods: the deep step
-		# changes every other column and the pale one every third, so the
-		# columns between changes are one strip. (None where the ground goes
-		# on past the edge: it shades itself, further out.)
-		for stretch: Vector2 in _less(_facing_woods(map, side), _aprons[index][side_index] if index < _aprons.size() else Vector2.ZERO):
-			var columns := int((stretch.y - stretch.x) / SHADE_COLUMN)
-			var run_from := 0
-			var deep := 0.0
-			var pale := 0.0
-			for i in columns + 1:
-				var along := stretch.x + i * SHADE_COLUMN
-				var now_deep := 4.0 + 2.0 * floorf(4.0 * _hash(Vector2i(floori(along / 8.0), key)))
-				var now_pale := 4.0 + 2.0 * floorf(5.0 * _hash(Vector2i(floori(along / 12.0), key + 7)))
-				if i == 0:
-					deep = now_deep
-					pale = now_pale
-				if now_deep == deep and now_pale == pale and i < columns:
-					continue
-				var start := stretch.x + run_from * SHADE_COLUMN
-				_shade_rects.append([_strip(map, side, start, along - start, 0.0, deep), SHADE_DEEP])
-				_shade_rects.append([_strip(map, side, start, along - start, deep, pale), SHADE_PALE])
-				run_from = i
+## Dresses the [param side] of map [param index] where it faces the woods: the
+## woods' shade lying a few ragged pixels onto its ground, and a fern or a
+## shrub every so often (BRUSH_STEP), standing just off the map and reaching a
+## few pixels over its edge (into [param out], with the trees that reach over
+## the maps: [foot y, texture, top-left, tint] each). None where the next map
+## is, or along an edge the camera can't look past.
+func _line_edge(index: int, side: Vector2i, brush: Array[Texture2D], kinds: Array, out: Array) -> void:
+	var map := _maps[index]
+	var facing := _facing_woods(map, side)
+	if facing.is_empty():
+		return
+	var side_index: int = {Vector2i.UP: 0, Vector2i.RIGHT: 1, Vector2i.DOWN: 2, Vector2i.LEFT: 3}[side]
+	var across := side.y != 0
+	var length := map.size.x if across else map.size.y
+	var from := map.position.x if across else map.position.y
+	var key := side.x * 3 + side.y * 5 + 1000 + roundi((map.position.y if across else map.position.x) / 7.0)
+	# The shade, along each stretch that faces the woods: the deep step
+	# changes every other column and the pale one every third, so the
+	# columns between changes are one strip. (None where the ground goes
+	# on past the edge: it shades itself, further out.)
+	for stretch: Vector2 in _less(facing, _aprons[index][side_index] if index < _aprons.size() else Vector2.ZERO):
+		var columns := int((stretch.y - stretch.x) / SHADE_COLUMN)
+		var run_from := 0
+		var deep := 0.0
+		var pale := 0.0
+		for i in columns + 1:
+			var along := stretch.x + i * SHADE_COLUMN
+			var now_deep := 4.0 + 2.0 * floorf(4.0 * _hash(Vector2i(floori(along / 8.0), key)))
+			var now_pale := 4.0 + 2.0 * floorf(5.0 * _hash(Vector2i(floori(along / 12.0), key + 7)))
+			if i == 0:
 				deep = now_deep
 				pale = now_pale
-		# and the brush
-		var apart := BRUSH_STEP if across else BRUSH_STEP_SIDE
-		for step in int(length / apart) + 1:
-			var noise := _hash(Vector2i(roundi(from / apart) + step, key))
-			var along := from + (step + 0.6 * fmod(noise * 11.0, 1.0)) * apart
-			var goes_on := _goes_on(index, side_index, along)
-			if along > from + length or fmod(noise * 23.0, 1.0) < (BRUSH_GAPS_OPEN if goes_on else BRUSH_GAPS) or not _faces_woods(map, side, along):
+			if now_deep == deep and now_pale == pale and i < columns:
 				continue
-			# the woods come on over an overlook's drop: no hedge between
-			if _curtained(Vector2(along, map.position.y if side.y < 0 else map.end.y) if across else Vector2(map.position.x if side.x < 0 else map.end.x, along)):
-				continue
-			var kind := int(noise * kinds.size()) % kinds.size()
-			var plant: Texture2D = brush[kind]
-			var size := plant.get_size()
-			var clear_top := float(kinds[kind][1])
-			var clear_bottom := float(kinds[kind][2])
-			var clear_side := float(kinds[kind][3])
-			var over := 2.0 + (BRUSH_OVER - 2.0) * fmod(noise * 5.0, 1.0)
-			var at := Vector2.ZERO
-			match side:
-				Vector2i.UP:
-					# behind the map: its foot a few pixels onto the map's top
-					at = Vector2(along - size.x * 0.5, map.position.y + minf(over, 8.0) - (size.y - clear_bottom))
-				Vector2i.DOWN:
-					at = Vector2(along - size.x * 0.5, map.end.y - over - clear_top)
-				Vector2i.LEFT:
-					at = Vector2(map.position.x + over - (size.x - clear_side), along - size.y * 0.5)
-				Vector2i.RIGHT:
-					at = Vector2(map.end.x - over - clear_side, along - size.y * 0.5)
-			at = _snap(at)
-			out.append([at.y + size.y - clear_bottom, plant, at, BRUSH_LIGHT_OPEN if goes_on else BRUSH_LIGHT])
+			var start := stretch.x + run_from * SHADE_COLUMN
+			_shade_rects.append([_strip(map, side, start, along - start, 0.0, deep), SHADE_DEEP])
+			_shade_rects.append([_strip(map, side, start, along - start, deep, pale), SHADE_PALE])
+			run_from = i
+			deep = now_deep
+			pale = now_pale
+	# and the brush
+	var apart := BRUSH_STEP if across else BRUSH_STEP_SIDE
+	for step in int(length / apart) + 1:
+		var noise := _hash(Vector2i(roundi(from / apart) + step, key))
+		var along := from + (step + 0.6 * fmod(noise * 11.0, 1.0)) * apart
+		var goes_on := _goes_on(index, side_index, along)
+		if along > from + length or fmod(noise * 23.0, 1.0) < (BRUSH_GAPS_OPEN if goes_on else BRUSH_GAPS) or not _along(facing, along):
+			continue
+		# the woods come on over an overlook's drop: no hedge between
+		if _curtained(Vector2(along, map.position.y if side.y < 0 else map.end.y) if across else Vector2(map.position.x if side.x < 0 else map.end.x, along)):
+			continue
+		var kind := int(noise * kinds.size()) % kinds.size()
+		var plant: Texture2D = brush[kind]
+		var size := plant.get_size()
+		var clear_top := float(kinds[kind][1])
+		var clear_bottom := float(kinds[kind][2])
+		var clear_side := float(kinds[kind][3])
+		var over := 2.0 + (BRUSH_OVER - 2.0) * fmod(noise * 5.0, 1.0)
+		var at := Vector2.ZERO
+		match side:
+			Vector2i.UP:
+				# behind the map: its foot a few pixels onto the map's top
+				at = Vector2(along - size.x * 0.5, map.position.y + minf(over, 8.0) - (size.y - clear_bottom))
+			Vector2i.DOWN:
+				at = Vector2(along - size.x * 0.5, map.end.y - over - clear_top)
+			Vector2i.LEFT:
+				at = Vector2(map.position.x + over - (size.x - clear_side), along - size.y * 0.5)
+			Vector2i.RIGHT:
+				at = Vector2(map.end.x - over - clear_side, along - size.y * 0.5)
+		at = _snap(at)
+		out.append([at.y + size.y - clear_bottom, plant, at, BRUSH_LIGHT_OPEN if goes_on else BRUSH_LIGHT])
 
 
 ## The part of each side of [param map] ([up, right, down, left]) its ground
@@ -1111,24 +1365,30 @@ func _goes_on(i: int, side: int, along: float) -> bool:
 	return along >= open.x and along < open.y
 
 
-## How many cells in one have no tree about [param foot].
-func _clearings(foot: Vector2) -> float:
+## How many cells in one have no tree about [param foot], the nearest map to
+## it being [param near] (see [method _near]).
+func _clearings(foot: Vector2, near: Vector2) -> float:
 	if _aprons.is_empty():
 		return CLEARINGS
-	var i := _nearest(foot)
+	var i := int(near.x)
 	var map := _maps[i]
 	if not ((foot.y < map.position.y and _goes_on(i, 0, foot.x)) or (foot.x > map.end.x and _goes_on(i, 1, foot.y))
 			or (foot.y > map.end.y and _goes_on(i, 2, foot.x)) or (foot.x < map.position.x and _goes_on(i, 3, foot.y))):
 		return CLEARINGS
-	return lerpf(CLEARINGS_NEAR, CLEARINGS, clampf(_gap(foot) / CLEARINGS_REACH, 0.0, 1.0))
+	return lerpf(CLEARINGS_NEAR, CLEARINGS, clampf(near.y / CLEARINGS_REACH, 0.0, 1.0))
 
 
 ## True if the woods stand just past [param map]'s [param side] at
 ## [param along] it (x along its top and bottom, y along its sides), where
 ## the camera can see them.
 func _faces_woods(map: Rect2, side: Vector2i, along: float) -> bool:
-	for stretch: Vector2 in _facing_woods(map, side):
-		if along >= stretch.x and along < stretch.y:
+	return _along(_facing_woods(map, side), along)
+
+
+## Is [param at] along one of [param stretches]?
+static func _along(stretches: Array[Vector2], at: float) -> bool:
+	for stretch in stretches:
+		if at >= stretch.x and at < stretch.y:
 			return true
 	return false
 
@@ -1193,34 +1453,34 @@ func _strip(map: Rect2, side: Vector2i, along: float, length: float, near: float
 ## True if a tree may stand at [param foot]: off every map, or on the
 ## painted sky along one's top.
 func _in_woods(foot: Vector2) -> bool:
-	if _on_band(foot) or _on_curtain(foot) >= 0:
-		return true
+	return _on_band(foot) or _on_curtain(foot) >= 0 or _off_maps(foot)
+
+
+## True if no map covers [param foot].
+func _off_maps(foot: Vector2) -> bool:
 	for map in _maps:
 		if map.has_point(foot):
 			return false
 	return true
 
 
-## Which map [param foot] is nearest (its index in the maps).
-func _nearest(foot: Vector2) -> int:
+## Which map [param foot] is nearest (x: its index in the maps), and how far
+## it is from it (y).
+func _near(foot: Vector2) -> Vector2:
 	var best := 0
 	var nearest := INF
 	for i in _maps.size():
 		var map := _maps[i]
-		var off := Vector2(maxf(maxf(map.position.x - foot.x, foot.x - map.end.x), 0.0), maxf(maxf(map.position.y - foot.y, foot.y - map.end.y), 0.0))
-		if off.length() < nearest:
-			nearest = off.length()
+		var off := foot.distance_to(foot.clamp(map.position, map.end))
+		if off < nearest:
+			nearest = off
 			best = i
-	return best
+	return Vector2(best, nearest)
 
 
 ## How far [param foot] is from the nearest map.
 func _gap(foot: Vector2) -> float:
-	var nearest := INF
-	for map in _maps:
-		var off := Vector2(maxf(maxf(map.position.x - foot.x, foot.x - map.end.x), 0.0), maxf(maxf(map.position.y - foot.y, foot.y - map.end.y), 0.0))
-		nearest = minf(nearest, off.length())
-	return nearest
+	return _near(foot).y
 
 
 ## How far [param foot] is from the nearest map other than [param own]
@@ -1360,7 +1620,7 @@ static func _floor_texture(snowy: bool) -> Texture2D:
 ## True if [param foot] is on the painted sky along a map's top (and the
 ## woods stand on it).
 func _on_band(foot: Vector2) -> bool:
-	for band in _bands:
+	for band: Rect2 in _bands_in.get(floori(foot.x / SPACING), []):
 		if band.has_point(foot):
 			return true
 	for rim: Array in _rims:
@@ -1371,12 +1631,14 @@ func _on_band(foot: Vector2) -> bool:
 	return false
 
 
-func _draw_bands() -> void:
+## Draws the forest floor over the painted sky and along the rims.
+func _paint_bands() -> void:
+	RenderingServer.canvas_item_clear(_drawn.bands)
 	for band in _bands:
 		if _joints.has(band):
-			_draw_joint(band)
+			_paint_joint(band)
 		else:
-			_band.draw_texture_rect(_floor, band, true)
+			_floor.draw_rect(_drawn.bands, band, true)
 	for rim: Array in _rims:
 		var depths: PackedFloat32Array = rim[2]
 		var c := 0
@@ -1384,7 +1646,7 @@ func _draw_bands() -> void:
 			var run := 1
 			while c + run < depths.size() and depths[c + run] == depths[c]:
 				run += 1
-			_band.draw_texture_rect(_floor, Rect2(float(rim[0]) + c * RIM_COLUMN, float(rim[1]), run * RIM_COLUMN, depths[c]), true)
+			_floor.draw_rect(_drawn.bands, Rect2(float(rim[0]) + c * RIM_COLUMN, float(rim[1]), run * RIM_COLUMN, depths[c]), true)
 			c += run
 
 
@@ -1392,7 +1654,7 @@ func _draw_bands() -> void:
 ## grain), so it reads as a wooded gully between two cliffs, not a slab.
 ## The side lying on a map's edge (where the other map's own column, or its
 ## ground, carries on) stays straight.
-func _draw_joint(joint: Rect2) -> void:
+func _paint_joint(joint: Rect2) -> void:
 	var straight_left := false
 	var straight_right := false
 	for map in _maps:
@@ -1408,7 +1670,7 @@ func _draw_joint(joint: Rect2) -> void:
 		var row := floori(y / 8.0)
 		var left := 0.0 if straight_left else 2.0 * floorf(_hash(Vector2i(row, key)) * (JOINT_RAG / 2.0 + 1.0))
 		var right := 0.0 if straight_right else 2.0 * floorf(_hash(Vector2i(row, key + 3)) * (JOINT_RAG / 2.0 + 1.0))
-		_band.draw_texture_rect(_floor, Rect2(joint.position.x + left, y, joint.size.x - left - right, step), true)
+		_floor.draw_rect(_drawn.bands, Rect2(joint.position.x + left, y, joint.size.x - left - right, step), true)
 		y += step
 	# the foot, column by column
 	var x := joint.position.x + (0.0 if straight_left else JOINT_RAG)
@@ -1417,18 +1679,23 @@ func _draw_joint(joint: Rect2) -> void:
 		var w := minf(4.0, x_end - x)
 		var deep := 2.0 * floorf(_hash(Vector2i(floori(x / 4.0), key + 11)) * (JOINT_FOOT_RAG / 2.0 + 1.0))
 		if deep > 0.0:
-			_band.draw_texture_rect(_floor, Rect2(x, body_end, w, deep), true)
+			_floor.draw_rect(_drawn.bands, Rect2(x, body_end, w, deep), true)
 		x += w
 
 
 ## The woods over a joint stand closer than the grid's (a column a few
 ## trees wide would otherwise show more bare floor than trees): a tree
 ## every JOINT_TREES pixels or so, jittered, and brush along its ragged
-## sides and foot. [foot y, texture, top-left, tint] each, into [param out].
+## sides and foot. They stand on the bands: [foot y, texture, top-left, tint]
+## each, into the job's on_bands.
 const JOINT_TREES := Vector2(30.0, 36.0)
-func _dress_joints(woods: Array, brushes: Array, kinds: Array, out: Array) -> void:
+func _dress_joints(job: Dictionary, _until: int) -> bool:
+	var woods: Array = job.woods
+	var brushes: Array = job.brushes
+	var kinds: Array = job.kinds
+	var out: Array = job.on_bands
 	for joint in _joints:
-		var m := mini(_nearest(joint.get_center()), woods.size() - 1)
+		var m := mini(int(_near(joint.get_center()).x), woods.size() - 1)
 		var trees: Array[Texture2D] = woods[m]
 		var brush: Array[Texture2D] = brushes[mini(m, brushes.size() - 1)]
 		var kind_of: Array = kinds[mini(m, kinds.size() - 1)]
@@ -1462,6 +1729,7 @@ func _dress_joints(woods: Array, brushes: Array, kinds: Array, out: Array) -> vo
 			var root := _snap(Vector2(bx, joint.end.y - JOINT_FOOT_RAG * 0.5 + (n - 0.5) * 10.0))
 			out.append([root.y, plant, root - Vector2(plant.get_width() * 0.5, plant.get_height() - float(kind_of[k][2])), BRUSH_LIGHT])
 			bx += 16.0 + 8.0 * n
+	return true
 
 
 ## Lays the ragged rims along the tops of the cliff paintings that face the
@@ -1578,8 +1846,7 @@ func _lay_curtains() -> void:
 		var floor_rect := rect
 		layer.draw.connect(func() -> void: layer.draw_texture_rect(_floor, floor_rect, true))
 		add_child(layer)
-		_curtains.append([layer, rect, open, d, [], spans])
-	_curtain_reach()
+		_curtains.append([layer, rect, open, d, [], spans, map])
 
 
 ## True if an overlook's curtain comes down over a map's edge at [param at].
@@ -1637,26 +1904,28 @@ func _curtain_gap(foot: Vector2, c: int) -> float:
 ## the drop beside it, the same times how much of the stretch is in sight, so
 ## they never hang over an overlook that shows no woods to come from.
 func _curtain_reach() -> void:
-	if _curtains.is_empty() or not is_inside_tree():
-		return
-	var viewport := get_viewport()
-	var view := global_transform.affine_inverse() * (viewport.get_canvas_transform().affine_inverse() * viewport.get_visible_rect())
-	for curtain: Array in _curtains:
-		var map: Rect2 = _drops[curtain[3]][0]
-		var open: Array = curtain[2]
-		var spans: Array[Vector2] = curtain[5]
-		var past := [map.position.y - view.position.y, view.end.x - map.end.x, view.end.y - map.end.y, map.position.x - view.position.x]
-		var reach := Vector4.ZERO
-		var round_end := Vector4.ZERO
-		for k in 4:
-			var from := view.position.x if k % 2 == 0 else view.position.y
-			var to := view.end.x if k % 2 == 0 else view.end.y
-			var beside := maxf(maxf(spans[k].x - to, from - spans[k].y), 0.0)
-			reach[k] = float(open[k]) * CURTAIN_K * maxf(0.0, float(past[k]) - beside)
-			round_end[k] = minf(reach[k], CURTAIN_K * maxf(0.0, minf(to, spans[k].y) - maxf(from, spans[k].x)))
-		var mat := (curtain[0] as Node2D).material as ShaderMaterial
-		mat.set_shader_parameter("reach", reach)
-		mat.set_shader_parameter("round_end", round_end)
+	for drawn: _Drawn in [_drawn, _last]:
+		if drawn == null or drawn.curtains.is_empty() or not is_inside_tree():
+			continue
+		var viewport := get_viewport()
+		var view := global_transform.affine_inverse() * (viewport.get_canvas_transform().affine_inverse() * viewport.get_visible_rect())
+		view.position -= drawn.off
+		for curtain: Array in drawn.curtains:
+			var map: Rect2 = curtain[6]
+			var open: Array = curtain[2]
+			var spans: Array[Vector2] = curtain[5]
+			var past := [map.position.y - view.position.y, view.end.x - map.end.x, view.end.y - map.end.y, map.position.x - view.position.x]
+			var reach := Vector4.ZERO
+			var round_end := Vector4.ZERO
+			for k in 4:
+				var from := view.position.x if k % 2 == 0 else view.position.y
+				var to := view.end.x if k % 2 == 0 else view.end.y
+				var beside := maxf(maxf(spans[k].x - to, from - spans[k].y), 0.0)
+				reach[k] = float(open[k]) * CURTAIN_K * maxf(0.0, float(past[k]) - beside)
+				round_end[k] = minf(reach[k], CURTAIN_K * maxf(0.0, minf(to, spans[k].y) - maxf(from, spans[k].x)))
+			var mat := (curtain[0] as Node2D).material as ShaderMaterial
+			mat.set_shader_parameter("reach", reach)
+			mat.set_shader_parameter("round_end", round_end)
 
 
 func _draw_floor() -> void:
@@ -1665,11 +1934,13 @@ func _draw_floor() -> void:
 	_behind.draw_texture_rect(_floor, _area, true)
 
 
-func _draw_shade() -> void:
+## Draws the woods' shade on the maps' ground.
+func _paint_shade() -> void:
+	RenderingServer.canvas_item_clear(_drawn.shade)
 	var shade := SHADOW_ON_SNOW if _snowy else SHADOW
 	var strength := SHADE_ON_SNOW if _snowy else 1.0
 	for item: Array in _shade_rects:
-		_shadow.draw_rect(item[0], Color(shade, item[1] * strength))
+		RenderingServer.canvas_item_add_rect(_drawn.shade, item[0], Color(shade, item[1] * strength))
 
 
 ## A steady pseudo-random number in [0, 1) for a grid cell, so the woods

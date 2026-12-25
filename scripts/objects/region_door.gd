@@ -3,6 +3,9 @@ extends StaticBody2D
 ## A gate or trail into another region, such as the Lamon Homestead.
 ## Interact to go there.
 
+## Every door there is.
+const GROUP := "region_doors"
+
 @export var label := ""
 @export var target_region := ""
 @export var target_spawn := ""
@@ -19,6 +22,10 @@ extends StaticBody2D
 @export var needs_hub := ""
 ## Shown instead of going in while the way is locked.
 @export_multiline var locked_text := ""
+
+
+func _init() -> void:
+	add_to_group(GROUP)
 
 
 ## Is the way open yet (its quest under way, its hub unlocked)?

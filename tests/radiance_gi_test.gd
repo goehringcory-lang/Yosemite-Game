@@ -127,6 +127,7 @@ func test_outdoor_day_and_night() -> void:
 
 func test_indoors() -> void:
 	var gi := world.get_node("RadianceGI") as RadianceGI
+	var outside: String = world.region.region_id
 	set_date(SUMMER, 14, 12.0)
 	await world.go_to_region("ahwahnee_great_lounge", "door")
 	await _frames(4)
@@ -139,6 +140,9 @@ func test_indoors() -> void:
 	await _frames(4)
 	var indoor_gi: float = gi._composite_mat.get_shader_parameter("gi_strength")
 	check(indoor_gi > 0.85, "hearth and lamps drive indoor night GI (%.2f)" % indoor_gi)
+	await world.go_to_region(outside, "arrival")
+	var windows := gi._glows.filter(func(glow: Variant) -> bool: return is_instance_valid(glow) and world.region.is_ancestor_of(glow))
+	check(windows.size() > 5, "back outside, the lit windows light the ground at once (%d)" % windows.size())
 
 
 func test_disable_toggle() -> void:

@@ -76,8 +76,10 @@ const PROMPT_UNDER := 90.0
 ## Something in reach is offered up to this speed.
 const USE_UNDER := 230.0
 const SPRITE_Y := -24.0
-## Ticks between pictures painted ahead of being wanted (BikeFrames).
+## Ticks between pictures painted ahead of being wanted (BikeFrames), at least,
+## and about how long one takes (usec).
 const PAINT_EVERY := 5
+const PAINT_USEC := 3000
 
 ## The bike: "share" or "own", and its paint (BikePainter.SHARE and its like).
 var kind := "share"
@@ -410,8 +412,11 @@ func _draw_rider(delta: float) -> void:
 	_show()
 	player.sprite.offset = Vector2(0.0, SPRITE_Y)
 	_paint_wait += 1
-	if _paint_wait % PAINT_EVERY == 0:
-		_frames.paint_ahead(way)
+	if _paint_wait >= PAINT_EVERY and not SpareTime.busy():
+		_paint_wait = 0
+		if _frames.paint_ahead(way):
+			# (one can't be cut up, so whatever else can wait gets less)
+			SpareTime.until(PAINT_USEC)
 
 
 ## Puts picture [param now] (BikeFrames.picture's arguments) in the texture

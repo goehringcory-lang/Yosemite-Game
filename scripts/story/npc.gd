@@ -112,6 +112,8 @@ var _routine_date := -1
 ## The clock at the last routine check, to catch a jump (a night's sleep, a
 ## trip) and put them where the new hour has them.
 var _checked_minutes := -1
+## The frame somebody last set off on (see _may_set_off).
+static var _set_off_frame := -1
 ## False until their first look at the clock, which puts them properly at
 ## their stop: when they're made, the doors laid over the region after them
 ## (and their doorsteps, see _off_doorsteps) aren't there yet.
@@ -183,8 +185,6 @@ const SIDESTEP_PACE := 0.6
 ## A jump this long (a night's sleep, a long trip) puts them at their stop
 ## even in sight: you weren't watching the hours go by.
 const LONG_JUMP := 120
-## How many frames the doors found in an area are kept (see _doorsteps_of).
-const DOORSTEPS_KEEP_FRAMES := 1
 ## How far people keep from a doorstep when they stop by a building.
 const KEEP_OFF_DOOR := 52.0
 const DOORSTEP_DEPTH := 80.0
@@ -506,12 +506,17 @@ func _set_seated(seated: bool) -> void:
 	_pose_left = 0.0
 
 
+## You, or null where there's no world (a test).
+func _the_player() -> Node2D:
+	if not is_instance_valid(_world):
+		_world = get_tree().get_first_node_in_group("world")
+	return _world.player if _world and "player" in _world else null
+
+
 ## You, if you're about and free to wander (not in a conversation or a
 ## scene), else null.
 func _free_player() -> Node2D:
-	if not is_instance_valid(_world):
-		_world = get_tree().get_first_node_in_group("world")
-	var player: Node2D = _world.player if _world and "player" in _world else null
+	var player := _the_player()
 	if player == null or ("can_act" in player and not player.can_act):
 		return null
 	return player
@@ -682,9 +687,7 @@ func _greet_friend() -> bool:
 	var today := Friendship.today()
 	if _greeted_day == today or Friendship.hearts(character.id) < GREET_HEARTS:
 		return false
-	if not is_instance_valid(_world):
-		_world = get_tree().get_first_node_in_group("world")
-	var player: Node2D = _world.player if _world and "player" in _world else null
+	var player := _the_player()
 	if player == null or player.global_position.distance_squared_to(global_position) > GREET_REACH * GREET_REACH:
 		return false
 	_greeted_day = today
@@ -778,8 +781,9 @@ func _process(delta: float) -> void:
 		return
 	if not out and _out and not _heading_home:
 		# home time: walk back to the first stop, then go in (see _arrive)
-		_heading_home = true
-		_go_to(_stops[0][1])
+		if _may_set_off():
+			_heading_home = true
+			_go_to(_stops[0][1])
 	elif out and _out and _heading_home:
 		# the clock's gone back (a test, or a load) before they got home
 		_heading_home = false
@@ -794,9 +798,22 @@ func _process(delta: float) -> void:
 		_set_out(true)
 	if out and not _heading_home:
 		var now := stop_index(GameClock.minutes)
-		if now != _stop:
+		if now != _stop and _may_set_off():
 			_stop = now
 			_go_to(_stops[now][1])
+
+
+## One person sets off a frame, and the rest look again the next: finding the
+## way there takes a few ms, and on the hour half the people of a town go
+## somewhere at once. And nobody does while where they can walk is still being
+## worked out (WalkGrid.warm: the area was laid out just now).
+func _may_set_off() -> bool:
+	var region := _find_region()
+	if _set_off_frame == Engine.get_process_frames() or region and WalkGrid.warming(region):
+		_routine_check = 0.0
+		return false
+	_set_off_frame = Engine.get_process_frames()
+	return true
 
 
 ## A new day may be a wet one or a festival (Routines): today's stops then.
@@ -825,6 +842,9 @@ func _keep_up() -> void:
 	var at: Variant = _spot_position(_stops[_stop][1], not first)
 	if at == null:
 		return
+	# (you may be standing just there)
+	if not first:
+		_go_through()
 	global_position = at
 	_home = at
 	_target = at
@@ -946,27 +966,21 @@ static func _off_doorsteps(region: Region, at: Vector2) -> Vector2:
 ## door, or a story door laid over the map (the Village's Museum and Welcome
 ## Center), whose step you come out onto.
 static func _doorsteps_of(region: Region) -> PackedVector2Array:
-	# every person in an area asks this the frame it loads, and each walk of
-	# the whole tree was 5-20 ms: the doors are kept (area pixels) for the
-	# frame and shared (never longer: doors come and go as areas dress)
-	var now := Engine.get_process_frames()
-	var nodes := region.get_tree().get_node_count() if region.is_inside_tree() else -1
-	var kept: Dictionary = region.get_meta("doorsteps", {})
-	# (the same frame and no node added or freed since: no door came either)
-	if not kept.is_empty() and now - int(kept.at) < DOORSTEPS_KEEP_FRAMES and int(kept.nodes) == nodes and nodes >= 0:
-		var out := PackedVector2Array()
-		for local: Vector2 in kept.steps:
-			out.append(region.to_global(local))
-		return out
+	# (from the doors' own group: looking through the thousand nodes of an area
+	# for them was 5-20 ms, whenever somebody there set off)
+	var doors: Array[Node] = []
+	if region.is_inside_tree():
+		doors = region.get_tree().get_nodes_in_group(RegionDoor.GROUP).filter(func(door: Node) -> bool: return region.is_ancestor_of(door))
+	else:
+		doors = region.find_children("*", "RegionDoor", true, false)
+	# the buildings' first, then every one, so a spot moved off one step onto
+	# another's is moved off that too
 	var steps := PackedVector2Array()
-	var local_steps := PackedVector2Array()
-	for door: Node2D in region.find_children("*", "BuildingDoor", true, false):
+	for door: Node2D in doors:
+		if door is BuildingDoor:
+			steps.append(door.global_position)
+	for door: Node2D in doors:
 		steps.append(door.global_position)
-		local_steps.append(region.to_local(door.global_position))
-	for door: Node2D in region.find_children("*", "RegionDoor", true, false):
-		steps.append(door.global_position)
-		local_steps.append(region.to_local(door.global_position))
-	region.set_meta("doorsteps", {"at": now, "nodes": nodes, "steps": local_steps})
 	return steps
 
 
@@ -1132,16 +1146,13 @@ func roam_radius() -> float:
 
 func _physics_process(delta: float) -> void:
 	_follow_region()
-	if not _route.is_empty() and not _passing:
-		_passing = true
-		_rest_mask = collision_mask
-		collision_mask = 0
-		collision_layer = 0
-	elif _route.is_empty() and _passing:
+	if not _route.is_empty():
+		_go_through()
+	elif _passing and _body_is_here():
 		# solid again only once nobody's inside them, or the game would shove
 		# them clear in a single frame (a visible hop)
 		collision_mask = _rest_mask
-		if test_move(global_transform, Vector2.ZERO):
+		if _on_player() or test_move(global_transform, Vector2.ZERO):
 			collision_mask = 0
 		else:
 			_passing = false
@@ -1165,7 +1176,8 @@ func _physics_process(delta: float) -> void:
 		_wait = 0.0
 	if _wait > 0.0:
 		# they don't stroll off mid-chat, or while they're looking at you
-		if _chat_with == null and not _noticing:
+		# (nor before it's worked out where they can, see _may_set_off)
+		if _chat_with == null and not _noticing and not (_wait <= delta and _find_region() and WalkGrid.warming(_find_region())):
 			_wait -= delta
 		if _wait <= 0.0:
 			_target = _home + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(0.3, 1.0) * radius
@@ -1199,6 +1211,35 @@ func _physics_process(delta: float) -> void:
 	_face_walking(to_target)
 	_walk_time += delta
 	_update_frame(true)
+
+
+## From here on they go through people, and people through them, until they stand
+## still with nobody inside them (see _physics_process).
+func _go_through() -> void:
+	if _passing:
+		return
+	_passing = true
+	_rest_mask = collision_mask
+	collision_mask = 0
+	collision_layer = 0
+
+
+## Do you stand in them, if only by the edge? (test_move lets the last 3 px of
+## somebody go, and those would still push you.)
+func _on_player() -> bool:
+	var player := _the_player()
+	var yours := player.get_node_or_null("Collision") as CollisionShape2D if player else null
+	var theirs := get_node_or_null("Collision") as CollisionShape2D
+	return yours != null and theirs != null and theirs.shape.collide(theirs.global_transform, yours.shape, yours.global_transform)
+
+
+## Is their body where they are for the physics server too? Put somewhere else
+## (the clock jumped, see _keep_up), it only gets there with the server's next
+## step. Solid before that, they'd be so for a tick in the place they left, and
+## shove whoever they were walking past there.
+func _body_is_here() -> bool:
+	var body: Transform2D = PhysicsServer2D.body_get_state(get_rid(), PhysicsServer2D.BODY_STATE_TRANSFORM)
+	return body.origin.is_equal_approx(global_position)
 
 
 ## One step along the route. Someone in the way (the player, another

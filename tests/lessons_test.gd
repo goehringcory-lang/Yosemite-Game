@@ -316,6 +316,9 @@ func _ready() -> void:
 	# the headlamp lessons: the dark-evening card says how to earn one, and the
 	# lamp's first click-on is the whole "headlamp" lesson
 	Lessons.start_new_game()
+	# (that's forgotten the listening card too, and a night call would start it
+	# in place of this one: see the top)
+	Lessons.learn("listen")
 	# the lamp puts the dark card away once it's light, and the morning gets on
 	# while this runs: make it night
 	var clock := [GameClock.minutes, GameClock.paused]

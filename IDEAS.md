@@ -3,10 +3,10 @@
 Things that came up while hunting bugs and were left alone, because they are
 new work or a design choice.
 
-- **Keep the woods' last layouts.** The biggest hitch left in Yosemite Village
-  is laying out the woods past the map edges again each time a neighbouring area
-  comes or goes. Keeping the last two layouts and swapping them back would stop
-  it (`seam_backdrop.gd`, `cover()`).
+- **String lights ahead.** The first walk into Curry Village each session paints
+  the glow of its string lights in one frame, about 40 ms (`string_lights.gd`,
+  `glow_for()`). The bulbs are 2x2 blocks, so painting it block by block would
+  be about 20 times less work for the same picture.
 - **Forage by elevation.** Give each wild food a lowest and highest elevation,
   as the trees have, once the facts in AUDIT.md are checked.
 - **Slackline medals.** Gold is 5,000 / 5,800 / 6,000 on lines of very different

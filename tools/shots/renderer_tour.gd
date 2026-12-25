@@ -63,6 +63,10 @@ func _ready() -> void:
 	# trees (the Ahwahnee at 10 and 19:30 in CI). Here they're all laid out
 	# in the frame they start, the same on every machine and renderer.
 	world.backdrop.layout_budget_usec = 1 << 40
+	# So is everything else that waits for a frame's spare time: people set off
+	# once it's worked out where they can walk, and Curry Village's stood
+	# somewhere else in each run.
+	SpareTime.unlimited = true
 	add_child(world)
 	await get_tree().process_frame
 	await get_tree().process_frame

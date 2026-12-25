@@ -75,6 +75,15 @@ const SPLIT_GAP := 96.0
 var span := Vector2.ZERO
 
 
+## Every RegionExit in [param region], looked for once (it takes 1 to 3 ms in
+## an area of a thousand things) and kept on it: exits come with an area and
+## stay in it.
+static func exits_in(region: Region) -> Array:
+	if not region.has_meta("exits"):
+		region.set_meta("exits", region.find_children("*", "RegionExit", true, false))
+	return (region.get_meta("exits") as Array).filter(is_instance_valid)
+
+
 ## The exits in [param region] that could be seams, before the regions they
 ## lead to are loaded: the walking exits on a map edge.
 static func candidates(region: Region) -> Array[RegionExit]:
@@ -82,8 +91,7 @@ static func candidates(region: Region) -> Array[RegionExit]:
 	if region.indoors:
 		return exits
 	var bounds := region.get_bounds()
-	for node in region.find_children("*", "RegionExit", true, false):
-		var exit := node as RegionExit
+	for exit: RegionExit in exits_in(region):
 		if exit.target_region == "" or exit.minutes > 0 or exit.open_hour != 0 or exit.close_hour != 24:
 			continue
 		if _side_of(bounds, region.to_local(exit.global_position), EXIT_SLACK) != Vector2i.ZERO:
@@ -274,8 +282,7 @@ static func _landing(region: Region, exit: RegionExit, neighbor: Region, edge: V
 	var spawn := neighbor.get_spawn(exit.target_spawn)
 	if spawn and _side_of(nb, neighbor.to_local(spawn.global_position), SPAWN_SLACK) == edge:
 		return neighbor.to_local(spawn.global_position)
-	for node in neighbor.find_children("*", "RegionExit", true, false):
-		var back := node as RegionExit
+	for back: RegionExit in exits_in(neighbor):
 		var at := neighbor.to_local(back.global_position)
 		if back.target_region == region.region_id and back.minutes == 0 and _side_of(nb, at, EXIT_SLACK) == edge:
 			return at
@@ -561,8 +568,7 @@ func reversed(region: Region) -> Seam:
 	back.point = point - offset - Vector2(side) * _overlap()
 	var shift := _along(offset)
 	back.span = span - Vector2(shift, shift)
-	for node in neighbor.find_children("*", "RegionExit", true, false):
-		var candidate := node as RegionExit
+	for candidate: RegionExit in exits_in(neighbor):
 		if candidate.target_region == region.region_id and (neighbor.to_local(candidate.global_position) - back.point).length() < SPAWN_SLACK * 2.0:
 			back.exit = candidate
 	return back

@@ -78,7 +78,7 @@ func test_peaks(world: Node) -> void:
 		check(ResourceLoader.exists("res://assets/sprites/%s.png" % id), "%s has a picture" % id)
 	await world.go_to_region("tioga_pass", "")
 	var framing: LandmarkFraming = world.get_node("LandmarkFraming")
-	var peaks: Array = framing._peaks_in(world.region)
+	var peaks: Array = framing.peaks_in(world.region)
 	check(peaks.size() >= 3, "Dana, Gibbs and Mammoth Peak stand on the Tioga Pass map (%d)" % peaks.size())
 	var body: Node2D = world.region.get_node("Entities/MountDana")
 	var top := body.position.y + (body.get_node("Sprite") as Sprite2D).get_rect().position.y
@@ -97,7 +97,7 @@ func test_peaks(world: Node) -> void:
 		for i in 2:
 			await get_tree().process_frame
 		framing._peaks.clear()
-		check(dana.texture.resource_path.ends_with(date[2]) and framing._peaks_in(world.region) == peaks, "the view still finds them in %s" % date[2])
+		check(dana.texture.resource_path.ends_with(date[2]) and framing.peaks_in(world.region) == peaks, "the view still finds them in %s" % date[2])
 
 
 func test_yosemite_falls(world: Node) -> void:

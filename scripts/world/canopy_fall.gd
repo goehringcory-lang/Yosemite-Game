@@ -72,7 +72,10 @@ func _process(delta: float) -> void:
 	if world == null or not "region" in world:
 		return
 	var region: Node = world.region
-	if region != _region:
+	# (walking into the area next door, a moment later: the frame that takes you
+	# over has enough to do, and going through all that's in it is a few ms)
+	if region != _region and not (SpareTime.busy() and _still_near()):
+		SpareTime.none()
 		_region = region
 		_collect()
 		_bits.clear()
@@ -111,6 +114,12 @@ func _process(delta: float) -> void:
 			bit.lying = 0.0
 		bit.p = p
 	queue_redraw()
+
+
+## Is the area these trees are in still in the world (beside the one you've
+## just walked into)?
+func _still_near() -> bool:
+	return is_instance_valid(_region) and _region.is_inside_tree()
 
 
 ## Picks a tree near the view and lets something go from it.

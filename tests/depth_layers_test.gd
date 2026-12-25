@@ -57,6 +57,18 @@ func test_layout(world: Node) -> void:
 		depth._picture(c)
 		slowest = maxf(slowest, (Time.get_ticks_usec() - t1) / 1000.0)
 	check(slowest < 15.0, "putting a clump's picture together is quick (slowest %.1f ms)" % slowest)
+	# walking, a part at a time: the same picture
+	var same := 0
+	var most := 0
+	for c in a.slice(0, 6):
+		var whole: Image = depth._picture(c).get_image()
+		depth._pictures.erase(c.key)
+		var goes := 1
+		while not depth._put_together(c, 0):
+			goes += 1
+		most = maxi(most, goes)
+		same += 1 if depth._picture(c).get_image().get_data() == whole.get_data() else 0
+	check(same == 6 and most > 2, "or a part a frame, up to %d of them, for the same picture (%d of 6)" % [most, same])
 	await world.go_to_region("tuolumne_meadows", "arrival")
 	check(DepthLayers.lay_out(world.region).size() > 10, "Tuolumne has some too")
 	await world.go_to_region("guardian_cabin", "arrival")

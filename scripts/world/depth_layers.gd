@@ -69,6 +69,11 @@ const CLEAR := 24.0
 ## The whole layer fades in and out (a conversation, going indoors) at this
 ## rate a second.
 const LAYER_RATE := 2.5
+## The time a frame (usec, as much as there is of it: see SpareTime) for
+## putting together the picture of one that's coming up: a dozen trees take 5 ms.
+const PICTURE_USEC := 1000
+## So many pictures are kept, those used last.
+const KEEP_PICTURES := 48
 ## A view that moves more than this in a frame jumped (a door, a spawn): the
 ## fades are set at once, not eased.
 const JUMP := 48.0
@@ -96,9 +101,6 @@ static var enabled := true
 ## Tints the near things (a film can show where they are).
 static var tint := Color.WHITE
 
-## Per area (region instance id): {"clumps": [{at (region pixels, the foot),
-## kind, parts [[art, offset, flip]], key}], "heroes": [Rect2 region pixels]}.
-var _laid := {}
 var _sprites: Array[Sprite2D] = []
 var _material: ShaderMaterial
 ## Each near thing's fade (key -> 0..1) while it is about.
@@ -106,9 +108,13 @@ var _fades := {}
 var _layer := 0.0
 var _last_center := Vector2.INF
 var _rect_shape := RectangleShape2D.new()
-## The season and snow the pictures were put together for, and the pictures.
+## The season and snow the pictures were put together for, the pictures, the
+## trees and plants they were put together from (see _part), and the one being
+## put together (see _put_together).
 var _look_key := -1
 var _pictures := {}
+var _parts := {}
+var _making := {}
 
 
 func _ready() -> void:
@@ -180,10 +186,11 @@ func _process(delta: float) -> void:
 	var still := center - shake
 	var sink := -framing.tilt if framing else 0.0
 	var used := 0
+	var making := false
 	var seen := {}
 	var regions := _regions(world, region)
 	for r: Region in regions:
-		var laid := _laid_of(r)
+		var laid := near_things(r)
 		for a: Dictionary in laid.clumps:
 			if used >= POOL:
 				break
@@ -193,6 +200,17 @@ func _process(delta: float) -> void:
 				continue
 			if _claimed_by_other(foot, r, regions):
 				continue
+			if not _pictures.has(a.key) and not jumped:
+				# walking, they come up a good way before they show: put
+				# together one at a time, a little a frame
+				var box := _box_of(a)
+				var in_sight := d.y + box.position.y < half.y and absf(d.x) - box.size.x / 2.0 < half.x
+				if not in_sight:
+					if making:
+						continue
+					making = true
+					if not _put_together(a, SpareTime.until(PICTURE_USEC, true)):
+						continue
 			var tex := _picture(a)
 			if tex == null:
 				continue
@@ -288,7 +306,7 @@ func _blocks(sprite: Sprite2D, player: Node2D, corner: Vector2, size: Vector2, r
 	if rect.intersects(Rect2(player.global_position - Vector2(10, 30), Vector2(20, 34))):
 		return true
 	for r in regions:
-		for hero: Rect2 in _laid_of(r).heroes:
+		for hero: Rect2 in near_things(r).heroes:
 			if rect.intersects(Rect2(r.to_global(hero.position), hero.size)):
 				return true
 	var space := get_world_2d().direct_space_state
@@ -310,17 +328,14 @@ func _blocks(sprite: Sprite2D, player: Node2D, corner: Vector2, size: Vector2, r
 	return false
 
 
-## [param r]'s near clumps and hero trees, laid out once.
-func _laid_of(r: Region) -> Dictionary:
-	var id := r.get_instance_id()
-	if _laid.has(id):
-		return _laid[id]
-	var out := {"clumps": lay_out(r), "heroes": heroes_of(r)}
-	for k in _laid.keys():
-		if not is_instance_id_valid(k):
-			_laid.erase(k)
-	_laid[id] = out
-	return out
+## [param r]'s near clumps and hero trees, laid out once and kept on it:
+## {"clumps": [{at (region pixels, the foot), kind, parts [[art, offset,
+## flip]], key}], "heroes": [Rect2 region pixels]}. World asks for them as it
+## sets an area up, so they're there when it's laid out.
+static func near_things(r: Region) -> Dictionary:
+	if not r.has_meta("near_things"):
+		r.set_meta("near_things", {"clumps": lay_out(r), "heroes": heroes_of(r)})
+	return r.get_meta("near_things")
 
 
 ## The giant trees standing on [param r] (region pixels): the near things
@@ -468,48 +483,110 @@ func _check_look(region: Region) -> void:
 	if key != _look_key:
 		_look_key = key
 		_pictures.clear()
+		_parts.clear()
+		_making = {}
 	_material.set_shader_parameter("snow_cap", branches)
 
 
-## [param a]'s clump as one picture, its foot along the bottom edge, put
-## together from its parts' pictures at their own size.
-func _picture(a: Dictionary) -> Texture2D:
-	var key: String = a.key
-	if _pictures.has(key):
-		return _pictures[key]
-	if _pictures.size() > 48:
-		_pictures.clear()
-	var snowy := (_look_key % 2) == 1
-	var images := []
+## Tree or plant [param art] as an image to put a clump together from, turned
+## about if [param flip], and where in it anything is drawn: [image, Rect2i],
+## or [] if there's none. Kept: a texture's image is read back from the
+## graphics card, which holds the frame until the card is done with all it has,
+## and the same few trees make every clump.
+func _part(art: String, flip: bool) -> Array:
+	var key := [art, flip]
+	if _parts.has(key):
+		return _parts[key]
+	var out := []
+	if flip:
+		var plain := _part(art, false)
+		if not plain.is_empty():
+			var turned := Image.new()
+			turned.copy_from(plain[0])
+			turned.flip_x()
+			var drawn: Rect2i = plain[1]
+			out = [turned, Rect2i(turned.get_width() - drawn.end.x, drawn.position.y, drawn.size.x, drawn.size.y)]
+	else:
+		var tex := _art(art)
+		var img := tex.get_image() if tex else null
+		if img:
+			if img.is_compressed():
+				img.decompress()
+			img.convert(Image.FORMAT_RGBA8)
+			out = [img, img.get_used_rect()]
+	_parts[key] = out
+	return out
+
+
+## The picture of [param art] for the season and the snow now.
+func _art(art: String) -> Texture2D:
+	return SeamBackdrop._picture(art, GameClock.season, (_look_key % 2) == 1)
+
+
+## The box [param a]'s clump fills, from its foot. Each part stands on its
+## offset, centred on it.
+func _box_of(a: Dictionary) -> Rect2:
 	var lo := Vector2(INF, INF)
 	var hi := Vector2(-INF, -INF)
 	for part: Array in a.parts:
-		var tex := SeamBackdrop._picture(part[0], GameClock.season, snowy)
-		if tex == null:
-			continue
-		var img := tex.get_image()
-		if img == null:
-			continue
-		if img.is_compressed():
-			img.decompress()
-		img.convert(Image.FORMAT_RGBA8)
-		if part[2]:
-			img.flip_x()
-		var size := Vector2(img.get_size())
-		# each part stands on its offset, centred on it
-		var at: Vector2 = part[1] - Vector2(floorf(size.x / 2.0), size.y)
-		images.append([img, at])
-		lo = lo.min(at)
-		hi = hi.max(at + size)
-	if images.is_empty():
-		_pictures[key] = null
-		return null
-	# the furthest back first
-	images.sort_custom(func(x: Array, y: Array) -> bool: return x[1].y + x[0].get_height() < y[1].y + y[0].get_height())
-	var canvas := Image.create_empty(int(hi.x - lo.x), int(hi.y - lo.y), false, Image.FORMAT_RGBA8)
-	for pair: Array in images:
-		var img: Image = pair[0]
-		canvas.blend_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i(pair[1] - lo))
-	var tex := ImageTexture.create_from_image(canvas)
-	_pictures[key] = tex
+		var tex := _art(part[0])
+		if tex:
+			var size := tex.get_size()
+			var at := _corner(part, size)
+			lo = lo.min(at)
+			hi = hi.max(at + size)
+	return Rect2(lo, hi - lo) if lo.x < hi.x else Rect2()
+
+
+static func _corner(part: Array, size: Vector2) -> Vector2:
+	return part[1] - Vector2(floorf(size.x / 2.0), size.y)
+
+
+## [param a]'s clump as one picture, its foot along the bottom edge, put
+## together from its parts' pictures at their own size; null if it has none.
+func _picture(a: Dictionary) -> Texture2D:
+	if not _pictures.has(a.key):
+		_put_together(a, 1 << 62)
+	# the latest used go last (see _put_together)
+	var tex: Texture2D = _pictures[a.key]
+	_pictures.erase(a.key)
+	_pictures[a.key] = tex
 	return tex
+
+
+## Works on [param a]'s picture until it's done (true) or the clock passes
+## [param until] (usec, Time.get_ticks_usec), a part at a time.
+func _put_together(a: Dictionary, until: int) -> bool:
+	if _pictures.size() > KEEP_PICTURES:
+		_pictures.erase(_pictures.keys()[0])
+	if _making.get("key") != a.key:
+		_making = {"key": a.key, "read": 0, "images": [], "canvas": null, "drawn": 0}
+	var images: Array = _making.images
+	while _making.read < a.parts.size():
+		var part: Array = a.parts[_making.read]
+		var found := _part(part[0], part[2])
+		if not found.is_empty():
+			images.append([found[0], _corner(part, Vector2((found[0] as Image).get_size())), found[1]])
+		_making.read += 1
+		if Time.get_ticks_usec() >= until:
+			return false
+	if images.is_empty():
+		_pictures[a.key] = null
+		_making = {}
+		return true
+	var box := _box_of(a)
+	if _making.canvas == null:
+		# the furthest back first
+		images.sort_custom(func(x: Array, y: Array) -> bool: return x[1].y + x[0].get_height() < y[1].y + y[0].get_height())
+		_making.canvas = Image.create_empty(int(box.size.x), int(box.size.y), false, Image.FORMAT_RGBA8)
+	var canvas: Image = _making.canvas
+	while _making.drawn < images.size():
+		var one: Array = images[_making.drawn]
+		var drawn: Rect2i = one[2]
+		canvas.blend_rect(one[0], drawn, Vector2i(one[1] - box.position) + drawn.position)
+		_making.drawn += 1
+		if Time.get_ticks_usec() >= until and _making.drawn < images.size():
+			return false
+	_pictures[a.key] = ImageTexture.create_from_image(canvas)
+	_making = {}
+	return true

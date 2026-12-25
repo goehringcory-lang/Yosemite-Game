@@ -7,7 +7,8 @@ extends Node
 ## nothing in it is saved before its saved state is given back (it would
 ## save over that). Then that it comes out set up as it always was, and
 ## that the forage and walk maps of an area laid beside you are worked out
-## ahead of time (ForageSpawner.warm, WalkGrid.warm), the same as at once.
+## ahead of time (ForageSpawner.warm, WalkGrid.warm), the same as at once, and
+## that its forage waits for the next visit if you leave before it's up.
 ## Run: godot --headless --path . res://tests/staged_setup_test.tscn
 ## Exit code is the number of failed checks.
 
@@ -122,4 +123,20 @@ func _check_warm(world: Node) -> void:
 			if grid._astar.is_point_solid(Vector2i(x, y)) != grid_now._astar.is_point_solid(Vector2i(x, y)):
 				same = false
 	check(same, "the same walk map as built at once")
+	# Walked into, an area's forage is up a few frames on. Left again before
+	# that, it waits for the next visit.
+	spawner.spawned_day = -1
+	var gave_up := [false]
+	var walk_in := func() -> void:
+		await spawner.refresh(true)
+		gave_up[0] = true
+	walk_in.call()
+	await get_tree().physics_frame
+	world.remove_child(r)
+	for i in ForageSpawner.WALKED_IN + 1:
+		await get_tree().physics_frame
+	check(gave_up[0] and spawner.spawned_day == -1, "left again before its forage is up, an area gives it up")
+	world.add_child(r)
+	await spawner.refresh(true)
+	check(spawner.spawned_day != -1 and spawner.get_child_count() > 0, "and has it on the next visit (%d)" % spawner.get_child_count())
 	world.remove_child(r)
