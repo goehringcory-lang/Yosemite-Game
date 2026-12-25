@@ -27,9 +27,16 @@ env:
   CLIMB_HOURS: "8,12,18,22"
 
 jobs:
-  shots:
+  # The pictures are shared out over 2 runners, every other area, room and
+  # climb to each: one runner needed up to 57 of its 60 minutes for them all.
+  half:
+    name: shots ${{ matrix.half }}/2
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        half: [1, 2]
     steps:
       - uses: actions/checkout@v4
 
@@ -57,8 +64,18 @@ jobs:
         run: ~/godot/godot --headless --path . --import
 
       - name: Take the shots
+        env:
+          HALF: ${{ matrix.half }}
         run: |
           mkdir -p /tmp/lit /tmp/unlit
+          # this half's share of a comma-separated list: every other one
+          mine() { tr ',' '\n' <<< "$1" | awk -v half="$HALF" 'NR % 2 == half % 2' | paste -sd, -; }
+          REGIONS=$(mine "$REGIONS")
+          ROOMS=$(mine "$ROOMS")
+          CLIMB_HOURS=$(mine "$CLIMB_HOURS")
+          echo "Areas: $REGIONS"
+          echo "Rooms: $ROOMS"
+          echo "Climbs at: $CLIMB_HOURS"
           for season in 1; do
             for mode in lit unlit; do
               SHOT_DIR=/tmp/$mode SHOT_REGIONS=$REGIONS SHOT_HOURS=$HOURS SHOT_SEASON=$season \
@@ -78,6 +95,36 @@ jobs:
               res://tools/shots/climb_shot.tscn 2>&1 | grep -E "ERROR|SCRIPT" | head -20
           done
           python3 tools/shots/side_by_side.py /tmp/unlit /tmp/lit /tmp/shots
+
+      - name: Upload this half's pictures
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighting-shots-${{ matrix.half }}
+          path: /tmp/shots
+          if-no-files-found: error
+          retention-days: 1
+
+  # Both halves' pictures together, in one artifact and one commit. It keeps
+  # the old check name, so a branch rule that waits on "shots" still works.
+  shots:
+    needs: half
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Both halves were taken
+        run: |
+          if [ "${{ needs.half.result }}" != "success" ]; then
+            echo "The halves: ${{ needs.half.result }}"
+            exit 1
+          fi
+
+      - name: Put the halves together
+        uses: actions/download-artifact@v4
+        with:
+          pattern: lighting-shots-*
+          path: /tmp/shots
+          merge-multiple: true
 
       - name: Upload pictures
         uses: actions/upload-artifact@v4
