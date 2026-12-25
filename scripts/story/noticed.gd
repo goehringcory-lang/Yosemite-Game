@@ -78,6 +78,10 @@ const NEWS := {
 		"backoff": "Came down off %s, huh? Cheapest decision in climbing. Coffee's in the back.",
 		"clean": "Clean send of %s. There goes my sale on new tape.",
 	},
+	"tina": {
+		"passout": "I heard you ran out of day. Next time put a light on the front and a snack in the basket. It fixes most things.",
+		"help": "You gave %s a hand, didn't you? That's one for my list.",
+	},
 	"george_anderson": {
 		"fall": "Word is you came off %s. Iron held, did it? Then up you go again.",
 		"summit": "You've put your name down on top of %s. A good climb is one you can sign for.",
@@ -165,6 +169,8 @@ const WEARING := {
 	"jennie_curry": {"curry_cap": "One of our caps! You're advertising, dear, and I'm not charging you a cent.",
 		"straw_sun_hat": "A straw hat! Now you look like you're on your holidays at last."},
 	"john_muir": {"straw_sun_hat": "A broad brim! Sensible. Though I'd take it off for a good storm."},
+	"tina": {"bike_share_cap": "Look at you in the cap! It suits you. It suits everybody, but it really suits you.",
+		"climbing_helmet": "A helmet, and you're not even on a bike! I could hug you."},
 }
 
 ## What a hiker says in passing about the things anybody would notice.

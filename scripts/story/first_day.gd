@@ -510,7 +510,8 @@ func _candidates(region: Region, id: String) -> Array:
 	return []
 
 
-## True when the card should be up: tips on, nothing covering the screen.
+## True when the card should be up: tips on, nothing covering the screen, and
+## no lesson that goes before it (Lessons).
 func _shown() -> bool:
 	var world := get_parent()
 	var hud := _get_hud()
@@ -518,7 +519,7 @@ func _shown() -> bool:
 		return false
 	if world and world.get("_busy"):
 		return false
-	return world.player.can_act
+	return world.player.can_act and not Lessons.goes_first()
 
 
 func _show(_player: Player) -> void:

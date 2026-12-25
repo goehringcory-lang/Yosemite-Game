@@ -267,7 +267,7 @@ func _decide(delta: float) -> void:
 
 ## Standing about with your hands free, not in a scene or sitting down.
 func _free_to_stop() -> bool:
-	return player.can_act and player.action == "" and not player._sitting \
+	return player.can_act and player.ride == null and player.action == "" and not player._sitting \
 			and player._real_speed < Player.STILL_SPEED and player.velocity.length() < Player.STILL_SPEED \
 			and Rescues.current_stage() != "carry"
 
@@ -408,6 +408,9 @@ func _head(sheet: Texture2D, frame: int) -> Vector3i:
 func _lamp_place() -> Dictionary:
 	if not worn and anim == "":
 		return {}
+	if player.ride:
+		# riding, your head is where the ride draws it (nowhere, unless it says)
+		return player.ride.call("lamp_place") if worn and player.ride.has_method("lamp_place") else {}
 	var sprite := player.sprite
 	if sprite.texture == null or sprite.rotation != 0.0:
 		return {}

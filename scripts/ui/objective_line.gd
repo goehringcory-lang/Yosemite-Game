@@ -85,6 +85,8 @@ func _may_show() -> bool:
 		return false
 	if not is_visible_in_tree() or _hud.fade.color.a > 0.05 or _world.get("player") == null:
 		return false
+	if Rafting.aboard:
+		return false # the river and whoever's along have the screen
 	if not is_instance_valid(_first_day):
 		var found := _world.find_children("*", "FirstDay", false, false)
 		_first_day = found[0] if not found.is_empty() else null
@@ -98,7 +100,8 @@ func _may_show() -> bool:
 ## one card at a time in the corner, and this one waits.
 func _corner_taken() -> bool:
 	var mine := Rect2(position, size)
-	for card: Node in get_parent().get_children():
+	# (a lesson's card is on a layer of its own, over the activity screens)
+	for card: Node in get_parent().get_children() + get_tree().get_nodes_in_group("hud_keep_clear"):
 		if card == self or not (card is PanelContainer):
 			continue
 		var other := card as Control

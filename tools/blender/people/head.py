@@ -247,6 +247,14 @@ def _swept(p):
     return _tangent(p, x * np.array([[1.0, 0, 0]]) * top + np.array([[0, -0.9, -0.45]]) * (1.1 - top) + np.array([[0, 0, -0.35]]))
 
 
+def _parted(p):
+    """From a parting on their left, over the crown and down in front of the
+    shoulders."""
+    x = np.where(p[:, 0:1] > PART_X, 1.0, -1.0)
+    top = np.clip((p[:, 1:2] - 6.7) / 0.5, 0, 1)
+    return _tangent(p, x * np.array([[1.0, 0, 0]]) * top + np.array([[0, -0.9, -0.12]]) * (1.1 - top) + np.array([[0, 0, -0.12]]))
+
+
 def _back(to):
     def comb(p):
         return _tangent(p, np.asarray(to) - p)
@@ -282,6 +290,25 @@ def _shoulders(p):
     deep = (y < top + 0.1) & (np.abs(z - 0.1) < 0.62)
     p = p.copy()
     p[:, 2] = np.where(deep, np.where(z > 0.12, 0.74, -0.62), z)
+    return p
+
+
+def _waves(v):
+    """Loose waves, deeper toward the ends and out of step from side to side."""
+    down = np.clip((6.55 - v[:, 1]) / 1.3, 0, 1)
+    turn = v[:, 1] * 5.2 + np.arctan2(v[:, 0], v[:, 2] - SKULL[2] + 0.5) * 1.3
+    v = v.copy()
+    v[:, 0] += np.sign(v[:, 0]) * down * (0.10 + 0.13 * np.sin(turn))
+    v[:, 2] += 0.12 * down * np.cos(turn)
+    return v
+
+
+def _either_side(p):
+    """Down in front of the shoulders, clear of the throat."""
+    p = _shoulders(p)
+    low = np.clip((5.75 - p[:, 1]) / 0.5, 0, 1) * (p[:, 2] > -0.1)
+    out = np.where(p[:, 0] > 0, 1.0, -1.0) * np.maximum(np.abs(p[:, 0]), 0.66)
+    p[:, 0] += (out - p[:, 0]) * low
     return p
 
 
@@ -332,6 +359,9 @@ def _hair(style, hat=False):
         out.append((*locks(p[i], n[i], lambda q: (q - SKULL) * 0.8 + _any_way(q) * 0.9, 0.52, radius=0.06, stray=0.4, fall=0.0, seed=4), HAIR))
     elif style == "long":
         grow(grows, 900, _swept, lambda q: 2.1 + 0.5 * (q[:, 1] - 6.0), radius=0.06, steps=16, lift=0.09, fall=0.95, stray=0.07, keep=_shoulders, taper=0.5)
+    elif style == "waves":
+        grow(grows, 900, _parted, lambda q: 2.75 + 0.6 * (q[:, 1] - 6.0), radius=0.062, steps=20, lift=0.10, fall=0.95, stray=0.05, keep=_either_side, taper=0.45)
+        out[-1] = (_waves(out[-1][0]), *out[-1][1:])
     elif style == "bun":
         knot = np.array([0, 7.52, 0.16]) if not hat else np.array([0.44, 5.72, -0.50])
         grow(grows, 1100, _back(knot), lambda q: 0.2 + np.linalg.norm(q - knot, axis=1) * (0.62 if not hat else 0.35), radius=0.042, lift=0.05, fall=0.0, stray=0.02, keep=_hug)
@@ -547,6 +577,25 @@ def hat(kind):
             strap = np.array([[s * 0.84, 6.45, 0.75], [s * 0.72, 5.9, 0.80], [s * 0.42, 5.32, 0.95], [0, 5.16, 1.10]])
             u = np.linspace(0, 3, 14)
             add(tubes(np.stack([np.interp(u, range(4), strap[:, c]) for c in range(3)], 1)[:, None], [0.035], 0), LEATHER, 0)
+    elif kind == "bike":
+        # a cycling helmet: longer behind, vented along the top, with a band
+        # in the bike's own color round its rim
+        back = lambda a, k, p: p * np.where(p[:, 2:] < 0, 1.10, 1.0) ** np.array([0, 0, 1])
+        add(lathe(_round_top(W * 1.12, Z * 1.08, 0.20, 1.17, 11, 2.3), bend=back))
+        rim = lathe([(W * 1.12, Z * 1.08, 0.24), (W * 1.17, Z * 1.13, 0.20), (W * 1.17, Z * 1.13, 0.06), (W * 1.10, Z * 1.06, 0.02)], bend=back)
+        add((rim[0], rim[1][:-1]), BAND)
+        # the vents: one pair up over the crown, one along each side
+        for x, spans in ((0.30, ((-0.62, 0.70),)), (0.80, ((-0.92, -0.16), (0.10, 0.66)))):
+            for z0, z1 in spans:
+                t = np.linspace(z0, z1, 9)
+                up = 0.20 + 0.97 * np.clip(1 - (x / 0.95) ** 2 - (t / 1.24) ** 2, 0, 1) ** 0.45 + 0.02
+                for s in (-1, 1):
+                    slot = np.stack([np.full(9, s * x), up, t], 1) @ H.spin("x", -7).T + SKULL
+                    add(tubes(slot[:, None], [0.07], 0.3), STEEL, 0)
+        for s in (-1, 1):
+            strap = np.array([[s * 0.86, 6.50, 0.55], [s * 0.74, 5.9, 0.72], [s * 0.42, 5.32, 0.95], [0, 5.16, 1.10]])
+            u = np.linspace(0, 3, 14)
+            add(tubes(np.stack([np.interp(u, range(4), strap[:, c]) for c in range(3)], 1)[:, None], [0.05], 0), WIRE, 0)
     elif kind == "headband":
         wrap = lathe([(W * 0.99, Z * 0.99, 0.50), (W * 1.04, Z * 1.02, 0.42), (W * 1.04, Z * 1.02, 0.25), (W * 0.99, Z * 0.99, 0.18)], tilt=-12)
         add((wrap[0], wrap[1][:-1]))

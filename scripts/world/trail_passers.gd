@@ -19,9 +19,9 @@ extends Node2D
 ## tools/people/paint_passers.tscn (rerun it after changing a look).
 ##
 ## Where they walk is the map's own trail: from the trail ground nearest you
-## (TRAIL and BRIDGE tiles), out each way to beyond the edge of the view, so
-## they come in and go out of sight and never pop up in front of you. World
-## adds one.
+## (TRAIL and BRIDGE tiles, and the Valley's bike paths), out each way to
+## beyond the edge of the view, so they come in and go out of sight and never
+## pop up in front of you. World adds one.
 
 const Terrain := preload("res://scripts/world/terrain.gd")
 const SHEET_DIR := "res://assets/sprites/people/trail/"
@@ -279,9 +279,20 @@ func _ready() -> void:
 
 # --- what's what --------------------------------------------------------
 
-## True if [param cell] of [param ground] is trail underfoot.
+## True if [param cell] of [param ground] is trail underfoot, or one of the
+## Valley's bike paths (BikePaths), which people walk as much as they ride.
 static func is_trail_cell(ground: TileMapLayer, cell: Vector2i) -> bool:
-	return ground.get_cell_source_id(cell) == SOURCE_TERRAIN and ground.get_cell_atlas_coords(cell).y in TRAIL_TYPES
+	if ground.get_cell_source_id(cell) != SOURCE_TERRAIN:
+		return false
+	var kind := ground.get_cell_atlas_coords(cell).y
+	if kind in TRAIL_TYPES:
+		return true
+	if kind != Terrain.PAVED:
+		return false
+	var region := ground.get_parent()
+	while region and not region is Region:
+		region = region.get_parent()
+	return region != null and BikePaths.owns((region as Region).region_id, cell)
 
 
 ## The kind of trail [param region_id]'s are (a key of RATE).

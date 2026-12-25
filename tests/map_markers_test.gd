@@ -69,7 +69,9 @@ func _ready() -> void:
 		var m := ParkAtlas.geo_to_map(MapMarkers._v2(p.lonlat), ParkMap.PARK_MAP.get_size())
 		return not Rect2(Vector2.ZERO, size).has_point(m))
 	check(off.is_empty(), "every place stands on the park map (%s)" % ", ".join(off.map(func(p): return p.id)))
-	check(places.all(func(p: Dictionary) -> bool: return p.kind in ["climb", "shop", "shuttle", "person"]), "it lists no hidden finds or caches")
+	check(places.all(func(p: Dictionary) -> bool: return p.kind in ["climb", "shop", "shuttle", "bikes", "person"]), "it lists no hidden finds or caches")
+	var hubs := Bikes.racks().values().filter(func(r: Dictionary) -> bool: return r.get("hub", false)).map(func(r: Dictionary) -> String: return r.id)
+	check(hubs.size() == kinds.get("bikes", 0) and hubs.all(func(id: String) -> bool: return _has(places, "bikes", id)), "every Bike Share hub is listed")
 	check(not places.any(func(p: Dictionary) -> bool: return p.region in Wayfinding.SECRET or str(p.get("parent", "")) in Wayfinding.SECRET),
 			"nothing in Crow's Camp is listed")
 	var columns := 0
@@ -93,15 +95,22 @@ func _ready() -> void:
 	NewGame.reset_all()
 	MapFog.start_new_game()
 	var fresh := MapMarkers.collect()
-	check(not fresh.any(func(m: Dictionary) -> bool: return m.kind in ["climb", "shop", "shuttle", "vista"]), "a new game knows no climbs, shops, stops or vistas (%s)" % _kinds(fresh))
+	check(not fresh.any(func(m: Dictionary) -> bool: return m.kind in ["climb", "shop", "shuttle", "bikes", "vista"]), "a new game knows no climbs, shops, stops, racks or vistas (%s)" % _kinds(fresh))
 	check(_has(fresh, "home", Camp.REGION), "your cabin is always on it")
 	_visit("yosemite_village")
 	var village := MapMarkers.collect()
-	check(_has(village, "climb", "swan_slab") and _has(village, "shop", "village_store") and _has(village, "shuttle", "yosemite_village"),
-			"walking Yosemite Village marks its climbs, store and stops (%s)" % _kinds(village))
+	check(_has(village, "climb", "swan_slab") and _has(village, "shop", "village_store") and _has(village, "shuttle", "yosemite_village") and _has(village, "bikes", "camp_4"),
+			"walking Yosemite Village marks its climbs, store, stops and Bike Share racks (%s)" % _kinds(village))
 	check(not _has(village, "climb", "the_nose"), "but not El Capitan's climbs yet")
 	_visit("curry_village")
 	check(_has(MapMarkers.collect(), "shop", "curry_mountain_shop"), "a shop indoors is known once you've walked past its door")
+	var today := GameClock.season
+	var rental := {}
+	for season in 4:
+		GameClock.season = season
+		rental[season] = MapMarkers.collect().any(func(m: Dictionary) -> bool: return m.id == "raft_rental" and str(m.about).contains("Sentinel Beach"))
+	GameClock.season = today
+	check(rental == {0: false, 1: true, 2: false, 3: false}, "the raft rental's on it in summer, when it's up, saying what it's for (%s)" % rental)
 	QuestLog.record_climb("swan_slab")
 	var sent: Array = MapMarkers.collect().filter(func(m: Dictionary) -> bool: return m.kind == "climb" and m.id == "swan_slab")
 	check(not sent.is_empty() and bool(sent[0].done), "a sent climb shows done")

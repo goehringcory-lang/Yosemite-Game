@@ -14,7 +14,7 @@ import pixels
 from parts import *
 
 HATS = ("wide", "campaign", "fedora", "bowler", "top", "cowboy", "cap", "painter_cap", "beanie", "toboggan", "helmet", "headband", "scarf",
-        "bucket", "toque", "bonnet", "headphones", "trapper", "tassel", "crown")
+        "bucket", "toque", "bonnet", "headphones", "trapper", "tassel", "crown", "bike")
 HAIRS = ("short", "long", "braid", "bun", "wild", "bald", "balding")
 BEARDS = ("mustache", "goatee", "short", "long")
 ## Pictures side by side in one render.

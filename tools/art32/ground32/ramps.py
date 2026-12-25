@@ -39,6 +39,10 @@ RAMPS: dict[str, list[str]] = {
     "hornfels": ["262023", "3a2e31", "564040", "76564f", "906957", "a67c5e", "b78e68", "c4a179", "ccb48d", "d7c7a5"],
     # Asphalt: blue-black to sun-faded grey.
     "asphalt": ["1d1e23", "25272c", "2e3035", "373a3f", "42454a", "4e5155", "5c5e61", "6b6c6d"],
+    # The Valley's bike paths: thin old asphalt gone pale, a warmer and lighter
+    # grey than any road (seasonal_ground.gdshader knows them by it: red two
+    # over green and green two over blue in every step, and no other ramp).
+    "path": ["3a3836", "4b4947", "5b5957", "696765", "767472", "82807e", "8f8d8b", "9f9d9b"],
     # Concrete walks and plazas, warm with granite aggregate.
     "concrete": ["57544f", "68655e", "7a766e", "8c887e", "9e998d", "b0aa9c", "c1bbac", "d1cbbc"],
     # Decomposed granite trails.
@@ -68,6 +72,9 @@ COLORS: dict[str, str] = {
     "foam_lo": "bcd9cf",
     "yellow": "d8a63b",
     "yellow_dk": "ad7a22",
+    # the bike paths' dashes: the same paint, faded
+    "dash": "cda75a",
+    "dash_dk": "ab8f5c",
     "white": "e4ddcc",
     "white_dk": "bdb8ae",
     "seed": "ccc064",

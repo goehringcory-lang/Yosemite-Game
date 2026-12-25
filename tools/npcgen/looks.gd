@@ -22,6 +22,8 @@ extends RefCounted
 ##   aviators                   lens color: wire-framed teardrop sunglasses
 ##   gloves                     leather color
 ##   grin                       true: their easy smile shows teeth (portrait)
+##   waves                      true: long hair falls in loose waves from a side part (portrait)
+##   lashes                     true: long lashes (portrait)
 ##   tattoos                    ink color, on bare arms (set sleeve to the skin)
 ##   pack                       pack, frame_pack, haul_bag (+ pack_color)
 ##   carry                      rope, chalk_bag, book, register, basket, loaf, hammer,
@@ -447,6 +449,14 @@ const LOOKS := {
 		"top": "c8402a", "top_style": "sweater", "top2": "f0ead8", "bottom": "2a3448", "bottom_style": "knickers",
 		"socks": "c8402a", "shoes": "2a2420",
 	},
+	# Tina, who runs Yosemite Conservancy's Bike Share from the blue canopy at
+	# Curry Village: long blonde waves, blue eyes, a shirt in the bikes' blue.
+	"tina": {
+		"skin": SKIN_LIGHT, "hair": "f0dc8c", "eyes": "3a78b0", "hair_style": "long",
+		"waves": true, "lashes": true,
+		"top": "5a80bc", "top_style": "shirt", "top2": "f0ece0", "bottom": "c8b48a", "bottom_style": "knickers",
+		"belt": "5a3a22", "shoes": "f0ece0",
+	},
 	# Nic Fiore, who ran the Yosemite ski school at Badger Pass from 1947, as a
 	# 1960s photo shows them on the hill: balding with dark hair at the sides,
 	# aviator sunglasses, a dark V-neck sweater over a white turtleneck, dark
@@ -516,6 +526,16 @@ const LOOKS := {
 		"top": "7a4a8a", "top_style": "sweater", "top2": "5a3268", "bottom": "3a3a42", "bottom_style": "pants", "shoes": "6a4a30"},
 	"stargazer_retiree": {"skin": SKIN_LIGHT, "hair": "d8d4cc", "hair_style": "bun", "hat": "scarf", "hat_color": "4a7a8a",
 		"top": "b85a3a", "top_style": "coat", "top2": "8a3e24", "bottom": "5a5244", "bottom_style": "pants", "shoes": "4a3020", "carry": ["cane"]},
+	# The raft rental on the Merced (Rafting): Wade Linden keeps the stand at
+	# Curry Village, Opal Teale comes along as a guide, and Rory Bell catches
+	# the rafts at Sentinel Beach. All in the stand's teal.
+	"raft_wade": {"skin": SKIN_TAN, "hair": "4a4440", "hair_style": "short", "beard": "mustache", "beard_color": "5a524c",
+		"hat": "wide", "hat_color": "d8c48a", "top": "2f7f86", "top_style": "shirt", "top2": "f0e6cc", "bottom": "b8a06a", "belt": "4a3420",
+		"shoes": "6a4a30", "carry": ["notebook"]},
+	"raft_opal": {"skin": SKIN_DEEP, "hair": "2a1a14", "hair_style": "braid", "hat": "cap", "hat_color": "2f7f86",
+		"top": "e2b23a", "top_style": "vest", "top2": "2f7f86", "bottom": "3a4a5a", "shoes": "5a6a70"},
+	"raft_rory": {"skin": SKIN_LIGHT, "hair": "b8582a", "hair_style": "wild", "hat": "headband", "hat_color": "f0e6cc",
+		"top": "2f7f86", "top_style": "shirt", "top2": "f0e6cc", "bottom": "6a5a3a", "shoes": "5a6a70", "carry": ["rope"]},
 }
 
 ## Icons in assets/sprites/story_items.png, left to right.

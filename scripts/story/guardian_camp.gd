@@ -145,6 +145,10 @@ const PIECES: Array[Dictionary] = [
 	{"id": "sedge_trough", "name": "Sedge nursery", "quest": "muir_sod_and_sedge", "from": "enid_michael", "pos": Vector2(990, 352),
 		"got": "a nursery trough of sedge plugs to grow on, for the next meadow that needs mending",
 		"text": "A long wooden trough of wet black soil, packed with sedge plugs in rows, and a seed envelope tacked to its end: Carex, Cathedral Lakes. Enid Michael says every meadow you mend makes the next one easier."},
+	# The Bike Share (Bikes keeps the bike itself, and stands it in the rack).
+	{"id": "bike_rack", "name": "Your own bike", "quest": "tina_strays", "from": "tina", "pos": Vector2(874, 346),
+		"got": "a bike of your own, with a rack by your cabin and paint to do it up in",
+		"text": "A steel cruiser from the Bike Share's first fleet, with new tires, a new chain and a basket. Tina kept the best one back when the new bikes came. The paint cans are for you: pick a color, and change your mind whenever you like."},
 	# Year two: what the winter and spring work leaves behind.
 	{"id": "snow_stake", "name": "Snow stake", "quest": "hodges_snow_course", "from": "clare_hodges", "pos": Vector2(372, 560),
 		"got": "a snow stake by your camp, marked in feet",
@@ -449,6 +453,7 @@ const YARD_CLEAR := {
 	"apple_tree": Rect2(-34, -24, 68, 44), "kitchen_garden": Rect2(-52, -44, 104, 76),
 	"rock_garden": Rect2(-40, -26, 80, 40), "redbud": Rect2(-24, -18, 48, 36),
 	"food_pole": Rect2(-40, -20, 80, 44), "root_cellar": Rect2(-60, -40, 120, 72),
+	"bike_rack": Rect2(-26, -28, 52, 40),
 	"lily_bed": Rect2(-24, -40, 48, 52), "sedge_trough": Rect2(-34, -20, 68, 34),
 	"snow_stake": Rect2(-20, -40, 40, 56), "cider_press": Rect2(-30, -36, 60, 52),
 	"grafted_row": Rect2(-44, -36, 88, 52), "long_table": Rect2(-52, -36, 104, 52),

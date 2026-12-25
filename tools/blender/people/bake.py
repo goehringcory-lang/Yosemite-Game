@@ -57,7 +57,8 @@ def style_of(look):
     """The look's hair, beard, hat and top, as this side names them."""
     hat = look.get("hat", "none")
     beard = look.get("beard", "none")
-    return dict(hair=look.get("hair_style", "short"), beard=beard if beard in ("mustache", "goatee", "short", "long", "none") else "short",
+    hair = "waves" if look.get("waves") else look.get("hair_style", "short")
+    return dict(hair=hair, beard=beard if beard in ("mustache", "goatee", "short", "long", "none") else "short",
                 hat="none" if hat in ("", "none") else hat, top=look.get("top_style", "shirt"))
 
 
@@ -126,6 +127,8 @@ def faces(sc, who, look, moods=None):
             part, lum = P.paint_face(part, bind, lum, face["gender"] if face["age"] > 0.3 else 0.5)
             part, lum = C.marks(part, bind, lum, s["top"], tattoos="tattoos" in look)
             p, t, z = pixels.reduce(part, lum, near, sc.ss, depth=True)
+            if look.get("lashes"):
+                p, t = P.lashes(p, t, frame == "blink")
             out.append(with_alpha(encode(*P.teeth(p, t), z)))
     return np.concatenate(out, 1)
 

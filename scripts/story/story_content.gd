@@ -31,6 +31,8 @@ static func attach(region: Region) -> void:
 	# HUFF: the employee tent community behind Curry Village.
 	HuffCamp.dress(region)
 	BeachedBoats.dress(region)
+	# The Bike Share's hubs and racks, and any bike standing here.
+	Bikes.dress(region)
 	# The Guardian's Year's work spots, and what the work leaves behind.
 	Stewardship.dress(region)
 	# Places brought back from old damage, drawn as they look today.
@@ -57,6 +59,9 @@ static func attach(region: Region) -> void:
 			child.owner = null
 			region.entities.add_child(child)
 		overlay.free()
+	# The Merced for the summer rafts: what stands in it, the stand they rent
+	# from and the beach they come out on.
+	RiverDressing.dress(region)
 	# Everyday visitors about the busy places that had nobody (Extras).
 	Extras.dress(region)
 	# A room's dressing, and the hearths, windows and pianos you can use

@@ -19,6 +19,7 @@ assets/vistas/<id>/ is the picture in flat light plus what the game's shader
   python3 tools/vistas/bake.py story          the story's pictures
   python3 tools/vistas/bake.py topout         the views from the top of each climb
   python3 tools/vistas/bake.py game           what stands behind the mini-games
+  python3 tools/vistas/bake.py raft           what you look up at from the raft
   python3 tools/vistas/bake.py wall           the country beside the wall on each climb
   python3 tools/vistas/bake.py glacier_point  one
   python3 tools/vistas/bake.py glacier_point --preview 9 18.5   also /tmp previews
@@ -115,6 +116,14 @@ GAMES = {
 	"game_badger": dict(title="From the Eagle chair at Badger Pass", lonlat=(-119.6591, 37.6536), az=(28, 88), hpx=16.0, vpx=28.0, top=17.0, bottom=-12.0, seek=0, near=700.0, find=["mt_clark", "half_dome"]),
 	"game_merced_lake": dict(title="From the flat at Merced Lake", lonlat=(-119.4066, 37.7402), az=(150, 257), hpx=9.0, vpx=11.0, top=36.0, bottom=-9.0, seek=0, near=260.0, find=[]),
 	"game_glen_aulin": dict(title="From the corral at Glen Aulin", lonlat=(-119.4207, 37.9103), az=(283, 363), hpx=12.0, vpx=12.0, top=36.0, bottom=-9.0, seek=0, near=160.0, find=[]),
+}
+
+# What you look up at from a raft (RaftSight): from the middle of the Merced
+# itself, whose level the survey has, at each bridge or beach.
+RAFT = {
+	"raft_half_dome": dict(title="From the river at Sentinel Bridge", lonlat=(-119.58925, 37.74342), az=(38, 138), top=34.0, seek=0, eye_h=2.0, find=["half_dome", "north_dome"]),
+	"raft_yosemite_falls": dict(title="From the river at Swinging Bridge", lonlat=(-119.60027, 37.73771), az=(-40, 60), top=40.0, seek=0, eye_h=2.0, find=["yosemite_falls"]),
+	"raft_sentinel_rock": dict(title="From the river at Sentinel Beach", lonlat=(-119.60704, 37.73581), az=(76, 176), top=52.0, seek=0, eye_h=2.0, find=["sentinel_rock", "half_dome"]),
 }
 
 # The country beside the wall on each climb (ClimbMinigame), one screen across.
@@ -599,10 +608,10 @@ if __name__ == "__main__":
 	for st in WALLS.values():
 		left = st["to"] - WALL_X / WALL_HPX
 		st.update(az=(left, left + 960.0 / WALL_HPX), find=[])
-	for sid, st in list(STORY.items()) + list(TOPOUT.items()) + list(GAMES.items()) + list(WALLS.items()):
+	for sid, st in list(STORY.items()) + list(TOPOUT.items()) + list(GAMES.items()) + list(RAFT.items()) + list(WALLS.items()):
 		views[sid] = dict(st, **{"from": st["az"][0], "to": st["az"][1],
 			"targets": [{"id": t, "bearing": 0.0, "mi": 0.0, "floor": False, "fall": False} for t in st["find"]]})
-	if args in (["story"], ["topout"], ["game"], ["wall"]):
+	if args in (["story"], ["topout"], ["game"], ["raft"], ["wall"]):
 		ids = [i for i in views if i.startswith(args[0] + "_")]
 	else:
 		ids = list(views) if args == ["all"] else args

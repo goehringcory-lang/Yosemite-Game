@@ -14,6 +14,7 @@ open_world_test,54
 seams_test,50
 exit_access_test,46
 reach_everything_test,38
+bikes_test,37
 trail_signs_test,34
 road_seams_test,34
 finds_test,34
@@ -30,6 +31,7 @@ hidden_spots_test,27
 smooth_village_test,27
 polish_test,26
 closet_test,26
+raft_trip_test,26
 climb_v2_hands_test,8
 climb_v2_fear_test,26
 trail_tales_test,23

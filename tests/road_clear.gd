@@ -1,8 +1,8 @@
 class_name RoadClear
 extends RefCounted
-## Finds things standing on a road (and in a play area, see in_courts()): a sign, bench, lamp, table, wall, tree,
-## rock or person whose foot (the bottom of its picture) is on the painted asphalt (the lanes, the yellow
-## centre line or the white edge line) of an outdoor area. Used by
+## Finds things standing on a road or a paved bike path (and in a play area, see in_courts()): a sign, bench, lamp,
+## table, wall, tree, rock or person whose foot (the bottom of its picture) is on the painted asphalt (the lanes, the
+## yellow centre line or the white edge line) of an outdoor area. Used by
 ## tests/road_clear_test.gd and by tools/roads/road_clear.tscn, which plans a
 ## move to the roadside for tools/flora/clear_spots.py.
 ##
@@ -11,7 +11,8 @@ extends RefCounted
 ## and the road tiles differ by a few pixels along every edge. A pixel counts
 ## as road when it is asphalt, lane-line yellow or edge-line white and the
 ## tile grid has a road tile within a tile of it (so a grey granite slab or a
-## parking lot doesn't count).
+## parking lot doesn't count). The bike paths are painted from lines of their
+## own (BikePaths), which say where their asphalt is.
 
 const Terrain = preload("res://scripts/world/terrain.gd")
 
@@ -92,13 +93,14 @@ static func blocks(region: Node, g: Dictionary, at: Vector2, half: int) -> bool:
 
 
 ## The painted ground of [param region] and its tile grid, or {} if it
-## has no road.
+## has no road or bike path.
 static func ground_of(region: Node) -> Dictionary:
 	var ground: TileMapLayer = region.get_ground() if region.has_method("get_ground") else null
 	var art := region.get_node_or_null("GroundArt") as Sprite2D
 	if ground == null or art == null or art.texture == null:
 		return {}
-	var any := false
+	var id := str(region.get("region_id"))
+	var any := BikePaths.has(id)
 	for c in ground.get_used_cells():
 		if ground.get_cell_atlas_coords(c).y == Terrain.ROAD:
 			any = true
@@ -113,11 +115,14 @@ static func ground_of(region: Node) -> Dictionary:
 		_art.clear()
 		_art[key] = img
 	var at := HiddenSpots.pos_in(art, region)
-	return {"ground": ground, "img": _art[key], "art": at.affine_inverse(), "to_ground": ground.global_transform.affine_inverse() * region.global_transform}
+	return {"id": id, "ground": ground, "img": _art[key], "art": at.affine_inverse(), "to_ground": ground.global_transform.affine_inverse() * region.global_transform}
 
 
-## True if the paint at [param p] (region pixels) is road you'd drive on.
+## True if the paint at [param p] (region pixels) is road you'd drive on, or
+## bike path.
 static func is_road(g: Dictionary, p: Vector2) -> bool:
+	if not BikePaths.at(g["id"], p).is_empty():
+		return true
 	var img: Image = g["img"]
 	var q: Vector2 = g["art"] * p
 	var x := int(floor(q.x))

@@ -41,6 +41,7 @@ const KINDS := [
 	{"kind": "parking", "name": "Parking", "icon": 4, "zoom": 2},
 	{"kind": "climb", "name": "Climbs", "icon": 6, "zoom": 3},
 	{"kind": "shop", "name": "Shops", "icon": 8, "zoom": 3},
+	{"kind": "bikes", "name": "Bike Share racks", "icon": 10, "zoom": 3},
 	{"kind": "blaze", "name": "Old blazes", "icon": 9, "zoom": 2},
 	{"kind": "shuttle", "name": "Shuttle stops", "icon": 5, "zoom": 4, "on": false},
 	{"kind": "stamp", "name": "Your stamps", "icon": -1, "zoom": 1},
@@ -148,8 +149,8 @@ static func collect() -> Array[Dictionary]:
 					continue
 				climbs_done[place.id] = true
 				out.append(_marker("climb", place, QuestLog.has_climbed(str(place.id))))
-			"shop", "shuttle":
-				if _walked(place):
+			"shop", "shuttle", "bikes":
+				if _walked(place) and int(place.get("season", GameClock.season)) == GameClock.season:
 					out.append(_marker(str(place.kind), place, false))
 	out.append_array(_givers())
 	out.append_array(_trailheads())
@@ -160,8 +161,12 @@ static func collect() -> Array[Dictionary]:
 
 
 static func _marker(kind: String, place: Dictionary, done: bool) -> Dictionary:
-	return {"kind": kind, "id": str(place.id), "label": str(place.name), "lonlat": _v2(place.lonlat),
+	var out := {"kind": kind, "id": str(place.id), "label": str(place.name), "lonlat": _v2(place.lonlat),
 			"region": str(place.region), "done": done}
+	for words: String in ["sub", "about"]: # its own words under its name, if it has any
+		if place.has(words):
+			out[words] = str(place[words])
+	return out
 
 
 ## Whether you've walked the place's area, or the outdoor area its door is in.

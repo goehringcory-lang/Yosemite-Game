@@ -810,8 +810,9 @@ func _dress_village() -> void:
 		_prop("garden_bench", foot(p[0], p[1]) + Vector2(0, 2))
 	for p in [[50, 22], [91, 23], [65, 27], [69, 27]]:
 		_prop(_pick("garden_urn"), foot(p[0], p[1]) + Vector2(0, -2))
-	# Flower barrels either side of each door, umbrella tables on Degnan's
-	# patio, and a bike rack by the store, so the Village looks lived in.
+	# Flower barrels either side of each door and umbrella tables on Degnan's
+	# patio, so the Village looks lived in. (The bike racks are Bikes's:
+	# data/park/bike_racks.json.)
 	var CS_ := "res://assets/sprites/curry/"
 	for door: Array in [[56, 21], [64, 21], [72, 21], [79, 21], [86, 21], [73, 31], [90, 32]]:
 		for side in [-2, 2]:
@@ -819,7 +820,6 @@ func _dress_village() -> void:
 			decor("Planter%d_%d_%d" % [door[0], door[1], side], CS_ + "planter_%d.png" % ((door[0] + door[1]) % 4), foot(door[0] + side, door[1] + 1) + Vector2(0, -2), Vector2(12, 6))
 	for t in [[69, 34], [77, 34]]:
 		decor("PatioTable%d" % t[0], CS_ + "patio_table.png", foot(t[0], t[1]), Vector2(20, 8))
-	decor("BikeRack", CS_ + "bike_rack.png", foot(96, 34), Vector2(30, 6))
 	# Shade trees left standing round the plaza and through Camp 6, as in the
 	# real Village.
 	for at_pos in [foot(83, 35), foot(70, 28) + Vector2(8, 0)]:
@@ -831,7 +831,7 @@ func _dress_village() -> void:
 	_prop("tree_black_oak_b", foot(106, 30) + Vector2(8, 0))
 	# Cars parked nose-in in rows: the Village Store lot and Camp 6.
 	var cars := [[101, 27], [103, 27], [107, 27], [111, 27], [113, 27], [102, 32], [104, 32], [110, 32], [114, 32],
-		[89, 42], [91, 42], [95, 42], [103, 42], [105, 42], [109, 42], [92, 46], [96, 46], [104, 46], [106, 46], [110, 46],
+		[89, 42], [91, 42], [95, 42], [103, 42], [105, 42], [92, 46], [96, 46], [104, 46], [106, 46], [110, 46],
 		[26, 43], [30, 43]]
 	for i in cars.size():
 		var car: Array = cars[i]

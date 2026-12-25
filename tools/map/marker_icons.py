@@ -54,6 +54,7 @@ KINDS = [
     ("vista", ("merced1", "merced2", "merced3"), CREAM),    # a high lookout
     ("shop", ("night1", "accent0", "accent0"), CREAM),      # a counter that trades
     ("blaze", ("bark0", "bark1", "bark2"), CREAM),          # an old blaze on a tree: "T"
+    ("bikes", ("merced0", "merced1", "merced2"), CREAM),    # a Bike Share hub
 ]
 
 # 7x7 glyphs, "#" = glyph colour, "x" = the badge's shade (for a cut line).
@@ -147,6 +148,15 @@ GLYPHS = {
         "..###..",
         "..###..",
         "..###..",
+    ],
+    "bikes": [
+        "....##.",
+        ".##..#.",
+        "..####.",
+        "..#.##.",
+        "###.###",
+        "#x#.#x#",
+        "###.###",
     ],
 }
 

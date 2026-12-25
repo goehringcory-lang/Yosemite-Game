@@ -89,12 +89,15 @@ Two invented people work at the Curry Village Mountain Shop. They're not histori
 ### Yosemite Conservancy
 
 - **Dara Whitlow** (2020s, invented, `data/characters/staff/dara_whitlow.tres`), a Conservancy naturalist. She keeps the Valley Welcome Center by day (from 1 PM out front) and leads the night sky program after dark: 9 PM at the Welcome Center, the walk to the Valley School field in Ahwahnee Meadow, the telescopes until 11 (`AstronomyProgram`, `Stargazing`). She walks as a Traveler, not from a story overlay (`QuestTarget.COUNTER_PEOPLE` names her area for the map). Quests: *Look Up* (attend a program; red headlamp filter) and *Darker Than You Think* (five sky-quality readings; the green laser and a planisphere). Everyday talk, 3- and 5-heart scenes (a Fresno childhood with ten stars; lying on the infield after the group's gone), loves yerba buena tea and chocolate, a seat at the Guardian's supper and a line in the mirror scene. Voice: unhurried, turns numbers into time and distance, "please" on light etiquette, never "amazing". Sources: the Conservancy's Yosemite Valley Stargazing program (Welcome Center, 9 to 11 PM), NPS Night Skies and Yosemite's dark night sky pages.
+- **Tina** (2020s, invented, `data/characters/staff/tina.tres`; the name and the look, a beautiful blonde woman, are Cory's), who runs the Conservancy's free Bike Share from its blue canopy at Curry Village (`scenes/story/content/curry_village.tscn`, marker `bike_share`; her day is in `routines.json`). No surname. Long blonde hair, the Bike Share's blue shirt, and always a snack within reach. Quests: *Borrowed Wheels* (a bike to the Village hub; signs you up, a riding cap) and *Strays* (three bikes ridden in; your own bike, comes round each year). Everyday talk, 3- and 5-heart scenes (her dad letting go of the seat at the first mailbox; the list she keeps of what the free bikes have done, for the people who gave them), a seat at the Guardian's supper and a line in the mirror scene. Voice: see [WRITING.md](WRITING.md).
 
 ### Visitors
 
 Visitors are everyday people from each era who wander the trails and roads: a stagecoach couple at Wawona (1880s), a railroad passenger at El Portal (1910s), a motorist (1920s), a CCC worker and an angler (1930s), a camper (1950s), a Camp 4 climber, a climber in the Mountain Shop, and a backpacker (1970s), a landscape painter (1900s) at Glacier Point, and around Curry Village a tourist (1930s), a Pavilion cook, a ranger-naturalist, and a shopper in the store (1950s).
 
 The night sky program brings five present-day stargazers (`data/characters/visitors/stargazer_*.tres`): Robin Castellano and her daughter Lily, Desmond Price (an amateur astronomer with his own scope), Sam Okoye (on honeymoon) and Marjorie Hale (a retired teacher). They walk as Travelers with Dara Whitlow on program nights.
+
+The raft rental on the Merced has a present-day crew of three (`data/characters/visitors/raft_*.tres`, looks in `tools/npcgen/looks.gd`), about while rafts are out in summer. **Wade Linden** rents them at Curry Village and has a reason for every rule, one flat sentence at a time. **Opal Teale** guides, drops asides and has never once been wet. **Rory Bell** throws the rope at Sentinel Beach and counts heads. Opal can always come down the river with you, and so can Greg, Jennie Curry and John Muir once they like you (`Rafting.MATES`; what they say on the way is in `data/raft/talk.json`). The people in the other rafts (a mother and her kid, two friends, an old couple) have their looks in `tools/raft/crew_sheets.gd`, and you only meet them on the water. See [RAFTING.md](RAFTING.md).
 
 They're the **only** people in the game who aren't historical figures. So they:
 - never give quests or appear in the Register (`visitor = true`),
@@ -415,6 +418,12 @@ The night sky (Dara Whitlow, Yosemite Conservancy; mid-spring to mid-fall; `test
   Dara Whitlow: Darker Than You Think .. (after Look Up) five sky-quality readings at night, clear sky, moon
                                      down or thin: Village, Glacier Point, Ostrander Lake, Tuolumne, Vogelsang;
                                      bring them to the field during a program → green laser pointer (gear), planisphere, keep the meter
+The Bike Share (Tina, Yosemite Conservancy; spring to fall; `tests/bikes_test.tscn`):
+  Tina: Borrowed Wheels ............ she signs you up (free), then ride a bike from Curry Village to the hub at
+                                     Yosemite Village parking → Bike Share cap, 2 trail mix, chocolate bar
+  Tina: Strays ..................... (after Borrowed Wheels; comes round each year) ride in the bikes left at
+                                     Happy Isles, Swinging Bridge and the foot of Mirror Lake Road
+                                     → your own bike and its rack at the cabin, with paint
 Seasonal festivities and natural events (`tests/seasonal_events_test.tscn`):
   Enid Michael: Moonbow and High Water .. (spring only; after Dawn Chorus) 3 miner's lettuce, check spring
                                           runoff with Hodges, witness the full-moon moonbow at Lower Yosemite Fall

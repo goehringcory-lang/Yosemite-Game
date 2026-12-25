@@ -25,6 +25,11 @@ HAWK = {"nose/nose-hump-incr": 0.6, "nose/nose-scale-vert-incr": 0.35}
 SNUB = {"nose/nose-point-up": 0.5, "nose/nose-scale-vert-decr": 0.3}
 STRONG = {"chin/chin-prominent-incr": 0.5, "chin/chin-width-incr": 0.5, "chin/chin-bones-incr": 0.4}
 SOFT = {"chin/chin-width-decr": 0.4, "chin/chin-bones-decr": 0.4}
+FINE = {"nose/nose-scale-horiz-decr": 0.55, "nose/nose-point-width-decr": 0.4, "nose/nose-scale-vert-decr": 0.25, "nose/nose-point-up": 0.3,
+        "cheek/l-cheek-bones-incr": 0.6, "cheek/l-cheek-volume-incr": 0.15, "chin/chin-height-decr": 0.25, "chin/chin-triangle": 0.3}
+LIPS = {"mouth/mouth-upperlip-volume-incr": 0.7, "mouth/mouth-lowerlip-volume-incr": 0.6, "mouth/mouth-cupidsbow-incr": 0.6, "mouth/mouth-scale-horiz-incr": 0.2}
+WIDE_EYES = {"eyes/l-eye-scale-incr": 1.0, "eyes/l-eye-height2-incr": 0.9, "eyes/l-eye-height1-incr": 0.6, "eyes/l-eye-height3-incr": 0.6,
+             "eyes/l-eye-corner2-up": 0.5, "eyebrows/eyebrows-trans-up": 0.4}
 
 
 def _p(gender, age, race=EURO, weight=0.5, muscle=0.5, **more):
@@ -75,6 +80,7 @@ CAST = {
     "ahwahnee_chef": _p(1, 0.72, weight=0.72, like=(JOWLS,)),
     "arthur_bellamy": _p(1, 0.76, (0.9, 0.1, 0), weight=0.55),
     "marit_solberg": _p(0, 0.55, like=(STRONG,)),
+    "tina": _p(0, 0.42, weight=0.42, like=(SOFT, FINE, LIPS, WIDE_EYES)),
     "cobble": _p(1, 0.64, muscle=0.75, weight=0.58),
     "dara_whitlow": _p(0, 0.5, (0.25, 0.75, 0)),
     "wilderness_ranger": _p(1, 0.54, SOUTH, muscle=0.6),
@@ -139,6 +145,9 @@ CAST = {
     "traveler_hotel_guest": _p(0, 0.6),
     "traveler_thru_hiker": _p(1, 0.46, like=(THIN,)),
     "traveler_wawona_walker": _p(1, 0.72),
+    "raft_wade": _p(1, 0.7, (0.8, 0.1, 0.1), weight=0.46, muscle=0.6, like=(THIN,)),
+    "raft_opal": _p(0, 0.5, AFRO, muscle=0.65),
+    "raft_rory": _p(0.75, 0.42, weight=0.42, like=(SNUB,)),
 }
 
 ## Small differences everyone gets a few of.

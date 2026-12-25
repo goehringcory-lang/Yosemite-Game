@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "tina_borrowed_wheels"
+title = "Borrowed Wheels"
+giver = "tina"
+offered_in = 7
+intro = PackedStringArray("Hi! I'm Tina. I run Yosemite Conservancy's Bike Share. The blue bikes are free, for anybody. People who love this place paid for them.", "There, you're signed up. Ride the paved paths and the roads. Please stay off the dirt: a tire track in a meadow can last for years.", "Want to help? People are waiting at Village parking, and all the bikes are over here. Take one from this rack and leave it in that one.")
+start_unlocks = PackedStringArray("bike_share")
+out_of_season = PackedStringArray("The bikes are put away for the winter. Come back when the snow's off the paths and I'll sign you up. It's free.")
+steps = [{"type": "work", "task": "bike_delivery", "count": 1, "objective": "Ride a Bike Share bike to the rack at Yosemite Village parking", "reminder": "Any blue bike from this rack. Leave it in the one at Village parking, by the footpath. Look for the blue sign.", "done": ["You made it, and so did the bike! There was a family waiting on that one. They're halfway to the Falls by now."]}]
+outro = PackedStringArray("So now you know how it goes. Take one from any of our racks, whenever you like, and leave it at any other.", "Here, have a cap. It keeps the sun out of your eyes, and it fits under the helmet. I checked.", "And ring the bell. People jump, and then they smile. Mostly in that order.")
+reward_items = {"bike_share_cap": 1, "trail_mix": 2, "chocolate_bar": 1}

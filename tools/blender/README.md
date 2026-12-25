@@ -127,4 +127,5 @@ its size, so a region of one is given in menu units, not in pixels.
 
 ## People and animals
 
-See [people/README.md](people/README.md).
+See [people/README.md](people/README.md). `bikes/` seats the same people on a bike:
+`rider.py` says how to bake them.

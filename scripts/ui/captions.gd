@@ -29,6 +29,7 @@ const TEXT := {
 	"heart": "A warm moment",
 	"trade": "Coins change hands",
 	"pack_bell": "A bell",
+	"bike_bell": "A bike bell rings",
 	"hoof": "Hooves",
 	"axe_chop": "An axe chops",
 	"camp_laugh": "Laughter",
@@ -54,6 +55,11 @@ const TEXT := {
 	"call_canyon_wren": "A canyon wren's song falls",
 	"call_marmot": "A marmot whistles",
 	"call_toad": "A toad trills",
+	"call_kingfisher": "A kingfisher rattles",
+	"raft_bump": "The raft bumps something",
+	"raft_scrape": "Rubber on sand",
+	"rope_throw": "A rope flies out",
+	"card_punch": "A ticket punch bites",
 }
 
 static var _instance: Captions
