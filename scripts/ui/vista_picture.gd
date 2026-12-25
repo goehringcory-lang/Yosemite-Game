@@ -278,6 +278,14 @@ func set_light(hour: float, season := 1, weather: Dictionary = {}) -> void:
 	mat.set_shader_parameter("haze_km", HAZE_KM[season])
 
 
+## The falls that quit by the end of summer have quit, as in fall: for a late
+## summer's day. Call it after [method set_light].
+func dry_falls() -> void:
+	var mat := material as ShaderMaterial
+	if mat:
+		mat.set_shader_parameter("fall_need", FALL_NEED[2])
+
+
 ## Lifts what the night's sky sheds on the land [param times] over: a wall in
 ## the moon's shade fills a climber's view for a whole night, so it wants to be
 ## made out. Nothing by day. Call it after [method set_light].

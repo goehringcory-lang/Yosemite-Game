@@ -46,9 +46,12 @@ const AT_SIDE := 136
 const ANYWHERE := 1000
 ## Near steps some layers are brought forward, as they were baked over a plain
 ## shirt and a bare head.
-const LIFT := {"hat": 6, "hair_long": 8, "hair_braid": 14, "beard": 6, "glasses": 12, "straps": 4, "apron": 5, "rope": 8, "bandana": 7, "binoculars": 9}
+const LIFT := {"hat": 6, "hair_long": 8, "hair_braid": 14, "beard": 6, "glasses": 12, "straps": 4, "apron": 5, "rope": 8, "bandana": 7, "binoculars": 9,
+	"vest": 3}
 ## The last row of a top's trunk, standing, and what's cut off below it.
 const HEM := 32
+## The upper body comes down at least this far to sit.
+const LAP := 4
 const TRUNK := [PersonBake.Part.TOP, PersonBake.Part.TOP2, PersonBake.Part.BELT, PersonBake.Part.BUTTON, PersonBake.Part.SPOT,
 	PersonBake.Part.APRON]
 
@@ -86,12 +89,27 @@ var _riders: Array[PackedInt32Array] = []
 ## [param look]'s sheet: 32x48 frames, a column for each of
 ## FigurePainter.COLUMNS then FigurePainter.ACTED.
 static func paint(look: Dictionary) -> Image:
-	return new()._sheet(look)
-
-
-func _sheet(look: Dictionary) -> Image:
 	var all: Array = FigurePainter.COLUMNS + FigurePainter.ACTED
-	var w := FW * all.size()
+	var me := new()
+	me._read(look)
+	return me._sheet(all.size(), func(column: int, facing: int) -> void: me._frame(column, facing, all[column][0], all[column][1]))
+
+
+## A sheet of poses that aren't the walking sheet's and have layers of their
+## own (RaftCrew, SwimSheet): [param kit] is the folder of their tops and legs,
+## named as KIT's are, and each of [param poses] is [the top's column, the
+## legs' column, how far the upper body is from standing, the same side on].
+## [param vest] is a layer in the kit that goes over any top.
+static func paint_posed(look: Dictionary, kit: String, poses: Array, vest := "") -> Image:
+	var me := new()
+	me._read(look, kit)
+	var over := PersonBake.pixels(kit + vest + ".png") if vest != "" else PackedInt32Array()
+	return me._sheet(poses.size(), func(column: int, facing: int) -> void: me._posed(poses[column], facing, over))
+
+
+## [param draw] paints a frame, given its column and facing.
+func _sheet(columns: int, draw: Callable) -> Image:
+	var w := FW * columns
 	var h := FH * 4
 	# each palette color as one RGBA8 pixel
 	var pixels := PackedInt32Array()
@@ -99,10 +117,9 @@ func _sheet(look: Dictionary) -> Image:
 		pixels.append(c.to_abgr32())
 	var out := PackedInt32Array()
 	out.resize(w * h)
-	_read(look)
-	for column in all.size():
+	for column in columns:
 		for facing in 4:
-			_frame(column, facing, all[column][0], all[column][1])
+			draw.call(column, facing)
 			_ink_edges()
 			for y in FH:
 				var at := (facing * FH + y) * w + column * FW
@@ -132,17 +149,18 @@ func _ink_edges() -> void:
 			_idx[i] = starts[figure[i - 1]]
 
 
-## Fetches the layers this look needs and works out its colors.
-func _read(look: Dictionary) -> void:
+## Fetches the layers this look needs, tops and legs from [param kit], and
+## works out its colors.
+func _read(look: Dictionary, kit := KIT) -> void:
 	_look = look
 	_skin = skin_tone(look)
 	_tones = PackedInt32Array()
 	for part: Array in PersonBake.palette(look, true):
 		for t in PersonBake.TONES:
 			_tones.append(_tone(part[0], roundi((t - PersonBake.BASE + 1.9 + int(part[1])) / 2.0)))
-	_top_layer = PersonBake.pixels(KIT + "top_" + str(look.get("top_style", "shirt")) + ".png")
+	_top_layer = PersonBake.pixels(kit + "top_" + str(look.get("top_style", "shirt")) + ".png")
 	var legs: String = {"skirt": "skirt", "dress": "skirt", "coat_long": "coat"}.get(look.get("bottom_style", "pants"), "legs")
-	_legs_layer = PersonBake.pixels(KIT + legs + ".png")
+	_legs_layer = PersonBake.pixels(kit + legs + ".png")
 	_riders.clear()
 	for roped: bool in [true, false]:
 		for face in 3:
@@ -373,7 +391,8 @@ static func _flip(v: Vector2) -> Vector2:
 
 # ------------------------------------------------------------------ frame
 
-func _frame(column: int, facing: int, pose: String, step: int) -> void:
+## Clears the frame for the next one.
+func _start(facing: int, pose: String, step: int) -> void:
 	_idx.resize(FW * FH)
 	_idx.fill(-1)
 	_depth.resize(FW * FH)
@@ -387,6 +406,10 @@ func _frame(column: int, facing: int, pose: String, step: int) -> void:
 	_step = step
 	_over = ANYWHERE
 	_at = Vector2i.ZERO
+
+
+func _frame(column: int, facing: int, pose: String, step: int) -> void:
+	_start(facing, pose, step)
 	var body := _body_at()
 	var arms := _arms()
 	var busy: bool = pose in FigurePainter.BUSY
@@ -416,6 +439,21 @@ func _frame(column: int, facing: int, pose: String, step: int) -> void:
 	_over = ANYWHERE
 	if not busy:
 		_carry(arms)
+
+
+## One of [method paint_posed]'s frames, with [param vest] over the top.
+func _posed(pose: Array, facing: int, vest: PackedInt32Array) -> void:
+	_start(facing, "walk", 0)
+	_at = pose[3] if _side else pose[2]
+	var lap := _at.y >= LAP
+	_lay(_legs_layer, pose[1], facing, Vector2i.ZERO, 0 if lap else -6)
+	_lay(_top_layer, pose[0], facing, Vector2i.ZERO, 0, HEM + _at.y - (3 if lap else 0))
+	var lean := Vector2i(-_at.x if _mirror else _at.x, _at.y)
+	_lay(_riders[0], 0, facing, lean, 0, HEM if lap else FH)
+	if vest.is_empty():
+		_pins()
+	else:
+		_lay(vest, 0, facing, lean, LIFT.vest)
 
 
 ## Lays one frame of a layer over what's there, wherever it is nearer;

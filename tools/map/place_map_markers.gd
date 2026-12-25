@@ -4,7 +4,8 @@ extends Node
 ## story overlay and lists, at the real spot on the Earth:
 ##
 ## - "climb": every route start (ClimbStart), by route id;
-## - "shop": every counter (a Vendor, or someone with a shop), by shop id;
+## - "shop": every counter (a Vendor, or someone with a shop), by shop id,
+##   and the raft rental (RaftStand), which only stands in its "season";
 ## - "shuttle": every Valley shuttle stop (ShuttleStop), by its name;
 ## - "person": everyone who stands in an area (NPC), by character id, so a
 ##   quest giver's "!" goes where they stand.
@@ -51,6 +52,8 @@ func _ready() -> void:
 				entry = {"kind": "climb", "id": route.id, "name": route.display_name}
 			elif (node is Vendor or node is NPC) and node.shop:
 				entry = {"kind": "shop", "id": node.shop.resource_path.get_file().get_basename(), "name": _shop_name(region, node, indoors)}
+			elif node is RaftStand:
+				entry = RaftStand.ON_THE_MAP.duplicate()
 			elif node is ShuttleStop and node.stop_name != "":
 				entry = {"kind": "shuttle", "id": node.stop_name.to_snake_case(), "name": node.stop_name}
 			if node is NPC and node.character:

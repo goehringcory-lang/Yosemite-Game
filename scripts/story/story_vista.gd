@@ -28,7 +28,8 @@ extends CanvasLayer
 ## [code]foreground[/code], a strip of assets/vistas/near (tools/vistas/near.py),
 ## with [code]foreground_sun[/code] (0..1, all of it unless given) of the hour's
 ## sun on it, and [code]mark[/code] rings a spot on the strip (pixels from its
-## left and above its foot).
+## left and above its foot). [code]dry[/code] stops the falls that quit by the
+## end of summer.
 ##
 ## The story's bookends use it in other ways, by keys in the spec:
 ## [code]lines[/code] (narrator captions typed one after another on the band,
@@ -253,6 +254,8 @@ func _paint() -> void:
 		UiScale.fit(_pic)
 		_pic.show_view(view)
 		_pic.set_light(hour, int(spec.get("season", GameClock.Season.SUMMER)), {"clouds": float(spec.get("cover", 0.25))})
+		if spec.get("dry", false):
+			_pic.dry_falls()
 		_pic.set_photograph(spec.get("photograph", false))
 		_canvas.add_child(_pic)
 		_canvas.move_child(_pic, 0)

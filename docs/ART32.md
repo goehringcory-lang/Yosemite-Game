@@ -361,6 +361,28 @@ the sign entries in `buildings32` drew for these files, so don't rerun those
 on them. After painting, run `tools/normals/normals.py` on the ones that have
 normal maps.
 
+## The raft trips (`tools/blender/raft/`, `tools/raft/`)
+
+The raft (at 32 headings, so a turning one never tears its pixels), the rental
+stand, the landing's board, fallen trees, gravel bars and bridge piers are
+modelled and lit in Blender: see
+[tools/blender/raft/README.md](../tools/blender/raft/README.md). The rest is
+painted, one art pixel to a game pixel, by scripts that also print a sheet to
+check (`look.png` after their name):
+
+| Script | Paints |
+|---|---|
+| `crew_sheets.gd` | the people in the rafts, from the same looks as their walking sheets (`RaftCrew`; the player's own is painted in the game) |
+| `river_life_art.py` | the hen merganser and ducklings, the lost hat, what lies on the bottom |
+| `card_art.py` | the River Card's twelve pictures, from all of the above; run it again after any of them changes |
+
+`RaftCrew` sits people on a bench-high seat in a life jacket through two look
+keys any figure can have, `bench` and `life_jacket`, and gives the paddling
+arms as `arms` (`FigurePainter32`). The views from the river are baked by
+`tools/vistas/bake.py raft`; Yosemite Falls has a second, dry version for the
+end of summer. Lit sprites get their light maps from `tools/normals/normals.py`
+as usual.
+
 ## Scenery landmarks
 
 Erratics, snags, fallen giants, a spring and an old sheep camp that break up

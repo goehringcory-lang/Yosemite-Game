@@ -1,20 +1,18 @@
 class_name BeachedBoats
 extends StaticBody2D
-## A boat hauled up on a bank while its season lasts: a rental raft on the
-## Merced by Camp Curry, a canoe and a kayak on Tenaya Lake's east beach.
-## Painted by tools/art32/vehicles32. Out of season it's put away, collision
-## and all. (Nothing floats on Hetch Hetchy or May Lake: both are drinking
+## A boat hauled up on a bank while its season lasts: a canoe and a kayak on
+## Tenaya Lake's east beach. Painted by tools/art32/vehicles32. Out of season
+## it's put away, collision and all. (The rental rafts on the Merced are
+## RaftStand's. Nothing floats on Hetch Hetchy or May Lake: both are drinking
 ## water.)
 
 const ART := "res://assets/sprites/boats/%s.png"
 ## region -> [art, foot position, footprint]
 const SPOTS := {
-	"curry_village": [["raft", Vector2(462, 562), Vector2(92, 30)]],
 	"tenaya_lake": [["canoe", Vector2(2644, 606), Vector2(116, 16)], ["kayak", Vector2(2766, 712), Vector2(78, 10)]],
 }
-## The rafts rent in summer only; the lake is open water from summer into fall.
+## The lake is open water from summer into fall.
 const SEASONS := {
-	"raft": [GameClock.Season.SUMMER],
 	"canoe": [GameClock.Season.SUMMER, GameClock.Season.FALL],
 	"kayak": [GameClock.Season.SUMMER, GameClock.Season.FALL],
 }

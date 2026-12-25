@@ -85,6 +85,8 @@ func _may_show() -> bool:
 		return false
 	if not is_visible_in_tree() or _hud.fade.color.a > 0.05 or _world.get("player") == null:
 		return false
+	if Rafting.aboard:
+		return false # the river and whoever's along have the screen
 	if not is_instance_valid(_first_day):
 		var found := _world.find_children("*", "FirstDay", false, false)
 		_first_day = found[0] if not found.is_empty() else null
@@ -104,7 +106,7 @@ func _corner_taken() -> bool:
 		var other := card as Control
 		if other.visible and other.modulate.a > 0.05 and other.get_global_rect().intersects(mine):
 			return true
-	return false
+	return Lessons.covers(mine)
 
 
 ## What the card says now: {title, line, color}, or {} for nothing.

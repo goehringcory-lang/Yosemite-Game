@@ -28,6 +28,9 @@ var can_act := true
 ## A direction to walk in while a scene has the player (can_act false): the
 ## opening walks them up to Lamon's cabin with it. Zero leaves them standing.
 var steer := Vector2.ZERO
+## What you're riding (PlayerRide: a raft, a bike), or null on foot. It moves
+## and draws you in place of the walk (see [method start_ride]).
+var ride: PlayerRide = null
 
 ## Walking frames a second, and running ones (a run's strides come quicker).
 const WALK_FPS := 8.0
@@ -217,7 +220,22 @@ func headlamp_dir() -> Vector2:
 ## so the prompt names what you're facing rather than whichever came first.
 ## With nothing there, facing water with a fly rod, it's the water (Fishing);
 ## in the evening with the backpacking pack on, it's a place to camp (CampSpot).
+## Riding something, the ride has the last word (PlayerRide.target).
 func get_target() -> Node:
+	var best := _in_reach()
+	if ride:
+		return ride.target(best)
+	if best == null and Fishing.can_fish(self):
+		return fishing
+	if best == null and Backpacking.can_offer(self):
+		if Lessons.current() == "" or Lessons.current() == "camp":
+			Lessons.begin("camp") # first evening with the pack on: it says how
+		return camp_spot
+	return best
+
+
+## The interactable the reach is over (see [method get_target]), or null.
+func _in_reach() -> Node:
 	var best: Node = null
 	var best_priority := -1
 	var best_distance := INF
@@ -232,12 +250,6 @@ func get_target() -> Node:
 			best = target
 			best_priority = priority
 			best_distance = distance
-	if best == null and Fishing.can_fish(self):
-		return fishing
-	if best == null and Backpacking.can_offer(self):
-		if Lessons.current() == "" or Lessons.current() == "camp":
-			Lessons.begin("camp") # first evening with the pack on: it says how
-		return camp_spot
 	return best
 
 
@@ -256,8 +268,35 @@ static func prompt_for(target: Node) -> String:
 	return "Use"
 
 
+## Gets on [param what]: from here on it moves and draws you each tick.
+func start_ride(what: PlayerRide) -> void:
+	end_ride()
+	clear_pose()
+	_sitting = false
+	_idle = 0.0
+	velocity = Vector2.ZERO
+	what.player = self
+	ride = what
+	add_child(what)
+
+
+## Gets off whatever you're riding, back on your feet.
+func end_ride() -> void:
+	if ride == null:
+		return
+	var was := ride
+	ride = null
+	velocity = Vector2.ZERO
+	was.ended()
+	was.queue_free()
+
+
 func _physics_process(delta: float) -> void:
 	_refresh_clothes()
+	if ride:
+		ride.tick(delta)
+		_catch_early_use(delta)
+		return
 	var input := Vector2.ZERO
 	if hold_still > 0.0:
 		hold_still = maxf(hold_still - delta, 0.0)
@@ -439,6 +478,7 @@ func squash() -> void:
 ## Going down, you crouch for a moment first (BED_CROUCH) rather than
 ## tipping straight over.
 func lie_down(asleep := true) -> void:
+	end_ride()
 	_asleep = asleep
 	_sitting = false
 	if _squash_tween and _squash_tween.is_valid():

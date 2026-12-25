@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/character_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/raft_rory.png" id="2_sprite"]
+
+[resource]
+script = ExtResource("1_s")
+id = "raft_rory"
+display_name = "Rory Bell"
+years = "Today"
+affiliation = "Park visitor"
+bio = "Catches the rafts at Sentinel Beach in summer. Not a historical figure."
+idle_lines = PackedStringArray("I throw the rope, you catch the rope. Everyone always tries to do my half.", "A raft weighs about what I do. After five of them we're not speaking.", "The shuttle takes the people back and the trailer takes the rafts. We've only mixed that up once.")
+sprite_sheet = ExtResource("2_sprite")
+home = "Sentinel Beach"
+visitor = true

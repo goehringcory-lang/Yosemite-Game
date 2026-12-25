@@ -3809,5 +3809,20 @@
   "uses": [
    "find:hetch_dam_raise_rivet"
   ]
+ },
+ {
+  "key": "raft_crew_cap",
+  "cat": "item",
+  "name": "River Crew Cap",
+  "src": "assets/sprites/wardrobe/raft_crew_cap.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:raft_crew_cap",
+   "clothes:raft_crew_cap"
+  ]
  }
 ]
