@@ -187,6 +187,10 @@ func test_first_trip() -> void:
 	check(ride.body.at.x < from.x - 60.0, "left alone, it goes down the river (%.0f px)" % (from.x - ride.body.at.x))
 	check(RiverChart.to_bank(ride.body.at) > 4.0, "on the water")
 	check(player.global_position.distance_to(ride.here(ride.body.at)) < 2.0, "and takes you with it")
+	# (in open water: how far it has gone by now depends on the machine, and
+	# there's a rock on the way that turns it back)
+	ride.body.at = Vector2(5860.0, River.lane(5860.0))
+	ride.body.velocity = Vector2.ZERO
 	Input.action_press("move_up")
 	var y := ride.body.at.y
 	check(await _until(func() -> bool: return ride.body.at.y < y - 12.0, 2.0), "paddling takes it where you point")
