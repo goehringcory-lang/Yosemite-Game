@@ -11,6 +11,7 @@ import math
 
 import numpy as np
 
+import papers
 import shell
 from casework import masonry, row_of_books
 from seats import BRASS, CHINA, IRON, LINEN, OAK, PAPER, STEEL, WHITE, bottle, candle, jar
@@ -433,9 +434,9 @@ def rug(M):
     k = 0
     while 26 - r * 0.5 > 1 and 57 - r > 2:
         rx, ry = 57 - r, 26 - r * 26 / 57
-        pts = [(math.cos(a) * rx, 2 - 0 + math.sin(a) * ry - 2, 0.6) for a in np.linspace(0, 2 * math.pi, 73)]
         m = mat(cols[k % 10], "cloth")
-        M.tube(pts, 2.6, m, seg=8)
+        # a ring all of a piece: a rope laid end to end shows its join
+        M.lathe(0, 0, [(rx - 2.8, 0.4), (rx - 1.8, 2.2), (rx, 3), (rx + 1.8, 2.2), (rx + 2.8, 0.4)], m, flat=ry / rx, seg=72)
         n = int((rx + ry) * 1.1)
         for i in range(n):
             a = 2 * math.pi * (i + 0.5 * (k % 2)) / n
@@ -511,9 +512,16 @@ def _window(half, boards):
 MAKE = {k: v for k, v in globals().items() if k in AT and callable(v)}
 MAKE.update(window=_window(20, False), window_boards=_window(20, True), window_kitchen=_window(16, False), window_kitchen_boards=_window(16, True))
 
+# what hangs on the walls and lies on the shelves
+AT.update(papers.AT)
+AIR |= papers.AIR
+MAKE.update(papers.MAKE)
+
 
 def picture(name):
     import solid
+    if name in papers.CURIOS:
+        return papers.curio(papers.CURIOS[name])
     x0, y0, x1, y1 = AT[name]
     M, out = Model(), Model()
     MAKE[name](M)
@@ -523,4 +531,4 @@ def picture(name):
 
 
 SHELLS = {"shell_%s_%s" % ("kitchen" if k else "room", "chinked" if c else "gaps"): (k, c) for k in (False, True) for c in (False, True)}
-NAMES = list(SHELLS) + list(AT)
+NAMES = list(SHELLS) + list(AT) + list(papers.CURIOS)
