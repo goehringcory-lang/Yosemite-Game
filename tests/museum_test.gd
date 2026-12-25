@@ -2,7 +2,7 @@ extends Node
 ## Checks the Yosemite Museum's exhibits (Museum, MuseumDisplay, MuseumView):
 ## every one in data/park/museum.json stands in the room as a display of its
 ## own, the view moves in on it and back with all of it in sight, the hands-on
-## ones do their thing, panels held for tribal review stay covered and off
+## ones do their thing, held exhibits stay covered and off
 ## the Museum card, the card fills and gives its pin once, it's all saved,
 ## and the words fit their caption at every Text size.
 ## Run: godot --headless --path . res://tests/museum_test.tscn
@@ -91,7 +91,7 @@ func _check_data(signs: Dictionary) -> void:
 	check(astray.is_empty(), "the lamp falls on the display %s" % ", ".join(astray))
 
 
-## A panel waiting on tribal review shows only its cover.
+## A held exhibit shows only its cover; one shown before review says so.
 func _check_held(signs: Dictionary) -> void:
 	var held := Museum.exhibits().filter(func(e: Dictionary) -> bool: return Museum.is_held(e))
 	for e: Dictionary in held:
@@ -103,7 +103,8 @@ func _check_held(signs: Dictionary) -> void:
 		check(_view() == null and not Museum.seen.has(e.id), "%s: doesn't open, and doesn't count" % e.sign)
 		check(not e in Museum.countable(), "%s: not on the card" % e.sign)
 	for e: Dictionary in Museum.exhibits():
-		check(not (e.get("review", "") == "tribal" and e.get("reviewed", false) == false and not Museum.is_held(e)), "%s: nothing unreviewed is uncovered" % e.sign)
+		if e.get("review", "") == "tribal" and not e.get("reviewed", false) and not Museum.is_held(e):
+			check(e.has("shown_by"), "%s: shown before tribal review, and the data says who chose to" % e.sign)
 
 
 func _check_open(signs: Dictionary) -> void:

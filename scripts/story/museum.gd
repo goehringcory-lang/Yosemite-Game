@@ -8,10 +8,11 @@ extends Node
 ## [method dress] finds it by its title, sets it moving ([MuseumDisplay]) and
 ## has the view move in on it ([MuseumView]) when it's used. Exhibits of kind "sign" stay plain signs and only count as read.
 ##
-## A panel marked "held" waits on tribal review: its text stays in the data
-## for the reviewers, and visitors see the covered panel ([method cover]).
-## To hang it: set "held" to false and "reviewed" to true, give it a display
-## (tools/blender/rooms/museum_displays.py) and rebuild the room.
+## An exhibit marked "held" is covered up: its text stays in the data, and
+## visitors see a cloth and the words of [method cover]. The three whose
+## "review" is "tribal" are shown by the project owner's choice, before any
+## Tribe has reviewed them ("shown_by"). To cover one again, set its "held"
+## to true and rebuild the room; once it's reviewed, set "reviewed" to true.
 
 signal changed
 

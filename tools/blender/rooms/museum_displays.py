@@ -260,6 +260,133 @@ def strip(M, pts, half, z, m, lift=0.25):
     M.add(v, f, m)
 
 
+# ------------------------------------------------------ the people of Ahwahnee
+#
+# Places and things only: nobody is modeled, no ceremony, and nothing inside
+# the roundhouse. The words with these wait on tribal review.
+
+def acorn(M, x, y, z, u=1.0, way=1):
+    M.ball(x, y, z + 1.5 * u, 2.0 * u, mat("b8803c", "gloss"), 1.5 * u, 1.5 * u, seg=9)
+    M.ball(x - 1.5 * u * way, y, z + 1.7 * u, 1.3 * u, mat("6a4a2c", "cloth"), 1.7 * u, 1.7 * u, lump=0.1, seg=8)
+
+
+def low_fire(M, x0, x1, y0, y1, z, n, seed):
+    """A line of ankle-high flame through grass."""
+    for i in range(n):
+        x, y, t = x0 + rnd(i, 1, seed) * (x1 - x0), y0 + rnd(i, 2, seed) * (y1 - y0), 2.4 + rnd(i, 3, seed) * 4
+        M.lathe(x, y, [(1.4, z), (1.1, z + t * 0.4), (0.1, z + t)], (EMBER, mat("ffc84a", "glow"), mat("e8602a", "glow"))[i % 3], seg=6, flat=0.6, lump=0.15)
+
+
+def homeland(w, h, k=0):
+    """The Valley's meadow and a black oak, and the obsidian that came over
+    the crest. k: fall, with acorns down and a low fire in the grass."""
+    M = Model()
+    bw, bh = back_size(w, h)
+    grass = mat("b39a4e", "cloth") if k else GRASS
+    z = case(M, w, h, scenery(("raft_half_dome", 640, 400, 620, 16.4 if k else 10.0, FALL if k else SPRING, 0.4), bw, bh), top=grass)
+    # the river, the wet meadow and its flowers
+    strip(M, [(6, 27), (18, 24), (30, 25), (40, 20), (38, 14), (26, 10), (18, 5), (20, 1)], 3.6, z, WATER, 0.5)
+    for i in range(34):
+        x, y = 7 + rnd(i, 1, 21) * 48, 3 + rnd(i, 2, 21) * 26
+        M.tube([(x, y, z), (x + rnd(i, 3, 21) * 2 - 1, y, z + 3 + rnd(i, 4, 21) * 3)], 0.35, mat("c8b060", "cloth") if k else SAGE, seg=4)
+        if not k and i % 3 == 0:
+            M.ball(x, y - 0.4, z + 5, 0.9, mat(("e8c84a", "7a6ac0", "f0ece0")[i // 3 % 3], "cloth"), seg=6)
+    for x, y, t in ((9, 31, 22), (17, 32, 28), (w - 10, 31, 27), (w - 19, 32, 21)):
+        pine(M, x, y, z, t)
+    # the black oak
+    leaf = ("d8a03a", "c8842c", "e0b450") if k else ("5f8a42", "6f9a4a", "547c3c")
+    x = 68
+    M.tube([(x, 18, z), (x + 1, 18, z + 15), (x - 1, 18, z + 26)], 3.4, BARK, r1=2.0, seg=9)
+    for bx, bz in ((-13, 33), (12, 34), (-7, 40), (8, 41)):
+        M.tube([(x, 18, z + 15), (x + bx * 0.6, 17.6, z + bz * 0.72), (x + bx, 17, z + bz)], 1.5, BARK, r1=0.7, seg=6)
+    for i, (dx, dz, r) in enumerate(((-15, 31, 8), (14, 32, 8), (-8, 38, 9), (8, 39, 9), (0, 33, 9), (0, 43, 7.4))):
+        M.ball(x + dx, 17 - i % 3, z + dz, r, mat(leaf[i % 3], "cloth"), r * 0.7, r * 0.72, lump=0.14, seg=12)
+    if k:
+        for i in range(9):
+            acorn(M, 54 + rnd(i, 1, 31) * 28, 4 + rnd(i, 2, 31) * 9, z, 1.0, 1 if i % 2 else -1)
+        low_fire(M, 8, 50, 11, 15, z, 15, 9)
+    # obsidian from east of the crest, on a slab of granite
+    boulder(M, w - 27, 11, z - 3, 17, PALE, 12, 0.34)
+    glass = mat("1c1a24", "gloss")
+    for x, y, t, a in ((w - 35, 9, 11, -2), (w - 26, 11, 15, 2), (w - 17, 9, 9, 1)):
+        M.lathe(x, y, [(4.2, z + 3), (5.0, z + 6), (3.2, z + 3 + t * 0.7), (0.4, z + 3 + t)], glass, seg=6, flat=0.7, lump=0.12, smooth=False)
+    return M
+
+
+def battalion(w, h):
+    """1851: a miner's tools, the lake that already had a name, and a shelf
+    with the soldiers' two books and room for all that isn't written down."""
+    M = Model()
+    plinth(M, w, 34, 20, mat("4a4650", "cloth"))
+    z = 20.8
+    # pick, shovel and pan
+    M.tube([(9, 20, z), (15, 24, z + 46)], 1.1, HONEY, seg=6)
+    M.tube([(4, 23, z + 40), (14, 23.4, z + 45), (25, 23, z + 39)], 1.3, IRON, seg=7)
+    M.tube([(30, 20, z + 8), (25, 24, z + 42)], 1.0, HONEY, seg=6)
+    M.plate([(27, z), (34, z), (33.4, z + 11), (27.4, z + 11)], 18, 19.4, STEEL)
+    M.lathe(18, 9, [(11, z + 4), (10.4, z + 4.2), (7, z + 1), (0.2, z + 0.8)], mat("6a6468", "metal"), flat=0.62, seg=22)
+    for i in range(8):
+        M.ball(14 + rnd(i, 1, 4) * 8, 7 + rnd(i, 2, 4) * 3, z + 2, 0.7, GILT, seg=5)
+    # the lake among its domes, snow still on them
+    x0, x1 = 42, 92
+    M.box(x0, x1, 3, 30, z, z + 4, WALNUT, ch=0.8)
+    M.box(x0 + 2, x1 - 2, 4, 29, z + 3.4, z + 4.8, mat("8fa06a", "cloth"), ch=0.2)
+    lake = [(x0 + 5, 13), (x0 + 9, 7), (x0 + 22, 5), (x0 + 37, 6.4), (x0 + 44, 11), (x0 + 40, 17), (x0 + 24, 19), (x0 + 10, 18)]
+    M.add([(x, y, z + 5.2) for x, y in lake], [list(range(len(lake)))], mat("3f86b0", "gloss"))
+    for x, y, r, t, q in ((x0 + 12, 25, 13, 1.0, 1), (x0 + 38, 26, 14, 1.35, 2), (x0 + 24, 23, 8, 0.8, 3)):
+        boulder(M, x, y, z + 2, r, GRANITE, q, t)
+        for i in range(4):  # snow left in the hollows
+            M.ball(x + r * (-0.45 + 0.3 * i), y - r * 0.45, z + 2 + r * t * (0.95 - 0.16 * abs(i - 1)), r * 0.2, SNOW, r * 0.16, r * 0.09, lump=0.12, seg=8)
+    for x, y, t in ((x0 + 4, 20, 13), (x0 + 18, 20, 10), (x0 + 31, 20, 11), (x0 + 46, 19, 14), (x0 + 47, 8, 8)):
+        pine(M, x, y, z + 4.6, t)
+    # two books at one end of a long shelf, and the rest of it empty
+    x0, x1 = 99, w - 6
+    M.box(x0, x1, 18, 28, z, z + 40, WALNUT, ch=0.8)
+    for zz in (4, 22):
+        M.box(x0 + 2, x1 - 2, 17, 19, z + zz, z + zz + 14.4, DARK, ch=0.2)
+        M.box(x0 + 1, x1 - 1, 12, 19, z + zz - 1.6, z + zz, HONEY, ch=0.3)
+    M.box(x0 + 3, x0 + 5.6, 12.6, 17, z + 22, z + 33, mat("7a2f2a", "cloth"), ch=0.3)
+    M.box(x0 + 6, x0 + 8.8, 12.6, 17, z + 22, z + 32, mat("2f4a5e", "cloth"), ch=0.3)
+    return M
+
+
+def remaining(w, h):
+    """The petition of about 1891, the roundhouse at Wahhoga seen from
+    outside among its trees, and a meadow in the care of a low fire."""
+    M = Model()
+    bw, bh = back_size(w, h)
+    z = case(M, w, h, scenery(("story_el_cap_meadow", 640, 360, 700, 15.6, FALL, 0.4), bw, bh), top=mat("9a9a50", "cloth"))
+    for x, y, t in ((44, 31, 30), (53, 33, 34), (84, 33, 33), (93, 31, 27), (w - 10, 32, 30), (8, 32, 26)):
+        pine(M, x, y, z, t)
+    oak(M, 39, 26, z, 27, mat("d0983a", "cloth"))
+    # the roundhouse: granite blocks under a wide roof of poles
+    cx, cy = 69, 21
+    M.lathe(cx, cy, [(20, z), (20, z + 5)], PALE, flat=0.55, seg=28, lump=0.03)
+    M.lathe(cx, cy, [(24, z + 5), (23.6, z + 6.4), (5, z + 21), (0.4, z + 22)], mat("9a6a3a", "wood"), flat=0.55, seg=30)
+    for i in range(22):
+        a = math.pi + math.pi * (i + 0.5) / 22
+        M.tube([(cx + math.cos(a) * 24, cy + math.sin(a) * 13.4, z + 6), (cx + math.cos(a) * 5, cy + math.sin(a) * 2.8, z + 21.4)], 0.6, mat(("7a4e2a", "b07c46")[i % 2], "wood"), seg=5)
+    # the petition, on a slope by itself
+    M.box(9, 33, 6, 9, z, z + 6, WALNUT, ch=0.5)
+    M.box(8, 34, 5, 7, z + 5, z + 33, WALNUT, ch=0.8)
+    M.box(10, 32, 4.2, 5.4, z + 7, z + 31, mat("f0e2ba"), ch=0.1)
+    cv = np.zeros((24, 22, 4), np.uint8)
+    for i in range(8):
+        cv[3 + i * 2, 3:3 + (12, 16, 15, 16, 14, 16, 15, 9)[i]] = (128, 92, 62, 255)
+    for i in range(3):
+        cv[20, 3 + i * 6:7 + i * 6] = (74, 50, 36, 255)
+    M.decal(cv, 10, h - 1 - round(z + 31 + 4.2), lit=False)
+    # the burn, and what the crew carries
+    low_fire(M, w - 40, w - 8, 11, 17, z, 15, 5)
+    for i in range(12):
+        M.ball(w - 40 + rnd(i, 1, 6) * 32, 19 + rnd(i, 2, 6) * 5, z + 0.3, 2.6, mat("4a4038", "cloth"), 1.4, 0.5, seg=7)
+    M.cyl(w - 19, 6, z, z + 6, 5, BARK, flat=0.7, seg=12)
+    M.lathe(w - 19, 6, [(5.4, z + 6), (5.4, z + 6.7), (4.2, z + 7), (3.9, z + 9.4), (2.2, z + 11.2), (0.2, z + 11.6)], mat("e0b030", "gloss"), flat=0.8, seg=18)
+    M.tube([(w - 33, 4, z), (w - 29, 8, z + 24)], 0.8, HONEY, seg=6)
+    M.box(w - 37, w - 29, 3, 4.4, z, z + 3.4, STEEL, ch=0.3)
+    return M
+
+
 # ------------------------------------------------------- a park for all time
 
 def word_gets_out(w, h):
@@ -1262,6 +1389,7 @@ def mini_sheep(w, h):
 
 # id: (size, how)
 DISPLAYS = {
+    "homeland": ((132, 112), homeland), "battalion": ((132, 104), battalion), "remaining": ((132, 112), remaining),
     "word_gets_out": ((168, 112), word_gets_out), "grant": ((152, 126), grant), "muir": ((152, 124), muir), "roads": ((160, 124), roads),
     "national_park": ((156, 124), national_park), "buffalo_soldiers": ((152, 104), buffalo_soldiers), "hetch_hetchy": ((152, 120), hetch_hetchy),
     "rangers": ((156, 112), rangers), "crowds": ((160, 120), crowds), "pictures": ((156, 124), pictures_), "walls": ((132, 208), walls),
@@ -1278,6 +1406,7 @@ def _state(name, *args, **kw):
 
 
 SHOWS = {
+    "homeland_fall": _state("homeland", 1),
     "muir_moved": _state("muir", 1), "hetch_hetchy_dam": _state("hetch_hetchy", 1), "hetch_hetchy_full": _state("hetch_hetchy", 2),
     "pictures_dark": _state("pictures", 1), "changed_minds_fire": _state("changed_minds", 1), "museum_lit": _state("museum", 1),
     "myths_open": _state("myths", True), **{"valley_carved_%d" % k: _state("valley_carved", k) for k in range(5)},

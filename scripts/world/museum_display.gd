@@ -16,6 +16,7 @@ const GRAIN := "res://assets/sprites/museum/rock_%s.png"
 ## The displays that change by themselves: their states in turn ("" is the
 ## display as it stands) and how long each stays, in seconds.
 const TURNS := {
+	"homeland": [["", "homeland_fall"], 8.0],
 	"valley_carved": [["valley_carved_0", "valley_carved_1", "valley_carved_2", "valley_carved_3", ""], 5.0],
 	"hetch_hetchy": [["", "hetch_hetchy_dam", "hetch_hetchy_full"], 6.0],
 	"stereo": [["", "stereo_1", "stereo_2", "stereo_3"], 6.0],
@@ -24,6 +25,7 @@ const TURNS := {
 }
 ## What each page of a caption shows, one state after another.
 const PAGES := {
+	"homeland": [[""], ["", "homeland_fall"], ["homeland_fall"]],
 	"hetch_hetchy": [[""], [""], ["", "hetch_hetchy_dam", "hetch_hetchy_full"]],
 	"pictures": [["", "pictures_dark"], ["pictures_dark"], ["pictures_dark"]],
 	"museum": [["museum_lit"], ["museum_lit"], ["museum_lit"]],
@@ -32,6 +34,7 @@ const PAGES := {
 }
 ## Lamps and fires: x, y, how far they shine, color.
 const GLOWS := {
+	"remaining": [[98, 67, 9, "ff9040"], [110, 66, 10, "ff9040"], [119, 67, 8, "ff9040"]],
 	"grant": [[133, 101, 12, "ffc060"]],
 	"muir": [[122, 82, 13, "ff9040"]],
 	"national_park": [[92, 86, 9, "ff9040"]],
@@ -462,6 +465,9 @@ func _draw_light() -> void:
 		_shine(c, Vector2(g[0], g[1]), g[2], Color(str(g[3])), 0.42 * flick)
 	if id == "changed_minds" and _state == "changed_minds_fire":
 		_shine(c, Vector2(80, 78), 34.0, Color("ff8030"), 0.4 * flick)
+	if id == "homeland" and _state == "homeland_fall":
+		_shine(c, Vector2(17, 69), 11.0, Color("ff8030"), 0.4 * flick)
+		_shine(c, Vector2(36, 69), 11.0, Color("ff8030"), 0.4 * flick)
 	match id:
 		"firefall":
 			_draw_fall(c, flick)
