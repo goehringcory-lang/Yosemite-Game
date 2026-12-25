@@ -30,8 +30,11 @@ extends Node
 ##
 ## Lessons whose activity is out in the world rather than on its own screen
 ## ("where": "hud") sit under the clock where the first day's card does, and
-## wait while that card is up. One marked "first" is about what you're in the
-## middle of (riding a bike), so the first day's card waits for it instead.
+## wait while that card is up. The ones about what you come across (a bird
+## calling, a gift) don't cut into one about what you're busy doing
+## ("busy": true: riding a bike, rafting, swimming). One marked "first" goes
+## before the first day's card, which waits for it instead (riding a bike:
+## you'll most likely do it on day one, when that card is always up).
 
 signal learned_one(id: String)
 
@@ -67,6 +70,16 @@ const LESSONS := {
 	"lower": {"title": "Lowering", "where": "top", "stat": "", "veteran": 0, "y": 6.0, "steps": [
 		{"id": "run", "kb": "Hold [E] to let the rope run", "pad": "Hold [A] to let the rope run"},
 		{"id": "brake", "kb": "Let go to brake by the flakes", "pad": "Let go to brake by the flakes"},
+	]},
+	"rafting": {"title": "Rafting", "where": "hud", "busy": true, "stat": "raft_floats", "veteran": 1, "steps": [
+		{"id": "paddle", "kb": "[Arrows] Paddle, or leave it to the river", "pad": "[Stick] Paddle, or leave it to the river"},
+		{"id": "hard", "kb": "Hold [Shift] to dig in past a rock", "pad": "Hold [B] to dig in past a rock"},
+		{"id": "land", "kb": "[E] Pull over on sand", "pad": "[A] Pull over on sand"},
+	]},
+	"swimming": {"title": "Swimming", "where": "hud", "busy": true, "stat": "", "veteran": 0, "steps": [
+		{"id": "swim", "kb": "[Arrows] Swim out from the sand", "pad": "[Stick] Swim out from the sand"},
+		{"id": "duck", "kb": "Hold [Shift] to duck under", "pad": "Hold [B] to duck under"},
+		{"id": "out", "kb": "[E] Get out on the sand", "pad": "[A] Get out on the sand"},
 	]},
 	"trading": {"title": "Trading", "where": "top", "stat": "", "veteran": 0, "y": 6.0, "steps": [
 		{"id": "trade", "kb": "Pick one. Pay with anything you carry", "pad": "Pick one. Pay with anything you carry",
@@ -104,7 +117,7 @@ const LESSONS := {
 		{"id": "on", "kb": "Your headlamp clicks on by itself at dusk", "pad": "Your headlamp clicks on by itself at dusk",
 			"note": "It goes off indoors and at dawn"},
 	]},
-	"bike": {"title": "Riding a bike", "where": "hud", "first": true, "stat": "", "veteran": 0, "steps": [
+	"bike": {"title": "Riding a bike", "where": "hud", "busy": true, "first": true, "stat": "", "veteran": 0, "steps": [
 		{"id": "fast", "kb": "Hold [Shift] to pedal hard", "pad": "Hold [B] to pedal hard",
 			"note": "Bikes keep to paved paths and roads"},
 		{"id": "coast", "kb": "Up to speed? Let go and coast", "pad": "Up to speed? Let go and coast",
@@ -200,7 +213,7 @@ func begin(id: String) -> bool:
 	if _lesson == id:
 		return Settings.tips # already under way (another walk on the line)
 	# something out in the world never cuts into an activity's lesson
-	if _lesson != "" and LESSONS[id].where == "hud" and LESSONS[_lesson].where != "hud":
+	if _lesson != "" and not _busy(id) and _busy(_lesson):
 		return false
 	var stat: String = LESSONS[id].stat
 	if stat != "" and not replayed.has(id) and Perks.stat(stat) >= int(LESSONS[id].veteran):
@@ -216,6 +229,11 @@ func begin(id: String) -> bool:
 	_last_text = ""
 	_waiting = false
 	return Settings.tips
+
+
+## True for a lesson about something you're in the middle of.
+static func _busy(id: String) -> bool:
+	return LESSONS[id].where != "hud" or LESSONS[id].get("busy", false)
 
 
 ## Tucks the card away for a moment (between runs, on a menu) without
@@ -497,11 +515,13 @@ func _show(up: bool, delta: float) -> void:
 			if _line.get_minimum_size().x > most:
 				_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				_line.custom_minimum_size.x = most
-				_line.fit_now()
 			_note.text = note
 			_note.visible = note != ""
 			_skip.text = skip_text()
 			_skip.visible = _finishing == ""
+			# (as wide as their buttons need now, or the card is placed for less)
+			_line.fit_now()
+			_skip.fit_now()
 			_card.size = Vector2.ZERO
 			_place()
 	var goal := 1.0 if up and shown != "" else 0.0
@@ -510,6 +530,11 @@ func _show(up: bool, delta: float) -> void:
 	var a := _card.modulate.a
 	if a != goal:
 		_card.modulate.a = move_toward(a, goal, delta * 6.0)
+
+
+## True while the card is up over [param rect] (the menus' 480x270 px).
+func covers(rect: Rect2) -> bool:
+	return _card != null and _card.modulate.a > 0.05 and _card.get_global_rect().intersects(rect)
 
 
 ## Over a screen of its own: centered near the top, at the lesson's height.

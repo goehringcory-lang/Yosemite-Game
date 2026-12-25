@@ -1,0 +1,38 @@
+{
+	"title": "From the river at Sentinel Bridge",
+	"az0": 38,
+	"az1": 138,
+	"hpx": 12.0,
+	"vpx": 18.0,
+	"top": 34.0,
+	"bottom": -6.0,
+	"knee": -14.0,
+	"squeeze": 0.5,
+	"size": [
+		1200,
+		720
+	],
+	"horizon_row": 612.0,
+	"eye": {
+		"lon": -119.58925,
+		"lat": 37.74342,
+		"elevation_m": 1207
+	},
+	"top_land": false,
+	"anchors": {
+		"half_dome": [
+			609.0,
+			310.0,
+			4945,
+			88.4,
+			0
+		],
+		"north_dome": [
+			301.0,
+			241.0,
+			2974,
+			61.7,
+			0
+		]
+	}
+}

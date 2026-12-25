@@ -15,9 +15,9 @@ extends Node
 ## calls, the pack strings, trail tales) stay out of it.
 ##
 ## The entries are worked out from the game's own tables (Festivals,
-## Park.SEASONAL, HighSierraCamps, SkiArea, Seasons.ice_cover, GameClock's sky
-## shows, QuestLog), so their dates always match; only which ones you know
-## (and how you heard) is saved.
+## Park.SEASONAL, HighSierraCamps, SkiArea, Seasons.ice_cover, River,
+## GameClock's sky shows, QuestLog), so their dates always match; only which
+## ones you know (and how you heard) is saved.
 
 signal changed
 
@@ -43,6 +43,7 @@ const SPAN_COLORS := {
 	"road:glacier_point_road": Color("82c08a"),
 	"road:mist_trail": Color("6fc7b8"),
 	"road:four_mile_trail": Color("b99a6b"),
+	"raft_season": Color("3f7fc4"),
 }
 ## A span longer than this many days is drawn on the grid only in the
 ## seasons it opens or closes (the roads are open most of the year: a bar
@@ -212,6 +213,12 @@ func entries() -> Array[Dictionary]:
 			"from": ice[0], "to": ice[1], "verb": "on",
 			"note": "Tuolumne's lakes freeze hard enough to walk on. Chop a hole and fish for brook trout.",
 			"color": SPAN_COLORS.ice_season})
+	var rafts := River.open_days()
+	out.append({"id": "raft_season", "kind": SPAN, "name": "Rafting the Merced",
+		"from": rafts[0], "to": rafts[1], "verb": "on",
+		"hours": "%s to %s" % [Festivals._hour_text(int(River.FIRST_RAFT)), Festivals._hour_text(int(River.LAST_RAFT))],
+		"note": "Rafts go out from the beach at Curry Village once the river's under %d feet. Float to Sentinel Beach and ride the shuttle back." % int(River.TOO_HIGH),
+		"color": SPAN_COLORS.raft_season})
 	for id: String in SKY_SHOWS:
 		var show: Dictionary = SKY_SHOWS[id]
 		var entry := {"id": id, "kind": SKY, "name": show.name, "season": show.season,

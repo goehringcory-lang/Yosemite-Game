@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/character_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/raft_wade.png" id="2_sprite"]
+
+[resource]
+script = ExtResource("1_s")
+id = "raft_wade"
+display_name = "Wade Linden"
+years = "Today"
+affiliation = "Park visitor"
+bio = "Keeps the raft rental at Curry Village in summer. Not a historical figure."
+idle_lines = PackedStringArray("Life jackets stay buckled, because the river doesn't check with you first.", "We only launch from sand, because the banks are held together by the plants on them.", "Please don't tie the rafts together. Two rafts on a rope find both sides of a bridge.")
+sprite_sheet = ExtResource("2_sprite")
+home = "Curry Village"
+visitor = true

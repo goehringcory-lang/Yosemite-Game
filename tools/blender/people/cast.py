@@ -145,6 +145,9 @@ CAST = {
     "traveler_hotel_guest": _p(0, 0.6),
     "traveler_thru_hiker": _p(1, 0.46, like=(THIN,)),
     "traveler_wawona_walker": _p(1, 0.72),
+    "raft_wade": _p(1, 0.7, (0.8, 0.1, 0.1), weight=0.46, muscle=0.6, like=(THIN,)),
+    "raft_opal": _p(0, 0.5, AFRO, muscle=0.65),
+    "raft_rory": _p(0.75, 0.42, weight=0.42, like=(SNUB,)),
 }
 
 ## Small differences everyone gets a few of.

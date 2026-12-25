@@ -84,6 +84,11 @@ def curry_cap():
 
 
 @icon
+def raft_crew_cap():
+    return cap("blue", "navy") + [E(14, 16, 4.4, 3.6, "cream"), E(14, 16.4, 2.8, 1.5, "orange", line=False), S("tan1", (13, 16.4), (15, 16.4))]
+
+
+@icon
 def jmt_sun_cap():
     return cap("cream", "khaki") + [E(14, 16, 3.4, 3, "leaf"), D("snow", (13, 15), (14, 14))]
 

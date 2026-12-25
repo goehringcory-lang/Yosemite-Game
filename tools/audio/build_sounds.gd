@@ -195,6 +195,18 @@ func _init() -> void:
 	_save("disc_catch", _disc_catch(910), RATE_FX, -10.0)
 	_save("tent_pitch", _tent_pitch(911), RATE_FX, -10.0)
 	_save("pot_boil", _pot_boil(912), RATE_FX, -11.0)
+	# Down the Merced (scripts/raft): a paddle's pull, rubber against rock and
+	# over sand, the rope thrown at the landing, the punch on the River Card,
+	# the kingfisher, and the water under the raft. Seeds of their own (950+).
+	for i in 3:
+		_save("paddle_%d" % (i + 1), _paddle(950 + i), RATE_FX, -10.0)
+	for i in 2:
+		_save("raft_bump_%d" % (i + 1), _raft_bump(953 + i), RATE_FX, -6.0)
+		_save("raft_scrape_%d" % (i + 1), _raft_scrape(955 + i), RATE_FX, -10.0)
+		_save("call_kingfisher_%d" % (i + 1), _call_kingfisher(957 + i), RATE_FX, -12.0)
+	_save("rope_throw", _rope_throw(959), RATE_FX, -10.0)
+	_save("card_punch", _card_punch(960), RATE_FX, -9.0)
+	_save("raft_water", _raft_water(961), RATE_BED, -12.0)
 	print("Sounds written to %s. Run godot --headless --path . --import next." % OUT)
 	quit()
 
@@ -207,7 +219,7 @@ func _init() -> void:
 func _save(sound_name: String, buf: PackedFloat32Array, rate: int, peak_db: float) -> void:
 	if not _only.is_empty() and sound_name not in _only:
 		return
-	if not (sound_name.begins_with("amb_") or sound_name in ["waterfall", "campfire", "river", "lake", "huff_party", "camp"]):
+	if not (sound_name.begins_with("amb_") or sound_name in ["waterfall", "campfire", "river", "lake", "huff_party", "camp", "raft_water"]):
 		var tail := mini(int(0.008 * rate), buf.size())
 		for i in tail:
 			buf[buf.size() - 1 - i] *= float(i) / tail
@@ -2183,3 +2195,141 @@ func _pot_boil(seed_value: int) -> PackedFloat32Array:
 		_add_ping(buf, RATE_FX, 1.0 + k * 0.07, [[2100.0, 1.0], [3150.0, 0.35]], 0.018, 0.12)
 	_envelope(buf, 0.002, RATE_FX)
 	return buf
+
+
+# ------------------------------------------------------------------ on the river
+
+## One pull of a paddle: the blade slipping in, water folding round it as it's
+## drawn back, and a few drops off it as it lifts out.
+func _paddle(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(0.75, RATE_FX)
+	_add_bubble(buf, RATE_FX, 0.01, _rng.randf_range(210.0, 260.0), 0.03, 0.42)
+	_add_puff(buf, RATE_FX, 0.0, 0.07, 1500.0, 700.0, 1.2, 0.3)
+	_add_puff(buf, RATE_FX, 0.05, _rng.randf_range(0.3, 0.38), _rng.randf_range(380.0, 460.0), _rng.randf_range(760.0, 900.0), 1.7, 0.55)
+	var t := 0.08
+	while t < 0.36:
+		var f := _rng.randf_range(300.0, 900.0)
+		_add_bubble(buf, RATE_FX, t, f, lerpf(0.016, 0.006, (f - 300.0) / 600.0), _rng.randf_range(0.05, 0.13))
+		t += _rng.randf_range(0.02, 0.05)
+	t = 0.42
+	for k in _rng.randi_range(3, 5):
+		_add_bubble(buf, RATE_FX, t, _rng.randf_range(900.0, 1700.0), 0.007, 0.13 * (1.0 - k * 0.15))
+		t += _rng.randf_range(0.035, 0.08)
+	return buf
+
+
+## A raft's tube against a rock or a log: a soft, hollow thump that gives and
+## comes back, and a short squeak of wet rubber.
+func _raft_bump(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(0.6, RATE_FX)
+	var f := _rng.randf_range(92.0, 112.0)
+	_add_click(buf, RATE_FX, 0.0, 0.012, 0.35, 900.0)
+	_add_tone(buf, RATE_FX, 0.0, 0.3, f * 1.5, f, 0.9, 0.25)
+	_add_ping(buf, RATE_FX, 0.004, [[f * 2.1, 1.0], [f * 3.3, 0.4]], 0.035, 0.4)
+	_add_voice(buf, RATE_FX, 0.07, _rng.randf_range(0.1, 0.14), _rng.randf_range(430.0, 520.0), _rng.randf_range(620.0, 740.0), 0.12,
+		[[1.0, 1.0], [2.0, 0.5], [3.0, 0.3]], 62.0, 0.6, 0.05)
+	_add_puff(buf, RATE_FX, 0.05, 0.3, 600.0, 300.0, 1.3, 0.22)
+	return buf
+
+
+## A rubber floor sliding up a beach: sand and small gravel rubbing past under
+## it, slower and slower, then still.
+func _raft_scrape(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var dur := _rng.randf_range(0.8, 0.95)
+	var buf := _buf(dur, RATE_FX)
+	var center := PackedFloat32Array()
+	var gain := PackedFloat32Array()
+	center.resize(buf.size())
+	gain.resize(buf.size())
+	var rough := _wander(buf.size(), RATE_FX, 0.05, 0.45, 1.0)
+	for i in buf.size():
+		var t := float(i) / buf.size()
+		center[i] = lerpf(1500.0, 800.0, t)
+		gain[i] = 0.3 * minf(t * 9.0, 1.0) * pow(1.0 - t, 1.2) * rough[i]
+	_add_band_noise(buf, RATE_FX, center, 0.8, gain)
+	var at := 0.03
+	while at < dur - 0.12:
+		var slow := at / dur
+		_add_grain(buf, RATE_FX, at, _rng.randf_range(0.004, 0.012), _rng.randf_range(1400.0, 3200.0), 0.5 * (1.0 - slow))
+		at += _rng.randf_range(0.004, 0.02) * (1.0 + slow * 3.0)
+	_add_tone(buf, RATE_FX, 0.02, dur * 0.7, 130.0, 84.0, 0.16)
+	return buf
+
+
+## A throw rope: the bag slung out, the line hissing off its coils, and the
+## far end slapping down on the water.
+func _rope_throw(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(1.05, RATE_FX)
+	_add_puff(buf, RATE_FX, 0.0, 0.26, 500.0, 1500.0, 1.4, 0.55)
+	var t := 0.12
+	while t < 0.62:
+		var way := (t - 0.12) / 0.5
+		_add_grain(buf, RATE_FX, t, 0.014, lerpf(2100.0, 3200.0, way), 0.32 * (1.0 - way * 0.5))
+		t += _rng.randf_range(0.016, 0.028)
+	_add_click(buf, RATE_FX, 0.68, 0.006, 0.45, 3200.0)
+	_add_bubble(buf, RATE_FX, 0.685, _rng.randf_range(300.0, 360.0), 0.026, 0.4)
+	t = 0.72
+	while t < 0.95:
+		_add_bubble(buf, RATE_FX, t, _rng.randf_range(700.0, 1500.0), 0.007, 0.16 * (1.0 - (t - 0.72) / 0.28))
+		t += _rng.randf_range(0.018, 0.045)
+	return buf
+
+
+## A conductor's punch through stiff card: the jaws closing, the bite, and the
+## spring letting them open again.
+func _card_punch(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(0.3, RATE_FX)
+	_add_click(buf, RATE_FX, 0.0, 0.004, 0.3, 3600.0)
+	_add_click(buf, RATE_FX, 0.045, 0.008, 1.0, 4200.0)
+	_add_ping(buf, RATE_FX, 0.045, [[940.0, 1.0], [2350.0, 0.5], [3870.0, 0.25]], 0.014, 0.5)
+	_add_grain(buf, RATE_FX, 0.048, 0.03, 2300.0, 0.5)
+	_add_click(buf, RATE_FX, 0.15, 0.004, 0.4, 5000.0)
+	_add_ping(buf, RATE_FX, 0.15, [[1480.0, 1.0], [3100.0, 0.4]], 0.02, 0.18)
+	return buf
+
+
+## A belted kingfisher: a long dry rattle, thrown out all along the river.
+func _call_kingfisher(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	var buf := _buf(1.9, RATE_FX)
+	var f := _rng.randf_range(3300.0, 3700.0)
+	var at := 0.03
+	var long := _rng.randf_range(1.3, 1.6)
+	while at < long:
+		var way := at / long
+		var swell := sin(PI * clampf(way * 0.9 + 0.08, 0.0, 1.0))
+		_add_voice(buf, RATE_FX, at, 0.024, f * 1.16, f * 0.84, 0.32 * swell * _rng.randf_range(0.75, 1.0),
+			[[1.0, 1.0], [1.52, 0.45], [2.0, 0.2]], 0.0, 0.0, 0.16)
+		at += lerpf(0.038, 0.047, way) * _rng.randf_range(0.92, 1.08)
+	_distance(buf, RATE_FX, 5200.0)
+	return buf
+
+
+## What you hear with your ear a foot off the water: the river's low rush kept
+## well down, slaps and gurgles where it turns under the tubes, and long quiet
+## stretches in between. Nothing in it comes round evenly.
+func _raft_water(seed_value: int) -> PackedFloat32Array:
+	_rng.seed = seed_value
+	return _loop(15.0, 1.5, RATE_BED, func(buf: PackedFloat32Array, rate: int) -> void:
+		var n := buf.size()
+		var flow := _wander(n, rate, 1.9, 0.55, 1.0)
+		var rush := _noise(n, rate, 260.0, 60.0)
+		for i in n:
+			buf[i] += rush[i] * 0.09 * flow[i]
+		var seconds := float(n) / rate
+		var t := 0.2
+		while t < seconds - 0.8:
+			# a slap under the tube, then the water running out along it
+			_add_lap(buf, rate, t, _rng.randf_range(0.45, 0.9))
+			_add_bubble(buf, rate, t, _rng.randf_range(150.0, 220.0), 0.03, _rng.randf_range(0.1, 0.22))
+			var run := t + 0.2
+			for k in _rng.randi_range(3, 8):
+				_add_bubble(buf, rate, run, _rng.randf_range(280.0, 950.0), _rng.randf_range(0.006, 0.016), _rng.randf_range(0.04, 0.11))
+				run += _rng.randf_range(0.02, 0.09)
+			t += _rng.randf_range(0.55, 1.9)
+		)

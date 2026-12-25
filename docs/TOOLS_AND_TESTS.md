@@ -56,7 +56,7 @@ About 140 test scenes, one `tests/<name>_test.tscn` + `.gd` each (the `.gd` head
 
 **Look and feel:** `lighting_test`, `seasons_test`, `seasonal_events_test`, `storm_test`, `weather_fx_test`, `wind_test`, `radiance_gi_test`, `climate_test`, `audio_test`, `eggs_test`, `look_away_test`, `menu_pad_test`, `settings_test`, `journal_test`.
 
-**Activities:** `fishing_test`, `ski_test`, `slackline_test`, `slackline_view_test`, `slackline_bounce_test`, `slackline_edges_test`, `slackline_scenery_test`, `travel_slackline_test`, `volleyball_test`, `half_dome_test`, `backpacking_test`, `photos_test`, `press_test`, `wildlife_test`, `binocular_test`, `map_fog_test`, `valley_map_test`, `landmarks_test`, `vistas_test`, `finds_test`, `rock_notes_test`, `blazes_test`, `happenings_test`, `wax_box_fire_test`, `stargazing_test` (the night sky program, Dara's quests and readings, the green laser), `bikes_test` (the Bike Share from signing up to snow days: racks, pavement, riding, errands, your own bike, saving).
+**Activities:** `fishing_test`, `ski_test`, `slackline_test`, `slackline_view_test`, `slackline_bounce_test`, `slackline_edges_test`, `slackline_scenery_test`, `travel_slackline_test`, `river_test` (the Merced as rafts find it: the chart, the level through the summer, floats at three levels, what everyone says), `raft_trip_test` (a whole raft trip by keys: renting, beaches, a swim, seams, saving, the landing), `volleyball_test`, `half_dome_test`, `backpacking_test`, `photos_test`, `press_test`, `wildlife_test`, `binocular_test`, `map_fog_test`, `valley_map_test`, `landmarks_test`, `vistas_test`, `finds_test`, `rock_notes_test`, `blazes_test`, `happenings_test`, `wax_box_fire_test`, `stargazing_test` (the night sky program, Dara's quests and readings, the green laser), `bikes_test` (the Bike Share from signing up to snow days: racks, pavement, riding, errands, your own bike, saving).
 
 Tests share a style: boot `World` (or a system) headless, set `SaveManager.save_path` to a private file and delete it, pause `GameClock`, check, and `get_tree().quit(failures)`. Use polling waits rather than fixed timers. Tests run with a high `Engine.time_scale`, so keep gameplay movement on the physics tick.
 
@@ -73,6 +73,7 @@ Tests share a style: boot `World` (or a system) headless, set `SaveManager.save_
 | `seams/` | Measure, audit and bend seams: `measure_seams`, `seam_audit`, `link_audit`, `morph_seams.py`, `river_crossings.py`, `seam_pops.py`. |
 | `flora/`, `plants/`, `forage/` | Place trees and plants by life zone (`retree.py`, `plant.py`), clear hidden spots, plant art, forage audit. |
 | `fishing/` | `river_pools.py`: fishing holes in rivers. |
+| `raft/` | The raft trips: `river_chart.py` charts the painted river (run it again after repainting a ground the Merced crosses), and the art. See [RAFTING.md](RAFTING.md). |
 | `normals/` | `normals.py`: normal maps for lit sprites and grounds. |
 | `map/`, `valley/`, `travel/`, `travelers/` | `list_regions.tscn` (regions.json), the Valley layout, trailhead sign placement, `measure_walks.tscn` (walks.json). |
 | `discovery/` | Find spots, curio and trail-tale icons, region survey, place list. |
@@ -82,7 +83,7 @@ Tests share a style: boot `World` (or a system) headless, set `SaveManager.save_
 | `sweep/` | `region_sweep.tscn`: visits every region in each season by day and night so script errors show up in the log. |
 | `audit/` | `monkey.tscn`: starts a new game and plays it with random input (walk, use, menus, tools), hopping to a random area, season and hour every few hundred frames, so script errors that only a player would stumble on show up in the log. `MONKEY_SEED`, `MONKEY_FRAMES` (default 20000), `MONKEY_REGIONS`. |
 | `climb/` | `v2_sweep.tscn`: a bot leads every v2 route on the kit the game gives you and prints how each run went (balance and "does it go"). |
-| `shots/` | `climb_v2_play.tscn` plays a v2 route on the real screen and saves a still of each kind of moment (or films it). `climb_v2_camera_film.tscn` films the climbing camera scene by scene (`FILM_*`). About 100 shot scenes that take pictures of one feature (`SHOT_*` environment variables pick regions, hours, seasons, stages), the renderer tour and compare, and `side_by_side.py`. Pictures go in `docs/` or the project files. Set `Settings.tips = false` in shot tools. |
+| `shots/` | `climb_v2_play.tscn` plays a v2 route on the real screen and saves a still of each kind of moment (or films it). `climb_v2_camera_film.tscn` films the climbing camera scene by scene (`FILM_*`). `raft_film.tscn` plays any part of a raft trip by keys (`RAFT_*`). About 100 shot scenes that take pictures of one feature (`SHOT_*` environment variables pick regions, hours, seasons, stages), the renderer tour and compare, and `side_by_side.py`. Pictures go in `docs/` or the project files. Set `Settings.tips = false` in shot tools. |
 
 ## Recipes
 

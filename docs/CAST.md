@@ -97,6 +97,8 @@ Visitors are everyday people from each era who wander the trails and roads: a st
 
 The night sky program brings five present-day stargazers (`data/characters/visitors/stargazer_*.tres`): Robin Castellano and her daughter Lily, Desmond Price (an amateur astronomer with his own scope), Sam Okoye (on honeymoon) and Marjorie Hale (a retired teacher). They walk as Travelers with Dara Whitlow on program nights.
 
+The raft rental on the Merced has a present-day crew of three (`data/characters/visitors/raft_*.tres`, looks in `tools/npcgen/looks.gd`), about while rafts are out in summer. **Wade Linden** rents them at Curry Village and has a reason for every rule, one flat sentence at a time. **Opal Teale** guides, drops asides and has never once been wet. **Rory Bell** throws the rope at Sentinel Beach and counts heads. Opal can always come down the river with you, and so can Greg, Jennie Curry and John Muir once they like you (`Rafting.MATES`; what they say on the way is in `data/raft/talk.json`). The people in the other rafts (a mother and her kid, two friends, an old couple) have their looks in `tools/raft/crew_sheets.gd`, and you only meet them on the water. See [RAFTING.md](RAFTING.md).
+
 They're the **only** people in the game who aren't historical figures. So they:
 - never give quests or appear in the Register (`visitor = true`),
 - never stand in for a real person,

@@ -1,0 +1,66 @@
+{
+	"_about": "What stands in the Merced between Stoneman Bridge and Sentinel Beach, for rafts (scripts/raft/river.gd). Places are px in the Valley's one frame (data/park/valley_atlas.json). snags: kind is rock, log, pier or bar; at and to are its two ends (a round one has no to), r is half its width, below is the gage in feet it shows under. An id that names a node (RockRiverB307) is a boulder the area already has; the rest are put there by RiverDressing.",
+	"snags": [
+		{"id": "RockRiverB307", "kind": "rock", "at": [5648, 1759], "to": [5666, 1759], "r": 8},
+		{"id": "RockRiverC308", "kind": "rock", "at": [5005, 1766], "to": [5015, 1766], "r": 7},
+		{"id": "RockRiverB305", "kind": "rock", "at": [4133, 1691], "to": [4151, 1691], "r": 8},
+		{"id": "RockRiverA306", "kind": "rock", "at": [4041, 1685], "to": [4069, 1685], "r": 9},
+		{"id": "RockRiverC309", "kind": "rock", "at": [3907, 1643], "to": [3917, 1643], "r": 7},
+		{"id": "RockRiverC315", "kind": "rock", "at": [-1304, 1785], "to": [-1294, 1785], "r": 7},
+		{"id": "RockRiverC314", "kind": "rock", "at": [-1652, 1775], "to": [-1642, 1775], "r": 7},
+
+		{"id": "curry_stone", "kind": "rock", "at": [5958, 1722], "to": [5968, 1722], "r": 7, "art": "rock_river_c"},
+		{"id": "camp6_stone", "kind": "rock", "at": [3524, 1626], "to": [3534, 1626], "r": 7, "art": "rock_river_c"},
+		{"id": "chapel_stone", "kind": "rock", "at": [1794, 1666], "to": [1812, 1666], "r": 8, "art": "rock_river_b"},
+		{"id": "falls_stone", "kind": "rock", "at": [1500, 1630], "to": [1518, 1630], "r": 8, "art": "rock_river_b"},
+		{"id": "bend_stone", "kind": "rock", "at": [-94, 1674], "to": [-84, 1674], "r": 7, "art": "rock_river_c"},
+
+		{"id": "camp_log", "kind": "log", "at": [4500, 1656], "to": [4476, 1692], "r": 6},
+		{"id": "meadow_log", "kind": "log", "at": [3448, 1694], "to": [3424, 1668], "r": 6},
+		{"id": "park_log", "kind": "log", "at": [3070, 1602], "to": [3046, 1634], "r": 6},
+		{"id": "lodge_log", "kind": "log", "at": [1640, 1702], "to": [1616, 1672], "r": 6},
+		{"id": "pool_log", "kind": "log", "at": [908, 1598], "to": [884, 1630], "r": 6},
+		{"id": "leidig_log", "kind": "log", "at": [96, 1692], "to": [72, 1666], "r": 6},
+
+		{"id": "sentinel_pier", "kind": "pier", "at": [2672, 1622], "to": [2726, 1622], "r": 6},
+		{"id": "swinging_pier", "kind": "pier", "at": [670, 1672], "to": [737, 1672], "r": 5},
+
+		{"id": "clark_bar", "kind": "bar", "at": [5250, 1752], "to": [5330, 1748], "r": 16, "below": 5.2},
+		{"id": "housekeeping_bar", "kind": "bar", "at": [4330, 1712], "to": [4390, 1714], "r": 13, "below": 4.0},
+		{"id": "sentinel_bar", "kind": "bar", "at": [1210, 1690], "to": [1290, 1694], "r": 17, "below": 5.0},
+		{"id": "leidig_bar", "kind": "bar", "at": [-520, 1804], "to": [-440, 1800], "r": 18, "below": 5.2},
+		{"id": "sentinel_beach_bar", "kind": "bar", "at": [-970, 1836], "to": [-900, 1834], "r": 13, "below": 3.6}
+	],
+	"beaches": [
+		{"id": "curry", "name": "the Curry Village beach", "south": true, "x": [6078, 6476]},
+		{"id": "ahwahnee", "name": "the Ahwahnee Meadow beach", "south": false, "x": [4961, 5758]},
+		{"id": "housekeeping", "name": "the Housekeeping Camp beach", "south": true, "x": [4316, 5758]},
+		{"id": "camp_side", "name": "the beach across from Housekeeping", "south": false, "x": [4075, 4720]},
+		{"id": "cooks_meadow", "name": "the Cook's Meadow beach", "south": false, "x": [1982, 2370]},
+		{"id": "swinging_bridge", "name": "the Swinging Bridge beach", "south": false, "x": [221, 630]},
+		{"id": "leidig", "name": "the sand at Leidig Meadow", "south": true, "x": [-334, -149]},
+		{"id": "sentinel_north", "name": "the long beach under Leidig Meadow", "south": false, "x": [-1140, -289]},
+		{"id": "sentinel_beach", "name": "Sentinel Beach", "south": true, "x": [-1180, -710]}
+	],
+	"places": [
+		{"id": "housekeeping", "x": 4700},
+		{"id": "sentinel_bridge", "x": 2930},
+		{"id": "half_dome", "x": 2620},
+		{"id": "chapel", "x": 2340},
+		{"id": "creek", "x": 1520},
+		{"id": "yosemite_falls", "x": 1160},
+		{"id": "swinging_bridge", "x": 860},
+		{"id": "leidig", "x": 40},
+		{"id": "sentinel_rock", "x": -140},
+		{"id": "nearly", "x": -640}
+	],
+	"sights": [
+		{"id": "half_dome", "name": "Half Dome", "x": [2360, 2640]},
+		{"id": "yosemite_falls", "name": "Yosemite Falls", "x": [780, 1180]},
+		{"id": "sentinel_rock", "name": "Sentinel Rock", "x": [-420, -130]}
+	],
+	"bridges": [
+		{"id": "sentinel_bridge", "name": "Sentinel Bridge", "deck": [2676, 1592, 48, 108], "ground": "yosemite_village"},
+		{"id": "swinging_bridge", "name": "Swinging Bridge", "deck": [672, 1594, 64, 104], "ground": "yosemite_village"}
+	]
+}

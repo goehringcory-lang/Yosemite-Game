@@ -3106,8 +3106,8 @@ func _place_info(kind: String) -> void:
 			_sub_label.text = "A vista. You've surveyed it." if done else "A vista."
 			_desc_label.text = "Look round from the top: what you see fills in on your map." if not done else "Everything you saw from here is on your map."
 		"shop":
-			_sub_label.text = "A shop."
-			_desc_label.text = "Buy, sell and swap here%s." % (", in %s" % where if where != "" else "")
+			_sub_label.text = str(_hover.get("sub", "A shop."))
+			_desc_label.text = str(_hover.get("about", "Buy, sell and swap here%s." % (", in %s" % where if where != "" else "")))
 		"giver":
 			_sub_label.text = "Has a new quest for you."
 			_desc_label.text = "\"%s\"%s." % [str(_hover.get("quest", "")), " in %s" % where if where != "" else ""]

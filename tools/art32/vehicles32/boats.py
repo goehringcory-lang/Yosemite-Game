@@ -1,33 +1,8 @@
-"""Boats pulled up on a bank: a rental raft on the Merced, a canoe and a
-kayak for Tenaya Lake."""
+"""Boats pulled up on a bank: a canoe and a kayak for Tenaya Lake. (The rafts on
+the Merced come from tools/blender/raft.)"""
 from __future__ import annotations
 
 from draw import Art, CREAM, GOLD, INK, SHADOW, STEEL, WOOD, ramp, rgb
-
-
-def raft():
-    """A six-seat inflatable, paddles stowed: about twelve feet by six."""
-    a = Art(104, 56)
-    P = ramp("e0782c")
-    a.rrect(4, 14, 100, 41, 20, SHADOW)
-    a.box(1, 6, 100, 44, P[2], r=20)
-    a.rrect(4, 8, 93, 8, 4, P[3])
-    a.h_(14, 9, 72, P[4])
-    a.rrect(4, 41, 93, 7, 4, P[1])
-    a.box(13, 17, 75, 23, rgb("3f4050"), r=9)             # floor
-    a.rect(17, 20, 68, 3, rgb("2b2a35"))
-    for x in (28, 50, 70):                                # thwarts
-        a.box(x, 15, 9, 27, P[2], r=3)
-        a.v_(x + 2, 17, 22, P[4])
-    for x in range(8, 96, 11):                            # safety line
-        a.line([(x, 12), (x + 5, 15), (x + 11, 12)], CREAM[3])
-    for y, x in ((24, 14), (34, 40)):                     # paddles
-        a.line([(x, y), (x + 36, y - 2)], WOOD[3], 2)
-        a.box(x + 35, y - 6, 12, 8, rgb("e0b040"), r=3)
-        a.box(x - 3, y - 2, 6, 5, WOOD[2], r=1)
-    a.box(56, 29, 10, 9, rgb("3a6488"), r=3)              # dry bag
-    a.outline()
-    return a
 
 
 def canoe():
@@ -73,4 +48,4 @@ def kayak():
     return a
 
 
-PICTURES = {"boats/raft": raft, "boats/canoe": canoe, "boats/kayak": kayak}
+PICTURES = {"boats/canoe": canoe, "boats/kayak": kayak}

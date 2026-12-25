@@ -1,0 +1,62 @@
+{
+	"camp_log": [
+		44.0,
+		30.0
+	],
+	"meadow_log": [
+		43.0,
+		42.0
+	],
+	"park_log": [
+		40.0,
+		33.0
+	],
+	"lodge_log": [
+		41.0,
+		45.0
+	],
+	"pool_log": [
+		44.0,
+		29.0
+	],
+	"leidig_log": [
+		41.0,
+		44.0
+	],
+	"sentinel_pier": [
+		-52.0,
+		16.8
+	],
+	"sentinel_pier_tail": [
+		20.0,
+		16.8
+	],
+	"swinging_pier": [
+		-66.0,
+		15.7
+	],
+	"swinging_pier_tail": [
+		18.0,
+		15.7
+	],
+	"clark_bar": [
+		14.0,
+		22.1
+	],
+	"housekeeping_bar": [
+		12.0,
+		13.5
+	],
+	"sentinel_bar": [
+		11.0,
+		15.9
+	],
+	"leidig_bar": [
+		12.0,
+		22.8
+	],
+	"sentinel_beach_bar": [
+		10.0,
+		16.5
+	]
+}

@@ -30,6 +30,7 @@ player_anim_test,27
 hidden_spots_test,27
 polish_test,26
 closet_test,26
+raft_trip_test,26
 climb_v2_hands_test,8
 climb_v2_fear_test,26
 trail_tales_test,23

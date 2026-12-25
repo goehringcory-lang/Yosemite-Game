@@ -74,6 +74,7 @@ Lessons="*res://scripts/story/lessons.gd"
 Echoes="*res://scripts/story/echoes.gd"
 Calendar="*res://scripts/story/calendar.gd"
 Stargazing="*res://scripts/story/stargazing.gd"
+Rafting="*res://scripts/raft/rafting.gd"
 Sound="*res://scripts/autoload/sound.gd"
 
 [display]

@@ -55,6 +55,11 @@ const TEXT := {
 	"call_canyon_wren": "A canyon wren's song falls",
 	"call_marmot": "A marmot whistles",
 	"call_toad": "A toad trills",
+	"call_kingfisher": "A kingfisher rattles",
+	"raft_bump": "The raft bumps something",
+	"raft_scrape": "Rubber on sand",
+	"rope_throw": "A rope flies out",
+	"card_punch": "A ticket punch bites",
 }
 
 static var _instance: Captions

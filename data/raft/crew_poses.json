@@ -1,0 +1,39 @@
+{
+	"_": "Joints of the people in rafts and of a swimmer, by column and row of FigurePainter32's 32x48 frame, before the body comes down on its seat. tools/blender/raft/crew.py poses the figures by them and RaftCrew puts the paddle in their hands. An arm is [elbow, hand]. In a raft it's someone on the left (port) side: 'front' is facing you, [the arm on the picture's left, the right one, the paddle's grip, its blade's tip]; 'near' and 'far' are facing left with the paddle on the side toward you or away, [near arm, far arm, grip, tip]. Swimming, 'front' is the arm on the picture's left (the other is its mirror image), 'side' is facing left, [near arm, far arm], and 'legs' names one of crew.py's.",
+	"raft": {
+		"raft_rest": {
+			"front": [[[7.6, 28.6], [12.4, 31]], [[24, 28.6], [22, 30.6]], [9, 31.4], [38, 33]],
+			"near": [[[16, 29], [11, 31]], [[13, 28.4], [9, 29.4]], [11.6, 29], [9, 49]],
+			"far": [[[16, 29], [11, 31]], [[12.4, 28.4], [8.6, 29.4]], [12, 32.4], [3, 24]]
+		},
+		"raft_catch": {
+			"front": [[[9, 25.4], [18.6, 24.4]], [[25.4, 27.6], [24.6, 31]], [18.6, 23.4], [34, 52]],
+			"near": [[[13, 28], [7, 30]], [[12, 24.6], [8, 22.4]], [8.2, 21.4], [4, 53]],
+			"far": [[[12, 25], [7.6, 22.6]], [[12, 28], [6.4, 28]], [7.8, 21.6], [2, 43]]
+		},
+		"raft_pull": {
+			"front": [[[9, 25], [18.6, 23.4]], [[26, 27], [25.6, 29]], [18.6, 22.4], [38, 48]],
+			"near": [[[16, 29.4], [12, 31.6]], [[12.4, 24.8], [9, 22.8]], [9, 21.8], [15.6, 54]],
+			"far": [[[12.4, 25.2], [8.6, 23.2]], [[13, 28.4], [9.4, 29.4]], [8.6, 22.2], [11, 44]]
+		},
+		"raft_exit": {
+			"front": [[[8.8, 25.8], [17.4, 24.8]], [[26, 26.6], [26.4, 28.2]], [16.4, 23.8], [43, 41]],
+			"near": [[[20, 28.4], [18.6, 31]], [[13.6, 26], [11, 24.6]], [10.4, 23.6], [32, 49]],
+			"far": [[[14, 26.4], [10.4, 24.6]], [[19, 28], [17, 30]], [10, 23.6], [27, 42]]
+		},
+		"raft_point": {
+			"front": [[[5, 22.6], [1.6, 18.6]], [[24, 28.6], [22, 30.6]], [9, 31.4], [38, 33]],
+			"near": [[[16, 29], [11, 31]], [[10.4, 22.6], [3.6, 18.4]], [11.6, 29], [9, 49]],
+			"far": [[[10.6, 23], [4, 18.4]], [[12.4, 28.4], [8.6, 29.4]], [12, 32.4], [3, 24]]
+		}
+	},
+	"swim": {
+		"swim_reach": {"front": [[9.6, 28], [13.4, 30]], "side": [[[11, 28], [4.6, 29]], [[10.6, 26.4], [3.4, 27.4]]], "legs": "kick"},
+		"swim_sweep": {"front": [[4.4, 26.4], [1.8, 29]], "side": [[[16.4, 29], [20.6, 30.4]], [[12.4, 27.6], [8, 29.6]]], "legs": "straight"},
+		"swim_tuck": {"front": [[6.4, 28.6], [10.6, 31]], "side": [[[18.4, 28.8], [13, 30.6]], [[15, 28.6], [10, 30]]], "legs": "tuck"},
+		"tread_a": {"front": [[5, 27], [2.4, 29.6]], "side": [[[14.6, 28.6], [9.4, 30]], [[19, 28], [22.6, 30]]], "legs": "tread_a"},
+		"tread_b": {"front": [[5.6, 28], [4.6, 31]], "side": [[[15.6, 29], [12, 31]], [[18, 28.6], [20, 31]]], "legs": "tread_b"},
+		"under_a": {"front": [[5.4, 14], [7, 5]], "side": [], "legs": "straight"},
+		"under_b": {"front": [[4.2, 27], [1.8, 24.6]], "side": [], "legs": "frog"}
+	}
+}

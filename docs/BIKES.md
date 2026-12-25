@@ -50,7 +50,7 @@ Checked in December 2026 against [Yosemite Conservancy's Bike Share page](https:
 
 **Add or move a bike path:**
 1. Put the area's scene back as it is in git, or the old tiles stay (`git checkout scenes/regions/<area>.tscn`; do it before any other change to that scene).
-2. Edit the path's `knots` in `bike_paths.json`: a few points by hand, and empty the area's `tiles`. `clear` takes up the dirt trail it replaces, `bridge` decks over water. Both are boxes of tiles (`x0, y0, x1, y1`, the last column and row not included), and `clear` takes *every* dirt trail in the box, so draw it round the old path alone.
+2. Edit the path's `knots` in `bike_paths.json`: a few points by hand, and empty the area's `tiles`. `clear` takes up the dirt trail it replaces, `bridge` decks over water. Both are boxes of tiles (`x0, y0, x1, y1`, the last column and row not included), and `clear` takes *every* dirt trail in the box, so draw it round the old path alone. Where a deck gets wider over the Merced, the rafts go under it: give `data/raft/river.json` its new `deck` and the ends of its pier, put its two sides in `DECKS` (`tools/raft/river_chart.py`), then bake the pier (`tools/blender/raft/bake.py swinging_pier`) and run `tools/raft/river_chart.py`.
 3. `tools/bikes/repaint.sh /tmp/work <area>` lays the tiles, repaints only what changed over the ground picture, makes its normals and imports.
 4. `godot --headless --path . res://tools/art32/ground32/dump.tscn -- /tmp/dump <area>`, then `python3 tools/bikes/pavement.py /tmp/dump <area>`.
 5. `bikes_test`, `road_clear_test`, `road_seams_test`, `trail_paths_test`, `prop_feet_test`.

@@ -85,6 +85,8 @@ func _may_show() -> bool:
 		return false
 	if not is_visible_in_tree() or _hud.fade.color.a > 0.05 or _world.get("player") == null:
 		return false
+	if Rafting.aboard:
+		return false # the river and whoever's along have the screen
 	if not is_instance_valid(_first_day):
 		var found := _world.find_children("*", "FirstDay", false, false)
 		_first_day = found[0] if not found.is_empty() else null

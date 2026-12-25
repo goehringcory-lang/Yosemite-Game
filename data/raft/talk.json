@@ -1,0 +1,284 @@
+{
+	"_about": "What people say on the river (scripts/raft/river_talk.gd). mates: whoever came along with you, by character id. set_off, back_in, beach, swim and quiet are what you'd think, and far is when you've swum too far from the raft; rock, log, pier, bar, bank and raft are what you just bumped; places are by where you are (river.json, places) and saw by what's in sight; done is said on the sand at Sentinel Beach: clean with nothing hit, wet with a lot hit, plain the rest of the time. rafts: the other people out today. lost: what you can dive for off the beaches (RiverGlint), as you come up with it and as you hand it to Rory. Voices and line lengths: docs/WRITING.md.",
+	"mates": {
+		"raft_opal": {
+			"first": [
+				"Point your paddle where you want to go, and lift it when you don't mind. The river does the rest.",
+				"Two hundred and eleven trips and I've never once been wet. I'd like to keep that."
+			],
+			"set_off": [
+				"Same river, new water. That's what I tell people who ask why I'm not bored.",
+				"Two hundred and some trips, and still dry. Please think about that as you steer."
+			],
+			"rock": [
+				"Rock. The water went around it. We almost did.",
+				"That one's been there since the glacier. It had the right of way.",
+				"Feel a push sideways? That's the river going around something. Go with it."
+			],
+			"log": [
+				"Trees are the ones I worry about. Water goes through the branches and people don't.",
+				"Fallen tree. Paddle off those early, because the current won't steer you clear."
+			],
+			"pier": ["That's a bridge. It's the one thing on this river with a sign."],
+			"bar": [
+				"Gravel. One of us has to hop out and shove, and it isn't going to be the dry one.",
+				"The river's dropped far enough to show its ribs."
+			],
+			"bank": ["Mind the bank. Those willows are holding it up, so let's leave them to it."],
+			"raft": ["Sorry! New paddler!", "That's called meeting people."],
+			"quiet": [
+				"Paddles up. This is the part people forget to do.",
+				"Listen. When nobody paddles you can hear the water go under us."
+			],
+			"beach": ["I'll mind the raft. You get your feet in the sand."],
+			"back_in": ["Welcome back. You're letting sand in.", "Shove us off and hop. In that order, if you can."],
+			"swim": ["That was snow last week. Go on, then."],
+			"far": ["That's far enough. The raft goes downriver, and you go with the raft."],
+			"storm": ["Thunder. Let's get up on some sand and sit this out."],
+			"gave": ["I find one hat a trip. I have a theory that it's the same hat."],
+			"splash": ["They started it. That's going in my report.", "That was close to me. That was very close to me."],
+			"places": {
+				"housekeeping": "Housekeeping Camp, on the left. That's the sandiest beach on the river, and you can smell the bacon.",
+				"sentinel_bridge": "Sentinel Bridge coming up. Stay off the pier and mind your head.",
+				"half_dome": "Now turn around and look up. Everyone faces front and misses it.",
+				"chapel": "That's the chapel, back in the trees. It was built in 1879, somewhere else, and moved here.",
+				"creek": "Yosemite Creek, coming in on the right. A little while ago it was a waterfall.",
+				"yosemite_falls": "Right side, over the trees. That's Yosemite Falls, top to bottom, and nobody's standing in your way.",
+				"yosemite_falls_dry": "Right side, over the trees. That stain's where Yosemite Falls goes when there's water to go.",
+				"swinging_bridge": "Swinging Bridge. It doesn't swing anymore, so you can let your breath out.",
+				"leidig": "Leidig Meadow, on the right. Deer like it early and late, and people like it in between.",
+				"sentinel_rock": "Straight up on the left is Sentinel Rock, three thousand feet of it looking down at us.",
+				"nearly": "Take-out's around the bend. Look for the board, and somebody waving a rope like it's personal."
+			},
+			"saw": {
+				"common_merganser": "Mergansers. Count the little ones quick, because she won't hold still for it.",
+				"great_blue_heron": "Heron on the bank. If we quit paddling, it might decide we're a log.",
+				"belted_kingfisher": "Hear that rattle? Kingfisher. It'll fly ahead of us for a mile and be annoyed each time.",
+				"mule_deer": "Deer, down for a drink. Paddles up and we'll go right by.",
+				"trout": "Look straight down. Those shadows with their noses upstream are trout.",
+				"black_bear": "Bear. Swimming. We're going to sit here and have excellent manners.",
+				"hat": "There's a hat in the river. Somebody up ahead is getting sunburned."
+			},
+			"done": {
+				"clean": "Not one bump, all the way from Curry. I'm going to tell people I was steering.",
+				"wet": "I'm wet. Two hundred and some trips, and now I'm wet. Huh. It's nice.",
+				"plain": "Still dry, if anybody's keeping count. I am."
+			}
+		},
+		"greg": {
+			"set_off": [
+				"All right, partner, you paddle and I'll look over the side and say hi to folks. Team effort.",
+				"No rod today. We're just visiting, and I think they like it when you visit and don't want something."
+			],
+			"rock": [
+				"Found a rock! That's somebody's porch, partner. There's a brown trout under there going, huh?",
+				"Bonk. Sorry, fellas! Coming through!"
+			],
+			"log": ["Easy! That's a condo. Little guys on the bottom, and the big fella right by the door."],
+			"pier": ["Bonk. Bridge."],
+			"bar": ["And we're parked. The water's about yea deep here, partner, and we're about yea deep and a half."],
+			"bank": ["That's the bank. I've hooked that bank plenty. Never kept one."],
+			"raft": ["Howdy! Nice raft. We've got the same one."],
+			"quiet": [
+				"See, now they come out. Quit paddling and everybody's out on the lawn.",
+				"I could sit here till my hat grows moss, partner. Shh. Listen to that."
+			],
+			"beach": ["I'll sit right here and watch the shallows. Take your time. Take lots of time."],
+			"back_in": ["You missed it, partner. Rainbow about yea big came right up and looked at my boot."],
+			"swim": ["Say hi to everybody for me. Don't step on anybody."],
+			"far": ["Hey, partner. That's about as far as I can see you from here."],
+			"storm": ["Thunder. The fish go deep, so we go up on the sand. Come on, partner."],
+			"gave": ["That's about the nicest thing I've seen anybody do from a raft. Huh."],
+			"splash": ["Got 'em! Oh, they've got paddles too. Huh."],
+			"places": {
+				"housekeeping": "I know a rainbow off that beach who's eaten nothing but marshmallow since June. Big guy. Real big.",
+				"sentinel_bridge": "Bridge, partner, duck. There's a brown trout living under it who's older than my truck.",
+				"half_dome": "Turn around, would you look at that. I'm so busy looking down I forget it's up there. Huh.",
+				"chapel": "I keep meaning to go Sundays, but that's when the hatch is on, and I figure they sort of overlap.",
+				"creek": "Yosemite Creek, all cold and full of bubbles, and everybody lines up with their mouths open. Lunch line.",
+				"yosemite_falls": "You ever think about going over that? As a bug? Straight to lunch, partner.",
+				"yosemite_falls_dry": "Falls have about quit for the year. Fish don't mind. They only look up for bugs.",
+				"swinging_bridge": "Deep hole right past this bridge, and there's a fella in it about yea big. We've got an understanding.",
+				"leidig": "Slow and sandy and shallow, little guys as far as you can see. It's basically a school. Ha! School.",
+				"sentinel_rock": "Sentinel Rock. Three thousand feet tall and never once been fishing. Sad, really.",
+				"nearly": "Aw, we're about there. I could do this all day, partner. I do do this all day."
+			},
+			"saw": {
+				"common_merganser": "Mergansers! Look at those fuzzballs. Every one of them's in the fish business, same as me.",
+				"great_blue_heron": "There he is. Best fisherman on the river, and he's never bought a fly in his life.",
+				"belted_kingfisher": "Kingfisher! Headfirst, every time. I tried it that way once. Cold.",
+				"mule_deer": "Howdy, ma'am. Just passing through.",
+				"trout": "There they are! Three, four, hi, guys! Noses upstream, hanging out. They're being polite.",
+				"black_bear": "Partner. That's a bear, in the river, swimming. He's doing great. Let's let him do great.",
+				"hat": "Somebody's lost their hat. Grab it, partner, there's a hot head around here someplace."
+			},
+			"done": {
+				"clean": "Didn't bump a single soul, partner. They'll be talking about you down there tonight.",
+				"wet": "Well, we met every rock in the river, and I liked some of those rocks. Let's go again.",
+				"plain": "That's the river, top to bottom, and nobody got hooked but me."
+			}
+		},
+		"jennie_curry": {
+			"set_off": [
+				"All these summers I've sent guests down to this river, and I've never had the time. Shove off, dear.",
+				"I have left the kitchen in charge of itself. You have me until supper, so let's not dawdle."
+			],
+			"rock": [
+				"Oh, my! That's one. I'll keep the count, dear, since I can't help it.",
+				"And there's another. The rocks were here first, so we'll call it a draw."
+			],
+			"log": ["Oh, my! Mind the tree. David would have had it out of the river and under a griddle by noon."],
+			"pier": ["That is the bridge, dear. It doesn't move for guests, either."],
+			"bar": ["We appear to have arrived somewhere. I don't believe it's on the register."],
+			"bank": ["Gently with the bank, please. We don't walk on the flower beds, and we don't float on them."],
+			"raft": ["Good day! Don't get up.", "Welcome, welcome. Lovely to have you on the river."],
+			"quiet": ["Do you know, I believe this is the first time I've sat down since May."],
+			"beach": ["Ten minutes, dear, or twenty. I'll be here, sitting down, and I'll thank you not to hurry."],
+			"back_in": ["All aboard. That's one, and I make two. We have a full register."],
+			"swim": ["It's very cold, dear. I tell every guest, and every guest goes in."],
+			"far": ["That's quite far enough, dear. I counted two of us, and I mean to count two again."],
+			"storm": ["That's thunder. Everyone in off the water, please, and that means the management too."],
+			"gave": ["You're a dear. That's one off the lost and found, and it never even reached the shelf."],
+			"splash": ["Oh, my! I saw nothing. I was counting pine trees."],
+			"places": {
+				"housekeeping": "Housekeeping Camp, and I count eleven lines of wash. Somebody's being well looked after.",
+				"sentinel_bridge": "Heads down for the bridge. I've never lost a guest, and I don't mean to start with the two of us.",
+				"half_dome": "Turn round and look behind you, dear. We gave people that view, a bed and three meals for two dollars.",
+				"chapel": "The chapel. David sang the loudest and came in the latest.",
+				"creek": "Here's Yosemite Creek, come down to join the party. There's always room for one more.",
+				"yosemite_falls": "David called a welcome to every guest, and that's the only thing in the Valley that was ever louder.",
+				"yosemite_falls_dry": "The falls have gone home for the season. I tell August guests they've come for the quiet.",
+				"swinging_bridge": "I count four pairs of feet over the rail, and one sandwich about to go in the river.",
+				"leidig": "The Leidigs kept a hotel near here. Her cooking was famous. I heard about it from my own guests.",
+				"sentinel_rock": "Sentinel Rock, dear. You could set a clock by its shadow, and I have.",
+				"nearly": "That's the landing just ahead. One river, start to finish, and not a soul asked me for a towel."
+			},
+			"saw": {
+				"common_merganser": "Oh, my! Four, five, six. She keeps them in line better than I ever did the porters.",
+				"great_blue_heron": "There's a guest who's stood an hour without complaining. I'd give that bird a room.",
+				"belted_kingfisher": "There he goes, shouting that we're coming. I was married to a man who did that.",
+				"mule_deer": "Hello, dear. No, not you, dear. That one.",
+				"trout": "Look down there. Five, six. No, they won't keep still for it. I'd need them seated.",
+				"black_bear": "Oh, my! That bear is taking a bath. We shall look the other way and float on.",
+				"hat": "There's a hat going down the river without its owner. Fetch it out, dear. We keep a shelf."
+			},
+			"done": {
+				"clean": "Not one bump! I counted, dear, and there was nothing to count.",
+				"wet": "I counted every rock until my hat got wet, and then I laughed. David would have wanted to see it.",
+				"plain": "I've been telling guests to do that for years. I had no idea I was right."
+			}
+		},
+		"john_muir": {
+			"set_off": [
+				"Oh, let it have us! Every drop of this was snow on the high peaks, and now it's taking us along.",
+				"I built a boat at Hopeton one fall, and rode this same river to the San Joaquin and on to Martinez."
+			],
+			"rock": [
+				"What a meeting! That boulder came down from the high country, and it's waited a long while for company.",
+				"How the river laughs at that stone! It has been laughing there since the ice went home."
+			],
+			"log": ["Keep wide of it! The river combs itself through those branches, and it would comb us too."],
+			"pier": ["Men will put legs in a river. The water walks round them and never drops its song."],
+			"bar": ["See how the river has sorted it, coarse stones at the head and fine at the tail. What patience!"],
+			"bank": ["Softly! The willows and sedges have their roots in there, and they hold up the meadow."],
+			"raft": ["Good day to you! Is it not glorious?"],
+			"quiet": ["Be still a moment. The river is saying one long word, and we are only at the first letter."],
+			"beach": ["Go, walk! I will sit here and read the river."],
+			"back_in": ["You have sand on your knees. That is how I know you looked at something."],
+			"swim": ["In you go! It was snow a few days ago, and it will remind you."],
+			"far": ["Come back a little! The river would gladly take you to the sea, and I would have to follow."],
+			"storm": ["Thunder in the high country! I would stay for it gladly, but a raft is no place. Ashore, ashore!"],
+			"gave": ["That was kindly done. I gave this river a hat once, and it kept it."],
+			"splash": ["Ha! Baptized, every one of them!"],
+			"places": {
+				"housekeeping": "So many tents, and so few people lying on their backs looking up! I should like to go round and wake them.",
+				"sentinel_bridge": "Under we go. Listen how the river changes its voice for the bridge.",
+				"half_dome": "Look back! Nearly five thousand feet of it, and the river carrying it along upside down.",
+				"chapel": "There is the little chapel, and a fine one. The service out here began some time ago.",
+				"creek": "Yosemite Creek! A little while since, it was flying. See how quietly it comes in.",
+				"yosemite_falls": "I crept out on a ledge at the brink of that fall once, to hear it sing, and I would go again tonight.",
+				"yosemite_falls_dry": "The fall has gone to rest, and the stain on the rock shows where it stood. Wait for the first rains.",
+				"swinging_bridge": "What a pool! The river stops here to think, and lays its sand down while it does.",
+				"leidig": "This was all a lake once, dammed by what the glacier left. We are floating over the top of it.",
+				"sentinel_rock": "The Sentinel! The ice went by and took what was loose, and left the best of it standing.",
+				"nearly": "So soon! I would go on to the sea, if you would come."
+			},
+			"saw": {
+				"common_merganser": "See the mother go, and all her fleet behind her! So few days old, and every one at home.",
+				"great_blue_heron": "The heron! So still that the river has forgotten him. Let us be as still, and see.",
+				"belted_kingfisher": "There goes the kingfisher with his rattle, telling the next bend about us.",
+				"mule_deer": "A deer, come down to drink. How delicately she sets each foot, as if the sand were hot!",
+				"trout": "Down there, in the green! A dozen trout, every one swimming hard to stay exactly where he is.",
+				"black_bear": "A bear at his bath! I never met a better swimmer, nor one with more right to the river.",
+				"hat": "A hat, gone adventuring! Reach it out, if you can, before it finds the sea."
+			},
+			"done": {
+				"clean": "We came down like a leaf, and touched nothing. I have seen leaves do worse.",
+				"wet": "What a rattling good passage! I believe I shook hands with every boulder in the river.",
+				"plain": "Three miles, and I saw a hundred things I must go back for."
+			}
+		}
+	},
+	"rafts": {
+		"family": {
+			"near": ["Mom, they've got the same raft as us!", "Are we winning?"],
+			"splash": ["Hey! No fair!", "Do it again!"],
+			"hat": ["That's my hat! You found my hat!"],
+			"bump": ["Bumper boats!"]
+		},
+		"friends": {
+			"near": ["We've been going sideways since Housekeeping.", "Is there a brake on this thing?"],
+			"splash": ["Oh, it's like that?", "My sandwich was in here!"],
+			"hat": ["No way. I'd already said goodbye to that hat."],
+			"bump": ["Our fault! Probably!"]
+		},
+		"old_couple": {
+			"near": ["We did this on our honeymoon. Same bend, different knees.", "She steers and I apologize."],
+			"splash": ["Well! That was refreshing.", "Harold, get the big paddle."],
+			"hat": ["I've had that hat for thirty years. I owe you."],
+			"bump": ["Lovely to meet you."]
+		}
+	},
+	"rory": {
+		"rope": ["Got you! Sit tight, I'll do the pulling.", "Rope! And I've got it. No, I've got it."],
+		"first": [
+			"That's Sentinel Beach, and that's as far as we float them. It's narrow and full of rocks below here.",
+			"Leave the paddles. Take everything else, because I've already got a drawer full of single shoes."
+		],
+		"again": [
+			"Back in one piece, and so's the raft. Step out on the sand side.",
+			"There's a raft I didn't have to wade out for. Mind the rope.",
+			"I had you down as the ones who'd miss the beach. I owe Wade a soda."
+		],
+		"paid": [
+			"The lost and found pays in dried apples, because that's what's in the drawer with the shoes.",
+			"Here, dried apples. It's not much of a reward, but it's more than the river was giving."
+		]
+	},
+	"lost": {
+		"sandal": {
+			"got": "You came up with one sandal, a left.",
+			"rory": "A left one! I've had the right one since Tuesday. That's a pair, and they're my size."
+		},
+		"paddle": {
+			"got": "You came up with a paddle, blade first.",
+			"rory": "That's one of Wade's. He's been a paddle short all month, and he was starting to look at me."
+		},
+		"spoon": {
+			"got": "You came up with a spoon, bent nearly double.",
+			"rory": "That's out of the Camp Curry dining room. Jennie Curry counts those, so I never saw it."
+		},
+		"sunglasses": {
+			"got": "You came up with sunglasses, one lens still in.",
+			"rory": "Half a pair of sunglasses. It's the best half anybody's brought me."
+		},
+		"watch": {
+			"got": "You came up with a wristwatch, stopped at ten past two.",
+			"rory": "Stopped at ten past two. That's right after lunch, which is when everybody stands up in the raft."
+		},
+		"mitten": {
+			"got": "You came up with a mitten.",
+			"rory": "A mitten, in summer. I'd like to meet whoever packed for this trip."
+		}
+	}
+}

@@ -53,6 +53,8 @@ const ROOM_TONE := {"cabin": 0.3, "cave": 0.2}
 const OPEN_HZ := 10000.0
 ## Deep lying snow brings the outside down to this.
 const SNOW_HZ := 5500.0
+## And having your head under water to this.
+const UNDER_HZ := 300.0
 ## Seconds for the cutoff to ease most of the way to a new one.
 const MUFFLE_FADE := 0.4
 ## Rooms where people gather, by region id, and what they're there for: the
@@ -135,7 +137,8 @@ const VARIANTS := {"hoof": 3, "camp_laugh": 2, "camp_clink": 2, "creak": 2, "sno
 	"call_raven": 2, "call_owl": 2, "call_frogs": 2, "call_swift": 2, "call_coyote": 2, "thunder": 2,
 	"call_nutcracker": 2, "call_pika": 2, "call_canyon_wren": 2, "call_marmot": 2, "call_toad": 2,
 	"slack_creak": 3, "slack_step": 3, "slack_breath": 2, "plop": 2, "splash": 2,
-	"bear_huff": 2, "deer_snort": 2, "bird_dive": 2, "ball_hit": 3}
+	"bear_huff": 2, "deer_snort": 2, "bird_dive": 2, "ball_hit": 3,
+	"paddle": 3, "raft_bump": 2, "raft_scrape": 2, "call_kingfisher": 2}
 ## Seconds between wildlife calls, at random in this range (a dawn chorus
 ## comes faster, night calls slower), and how far to the side they come from
 ## (pixels from the middle of the view, so they pan left or right).
@@ -220,6 +223,8 @@ var _call_wait := 2.0
 var _last_call := ""
 ## Copies of the place sounds left behind, fading out: [player, fade per second].
 var _tails: Array = []
+## True while your head's under water (SwimRide).
+var head_under := false
 var _outdoors_lp: AudioEffectLowPassFilter
 var _cutoff := OPEN_HZ
 ## The music's duck: its level now (1 = none), and seconds left to hold it.
@@ -993,11 +998,13 @@ func _snow_in_trees() -> bool:
 	return _zone(world.region if world else null) in ["valley", "montane", "subalpine"]
 
 
-## How far the outside is dulled now (Hz): by the room you're in, or a
-## little by deep snow lying outdoors.
+## How far the outside is dulled now (Hz): by the room you're in, by the
+## river over your head, or a little by deep snow lying outdoors.
 func muffle_target() -> float:
 	if _mode != "world":
 		return OPEN_HZ
+	if head_under:
+		return UNDER_HZ
 	var world := get_tree().get_first_node_in_group("world")
 	var room := room_kind(world.region if world else null)
 	if room != "":
