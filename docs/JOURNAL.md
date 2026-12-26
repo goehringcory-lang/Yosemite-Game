@@ -8,7 +8,7 @@ The player's book: six tabs, the long ones in chapters, paused-clock, gamepad fr
 
 | Tab | Key | Chapters |
 |-----|-----|----------|
-| Journal | `J` (pad Y) | **Overview** (every collection's progress; a hint for the row under the cursor), **Home** (homestead, cabin, camp, gear tent), **Guardian** (leads, the Register, keepers, the last page), **People** (friends, rumours, trail tales, happenings, calendar, rescues) |
+| Journal | `J` (pad Y) | **Overview** (every collection's progress; a hint for the row under the cursor), **Home** (homestead, cabin, camp, gear tent), **Guardian** (leads, the Register, keepers, the last page), **People** (friends, those in memory and where their gravestones stand, rumours, trail tales, happenings, calendar, rescues) |
 | Quests | `Q` | The main story's next step and every open quest. `E` follows one on the map. |
 | Press Book | `P` | One chapter per hub (`HUB_CHAPTERS`) plus Notes |
 | Wildlife | `N` | Birds, Mammals, Fish (catch record in the fish slot), Others, Notes (field log count, transect) |

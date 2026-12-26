@@ -913,6 +913,12 @@ func sleep(passed_out := false, camp_spawn := "", extra_nights := 0) -> void:
 	if not breakfast.is_empty():
 		await DialogueBox.say_to(player, breakfast)
 		saved = SaveManager.save_game()
+	# word of someone who passed away in the night (Memorials), once
+	var passed := Memorials.take_news()
+	if not passed.is_empty():
+		if DisplayServer.get_name() != "headless":
+			await DialogueBox.say_to(player, passed)
+		saved = SaveManager.save_game()
 	player.pose("arms_up", 1.0) # a morning stretch
 	var save_status := "Your game was saved." if saved else "Couldn't save. Check that the game can write to its save folder."
 	var message := "Good morning! " + save_status

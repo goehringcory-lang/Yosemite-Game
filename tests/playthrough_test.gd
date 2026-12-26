@@ -140,9 +140,12 @@ func _read_placed() -> void:
 		_placed[id] = [{}]
 
 
-## True if someone talking as [param id] is standing in the park now: a
-## placed NPC who isn't away (NPC.is_here: moved house, off on a quest step).
+## True if someone talking as [param id] is standing in the park now, or
+## their gravestone is (Memorials): a placed NPC who isn't away (NPC.is_here: moved house, off on a quest step).
 func _standing_somewhere(id: String) -> bool:
+	# someone who has passed away answers at their stone
+	if Memorials.is_gone(id):
+		return true
 	if _placed.is_empty():
 		_read_placed()
 	for place: Dictionary in _placed.get(id, []):
@@ -197,6 +200,9 @@ func _play() -> void:
 		_check_save_round_trip()
 		_next_season()
 		seasons += 1
+	for id: String in Memorials.SITES:
+		check(Memorials.is_gone(id), "%s passes away once every story is done" % id)
+	Memorials.start_new_game()
 	_check_cave_quest_order()
 	print("Played %d seasons. Finished %d of %d quests:" % [seasons, QuestLog.completed.size(), QuestLog.QUESTS.size()])
 	print("  " + ", ".join(finished_order))
@@ -234,7 +240,13 @@ func _step_signature() -> String:
 	return JSON.stringify(QuestLog.active)
 
 
+## A season of nights goes by, in which people whose stories are done pass
+## away (Memorials), and everything left must still be playable.
 func _next_season() -> void:
+	if GuardianFeast.is_pending():
+		QuestLog.unlocks.append(GuardianFeast.FEAST_DONE)
+	for night in GameClock.DAYS_PER_SEASON:
+		Memorials._on_night()
 	GameClock.season = (GameClock.season + 1) % 4
 	if GameClock.season == GameClock.Season.SPRING:
 		GameClock.year += 1

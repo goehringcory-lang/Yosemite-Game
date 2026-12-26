@@ -76,6 +76,7 @@ Calendar="*res://scripts/story/calendar.gd"
 Museum="*res://scripts/story/museum.gd"
 Stargazing="*res://scripts/story/stargazing.gd"
 Rafting="*res://scripts/raft/rafting.gd"
+Memorials="*res://scripts/story/memorials.gd"
 Sound="*res://scripts/autoload/sound.gd"
 
 [display]

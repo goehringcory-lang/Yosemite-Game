@@ -36,6 +36,10 @@ NPCs go in a hub's story overlay (`scenes/story/content/<hub>.tscn`). Each NPC h
 
 `tests/cast_test.tscn` checks that everyone stands on open ground.
 
+## Those who pass away
+
+Historical people pass away once the player has finished everything they ask, and leave a gravestone near their spot (see QUESTS.md, "When their stories are done"). `Memorials.SITES` lists the 27 of them, the five Native characters included (Cory, 2026-12-26), with where each stone stands. Living people and invented ones never do.
+
 ## The cast
 
 ✦ = Native characters. Their looks, dialogue and Register entries have been through tribal review with the associated tribes. New lines for them may be written without waiting on a review (Cory, 2026-12-16); see QUESTS.md for how.
@@ -546,6 +550,7 @@ The Mountain Shop and Camp 4 traders sell more of the same pieces for food (cams
 - **Verify the glacier stories:** Muir's Maclure stakes (set August 21, 1872, read October 6: 47 inches at the fastest), Matthes's "little ice age" (1939, the AGU Committee on Glaciers), the yearly naturalists' surveys of the Lyell and Maclure from the 1930s, the 2012 survey that found the Lyell stopped and the Maclure still moving about an inch a day, the kettle ponds in Dana Meadows, and the Tioga-age ice crossing Mono Pass into Bloody Canyon.
 - **Verify the summer chains:** the lists under "Facts to verify" in STORY.md (the Tioga mines, the canyon, the frogs and the trout). Several quotations rest on search summaries of Hubbard, Trexler and Farquhar and need checking against the books.
 - **Permission:** Royal Robbins's family (he died in 2017). He has new lines in Salathé's *Five Days in the Chimney*.
+- **Gravestones:** the five Native characters' stones, and the idea that they pass away in the game, haven't been through tribal review. The families of Royal Robbins and Nic Fiore (2009), who died recently, should hear about theirs before release.
 - **Community review:** Tie Sing's look, lines and Register note should be read by Chinese American community historians (the Chinese Historical Society of Southern California holds the yearly Sing Peak pilgrimage with the park). Check his note against Albright and Schenck, *Creating the National Park Service: The Missing Years* (1999), ch. 7, which this pass could only read through search extracts.
 - **Check the Register notes** in `RegisterPages.HISTORY` against the sources, since they're the game's statements of fact. Notes on Native people's pages go through tribal review with their pages.
 - **Confirm** the Royal Arches first-ascent party: Bestor Robinson's side story names Ken Davis as the third climber, and other accounts name Hervey Voge. The Register note names only Harris and Adam until that's settled.

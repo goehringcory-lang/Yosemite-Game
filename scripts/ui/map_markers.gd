@@ -184,7 +184,8 @@ static func _givers() -> Array[Dictionary]:
 			continue
 		var id := str(place.id)
 		var here := QuestTarget.region_of(id)
-		if here != "" and here != str(place.region):
+		# (a gravestone can stand just outside the room its person kept to)
+		if here != "" and here != str(place.region) and not (Memorials.is_gone(id) and here == str(place.get("parent", ""))):
 			continue
 		done[id] = true
 		if not _walked(place):

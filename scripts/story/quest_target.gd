@@ -187,8 +187,11 @@ static func _target(quest: QuestData, region: String, route: String, point := ""
 	return {"quest": quest, "region": region, "hub": hub_of(region), "point": point, "route": route}
 
 
-## The region someone stands in now, from the story overlays.
+## The region someone stands in now, from the story overlays, or their
+## gravestone does (Memorials).
 static func region_of(character_id: String) -> String:
+	if Memorials.is_gone(character_id):
+		return Memorials.region_of(character_id)
 	_read_overlays()
 	var places: Array = _people.get(character_id, [])
 	if places.is_empty():

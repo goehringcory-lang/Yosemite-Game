@@ -167,7 +167,7 @@ func _at_the_counter(box: DialogueBox) -> String:
 	var who := []
 	var asks := []
 	for id: String in MATES:
-		if Friendship.hearts(id) >= int(MATES[id].hearts):
+		if Friendship.hearts(id) >= int(MATES[id].hearts) and not Memorials.is_gone(id):
 			who.append(id)
 			asks.append(MATES[id].ask)
 	asks.append("Show me my River Card")

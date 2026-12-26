@@ -174,11 +174,11 @@ func entries() -> Array[Dictionary]:
 		if festival.has("camp"):
 			where = str(HighSierraCamps.info(festival.camp).get("name", festival.camp.capitalize()))
 		elif host:
-			where = host.home_now(QuestLog.is_completed)
+			where = Memorials.home_of(host)
 		out.append({"id": "festival:" + festival.id, "kind": DAY, "name": festival.name,
 			"season": festival.season, "day": festival.day,
 			"hours": "%s to %s" % [Festivals._hour_text(festival.hours[0]), Festivals._hour_text(festival.hours[1])],
-			"where": where, "host": host.display_name if host else "",
+			"where": where, "host": host.display_name if host and not Memorials.is_gone(host.id) else "",
 			"color": CAMP_FESTIVAL_COLOR if festival.has("camp") else FESTIVAL_COLOR})
 	for key: String in Park.SEASONAL:
 		var road: Dictionary = Park.SEASONAL[key]

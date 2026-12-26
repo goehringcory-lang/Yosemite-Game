@@ -753,6 +753,7 @@ func _journal_page() -> void:
 	# the people of the park, and what's going on among them
 	_begin_chapter("People")
 	_friends()
+	_in_memory()
 	_heard_today()
 	_on_the_trail()
 	_trail_stories()
@@ -988,7 +989,9 @@ func _friends_hint() -> String:
 		if int(Friendship.points.get(character.id, 0)) <= 0:
 			continue
 		if HeartScenes.ready_for(character.id) > 0:
-			return "%s has something to tell you." % character.display_name
+			return ("A talk with %s is coming back to you. Visit the grave." if Memorials.is_gone(character.id) else "%s has something to tell you.") % character.display_name
+		if Memorials.is_gone(character.id):
+			continue
 		if best == null or int(Friendship.points[character.id]) > int(Friendship.points[best.id]):
 			best = character
 	if best == null:
@@ -1234,6 +1237,18 @@ func _keepers() -> void:
 			_sub("(Placeholder pending tribal review.)")
 
 
+## The people who have passed away (Memorials): when, where the stone is, and
+## what you saw through together.
+func _in_memory() -> void:
+	if Memorials.gone.is_empty():
+		return
+	_heading("In memory (%d)" % Memorials.gone.size())
+	for id: String in Memorials.gone:
+		_line("%s · passed away %s" % [Memorials._name(id), Memorials.day_text(id)])
+		_sub("The gravestone stands %s." % Memorials.near(id))
+		_sub("Together: %s." % ", ".join(Memorials.stories_with(id)))
+
+
 ## Everyone you've got to know, with their hearts (Friendship).
 func _friends() -> void:
 	var known: Array[CharacterData] = []
@@ -1282,6 +1297,8 @@ func _friends() -> void:
 ## A word after a friend's hearts: a heart scene waiting (HeartScenes), a
 ## gift given this week, or a close friend who saves you things; or "".
 static func friend_note(character_id: String) -> String:
+	if Memorials.is_gone(character_id):
+		return "a memory waits at the grave" if HeartScenes.ready_for(character_id) > 0 else "passed away"
 	if HeartScenes.ready_for(character_id) > 0:
 		return "has something to tell you"
 	if not Friendship.can_gift(character_id):
@@ -1769,7 +1786,7 @@ func _quests_page() -> void:
 			who.add_theme_constant_override("separation", 4)
 			who.add_child(_face(character.display_name, 24))
 			var name_label := Label.new()
-			var home := character.home_now(QuestLog.is_completed)
+			var home := Memorials.home_of(character)
 			name_label.text = character.display_name + ("  · %s" % home if home != "" else "")
 			name_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			who.add_child(name_label)

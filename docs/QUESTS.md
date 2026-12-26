@@ -58,6 +58,17 @@ A person asks for help, you do the steps, and they reward you (gear, items, reci
 
 **Native characters (Tenaya, Maggie Howard, Lucy Telles, Maria Lebrado, Carrie Bethel):** agents may write new dialogue, small talk, heart scenes, story-moment lines and habits for them (Cory, 2026-12-16). Write them like anyone else in the Register: from documented history, in their own era, as living people going about their work, never as spirits or a vanished people. No ceremonies, sacred stories, regalia or sacred objects, and use each nation's preferred spelling. `SmallTalk.AWAITING_REVIEW` still holds all five and keeps their small talk, heart scenes, echoes and cave rumors empty: when you write those lines for someone, take them off that list and update the tests that check it (`data_refs_test`, `friends_test`, `story_tree_test`). Existing lines may be updated where they need it, with the same care.
 
+## When their stories are done
+
+When the player has finished everything a historical person asks, that person passes away in the night and leaves a gravestone (`Memorials`, `scripts/story/memorials.gd`; `Gravestone`, `scripts/objects/gravestone.gd`).
+
+- **Who:** the 27 people in `Memorials.SITES`, all figures from history who have died. Nobody living and nobody invented is on it.
+- **When:** `Memorials.is_due`, checked each night. Every quest they give is finished, no quest still to do has a `talk` step that needs them, no board note of theirs is open, and they aren't on a raft trip with you. Someone with a heart scene ready waits up to three nights to tell it. Nobody passes while the last page, the cave or the supper is pending. One person goes a night, so an old save that's far along says its goodbyes a morning at a time.
+- **The stone:** *Look back* pages through their life, their Register pages, the quests and climbs you shared, what you told them, and the day they passed. *Leave something* takes a gift and lays flowers there for a week. The Journal's People chapter lists the stones under *In memory*, and the map marks them.
+- **What still works:** a yearly quest of theirs comes round at the stone, and heart scenes not yet heard are remembered there. Festivals, the Guardian's cave and the supper go on, with a line or a lantern for whoever is gone. Wren belays the climbs a partner who has died used to.
+
+**Adding a quest to someone on the list** keeps them alive until it's done, and nothing brings back someone who has already passed in a player's save: the new quest is then offered at their stone. **Adding a person:** give them an entry in `SITES` (the comment above it says what each key is), then run `memorials_test`, which checks that the stone stands clear and can be walked to. `tools/shots/gravestones_shot.tscn` photographs it.
+
 ## After the story
 
 The finale lands in the first fall, so most of the game's later seasons come after it. Two things fill them.
