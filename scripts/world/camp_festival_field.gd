@@ -15,6 +15,13 @@ const ANCHORS := {
 	"sunrise_prom": ["dining_tent", Vector2(0, 96)],
 	"beach_party": ["dining_tent", Vector2(0, 96)],
 	"space_camp": ["dining_tent", Vector2(96, 80)],
+	# High Camp Christmas, the same tree at each of the five (at Glen Aulin
+	# most of the open ground is up on the rocks behind the dining tent; this
+	# is the one place in camp with the room, between the first two cabins)
+	"camp_christmas": ["dining_tent", Vector2(0, 96)],
+	"camp_christmas:glen_aulin": ["camp", Vector2(-220, -20)],
+	# (nearer the door, clear of the lodgepoles by the tent cabins)
+	"camp_christmas:may_lake": ["dining_tent", Vector2(0, 48)],
 	# the setup crew at work (CampSetupCrew), in front of the dining tent
 	"setup": ["dining_tent", Vector2(0, 96)],
 	# the crews' traditions (CrewTraditionsField): the Fletcher Creek Classic
@@ -35,6 +42,7 @@ const FOOTPRINTS := {
 	"sunrise_prom": Rect2(-104, -24, 208, 104),
 	"beach_party": Rect2(-84, -24, 168, 96),
 	"space_camp": Rect2(-64, -24, 128, 96),
+	"camp_christmas": Rect2(-84, -24, 168, 88),
 	"setup": Rect2(-100, -24, 200, 96),
 	"classic": Rect2(-92, -4, 184, 76),
 	"sandwiches": Rect2(-36, -40, 72, 56),
@@ -117,7 +125,7 @@ func refresh() -> void:
 ## Where [param festival_id] is set up at [param camp] in [param region]
 ## (world position, on open ground), or INF.
 static func spot(region: Region, camp: String, festival_id: String) -> Vector2:
-	var anchor: Array = ANCHORS.get(festival_id, ["camp", Vector2.ZERO])
+	var anchor: Array = ANCHORS.get("%s:%s" % [festival_id, camp], ANCHORS.get(festival_id, ["camp", Vector2.ZERO]))
 	var marker := region.get_spawn(HighSierraCamps.marker(camp, anchor[0]))
 	if marker == null:
 		marker = region.get_spawn(HighSierraCamps.marker(camp, "camp"))

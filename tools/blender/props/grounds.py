@@ -589,6 +589,78 @@ def prom_banner(w, h):
     after(words)
 
 
+# High Camp Christmas (Summer 19): nobody cuts a tree in a wilderness, so the
+# crews hang green army blankets on a tent pole.
+@prop("high_sierra/festival/christmas_tree")
+def christmas_tree(w, h):
+    x, y = w / 2, 16
+    lathe(x, y, [(9, 0), (9.6, 1.5), (8.6, 8), (0.4, 8)], "wood", 20)
+    post(x, y, 0, 1.7, h * .93, "oldwood:z")
+    tiers = ((.09, .46, .46), (.33, .67, .35), (.56, .87, .24))
+    for k, (lo, hi, r) in enumerate(tiers):
+        r0 = w * r
+
+        def skirt(u, v, lo=lo, hi=hi, r0=r0, k=k):
+            a = u * math.tau
+            fold = 1 + .09 * math.sin(a * 9 + k * 1.7) * (1 - v)
+            q = r0 * (1 - v) ** .9 * fold + .8
+            return x + q * math.cos(a), y + q * math.sin(a) * .8, h * (lo + (hi - lo) * v) + 1.6 * math.sin(a * 9 + k) * (1 - v)
+        sheet(skirt, 90, 12, Mat("green", "cloth", gain=1.0), .8)
+        n = (7, 5, 4)[k]
+        for i in range(n):          # tin-lid and painted baubles along each hem
+            a = -math.pi * (i + .5) / n
+            q = r0 * .84
+            ball((x + q * math.cos(a), y + q * math.sin(a) * .8 - 1.6, h * (lo + (hi - lo) * .2)), 2.5,
+                 Mat(("red", "gold", "blue", "white", "pink")[(i * 2 + k) % 5], "metal", gain=1.25), 12)
+        # popcorn on a string, looped across the front
+        for i in range(13):
+            t = i / 12
+            a = -math.pi * (.06 + .88 * t)
+            q = r0 * .74
+            ball((x + q * math.cos(a), y + q * math.sin(a) * .8 - 1.4, h * (lo + (hi - lo) * (.56 - .09 * math.sin(t * math.pi)))), 1.05,
+                 Mat("white", "matte", gain=1.3, edge=False), 8)
+    star = []
+    for i in range(10):
+        a, r = math.pi / 2 + i * math.pi / 5, (7.4 if i % 2 == 0 else 3.2)
+        star.append((x + r * math.cos(a), h * .915 + r * math.sin(a)))
+    plate(star, y - 1.5, 1.6, Mat("steel", "metal", gain=1.3), .3)
+
+
+@prop("high_sierra/festival/christmas_presents")
+def christmas_presents(w, h):
+    def parcel(px, py, pw, pd, ph, wrap, ribbon, turn=0):
+        with at(px, py, 0, (0, 0, turn)):
+            box(-pw / 2, -pd / 2, 0, pw, pd, ph, Mat(wrap, "cloth", gain=1.1), .5)
+            box(-1.1, -pd / 2 - .35, -.1, 2.2, pd + .7, ph + .5, Mat(ribbon, "cloth", gain=1.2), .2)
+            for s in (-1, 1):
+                ball((s * 2.5, 0, ph + 1.6), (2.4, 1.4, 1.5), Mat(ribbon, "cloth", gain=1.25), 10)
+    parcel(13, 12, 17, 11, 11, "red", "white", 6)
+    parcel(32, 16, 16, 11, 16, "blue", "gold", -5)
+    parcel(52, 14, 19, 12, 9, "canvas", "red", 4)
+    parcel(67, 9, 12, 9, 12, "gold", "red", -8)
+    parcel(24, 4, 12, 8, 7, "canvas", "green", 10)
+    parcel(42, 4, 13, 8, 6, "pink", "white", -6)
+
+
+@prop("high_sierra/festival/christmas_socks", fit=False)
+def christmas_socks(w, h):
+    for x in (3, w - 3):
+        post(x, 3, 0, 1.9, h - 3)
+
+    def line(t):
+        return 3 + (w - 6) * t, h - 6 - 6 * math.sin(t * math.pi)
+    tube([(line(i / 24)[0], 3, line(i / 24)[1]) for i in range(25)], .5, Mat("canvas", thin=1.8), 5)
+    ramps = ("red", "stone", "green", "white", "blue", "red", "orange", "olive", "red")
+    for i, ramp in enumerate(ramps):
+        x, z = line((i + .7) / (len(ramps) + .4))
+        m = Mat(ramp, "cloth", gain=1.15)
+        d = 1 if i % 2 else -1
+        leg = [(x - 2.9, z), (x + 2.9, z), (x + 2.9, z - 9), (x + 2.9 + (3.6 if d > 0 else 0), z - 11.5), (x + 2.9 + (3.6 if d > 0 else 0), z - 15),
+               (x - 2.9 - (3.6 if d < 0 else 0), z - 15), (x - 2.9 - (3.6 if d < 0 else 0), z - 11.5), (x - 2.9, z - 9)]
+        plate(leg, 1.4, 2.2, m, .7)
+        plate([(x - 3.3, z + .8), (x + 3.3, z + .8), (x + 3.3, z - 2.6), (x - 3.3, z - 2.6)], .9, 3, Mat("white" if ramp != "white" else "red", "cloth", gain=1.2), .4)
+
+
 # ---------------------------------------------------------------- stones and stumps
 @prop("buildings/headstone_0", "buildings/headstone_1", "buildings/headstone_2")
 def headstone(w, h):

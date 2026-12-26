@@ -15,6 +15,10 @@ extends Node2D
 ##   dancing in the afternoon and lanterns at dusk.
 ## - Space Camp (Vogelsang): the cardboard rocket; at night guests looking up
 ##   by red headlamp light (red keeps your eyes dark-adapted).
+## - High Camp Christmas (all five): a tree of green army blankets on a tent
+##   pole (nobody cuts one in a wilderness), parcels under it, everybody's
+##   hiking socks on a line, guests swapping presents, and one of the crew as
+##   Santa. The lights come on as it gets dark.
 ## No speakers, and lanterns and solar string lights only (Megatron is the
 ## one fire).
 
@@ -25,12 +29,17 @@ const GUESTS := ["visitor_backpacker", "traveler_thru_hiker", "traveler_day_hike
 	"visitor_photographer", "hetchy_backpacker", "visitor_tourist", "traveler_camp_kid",
 	"visitor_painter", "visitor_angler"]
 const LOOKS := "res://data/characters/visitors/%s.tres"
+## The crew member in the Santa hat and beard (tools/art32/camp_life_people.gd).
+const SANTA_LOOK := {"skin": "e0ac7e", "hair": "f0ece0", "beard": "long", "beard_color": "f0ece0", "hat": "toboggan", "hat_color": "c0302a",
+	"hat_band": "f5eee0", "top": "c0302a", "top_style": "coat", "top2": "f0ece0", "bottom": "8a2a24", "belt": "2a2420", "shoes": "2a2420"}
+const SANTA_SHEET := "res://assets/sprites/people/camp_life/santa.png"
 const WARM := Color(1.0, 0.78, 0.45)
 const RED_LAMP := Color(1.0, 0.25, 0.2)
 
 ## Where everything stands, from the site's middle, for each festival:
 ## "prop" the big piece, "lights" lantern poles, "guests" [offset, pose,
-## facing], with pose cheer / sway / dance / play / look_up.
+## facing], with pose cheer / sway / dance / play / look_up, swap_a and
+## swap_b (two facing each other, handing presents over and back) or santa.
 const LAYOUTS := {
 	"megatron": {
 		"lights": [Vector2(-70, 10), Vector2(70, 10), Vector2(0, 52)],
@@ -54,6 +63,12 @@ const LAYOUTS := {
 		"guests": [[Vector2(-44, 30), "look_up", "up"], [Vector2(-16, 52), "look_up", "up"], [Vector2(20, 40), "look_up", "up"],
 			[Vector2(48, 58), "look_up", "up"], [Vector2(-56, 64), "look_up", "up"]],
 	},
+	"camp_christmas": {
+		"lights": [Vector2(-82, 14), Vector2(82, 14)],
+		"guests": [[Vector2(-72, 40), "swap_a", "right"], [Vector2(-44, 40), "swap_b", "left"],
+			[Vector2(44, 44), "swap_a", "right"], [Vector2(72, 44), "swap_b", "left"],
+			[Vector2(-20, 62), "cheer", "up"], [Vector2(-52, 12), "santa", "down"]],
+	},
 }
 
 static var _glow: GradientTexture2D
@@ -65,6 +80,8 @@ var burn: MegatronBurn
 var guests: Array[Node2D] = []
 var _clock := 0.0
 var _lights: Array[PointLight2D] = []
+## The lanterns wait for dark (a party that starts in the morning).
+var _at_dusk := false
 
 
 func _init() -> void:
@@ -130,19 +147,42 @@ func setup(region: Region, center_local: Vector2, for_state: String) -> void:
 			if Festivals.is_ready(Festivals.get_festival("space_camp")):
 				# the scope you carried up, on its tripod by the rocket
 				_prop("scope_tripod.png", Vector2(40, 4), Vector2(20, 6), "Scope")
+		Festivals.CHRISTMAS_ID:
+			_prop("christmas_socks.png", Vector2(0, -14), Vector2.ZERO, "StockingLine")
+			_prop("christmas_tree.png", Vector2.ZERO, Vector2(44, 12), "ChristmasTree")
+			_prop("christmas_presents.png", Vector2(8, 12), Vector2(70, 8), "Presents")
+			var strings := _StringLights.new(Vector2(-2, -84), Vector2(-84, -22), Vector2(2, -84), Vector2(84, -22), on)
+			strings.at_dusk = true
+			add_child(strings)
+			if on:
+				# all those little bulbs, as one glow on the tree
+				var glow := PointLight2D.new()
+				glow.name = "TreeGlow"
+				glow.texture = _glow_texture()
+				glow.texture_scale = 2.0
+				glow.color = WARM.darkened(0.35)
+				glow.position = Vector2(0, -40)
+				add_child(glow)
+				_lights.append(glow)
 	if not on:
 		return
 	var grid := WalkGrid.of(region)
 	var center_world := region.to_global(center_local)
 	for at: Vector2 in layout.get("lights", []):
 		add_child(_lantern(at, RED_LAMP if festival_id == "space_camp" else WARM))
+	_at_dusk = festival_id == Festivals.CHRISTMAS_ID
 	var looks := GUESTS.duplicate()
 	var i := 0
 	for guest: Array in layout.get("guests", []):
 		var look: CharacterData = load(LOOKS % looks[(i + hash(festival_id)) % looks.size()]) \
 			if ResourceLoader.exists(LOOKS % looks[(i + hash(festival_id)) % looks.size()]) else null
+		if guest[1] == "santa":
+			look = CharacterData.new()
+			look.sprite_sheet = load(SANTA_SHEET)
 		var spot := grid.nearest_open(center_world + guest[0], 4)
-		var figure := _Guest.new(look, guest[1], guest[2], float(i) * 0.37)
+		# two swapping presents keep the same time
+		var offset := float(i / 2) * 2.3 if str(guest[1]).begins_with("swap") else float(i) * 0.37
+		var figure := _Guest.new(look, guest[1], guest[2], offset)
 		figure.name = "Guest%d" % i
 		figure.position = (spot if spot != Vector2.INF else center_world + guest[0]) - center_world
 		add_child(figure)
@@ -204,18 +244,29 @@ static func _glow_texture() -> GradientTexture2D:
 func _process(delta: float) -> void:
 	_clock += delta
 	# lantern flames flicker a little
+	var gate := NightLight.sun_gate() if _at_dusk else 1.0
 	for i in _lights.size():
-		_lights[i].energy = 0.85 + 0.08 * sin(_clock * 7.0 + i * 1.7) + 0.04 * sin(_clock * 13.0 + i)
+		_lights[i].visible = gate > 0.0
+		_lights[i].energy = gate * (0.85 + 0.08 * sin(_clock * 7.0 + i * 1.7) + 0.04 * sin(_clock * 13.0 + i))
 
 
 ## A guest at the party: a sprite from a visitor's sheet doing one thing
 ## over and over (cheering Megatron on, slow-dancing, dancing, playing an
-## instrument, looking up at the stars).
+## instrument, looking up at the stars, swapping presents).
 class _Guest extends Node2D:
+	## A swap, in seconds: one holds a parcel (HOLD), hands it over (HAND),
+	## and the other holds it up; then the other hands one back. APART is how
+	## far they stand from each other.
+	const SWAP := 8.0
+	const HOLD := 1.4
+	const HAND := 0.7
+	const APART := 28.0
+	const PARCELS := [[Color("c04a3a"), Color("f0eadb")], [Color("417ea4"), Color("efcb4c")]]
 	var pose := "cheer"
 	var facing := Vector2i.DOWN
 	var phase := 0.0
 	var _sprite: Sprite2D
+	var _parcel: _Parcel
 	var _clock := 0.0
 
 	func _init(look: CharacterData, for_pose: String, face: String, offset: float) -> void:
@@ -228,6 +279,28 @@ class _Guest extends Node2D:
 			_sprite.offset = Vector2(0, -22)
 			add_child(_sprite)
 			LitSprites.attach_sprite(_sprite)
+		if pose.begins_with("swap") or pose == "santa":
+			_parcel = _Parcel.new(PARCELS[0 if pose == "swap_a" else 1])
+			add_child(_parcel)
+
+	## Someone in a swap at [param t] seconds into it: the first half,
+	## swap_a's parcel goes across; the second half, swap_b's comes back.
+	## Returns the column to show, and puts their own parcel in their hands,
+	## between the two, or held up by the other one.
+	func _swap(t: float) -> int:
+		var half := SWAP / 2.0
+		var since := fposmod(t if pose == "swap_a" else t - half, SWAP)
+		var giving := since < half
+		if not giving:
+			since -= half
+		var across := clampf((since - HOLD) / HAND, 0.0, 1.0)
+		_parcel.visible = giving
+		_parcel.position = Vector2(facing.x * lerpf(9.0, APART if across >= 1.0 else APART - 9.0, across), -46.0 if across >= 1.0 else -13.0)
+		if across > 0.0 and across < 1.0:
+			return CharacterSheet.Col.REACH
+		if giving:
+			return CharacterSheet.Col.CARRY if across <= 0.0 else CharacterSheet.Col.STAND
+		return CharacterSheet.Col.STAND if across <= 0.0 else CharacterSheet.Col.ARMS_UP
 
 	func _process(delta: float) -> void:
 		_clock += delta
@@ -252,12 +325,40 @@ class _Guest extends Node2D:
 				lift = absf(sin(t * PI * 2.0)) * 1.0
 			"look_up":
 				col = CharacterSheet.Col.BLINK if CharacterSheet.blinking(t, hash(name)) else CharacterSheet.Col.STAND
+			"swap_a", "swap_b":
+				col = _swap(fposmod(t, SWAP))
+			"santa":
+				# a parcel in his arms, and a wave now and then
+				var waving := fposmod(t, 7.0) < 2.4
+				_parcel.visible = not waving
+				_parcel.position = Vector2(0, -13)
+				col = CharacterSheet.Col.CARRY if not waving else \
+					(CharacterSheet.Col.WAVE_A if int(t * 4.0) % 2 == 0 else CharacterSheet.Col.WAVE_B)
 		_sprite.frame = CharacterSheet.frame(_sprite.texture, facing, col)
 		_sprite.position = Vector2(roundf(sway), -roundf(lift))
 		queue_redraw()
 
 	func _draw() -> void:
 		GroundShadow.draw_under(self)
+
+
+## A present in somebody's hands: paper and a ribbon, [paper, ribbon].
+class _Parcel extends Node2D:
+	var _paper: Color
+	var _ribbon: Color
+
+	func _init(colors: Array) -> void:
+		name = "Parcel"
+		_paper = colors[0]
+		_ribbon = colors[1]
+
+	func _draw() -> void:
+		draw_rect(Rect2(-6, -5, 12, 10), Color("2c1b1a"))
+		draw_rect(Rect2(-5, -4, 10, 8), _paper)
+		draw_rect(Rect2(-5, 2, 10, 2), _paper.darkened(0.25))
+		draw_rect(Rect2(-1, -4, 2, 8), _ribbon)
+		draw_rect(Rect2(-3, -7, 2, 2), _ribbon)
+		draw_rect(Rect2(1, -7, 2, 2), _ribbon)
 
 
 ## A lantern on a pole (a pack-out lantern, not a torch).
@@ -283,6 +384,8 @@ class _Lantern extends Node2D:
 class _StringLights extends Node2D:
 	var spans: Array = []
 	var lit := false
+	## Lit only once the sun's down (NightLight.sun_gate).
+	var at_dusk := false
 	var _clock := 0.0
 
 	func _init(a1: Vector2, b1: Vector2, a2: Vector2, b2: Vector2, on: bool) -> void:
@@ -298,6 +401,7 @@ class _StringLights extends Node2D:
 
 	func _draw() -> void:
 		var colors := [Color("ffd86a"), Color("f2a6c0"), Color("a8d0f0"), Color("b8f0a0")]
+		var glowing := lit and (not at_dusk or NightLight.sun_gate() > 0.3)
 		for span: Array in spans:
 			var a: Vector2 = span[0]
 			var b: Vector2 = span[1]
@@ -313,7 +417,10 @@ class _StringLights extends Node2D:
 				var t := i / 12.0
 				var p := (a.lerp(b, t) + Vector2(0, sin(t * PI) * 8.0 + 2)).round()
 				var c: Color = colors[i % colors.size()]
-				if lit:
+				if glowing:
+					if at_dusk:
+						# bright enough to read through the night's tint
+						c = Color(c.r * 2.4, c.g * 2.4, c.b * 2.4)
 					var twinkle := 0.75 + 0.25 * sin(_clock * 2.0 + i * 1.3)
 					draw_circle(p, 3.5, Color(c.r, c.g, c.b, 0.25 * twinkle))
 					draw_rect(Rect2(p - Vector2(1, 1), Vector2(2, 3)), c.lightened(0.3))

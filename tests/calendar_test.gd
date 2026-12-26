@@ -81,6 +81,17 @@ func test_board() -> void:
 	Calendar.read_board("TuolumneBoard")
 	check(Calendar.is_known("hsc_season") and Calendar.is_known("ice_season") and not Calendar.is_known("festival:sunrise_prom"), "Tuolumne's board posts the camps' season and the ice, not the camps' parties")
 	check(Calendar.is_known("hsc_setup") and Calendar.is_known("hsc_open:vogelsang"), "...and with the camps' season come the setup crew's days and each camp's opening")
+	check(not Calendar.is_known("festival:camp_christmas"), "...nor, in spring, High Camp Christmas")
+	var was := [GameClock.season, GameClock.day]
+	GameClock.season = GameClock.Season.SUMMER
+	GameClock.day = 10
+	text = Calendar.read_board("TuolumneBoard")
+	var christmas := Calendar.get_entry("festival:camp_christmas")
+	check(Calendar.is_known("festival:camp_christmas") and text.contains("A flyer: High Camp Christmas") and christmas.date == "July 31" and christmas.day == 19 and christmas.where == "every High Sierra Camp",
+		"in July its flyer's up in Tuolumne: July 31, every camp")
+	Calendar.known.erase("festival:camp_christmas")
+	GameClock.season = was[0]
+	GameClock.day = was[1]
 	check(Calendar.read_board("SomeOtherBoard") == "", "a board that posts nothing adds nothing")
 
 
@@ -108,6 +119,7 @@ func test_hearing() -> void:
 	QuestLog.unlocks.append("hsc_visit_vogelsang")
 	QuestLog.changed.emit()
 	check(Calendar.is_known("festival:space_camp") and Calendar.heard("festival:space_camp") == "on the camp's chalkboard", "visiting Vogelsang, its chalkboard has Space Camp")
+	check(Calendar.heard("festival:camp_christmas") == "on the camp's chalkboard", "...and High Camp Christmas, as every camp's does")
 	# seeing it
 	QuestLog.unlocks.append("saw_horsetail")
 	QuestLog.changed.emit()

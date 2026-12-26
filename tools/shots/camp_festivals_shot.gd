@@ -2,11 +2,12 @@ extends Node
 ## Screenshots of the High Sierra Camps' festivals (Festivals.CAMP_FESTIVALS,
 ## CampFestivalSite): Megatron going up at Glen Aulin and finished on the
 ## night, Sunrise Prom with the dance choice, the Merced Lake Beach Party and
-## Space Camp at Vogelsang, the recycling cage and costume trunk the
+## Space Camp at Vogelsang, High Camp Christmas at all five, the recycling cage and costume trunk the
 ## lead-up quests send you to, and the journal's camps calendar.
 ## Needs a window (not --headless):
 ##   SHOT_DIR=/tmp/shots xvfb-run -a godot --path . res://tools/shots/camp_festivals_shot.tscn
-## SHOT_ONLY=<festival id> takes just that one.
+## SHOT_ONLY=<festival id> takes just that one; SHOT_CAMPS=may_lake,sunrise
+## just those camps' Christmas.
 
 
 func _env(key: String, fallback: String) -> String:
@@ -21,13 +22,15 @@ func _snap(dir: String, shot_name: String, frames := 20) -> void:
 
 ## Goes to [param id]'s camp on [param day] of its season at [param hour],
 ## and stands you [param from] the middle of its dressing.
-func _go(world: Node, id: String, hour: float, from: Vector2, day := -1) -> CampFestivalSite:
+func _go(world: Node, id: String, hour: float, from: Vector2, day := -1, camp := "") -> CampFestivalSite:
 	var festival := Festivals.get_festival(id)
+	if camp == "":
+		camp = festival.camp
 	GameClock.year = 1
 	GameClock.season = festival.season
 	GameClock.day = festival.day if day < 0 else day
 	GameClock.minutes = int(hour * 60.0)
-	await world.go_to_region(HighSierraCamps.region_of(festival.camp), HighSierraCamps.marker(festival.camp, "camp"))
+	await world.go_to_region(HighSierraCamps.region_of(camp), HighSierraCamps.marker(camp, "camp"))
 	GameClock.paused = true
 	GameClock.minutes = int(hour * 60.0)
 	GameClock._elapsed = 0.0
@@ -107,6 +110,36 @@ func _ready() -> void:
 		QuestLog.unlocks.append("hsc_scope_delivered")
 		await _go(world, "space_camp", 20.6, Vector2(0, 104))
 		await _snap(dir, "space_camp", 40)
+	if only in ["", "camp_christmas"]:
+		var camps := _env("SHOT_CAMPS", ",".join(Festivals.CHRISTMAS.camps.keys())).split(",")
+		for camp in camps:
+			await _go(world, "camp_christmas", 11.0, Vector2(0, 100), -1, camp)
+			await _snap(dir, "christmas_%s" % camp, 40)
+		await _go(world, "camp_christmas", 20.8, Vector2(0, 100), -1, camps[-1])
+		await _snap(dir, "christmas_night", 40)
+		Inventory.add("bread_pudding", 1)
+		Inventory.add("dried_apricots", 2)
+		Wardrobe.wear(Festivals.SANTA_HAT)
+		var box := DialogueBox.open(world.player)
+		world.player.can_act = false
+		Festivals.camp_talk(box, "hsc_%s_manager" % camps[-1])
+		for i in 300:
+			await get_tree().process_frame
+			if not box._options.is_empty():
+				break
+			box.reveal_all()
+			if i % 12 == 11:
+				box.press()
+		await _snap(dir, "christmas_swap", 6)
+		box.press()
+		for i in 60:
+			await get_tree().process_frame
+			box.reveal_all()
+			if i % 12 == 11:
+				box.press()
+		await _snap(dir, "christmas_open", 6)
+		box.close()
+		world.player.can_act = true
 	if only in ["", "stashes"]:
 		# where the quests find their things in the Valley
 		for spot: Array in [["yosemite_village", "village_store", Vector2(3010, 1160), "cage"], ["ahwahnee_dining_room", "from_lobby", Vector2(170, 360), "trunk"]]:

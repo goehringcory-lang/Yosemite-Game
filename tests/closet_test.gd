@@ -107,8 +107,8 @@ func test_sources() -> void:
 	var finds := _find_rewards()
 	for id in _catalog():
 		var from := int(offers.has(id)) + int(quests.has(id)) + int(finds.has(id)) + int(id == Rafting.CAP) \
-			+ int(id == Museum.reward_item())
-		check(from >= 1, "%s can be had (shop, quest, find, a full River Card or a full Museum card)" % id)
+			+ int(id == Museum.reward_item()) + int(id == Festivals.SANTA_HAT)
+		check(from >= 1, "%s can be had (shop, quest, find, a full River Card, a full Museum card or High Camp Christmas)" % id)
 		if Wardrobe.is_shiny(id):
 			check(finds.has(id) and not offers.has(id) and not quests.has(id), "shiny %s is only found, never bought or given" % id)
 	check(offers.size() > 0 and quests.size() >= 6, "%d quests give clothes" % quests.size())
