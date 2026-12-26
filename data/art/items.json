@@ -387,6 +387,26 @@
 		4,
 		9
 	],
+	"res://assets/sprites/gear/ornament_glen_aulin.png|0,0": [
+		2,
+		14
+	],
+	"res://assets/sprites/gear/ornament_may_lake.png|0,0": [
+		3,
+		14
+	],
+	"res://assets/sprites/gear/ornament_merced_lake.png|0,0": [
+		5,
+		14
+	],
+	"res://assets/sprites/gear/ornament_sunrise.png|0,0": [
+		4,
+		14
+	],
+	"res://assets/sprites/gear/ornament_vogelsang.png|0,0": [
+		6,
+		14
+	],
 	"res://assets/sprites/gear/paper_corsage.png|0,0": [
 		10,
 		4
@@ -802,6 +822,10 @@
 	"res://assets/sprites/wardrobe/rain_shell.png|0,0": [
 		5,
 		8
+	],
+	"res://assets/sprites/wardrobe/santa_hat.png|0,0": [
+		7,
+		14
 	],
 	"res://assets/sprites/wardrobe/sport_harness.png|0,0": [
 		15,

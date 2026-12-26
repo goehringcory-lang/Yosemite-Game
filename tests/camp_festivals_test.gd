@@ -49,6 +49,7 @@ func _ready() -> void:
 	await test_cobble()
 	await test_prom()
 	await test_beach_and_space()
+	await test_christmas()
 	test_save()
 	test_dressing()
 	await test_room()
@@ -92,7 +93,8 @@ func test_definitions() -> void:
 		check(ok and not dates.has(key), "%s: a built camp, its manager hosts, open season, done by quiet hours, real items, its own day" % festival.name)
 		dates[key] = festival.id
 	check(Festivals.get_festival("megatron").season == GameClock.Season.FALL, "Megatron is the last, the night before the camps close")
-	check(Festivals.all().size() == Festivals.FESTIVALS.size() + 4, "the calendar has the Valley's and the camps'")
+	check(not dates.has("%d-%d" % [Festivals.CHRISTMAS.season, Festivals.CHRISTMAS.day]), "High Camp Christmas has a day of its own")
+	check(Festivals.all().size() == Festivals.FESTIVALS.size() + 5, "the calendar has the Valley's, the camps' and High Camp Christmas")
 
 
 ## Each festival's lead-up quest: given in the Valley, in summer, by
@@ -292,6 +294,60 @@ func test_beach_and_space() -> void:
 	check(not Festivals.has_camp_talk("hsc_may_lake_manager"), "May Lake has no party tonight")
 
 
+## High Camp Christmas (July 31): all five camps on the one day, a present
+## in and a present out at each.
+func test_christmas() -> void:
+	NewGame.reset()
+	var christmas := _on(Festivals.CHRISTMAS_ID, 12)
+	var camps: Array = christmas.camps.keys()
+	var all_camps := HighSierraCamps.all()
+	check(camps.size() == 5 and all_camps.size() == 5 and all_camps.all(func(c: String) -> bool: return camps.has(c)), "all five camps keep Christmas")
+	check(Festivals.today().id == Festivals.CHRISTMAS_ID and Festivals.is_on() and christmas.date == "July 31" and christmas.day == roundi(61.0 / 92.0 * 28.0),
+		"July 31 is Summer 19: 61 days into a 92-day summer")
+	check(Festivals.hours_text(christmas) == "7 AM to 9 PM, at every High Sierra Camp", "the morning's word says where: %s" % Festivals.hours_text(christmas))
+	check(Festivals.talk_points(10) == 10 and Festivals.talk_to("").is_empty(), "it's the camps' own, not the Valley's")
+	for camp: String in camps:
+		var part := Festivals.christmas_at(camp)
+		var ok: bool = HighSierraCamps.is_open(camp) and Festivals.host_of(part) != null and ItemDB.get_item(part.ornament) != null
+		ok = ok and part.treat.keys().all(func(id: String) -> bool: return ItemDB.get_item(id) != null)
+		ok = ok and CampFestivalSite.state_for(camp) == "camp_christmas:day:on"
+		ok = ok and Festivals.has_camp_talk("hsc_%s_manager" % camp) and Festivals.has_camp_talk("hsc_%s_cook" % camp) and Festivals.has_camp_talk("hsc_%s_housekeeper" % camp)
+		check(ok, "%s is open, dressed, and its crew has something to say" % camp)
+	# a present from your pack
+	Inventory.add("bread_pudding", 2)
+	Inventory.add("lamon_apple", 1)
+	check(Festivals.presents_to_give() == PackedStringArray(["bread_pudding"]), "you can wrap food, not story things")
+	var box := await _talk("hsc_glen_aulin_manager", -1)
+	check(Inventory.count("bread_pudding") == 2 and not Festivals.went_this_year("camp_christmas:glen_aulin") and box.text().contains("till nine"), "backing out keeps the swap for later")
+	box = await _talk("hsc_glen_aulin_manager")
+	# (one given, one in the parcel)
+	check(Inventory.count("bread_pudding") == 2 and Inventory.count("ornament_glen_aulin") == 1 and box.asked[0][1].size() == 2, "Glen Aulin: a bread pudding in, the Pie-Tin Star and a bread pudding out")
+	check(Inventory.count(Festivals.SANTA_HAT) == 1 and Wardrobe.is_worn(Festivals.SANTA_HAT), "...and a Santa hat, on your head")
+	check(not Festivals.has_camp_talk("hsc_glen_aulin_manager") and Festivals.has_camp_talk("hsc_glen_aulin_cook") and Festivals.has_camp_talk("hsc_may_lake_manager"),
+		"once at each camp: May Lake still has one for you")
+	# empty-handed
+	Inventory.remove("bread_pudding", 2)
+	box = await _talk("hsc_may_lake_manager")
+	check(box.text().contains("one hour of dishes") and Inventory.count("ornament_may_lake") == 1 and Inventory.count(Festivals.SANTA_HAT) == 1, "with nothing to wrap, an IOU for the dishes will do (and one hat's enough)")
+	for camp: String in ["sunrise", "merced_lake", "vogelsang"]:
+		box = await _talk("hsc_%s_manager" % camp, 99)
+	check(Festivals.christmas_camps().size() == 5 and box.text().contains("All five camps") and Festivals.went_this_year(Festivals.CHRISTMAS_ID), "all five in one day gets a word")
+	# next year
+	GameClock.year = 2
+	var bars := Inventory.count("chocolate_bar")
+	check(Festivals.christmas_camps().is_empty() and Festivals.has_camp_talk("hsc_glen_aulin_manager"), "it comes round again next year")
+	await _talk("hsc_glen_aulin_manager", 99)
+	check(Inventory.count("ornament_glen_aulin") == 1 and Inventory.count("chocolate_bar") == bars + 1, "...with chocolate, since you have the ornament")
+	var saved := Festivals.save_data()
+	Festivals.start_new_game()
+	Festivals.load_data(saved)
+	check(Festivals.christmas_camps() == PackedStringArray(["glen_aulin"]), "which camps you've been to survives a save")
+	GameClock.minutes = 21 * 60
+	check(not Festivals.has_camp_talk("hsc_may_lake_manager") and CampFestivalSite.state_for("may_lake") == "camp_christmas:day", "at nine it's over, the tree still up")
+	GameClock.day += 1
+	check(CampFestivalSite.state_for("may_lake") == "" and not Festivals.has_camp_talk("hsc_may_lake_cook"), "...and gone the next day")
+
+
 func test_save() -> void:
 	NewGame.reset()
 	GameClock.year = 1
@@ -366,5 +422,23 @@ func test_room() -> void:
 				site.setup(region, region.to_local(at), state)
 				check(site.get_node_or_null("Scope") != null, "...and once it's up there, it's on its tripod by the rocket")
 				QuestLog.unlocks.erase("hsc_scope_delivered")
+		region.queue_free()
+		await get_tree().process_frame
+	# High Camp Christmas, at each of the five
+	for camp: String in Festivals.CHRISTMAS.camps:
+		var region: Region = load("res://scenes/regions/%s.tscn" % HighSierraCamps.region_of(camp)).instantiate()
+		add_child(region)
+		for i in 3:
+			await get_tree().physics_frame
+		var id := Festivals.CHRISTMAS_ID
+		var at := CampFestivalField.spot(region, camp, id)
+		check(at != Vector2.INF and CampFestivalField._room(WalkGrid.of(region), at, CampFestivalField.FOOTPRINTS[id]), "the Christmas tree has room at %s" % camp)
+		var tent := region.get_spawn(HighSierraCamps.marker(camp, "dining_tent")).global_position
+		check(at.distance_to(tent) < 200.0 and at.y > tent.y, "...down in camp, in front of the dining tent (%s from it)" % (at - tent))
+		var site := CampFestivalSite.new()
+		region.entities.add_child(site)
+		site.setup(region, region.to_local(at), "%s:day:on" % id)
+		check(site.get_node_or_null("ChristmasTree") != null and site.get_node_or_null("Presents") != null and site.guests.size() == CampFestivalSite.LAYOUTS[id].guests.size(),
+			"...with presents under it and people swapping them")
 		region.queue_free()
 		await get_tree().process_frame

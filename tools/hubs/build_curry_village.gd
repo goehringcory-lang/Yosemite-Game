@@ -497,8 +497,14 @@ func _place_cabins() -> void:
 			continue
 		_cabin(bx, _cf(10.4) - rng.randf() * 0.8, _tents, bx > 60)
 		_tents += 1
-	# Wood cabins along the west and east edges.
-	for spot in [[5, 28], [82, 27], [4, 34], [88, 28]]:
+	# Two of those land on top of the first row's tents: take them out again.
+	for double in ["TentCabin41", "Chair41", "TentCabin42"]:
+		var prop := _entities.get_node_or_null(double)
+		if prop:
+			_entities.remove_child(prop)
+			prop.free()
+	# Wood cabins along the west and east edges, one of them in the orchard.
+	for spot in [[5, 28], [82, 27], [4, 34]]:
 		var cabin := prop_body("Cabin%d_%d" % [spot[0], spot[1]], CS + "cabin_%s.png" % ["a", "b"][int(spot[0]) % 2], [base_rect(Vector2(34, 10))])
 		cabin.position = foot(spot[0], _p(spot[1]))
 		_entities.add_child(cabin)

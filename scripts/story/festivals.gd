@@ -33,6 +33,10 @@ extends Node
 ##   King Cobra and a bottle of whiskey) and he hands you the torch
 ##   ([constant LIGHTER], [method _light_megatron]).
 ## Each has a lead-up quest given in the Valley (see CAMP_FESTIVALS).
+## - High Camp Christmas ([constant CHRISTMAS]), on July 31 (Summer 19), is
+##   at all five camps at once: the crews are scattered by December, so they
+##   keep Christmas now. Put a present under a camp's tree and you take one
+##   home, at each camp you get to that day. It needs no quest.
 ## Each camp's crew is dressed for it (CampFestivalField) and has something
 ## to say that day (camp_talk). Wilderness rules hold otherwise: no amplified
 ## music, and everything (Megatron's ash too) packs out on the mules.
@@ -205,6 +209,74 @@ const CAMP_FESTIVALS := [
 		},
 		"reward": {"megatron_ear": 1, "chocolate_bar": 2, "bread_pudding": 1}, "points": 100},
 ]
+## High Camp Christmas (asked for by Cory): July 31 at every High Sierra
+## Camp. A season's 28 days stand for about 92 real ones, June through
+## August for summer, so July 31 falls on Summer 19. Shaped like the other
+## festivals, but "camps" holds each camp's own part: what its manager says
+## ("lines"), what they say once you've swapped ("after_lines": each camp's
+## crew sends the next one a present), the rest of the crew's lines, and the
+## present under the tree for you ("ornament", once, and "treat"). camp_today
+## gives a camp its part with the shared keys filled in.
+const CHRISTMAS_ID := "camp_christmas"
+const SANTA_HAT := "santa_hat"
+## How many of the things in your pack you're offered to wrap.
+const WRAP_CHOICES := 5
+const CHRISTMAS := {"id": CHRISTMAS_ID, "name": "High Camp Christmas", "date": "July 31", "season": 1, "day": 19, "hours": [7, 21],
+	"host": "", "points": 0,
+	"lines": [
+		"In December we're all scattered, so the camps keep Christmas in July. Same day, all five of them.",
+		"You put a present under the tree and you take one home. Anything from your pack will do.",
+	],
+	"camps": {
+		"glen_aulin": {
+			"lines": ["Merry Christmas! It's July 31, the river's warm enough to swim, and the stockings are up."],
+			"after_lines": ["Our box for May Lake went out on a mule this morning. They'll never guess it's socks."],
+			"crew": {
+				"cook": ["Christmas pancakes. They're regular pancakes, but I sing while I flip them."],
+				"housekeeper": ["The tree's three army blankets on a tent pole. Nobody cuts a real one out here, not even for Christmas."],
+			},
+			"ornament": "ornament_glen_aulin", "treat": {"bread_pudding": 1}},
+		"may_lake": {
+			"lines": ["Merry Christmas! It's July 31, and Jenn has had the carols going since breakfast."],
+			"after_lines": ["Glen Aulin sent us socks. They send socks every year. Ours to Sunrise is much better, and I'm not telling."],
+			"crew": {
+				"cook": ["Honey cake for everybody. Brian has been guarding it, so count the slices."],
+				"housekeeper": ["I wrapped mine in an old topo map. You can open it, but you have to fold it back up."],
+			},
+			"ornament": "ornament_may_lake", "treat": {"wildflower_honey_cake": 1}},
+		"sunrise": {
+			"lines": ["Merry Christmas! July 31, and you're right on time. Presents under the tree, stockings on the line."],
+			"after_lines": ["May Lake sent us a jigsaw puzzle of Sunrise. One piece is missing. We suspect Brian."],
+			"crew": {
+				"cook": ["Eleven eggs left, and I spent six on Christmas cookies. That's how you know I mean it."],
+				"housekeeper": ["I was up before the sun to fill the stockings. They're your actual socks, so check for pine cones."],
+			},
+			"ornament": "ornament_sunrise", "treat": {"chocolate_bar": 2}},
+		"merced_lake": {
+			"lines": ["Merry Christmas! It's July 31, eighty degrees in the shade, and Santa has already been in the lake."],
+			"after_lines": ["Sunrise sent us a snow globe made from a jam jar. Prettiest snow we'll see till the camps close."],
+			"crew": {
+				"cook": ["Apple pie for sixty. The mules carried the apples in, and one mule carried fewer than he started with."],
+				"housekeeper": ["Somebody gave me a whisk broom. I sweep nine tents a day. It's the best present I ever got."],
+			},
+			"ornament": "ornament_merced_lake", "treat": {"camp_apple_pie": 1}},
+		"vogelsang": {
+			"lines": ["Merry Christmas! July 31, and we're the only camp with a real chance at a white one."],
+			"after_lines": ["Merced Lake sent us a beach towel. We're at ten thousand feet. We hung it up like a flag."],
+			"crew": {
+				"cook": ["Cocoa's on. Water boils cool up here, so drink it fast. Merry Christmas."],
+				"housekeeper": ["I knit all summer for this. If you got a hat with one long ear flap, that was July 12."],
+			},
+			"ornament": "ornament_vogelsang", "treat": {"chocolate_bar": 1, "trail_mix": 1}},
+	}}
+## What whoever drew your present says when they open it, by what it was:
+## something ready to eat, something raw, or your IOU for the dishes.
+const CHRISTMAS_THANKS := {
+	"liked": "For me? You carried this all the way up here? Merry Christmas! I'm not sharing.",
+	"plain": "Oh, that's going straight in the pot tonight. Merry Christmas!",
+	"dishes": "\"Good for one hour of dishes.\" That's the best present under the tree. Merry Christmas!",
+}
+
 ## Megatron's burning: Cobble lights him at the end of the night unless
 ## you've earned the torch from him (this ability, from his quest
 ## cobble_megatron_match); then you do. LIT_BY_YOU is marked the first time.
@@ -248,7 +320,15 @@ static func all() -> Array:
 	for festival: Dictionary in CAMP_FESTIVALS:
 		if _camp_built(festival.camp):
 			out.append(festival)
+	if CHRISTMAS.camps.keys().any(_camp_built):
+		out.append(CHRISTMAS)
 	return out
+
+
+## True for a festival the High Sierra Camps keep (one camp's, or all of
+## them at Christmas).
+static func is_camp_festival(festival: Dictionary) -> bool:
+	return festival.has("camp") or festival.has("camps")
 
 
 static func _camp_built(camp: String) -> bool:
@@ -258,7 +338,7 @@ static func _camp_built(camp: String) -> bool:
 
 
 func get_festival(id: String) -> Dictionary:
-	for festival: Dictionary in FESTIVALS + CAMP_FESTIVALS:
+	for festival: Dictionary in FESTIVALS + CAMP_FESTIVALS + [CHRISTMAS]:
 		if festival.id == id:
 			return festival
 	return {}
@@ -276,9 +356,12 @@ func on_date(season: int, day: int) -> Dictionary:
 	return {}
 
 
-## The camp festival at [param camp] today, or {}.
+## The camp festival at [param camp] today, or {}. At Christmas it's the
+## camp's own part of it (christmas_at).
 func camp_today(camp: String) -> Dictionary:
 	var festival := today()
+	if festival.get("id", "") == CHRISTMAS_ID:
+		return christmas_at(camp)
 	return festival if festival.get("camp", "") == camp else {}
 
 
@@ -286,6 +369,28 @@ func camp_today(camp: String) -> Dictionary:
 func is_on() -> bool:
 	var festival := today()
 	return not festival.is_empty() and GameClock.hour_in_range(festival.hours[0], festival.hours[1])
+
+
+## High Camp Christmas as [param camp] keeps it: a festival like the camps'
+## own, hosted by the camp's manager, or {} for a camp that isn't in it.
+## "key" is what attended goes by, since you can go to each camp's.
+static func christmas_at(camp: String) -> Dictionary:
+	if not CHRISTMAS.camps.has(camp):
+		return {}
+	var part: Dictionary = CHRISTMAS.camps[camp]
+	var out: Dictionary = CHRISTMAS.duplicate()
+	out.erase("camps")
+	out.merge(part, true)
+	out.lines = part.lines + CHRISTMAS.lines
+	out.camp = camp
+	out.host = "hsc_%s_manager" % camp
+	out.key = "%s:%s" % [CHRISTMAS_ID, camp]
+	return out
+
+
+## What [member attended] calls [param festival].
+static func _key(festival: Dictionary) -> String:
+	return festival.get("key", festival.id)
 
 
 func went_this_year(id: String) -> bool:
@@ -301,7 +406,7 @@ static func when_text(festival: Dictionary) -> String:
 ## "5 PM to 10 PM, at Camp Curry".
 static func hours_text(festival: Dictionary) -> String:
 	var host := host_of(festival)
-	var where := place_of(host)
+	var where := "at every High Sierra Camp" if festival.has("camps") else place_of(host)
 	return "%s to %s%s" % [_hour_text(festival.hours[0]), _hour_text(festival.hours[1]), ", " + where if where != "" else ""]
 
 
@@ -351,14 +456,15 @@ func _on_day_started() -> void:
 	await get_tree().create_timer(4.0).timeout
 	if Friendship.today() != start_day:
 		return
-	get_tree().call_group("hud", "show_message", "Today: %s, %s." % [festival.name, hours_text(festival)])
+	var called: String = "%s (%s)" % [festival.name, festival.date] if festival.has("date") else festival.name
+	get_tree().call_group("hud", "show_message", "Today: %s, %s." % [called, hours_text(festival)])
 
 
 ## Talk points for a first talk today: doubled on a Valley festival day
 ## (a camp's party is the camp's own).
 func talk_points(points: int) -> int:
 	var festival := today()
-	return points * TALK_BONUS if not festival.is_empty() and not festival.has("camp") else points
+	return points * TALK_BONUS if not festival.is_empty() and not is_camp_festival(festival) else points
 
 
 ## What [param character_id] has to say for today's festival, as dialogue
@@ -367,7 +473,7 @@ func talk_points(points: int) -> int:
 func talk_to(character_id: String) -> Array[Dictionary]:
 	var lines: Array[Dictionary] = []
 	var festival := today()
-	if festival.is_empty() or festival.has("camp") or festival.host != character_id or not is_on() or went_this_year(festival.id):
+	if festival.is_empty() or is_camp_festival(festival) or festival.host != character_id or not is_on() or went_this_year(festival.id):
 		return lines
 	var speaker := _who(character_id)
 	if festival.id == "facelift":
@@ -519,7 +625,7 @@ func has_camp_talk(character_id: String) -> bool:
 	if festival.is_empty():
 		return false
 	if crew[1] == "manager":
-		return is_on() and not went_this_year(festival.id)
+		return is_on() and not went_this_year(_key(festival))
 	return festival.get("crew", {}).has(crew[1])
 
 
@@ -541,7 +647,7 @@ func camp_talk(box: DialogueBox, character_id: String, player: Node = null) -> b
 		var delivery := delivery_at(camp)
 		if not delivery.is_empty():
 			_deliver(delivery, speaker, lines)
-			if festival.is_empty() or not is_on() or went_this_year(festival.id):
+			if festival.is_empty() or not is_on() or went_this_year(_key(festival)):
 				await box.say(lines)
 				return true
 			await box.say(lines)
@@ -580,6 +686,9 @@ func _deliver(festival: Dictionary, speaker: String, lines: Array[Dictionary]) -
 
 ## The host's part: what they say, what you bring, any choice, the reward.
 func _host(box: DialogueBox, festival: Dictionary, speaker: String, player: Node = null) -> void:
+	if festival.id == CHRISTMAS_ID:
+		await _swap_presents(box, festival, speaker)
+		return
 	var lines: Array[Dictionary] = []
 	for text: String in festival.lines:
 		lines.append({"speaker": speaker, "text": text, "mood": "happy"})
@@ -645,6 +754,97 @@ func _host(box: DialogueBox, festival: Dictionary, speaker: String, player: Node
 		lines.append({"speaker": _who(festival.host), "text": text, "mood": "happy"})
 	lines.append({"speaker": "", "text": _give(festival)})
 	await box.say(lines)
+
+
+## Christmas at a camp: you put something under the tree (food from your
+## pack, or an IOU for the dishes, so nobody's ever empty-handed), whoever of
+## the crew drew it opens it, and there's one under there for you. Backing
+## out leaves the swap for later in the day.
+func _swap_presents(box: DialogueBox, festival: Dictionary, speaker: String) -> void:
+	var lines: Array[Dictionary] = []
+	for text: String in festival.lines:
+		lines.append({"speaker": speaker, "text": text, "mood": "happy"})
+	await box.say(lines)
+	var ids := presents_to_give()
+	var names: Array[String] = []
+	var icons := []
+	for id in ids:
+		var item := ItemDB.get_item(id)
+		names.append("%s (you have %d)" % [item.display_name, Inventory.count(id)])
+		icons.append(item.icon)
+	names.append("An IOU: one hour of dishes")
+	icons.append(null)
+	var pick := await box.choose("What will you put under the tree?", names, speaker, icons)
+	if pick < 0:
+		await box.say([{"speaker": speaker, "text": "Take your time. The tree's up till nine."}])
+		return
+	lines = []
+	var kind := "dishes"
+	if pick < ids.size():
+		kind = "liked" if FoodDB.energy(ids[pick]) > 0 else "plain"
+		Inventory.remove(ids[pick])
+		lines.append({"speaker": "", "text": "You wrap the %s in an old trail map, tie it with baling twine, and put it under the tree." % ItemDB.get_item(ids[pick]).display_name})
+	else:
+		lines.append({"speaker": "", "text": "You write an IOU on the back of an old trail map, tie it with baling twine, and put it under the tree."})
+	var drew := _who("hsc_%s_%s" % [festival.camp, drawn_by(festival.camp)])
+	lines.append({"speaker": "", "text": "The crew draws names from a cook pot. %s gets yours." % drew})
+	lines.append({"speaker": drew, "text": CHRISTMAS_THANKS[kind], "mood": "laugh"})
+	lines.append({"speaker": speaker, "text": "And this one has your name on it. Go on, open it!", "mood": "happy"})
+	lines.append({"speaker": "", "text": _open_present(festival)})
+	for text: String in festival.after_lines:
+		lines.append({"speaker": speaker, "text": text, "mood": "happy"})
+	if christmas_camps().size() == CHRISTMAS.camps.size():
+		lines.append({"speaker": speaker, "text": "Hold on. All five camps, in one day? Santa has reindeer for that!", "mood": "surprised"})
+	await box.say(lines)
+
+
+## What you could wrap for a camp's tree: food you're carrying, the meals
+## and treats first.
+func presents_to_give() -> PackedStringArray:
+	var ids := Array(Friendship.giftable_items(""))
+	ids.sort_custom(func(a: String, b: String) -> bool:
+		var ea := FoodDB.energy(a)
+		var eb := FoodDB.energy(b)
+		return ea > eb if ea != eb else a < b)
+	return PackedStringArray(ids.slice(0, WRAP_CHOICES))
+
+
+## The role of the crew member at [param camp] who draws your present this
+## year: a different one each year, and not the same at every camp.
+static func drawn_by(camp: String) -> String:
+	return CampCrews.ROLES[(GameClock.year + CHRISTMAS.camps.keys().find(camp)) % CampCrews.ROLES.size()]
+
+
+## The camps whose Christmas you've been to this year.
+func christmas_camps() -> PackedStringArray:
+	var out := PackedStringArray()
+	for camp: String in CHRISTMAS.camps:
+		if went_this_year("%s:%s" % [CHRISTMAS_ID, camp]):
+			out.append(camp)
+	return out
+
+
+## Your present from [param festival]'s camp: its ornament (one to a
+## customer: other years there's chocolate), a treat, and the first time
+## anywhere, a Santa hat, straight on your head. Returns the words for it.
+func _open_present(festival: Dictionary) -> String:
+	var gifts := {}
+	gifts[festival.ornament if Inventory.count(festival.ornament) == 0 else "chocolate_bar"] = 1
+	for id: String in festival.treat:
+		gifts[id] = int(gifts.get(id, 0)) + int(festival.treat[id])
+	var hat := Inventory.count(SANTA_HAT) == 0
+	if hat:
+		gifts[SANTA_HAT] = 1
+	attended[_key(festival)] = GameClock.year
+	attended[CHRISTMAS_ID] = GameClock.year
+	var got := PackedStringArray()
+	for id: String in gifts:
+		Inventory.add(id, gifts[id])
+		got.append(ItemDB.count_name(gifts[id], ItemDB.get_item(id).display_name))
+	if hat and Wardrobe.wear(SANTA_HAT):
+		got.append("and it's on your head")
+	changed.emit()
+	return "%s! Received %s." % [festival.name, ", ".join(got)]
 
 
 ## True if you've earned Cobble's torch for Megatron night.

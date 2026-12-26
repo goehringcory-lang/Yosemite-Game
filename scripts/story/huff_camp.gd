@@ -91,13 +91,14 @@ static func _place_place(region: Region) -> void:
 
 
 ## Six employee tents: four canvas tent cabins and two personal dome tents
-## ringed around a small shared clearing.
+## ringed around a small shared clearing. The tent cabins use numbers that none
+## of Curry Village's guest tents have.
 static func _place_tents(region: Region) -> void:
 	var cabins := [
-		["HuffTentCabin0", CS + "tent_cabin_7.png", Vector2(2796, 1872)],
-		["HuffTentCabin1", CS + "tent_cabin_19.png", Vector2(2924, 1858)],
-		["HuffTentCabin2", CS + "tent_cabin_31.png", Vector2(3052, 1876)],
-		["HuffTentCabin3", CS + "tent_cabin_44.png", Vector2(2814, 2082)],
+		["HuffTentCabin0", CS + "tent_cabin_49.png", Vector2(2796, 1872)],
+		["HuffTentCabin1", CS + "tent_cabin_52.png", Vector2(2924, 1858)],
+		["HuffTentCabin2", CS + "tent_cabin_56.png", Vector2(3052, 1876)],
+		["HuffTentCabin3", CS + "tent_cabin_62.png", Vector2(2814, 2082)],
 	]
 	for c: Array in cabins:
 		var body := _prop_body(c[0], c[1], c[2], Vector2(60, 18), Vector2(0, -9))

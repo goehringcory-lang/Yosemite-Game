@@ -98,6 +98,12 @@ const ITEMS := [
 	preload("res://data/story_items/megatron_ear.tres"),
 	preload("res://data/story_items/golden_spatula.tres"),
 	preload("res://data/story_items/space_camp_patch.tres"),
+	# ...an ornament from each camp's tree, High Camp Christmas (Festivals.CHRISTMAS)
+	preload("res://data/story_items/ornament_glen_aulin.tres"),
+	preload("res://data/story_items/ornament_may_lake.tres"),
+	preload("res://data/story_items/ornament_sunrise.tres"),
+	preload("res://data/story_items/ornament_merced_lake.tres"),
+	preload("res://data/story_items/ornament_vogelsang.tres"),
 	preload("res://data/story_items/survey_letter.tres"),
 	preload("res://data/story_items/survey_lunch.tres"),
 	preload("res://data/story_items/prom_dress.tres"),

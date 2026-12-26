@@ -51,11 +51,12 @@ const SPAN_COLORS := {
 const LONG_SPAN := 56
 
 ## Bulletin boards (by node name) and what they post: park seasons, and
-## "flyers" for the Valley's festivals coming up within FLYER_DAYS.
+## "flyers" for the Valley's festivals coming up within FLYER_DAYS
+## ("christmas": for High Camp Christmas, which every hiker's asked to).
 const BOARDS := {
 	"RouteBoard": {"where": "the Camp 4 board", "posts": ["road:tioga_road", "road:glacier_point_road",
 		"road:mist_trail", "road:four_mile_trail", "road:half_dome_cables"], "flyers": true},
-	"TuolumneBoard": {"where": "the Tuolumne trailhead board", "posts": ["hsc_season", "road:tioga_road", "ice_season"]},
+	"TuolumneBoard": {"where": "the Tuolumne trailhead board", "posts": ["hsc_season", "road:tioga_road", "ice_season"], "christmas": true},
 	"WawonaBoard": {"where": "the Wawona board", "posts": ["ski_season", "road:glacier_point_road"], "flyers": true},
 }
 const FLYER_DAYS := 14
@@ -173,13 +174,15 @@ func entries() -> Array[Dictionary]:
 		var where := ""
 		if festival.has("camp"):
 			where = str(HighSierraCamps.info(festival.camp).get("name", festival.camp.capitalize()))
+		elif festival.has("camps"):
+			where = "every High Sierra Camp"
 		elif host:
 			where = Memorials.home_of(host)
 		out.append({"id": "festival:" + festival.id, "kind": DAY, "name": festival.name,
 			"season": festival.season, "day": festival.day,
 			"hours": "%s to %s" % [Festivals._hour_text(festival.hours[0]), Festivals._hour_text(festival.hours[1])],
-			"where": where, "host": host.display_name if host and not Memorials.is_gone(host.id) else "",
-			"color": CAMP_FESTIVAL_COLOR if festival.has("camp") else FESTIVAL_COLOR})
+			"where": where, "host": host.display_name if host and not Memorials.is_gone(host.id) else "", "date": festival.get("date", ""),
+			"color": CAMP_FESTIVAL_COLOR if Festivals.is_camp_festival(festival) else FESTIVAL_COLOR})
 	for key: String in Park.SEASONAL:
 		var road: Dictionary = Park.SEASONAL[key]
 		out.append({"id": "road:" + key, "kind": SPAN, "name": road.name,
@@ -460,8 +463,8 @@ func read_board(board_name: String) -> String:
 	if not names.is_empty():
 		var listed := ", ".join(names.slice(0, -1)) + " and " + names[-1] if names.size() > 1 else names[0]
 		lines.append("Posted by the rangers: this year's dates for %s." % listed)
-	if board.get("flyers", false):
-		for festival: Dictionary in Festivals.FESTIVALS:
+	if board.get("flyers", false) or board.get("christmas", false):
+		for festival: Dictionary in (Festivals.FESTIVALS if board.get("flyers", false) else [Festivals.CHRISTMAS]):
 			var days := days_until(festival.season, festival.day)
 			if days <= FLYER_DAYS:
 				ids.append("festival:" + festival.id)
@@ -538,6 +541,11 @@ func _sync() -> void:
 			learn(id, "from %s" % (giver.display_name if giver else "a quest"))
 		elif QuestLog.is_unlocked("hsc_visit_" + festival.camp):
 			learn(id, "on the camp's chalkboard")
+	if not known.has("festival:" + Festivals.CHRISTMAS_ID):
+		for camp: String in Festivals.CHRISTMAS.camps:
+			if QuestLog.is_unlocked("hsc_visit_" + camp):
+				learn("festival:" + Festivals.CHRISTMAS_ID, "on the camp's chalkboard")
+				break
 	if not known.has("hsc_season"):
 		for camp: String in HighSierraCamps.all():
 			if QuestLog.is_unlocked("hsc_visit_" + camp):

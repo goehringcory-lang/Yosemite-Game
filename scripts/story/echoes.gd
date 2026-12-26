@@ -274,6 +274,13 @@ const DEEDS := {
 			"Did you see Megatron burn at Glen Aulin? A bear of fire, people said, eleven feet tall.",
 			"They say the whole of Glen Aulin was out for Megatron. Sparks clear up over the White Cascade.",
 		]},
+	"camp_christmas": {"kind": "festival", "hub": "tuolumne_meadows", "tier": "b",
+		"not": ["hsc_glen_aulin_manager", "hsc_may_lake_manager", "hsc_sunrise_manager", "hsc_merced_lake_manager", "hsc_vogelsang_manager"],
+		"lines": [
+			"I heard you spent Christmas at the High Camps. In July! Did you get anything good?",
+			"The packers say every mule had a present on it for High Camp Christmas. One of them had a bow on her tail.",
+		],
+		"clip": "Christmas comes to the High Camps, in July"},
 	"rank_2": {"kind": "rank", "hub": "yosemite_valley", "tier": "b", "not": ["james_lamon"],
 		"lines": [
 			"I hear you're staying on through the seasons now. Good. The Valley likes faces it can count on.",
