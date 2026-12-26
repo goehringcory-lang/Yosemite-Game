@@ -3854,5 +3854,90 @@
    "item:museum_pin",
    "clothes:museum_pin"
   ]
+ },
+ {
+  "key": "ornament_glen_aulin",
+  "cat": "item",
+  "name": "Pie-Tin Star",
+  "src": "assets/sprites/gear/ornament_glen_aulin.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:ornament_glen_aulin"
+  ]
+ },
+ {
+  "key": "ornament_may_lake",
+  "cat": "item",
+  "name": "Tin Can Trout",
+  "src": "assets/sprites/gear/ornament_may_lake.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:ornament_may_lake"
+  ]
+ },
+ {
+  "key": "ornament_sunrise",
+  "cat": "item",
+  "name": "Candy-Foil Sun",
+  "src": "assets/sprites/gear/ornament_sunrise.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:ornament_sunrise"
+  ]
+ },
+ {
+  "key": "ornament_merced_lake",
+  "cat": "item",
+  "name": "Cork Canoe",
+  "src": "assets/sprites/gear/ornament_merced_lake.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:ornament_merced_lake"
+  ]
+ },
+ {
+  "key": "ornament_vogelsang",
+  "cat": "item",
+  "name": "Knit Bird",
+  "src": "assets/sprites/gear/ornament_vogelsang.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:ornament_vogelsang"
+  ]
+ },
+ {
+  "key": "santa_hat",
+  "cat": "item",
+  "name": "Santa Hat",
+  "src": "assets/sprites/wardrobe/santa_hat.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:santa_hat",
+   "clothes:santa_hat"
+  ]
  }
 ]

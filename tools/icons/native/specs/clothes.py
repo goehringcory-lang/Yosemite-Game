@@ -33,6 +33,12 @@ def pom_toboggan():
 
 
 @icon
+def santa_hat():
+    return [G([(6, 22), (8, 13), (13, 6), (20, 4), (26, 8), (28, 15), (26, 18), (23, 13), (25, 22)], "red", "ball"), E(26, 19, 3.4, 3.4, "white"),
+            R(3, 20, 27, 27, "white", "roll", c=3), S("bark1", (12, 10), (10, 17)), D("snow", (7, 22), (12, 23), (17, 22))]
+
+
+@icon
 def nordic_toboggan():
     out = beanie("navy", "blue", pom="white", stripes="sky")
     return out + [D("snow", (9, 17), (13, 16), (17, 17), (21, 16), (11, 13), (19, 13))]

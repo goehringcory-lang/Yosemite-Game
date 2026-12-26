@@ -1,3 +1,5 @@
+import math
+
 from specs.kit import *
 
 ICONS = {}
@@ -128,3 +130,46 @@ def hetch_survey_benchmark():
 @icon
 def hetch_dam_raise_rivet():
     return [G([(9, 12), (18, 9), (25, 24), (22, 28), (17, 27)], "iron", "flat"), E(12, 10, 9.5, 7.5, "iron", angle=-25), E(11, 9, 4, 3, "metal", angle=-25), D("amber0", (7, 13), (17, 14), (20, 20), (22, 25), (15, 7)), D("snow", (9, 7), (8, 8))]
+
+
+# High Camp Christmas: an ornament from each camp's tree, on a loop of twine
+def _twine(y):
+    return L([(16, y), (13.5, y - 3), (16, 2.8), (18.5, y - 3), (16, y)], 1.2, "tan")
+
+
+@icon
+def ornament_glen_aulin():
+    pts = []
+    for i in range(10):
+        a, r = math.radians(-90 + 36 * i), 12 if i % 2 == 0 else 5.4
+        pts.append((16 + r * math.cos(a), 18.5 + r * math.sin(a)))
+    return [_twine(8), G(pts, "metal", "ball"), E(16, 18.5, 3, 3, "steel"), D("snow", (15, 11), (10, 16), (15, 17)), S("granite2", (19, 21), (22, 26))]
+
+
+@icon
+def ornament_may_lake():
+    return [_twine(12), G([(22, 17), (29, 11), (28, 18), (29, 25)], "orange"), G([(3, 18), (8, 12), (16, 11), (24, 17), (24, 20), (16, 25), (8, 24)], "leaf", "ball"),
+            G([(5, 20), (22, 20), (16, 24.5), (8, 23.5)], "orange", "flat", line=False), G([(12, 25), (17, 24.5), (16, 28)], "red"), D("snow", (7, 16)), D("ink", (8, 17)),
+            D("poppy", (12, 15), (16, 14), (19, 17), (14, 18))]
+
+
+@icon
+def ornament_sunrise():
+    out = [_twine(9)]
+    for i in range(10):
+        a = math.radians(36 * i)
+        c, s = math.cos(a), math.sin(a)
+        out.append(G([(16 + 6 * c - 3 * s, 18 + 6 * s + 3 * c), (16 + 11.4 * c, 18 + 11.4 * s), (16 + 6 * c + 3 * s, 18 + 6 * s - 3 * c)], "gold" if i % 2 else "yellow"))
+    return out + [E(16, 18, 7, 7, "yellow"), D("ink", (13, 17), (19, 17)), S("bark2", (13, 20), (16, 22), (19, 20)), D("snow", (12, 14), (13, 13))]
+
+
+@icon
+def ornament_merced_lake():
+    return [_twine(14), L([(9, 9), (22, 25)], 1.6, "wood"), E(8.6, 8.4, 2.6, 3.4, "wood", angle=-40), G([(3, 14), (9, 17), (23, 17), (29, 14), (26, 22), (21, 26), (11, 26), (6, 22)], "tan", "roll"),
+            S("bark2", (8, 21), (10, 21)), S("bark2", (14, 23), (17, 23)), S("bark2", (21, 21), (23, 21)), S("poppy", (6, 18), (12, 20), (20, 20), (26, 18))]
+
+
+@icon
+def ornament_vogelsang():
+    return [_twine(9), G([(22, 17), (30, 13), (29, 20), (24, 22)], "navy"), G([(3, 14), (8, 11.5), (8, 16)], "orange"), E(16, 19, 9.5, 8, "blue"), E(11, 13.5, 5.6, 5.2, "blue"),
+            E(14, 22, 5.6, 4, "cream", "ball", line=False), E(19, 18, 5, 3.4, "navy", angle=20), D("ink", (9, 13)), D("snow", (17, 13), (20, 14), (14, 16)), L([(14, 26), (14, 29)], 1, "orange"), L([(18, 26), (18, 29)], 1, "orange")]

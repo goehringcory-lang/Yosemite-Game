@@ -35,8 +35,18 @@ def prop(*names, frames=1, rim=1, whole=False, fit=True, view=None, **kw):
 # Season pictures that had no old drawing: they take the room of the plain one.
 NEW_SEASONS = {f"ahwahnee/seasons/garden_urn_{k}_winter": f"ahwahnee/garden_urn_{k}" for k in "ab"}
 
+# Pictures that never had an old drawing: their size, which the model fills.
+NEW_SIZE = {
+    "high_sierra/festival/christmas_tree": (70, 96),
+    "high_sierra/festival/christmas_presents": (76, 28),
+    "high_sierra/festival/christmas_socks": (150, 46),
+}
+
 
 def old(name: str) -> np.ndarray:
+    if name in NEW_SIZE:
+        w, h = NEW_SIZE[name]
+        return np.full((h, w, 4), 255, np.uint8)
     name = NEW_SEASONS.get(name, name)
     data = subprocess.run(["git", "show", f"{SOURCE_REV}:{SPRITES}{name}.png"], cwd=ROOT,
                           capture_output=True, check=True).stdout
