@@ -168,6 +168,29 @@ func _offer(vendor: Vendor, id: String) -> ShopOffer:
 	return null
 
 
+## No tent cabin is pitched over another, and no two carry the same number
+## (HUFF's included). One wood cabin stands in the orchard.
+func _check_no_double_tents(region: Region) -> void:
+	var seen := {}
+	var overlaps := PackedStringArray()
+	var repeats := PackedStringArray()
+	for body: Node2D in region.find_children("*TentCabin*", "StaticBody2D", true, false):
+		var sprite: Sprite2D = body.get_node("Sprite")
+		var here := sprite.get_global_transform() * sprite.get_rect()
+		for other: String in seen:
+			if here.grow(-2.0).intersects(seen[other][0]):
+				overlaps.append("%s on %s" % [body.name, other])
+			if sprite.texture.resource_path == seen[other][1]:
+				repeats.append("%s and %s" % [body.name, other])
+		seen[String(body.name)] = [here, sprite.texture.resource_path]
+	check(seen.size() >= 50, "the guests' and HUFF's tent cabins are all looked at (%d)" % seen.size())
+	check(overlaps.is_empty(), "no tent cabin is pitched over another %s" % overlaps)
+	check(repeats.is_empty(), "every tent cabin has its own number %s" % repeats)
+	var orchard := Rect2(2580, 850, 600, 850)
+	var cabins := region.find_children("Cabin*", "StaticBody2D", true, false).filter(func(c: Node2D) -> bool: return orchard.has_point(c.position))
+	check(cabins.size() == 1, "one cabin stands in the orchard (%d)" % cabins.size())
+
+
 ## Spawns, doors and signs exist and can be walked to from the orchard gate.
 func _check_region(region: Region) -> void:
 	for spawn in ["arrival", "homestead", "shuttle", "store_door", "shop_door", "registration_porch", "plaza", "apron_trailhead", "ledge_trailhead", "west_road", "east_road", "campsite_west", "campsite_center", "campsite_east"]:
@@ -178,7 +201,8 @@ func _check_region(region: Region) -> void:
 	check(painting != null and painting.texture.get_size() == Vector2(3200, 2592), "the ground is one painted picture")
 	check(not ground.visible, "the tile ground underneath stays hidden")
 	var tents := region.find_children("TentCabin*", "StaticBody2D", true, false)
-	check(tents.size() >= 48, "the camp has its tent cabins (%d)" % tents.size())
+	check(tents.size() >= 46, "the camp has its tent cabins (%d)" % tents.size())
+	_check_no_double_tents(region)
 	check(region.find_children("AppleTree*", "StaticBody2D", true, false).size() >= 20, "the old orchard has its apple trees")
 	for prop in ["Registration", "Pavilion", "CurryStore", "MountainShop", "PizzaDeck", "Amphitheater", "Pool", "FirefallBoard", "Flagpole", "EntranceArch"]:
 		check(region.find_child(prop, true, false) != null, "%s is there" % prop)
