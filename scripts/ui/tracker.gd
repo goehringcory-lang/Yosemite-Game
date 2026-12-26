@@ -539,6 +539,9 @@ static func _quest_spot(region: Region, quest_id: String) -> Vector2:
 	if not step.is_empty() and str(step.get("type", "")) == "talk":
 		who = str(step.target)
 	var tree := region.get_tree()
+	if Memorials.is_gone(who):
+		var stone := _named(region, "Gravestone_" + who)
+		return region.to_local(stone.global_position) if stone else Vector2.INF
 	var npcs: Array = tree.get_nodes_in_group("talkers") if tree else region.find_children("*", "NPC", true, false)
 	for npc: Node in npcs:
 		if not (npc is NPC) or not region.is_ancestor_of(npc):

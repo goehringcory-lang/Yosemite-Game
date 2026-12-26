@@ -191,5 +191,6 @@ func has_partner() -> bool:
 ## The display name of the person who belays you here, or "".
 func partner_name() -> String:
 	var quest := QuestLog.get_quest(route.partner_quest) if route.partner_quest != "" else null
-	var who := QuestLog.get_character(quest.giver) if quest else null
+	var id := quest.giver if quest else ""
+	var who := QuestLog.get_character(ClimbProfiles.STAND_IN if Memorials.is_gone(id) else id)
 	return who.display_name if who else ""

@@ -312,6 +312,12 @@ func _ready() -> void:
 		if character and Rafting.MATES.has(character.id):
 			Rafting.changed.connect(_refresh_stay)
 		_refresh_stay()
+	# someone from the past may pass away once their stories are done, and
+	# leave a gravestone here instead (Memorials)
+	if character and Memorials.can_pass(character.id):
+		Memorials.changed.connect(_refresh_stay)
+		if Memorials.is_gone(character.id):
+			_refresh_stay()
 	add_to_group("talkers")
 	add_to_group("photo_subjects")
 	_glance = _rng.randf_range(GLANCE_MIN, GLANCE_MAX)
@@ -718,10 +724,13 @@ func _comes_and_goes() -> bool:
 
 
 ## True while this node is where the person is now (see [member stays],
-## [member only_on_step] and [member away_on_step]).
+## [member only_on_step] and [member away_on_step]), and they haven't passed
+## away (Memorials).
 func is_here() -> bool:
 	if character == null:
 		return true
+	if Memorials.is_gone(character.id):
+		return false
 	if only_on_step != "" and not _on_step(only_on_step):
 		return false
 	if away_on_step != "" and _on_step(away_on_step):

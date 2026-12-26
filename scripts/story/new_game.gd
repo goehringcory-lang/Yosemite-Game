@@ -53,6 +53,7 @@ static func reset() -> void:
 	Museum.start_new_game()
 	Stargazing.start_new_game()
 	Rafting.start_new_game()
+	Memorials.start_new_game()
 	Crow.paper_day = ""
 	Warmth.warm_until = -1
 	HuffParty.paper_day = ""

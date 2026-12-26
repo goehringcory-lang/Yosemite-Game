@@ -9,6 +9,8 @@ extends StaticBody2D
 ## Nothing here is magic (STORY.md): it's a mirror someone hung on a rock,
 ## and people who walked up the talus after you.
 
+## Lit where someone who has passed away (Memorials) would have stood.
+const LANTERN := preload("res://assets/sprites/homestead/yard/candle_lantern.png")
 const NPC_SCENE := preload("res://scenes/story/npc.tscn")
 ## What the player sees, before turning round.
 const LOOKING := [
@@ -21,6 +23,8 @@ const LOOKING := [
 	"Sand shifts behind you. You turn around.",
 	"They're all here. Everyone you've met is standing in the sand of the cave floor, as if they'd been walking up the talus behind you the whole way.",
 ]
+## The last of LOOKING once some of them have passed away (Memorials).
+const SOME_GONE := "They're here. Everyone who still can be is standing in the sand of the cave floor, and there's a lit lantern for everyone who can't."
 ## Where in LOOKING the sightings are read back (before this line).
 const READ_BACK_AT := 5
 ## Where the looking-glass fills the screen (GuardianReveal): after you lean
@@ -132,7 +136,7 @@ func interact(player: Player) -> void:
 	gather()
 	player.facing = Vector2i.DOWN
 	player.interaction_area.position = Vector2(player.facing) * 24.0
-	await box.say(narrate(LOOKING.slice(LOOKING.size() - 1)))
+	await box.say(narrate([LOOKING.back() if Memorials.gone.is_empty() else SOME_GONE]))
 	await box.say(gathering_lines())
 	await box.say(QuestLog.find_guardian())
 	await box.say(walk_out_lines())
@@ -207,6 +211,11 @@ static func native_keepers_line() -> String:
 		who = "%s and %s" % names
 	elif names.size() > 2:
 		who = ", ".join(PackedStringArray(names.slice(0, -1))) + " and " + names[-1]
+	var lanterns := NATIVE_CAST.filter(func(id: String) -> bool: return has_met(id) and Memorials.is_gone(id)).size()
+	if lanterns > 0:
+		return "%s kept this valley longest of all. %s" % [who, "There's a lantern lit in the sand for %s." % who if names.size() == 1
+				else "There's a lantern lit for each of them." if lanterns == names.size()
+				else "Some of them are here, and there's a lantern lit for each one who isn't."]
 	return "%s %s here too, who kept this valley longest of all." % [who, "is" if names.size() == 1 else "are"]
 
 
@@ -214,6 +223,7 @@ static func native_keepers_line() -> String:
 ## the narrator, and everyone else the player has met.
 static func gathering_lines() -> Array[Dictionary]:
 	var lines: Array[Dictionary] = []
+	var gone := PackedStringArray()
 	for entry: Array in GATHERING:
 		if entry[0] == NATIVE_KEEPERS:
 			var native_line := native_keepers_line()
@@ -223,7 +233,16 @@ static func gathering_lines() -> Array[Dictionary]:
 		if not has_met(entry[0]):
 			continue
 		var character := QuestLog.get_character(entry[0])
+		if Memorials.is_gone(entry[0]):
+			gone.append(character.display_name)
+			continue
 		lines.append({"speaker": character.display_name if character else "", "text": entry[1]})
+	# Clark's last words close it, so the lanterns come just before them
+	if not gone.is_empty():
+		var at := maxi(0, lines.size() - 2)
+		lines.insert(at, {"speaker": "", "text": "%s here only as %s. You know what each of them would have said." % [
+			"%s is" % gone[0] if gone.size() == 1 else "%s are" % Memorials._list(gone),
+			"a lantern, lit and set down in the sand" if gone.size() == 1 else "lanterns, lit and set down in the sand"]})
 	return lines
 
 
@@ -267,6 +286,11 @@ static func tally() -> String:
 	return "You finished with %s." % _list(parts)
 
 
+## Where the [param i]th of the cast stands, from the mirror.
+static func _place_of(i: int) -> Vector2:
+	return Vector2(COLUMNS[i % COLUMNS.size()] - 480, ROWS[(i / COLUMNS.size()) % ROWS.size()] - 192)
+
+
 ## Stands everyone in the Register (and the invented staff) in the cave
 ## behind the player, facing the mirror. Safe to call again.
 func gather() -> void:
@@ -275,12 +299,21 @@ func gather() -> void:
 		return
 	var cast: Array[CharacterData] = QuestLog.CHARACTERS + QuestLog.STAFF
 	for i in cast.size():
+		if Memorials.is_gone(cast[i].id):
+			var lantern := Sprite2D.new()
+			lantern.name = "Lantern_" + cast[i].id
+			lantern.texture = LANTERN
+			lantern.offset = Vector2(0, -LANTERN.get_height() / 2.0)
+			lantern.position = entities.to_local(global_position) + _place_of(i)
+			lantern.add_to_group("guardian_lanterns")
+			entities.add_child(lantern)
+			continue
 		var npc: NPC = NPC_SCENE.instantiate()
 		npc.name = "Crowd_" + cast[i].id
 		npc.character = cast[i]
 		npc.stands_still = true
 		npc.facing = Vector2i.UP
-		npc.position = entities.to_local(global_position) + Vector2(COLUMNS[i % COLUMNS.size()] - 480, ROWS[(i / COLUMNS.size()) % ROWS.size()] - 192)
+		npc.position = entities.to_local(global_position) + _place_of(i)
 		npc.add_to_group("guardian_crowd")
 		npc.modulate.a = 0.0
 		entities.add_child(npc)

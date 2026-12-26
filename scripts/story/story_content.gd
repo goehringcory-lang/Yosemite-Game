@@ -62,6 +62,8 @@ static func attach(region: Region) -> void:
 	# The Merced for the summer rafts: what stands in it, the stand they rent
 	# from and the beach they come out on.
 	RiverDressing.dress(region)
+	# The stones of people who have passed away (Memorials).
+	Gravestone.dress(region)
 	# Everyday visitors about the busy places that had nobody (Extras).
 	Extras.dress(region)
 	# A room's dressing, and the hearths, windows and pianos you can use

@@ -148,7 +148,7 @@ func refresh() -> void:
 	var room := mini(PER_DAY, MAX_OPEN - taken.size())
 	var choices: Array[Dictionary] = []
 	for note: Dictionary in NOTES:
-		if GameClock.season in note.seasons and not taken.has(note.id) and int(Friendship.points.get(note.giver, 0)) > 0 \
+		if GameClock.season in note.seasons and not taken.has(note.id) and _knows(note.giver) \
 				and (not note.has("hub") or (Park.is_hub_unlocked(note.hub) and (note.hub != "tuolumne_meadows" or Park.is_open("tioga_road")))):
 			choices.append(note)
 	var rng := RandomNumberGenerator.new()
@@ -262,9 +262,14 @@ func _who(character_id: String) -> String:
 	return character.display_name if character else character_id
 
 
+## You know them, and they're still about to want anything.
+func _knows(character_id: String) -> bool:
+	return int(Friendship.points.get(character_id, 0)) > 0 and not Memorials.is_gone(character_id)
+
+
 func _knows_anyone() -> bool:
 	for note: Dictionary in NOTES:
-		if int(Friendship.points.get(note.giver, 0)) > 0:
+		if _knows(note.giver):
 			return true
 	return false
 

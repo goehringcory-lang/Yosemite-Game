@@ -53,7 +53,8 @@ const LITTER := "litter"
 
 ## Each festival: its day (season, day of the season), its hours (from,
 ## to), its host (it's wherever they are that day), what the host says when
-## you come, and what they give (items, and friendship points).
+## you come, and what they give (items, and friendship points). One hosted by
+## someone who can pass away (Memorials) has "memorial" lines for after.
 const FESTIVALS := [
 	{"id": "wildflower_walk", "name": "The Wildflower Walk", "season": 0, "day": 12, "hours": [9, 13],
 		"host": "enid_michael",
@@ -62,12 +63,20 @@ const FESTIVALS := [
 			"See the miner's lettuce, the leaf wrapped right around the stem? The forty-niners ate it against scurvy. Taste one.",
 			"And that's a shooting star, nodding over the wet ground. Every flower here had a name before mine, remember.",
 		],
+		"memorial": [
+			"The Wildflower Walk starts here now, at Enid Michael's stone. A dozen visitors have come, and somebody has brought her plant list.",
+			"You all go slowly and look closely, the way she would have. Somebody tastes the miner's lettuce, and somebody else finds a shooting star.",
+		],
 		"reward": {"spring_greens": 2, "yerba_buena_tea": 2, "pine_nuts": 1}, "points": 100},
 	{"id": "fourth_of_july", "name": "The Fourth at Camp Curry", "season": 1, "day": 4, "hours": [17, 22],
 		"host": "jennie_curry",
 		"lines": [
 			"Happy Fourth! Supper's on the long tables tonight, and everyone eats.",
 			"Stay till nine. When David calls up to Glacier Point, the whole camp goes quiet for the Firefall.",
+		],
+		"memorial": [
+			"Supper is on the long tables again, the way Jennie Curry always laid it. Somebody has set a full plate by her stone.",
+			"At nine a voice calls up to Glacier Point, and the whole camp goes quiet for the Firefall.",
 		],
 		"reward": {"bread_pudding": 2, "degnan_loaf": 1, "chocolate_bar": 2}, "points": 100},
 	{"id": "facelift", "name": "The Yosemite Facelift", "season": 2, "day": 20, "hours": [8, 18],
@@ -397,10 +406,18 @@ static func when_text(festival: Dictionary) -> String:
 ## "5 PM to 10 PM, at Camp Curry".
 static func hours_text(festival: Dictionary) -> String:
 	var host := host_of(festival)
-	var where := host.home_now(QuestLog.is_completed) if host else ""
-	if festival.has("camps"):
-		where = "every High Sierra Camp"
-	return "%s to %s%s" % [_hour_text(festival.hours[0]), _hour_text(festival.hours[1]), ", at %s" % where if where != "" else ""]
+	var where := "at every High Sierra Camp" if festival.has("camps") else place_of(host)
+	return "%s to %s%s" % [_hour_text(festival.hours[0]), _hour_text(festival.hours[1]), ", " + where if where != "" else ""]
+
+
+## Where [param host] holds a festival: "at Camp Curry", or by their stone.
+static func place_of(host: CharacterData) -> String:
+	if host == null:
+		return ""
+	if Memorials.is_gone(host.id):
+		return Memorials.near(host.id)
+	var home := host.home_now(QuestLog.is_completed)
+	return "at " + home if home != "" else ""
 
 
 static func _hour_text(hour: int) -> String:
@@ -461,6 +478,12 @@ func talk_to(character_id: String) -> Array[Dictionary]:
 	var speaker := _who(character_id)
 	if festival.id == "facelift":
 		return _facelift(festival, speaker)
+	# once its host has passed away, it's kept in their memory, at their stone
+	if Memorials.is_gone(character_id):
+		for text: String in festival.memorial:
+			lines.append({"speaker": "", "text": text})
+		lines.append({"speaker": "", "text": _give(festival)})
+		return lines
 	for text: String in festival.lines:
 		lines.append({"speaker": speaker, "text": text, "mood": "happy"})
 	lines.append({"speaker": "", "text": _give(festival)})

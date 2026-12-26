@@ -66,9 +66,19 @@ Native characters can be given new lines, sightings and worried lines included (
 People from 1851 to the 1970s share a single season. Tenaya, John Muir, Dick Leonard, and Warren Harding are all in the valley at once, each living in their own era: their own clothes, their own tools, their own concerns. The game never explains this. There's no time travel, magic, or ghosts. It's a storytelling convention, like a museum where every exhibit is alive.
 
 Rules that keep this honest:
-- **Everyone is equally "out of time."** Native people are never presented as spirits, memories, or a vanished people while settlers and climbers are presented as real. Everyone is a living person going about their work.
+- **Everyone is equally "out of time."** Native people are never presented as spirits, memories, or a vanished people while settlers and climbers are presented as real. Everyone is a living person going about their work, for as long as they still have something to ask of the player (see "Passing on").
 - **People speak from their own era.** Muir doesn't know about the Nose, and Leonard doesn't know about cams. When the player gets gear from someone, it's described as "what they can spare from their kit." The game simplifies gear to its modern version so the mechanics stay clear.
 - **Every story has a source note** that says what really happened and what was dramatized, with sources. It's for writers and fact checks only: players never see it (Cory asked for the "Dramatized: ..." lines to be taken out of the game, 2026-12-01). When a quest writes a page in the Register, the narrator says so ("New in the Register: a page from Dick Leonard.") before the rewards. The notes live in `RegisterPages.HISTORY` (`scripts/story/register_pages.gd`): documented dates and events first, then what's dramatized. Living people aren't named in them, and notes on Native people's pages say they're placeholders pending tribal review. `tests/story_test.tscn` checks that every page has one.
+
+### Passing on
+
+Cory asked for this on 2026-12-26: when the player has finished everything a historical person had to ask, that person passes away in the night, and a gravestone stands near where they used to be. At the stone the player can look back on who they were and what the two of them did together (`Memorials`, `Gravestone`; see [docs/QUESTS.md](docs/QUESTS.md), "When their stories are done").
+
+- **Only figures from history who have really died.** Living people, and the staff, crews and visitors the game made up, stay. The 27 people and where their stones stand are in `Memorials.SITES`.
+- **Still no ghosts.** The dead never speak. A yearly job of theirs is taken up at the stone in the player's own words, and a story they hadn't told yet comes back as a memory.
+- **Quietly.** One morning line, no scene of a death, and no cause given. The day they pass is the game's, not the date in the history books, which is cut in the stone with their years.
+- **The Native characters pass like everyone else**, by Cory's choice (2026-12-26). They must never read as a vanished people, so each of their stones ends with the museum's own words: Yosemite's Native people are still here. Their stones add nothing else to what the game already said of them. Tribal review hasn't seen the stones yet.
+- **The gatherings keep a place for them.** In the cave and at the Guardian's supper, a lantern is lit where each of them would have stood.
 
 ## Tone
 

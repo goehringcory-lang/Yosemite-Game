@@ -81,6 +81,9 @@ const BELAYERS := {
 	"chongo": {"name": "Chongo", "skin": "d8a070", "hair": "4a3020", "long": true, "hat": "7a4a5a", "hat_kind": "bandana", "top": "7a4a5a", "bottom": "5a5a48", "beard": "4a3020"},
 }
 
+## Who ties in with you on a route whose partner has passed away.
+const STAND_IN := "wren_alvarez"
+
 ## What a belayer says now and then. Keys are the events ClimbState reports.
 const BANTER := {
 	"wren_alvarez": {"start": "On belay! Smear with your feet, not your hands.", "clip": "Nice clip!", "fall": "Got you! Breathe.", "crux": "You've got this!", "top": "Off belay! That's a tick!", "flow": "You're in the zone! Keep it going!", "rest": "Shake it out.", "rock": "Rock! Tuck in!", "save": "Oh! You hung on!", "throw": "Whoa, you flew!"},
@@ -637,13 +640,26 @@ static func recommended_food(route: RouteData) -> int:
 	return food + ceili(crux_count(route) / float(CRUXES_PER_SNACK)) * SNACK_ENERGY
 
 
+## Whose rope it is on [param route] by the story, whether or not they've
+## passed away since.
+static func partner_id(route: RouteData) -> String:
+	return get_profile(route.id).get("belayer", "")
+
+
+## Who belays you on [param route] now: its partner, or Wren once they've
+## passed away (Memorials).
+static func belayer_id(route: RouteData) -> String:
+	var id := partner_id(route)
+	return STAND_IN if Memorials.is_gone(id) else id
+
+
 static func belayer_look(route: RouteData) -> Dictionary:
-	var id: String = get_profile(route.id).get("belayer", "")
+	var id := belayer_id(route)
 	var look: Dictionary = BELAYERS.get(id, {"name": "", "skin": "e0ac7e", "hair": "5a3a22", "hat": "", "top": "8a4a6a", "bottom": "4a4a58"}).duplicate()
 	look["id"] = id
 	return look
 
 
 static func banter(route: RouteData, event: String) -> String:
-	var id: String = get_profile(route.id).get("belayer", "")
+	var id := belayer_id(route)
 	return BANTER.get(id, {}).get(event, "")

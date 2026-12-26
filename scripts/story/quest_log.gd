@@ -628,8 +628,10 @@ func guardian_objective() -> Dictionary:
 	if next == null:
 		return {}
 	if wait == 0:
-		return {"quest": next, "objective": "Talk to %s" % _who_and_where(next.giver)}
+		return {"quest": next, "objective": "%s %s" % ["Visit" if Memorials.is_gone(next.giver) else "Talk to", _who_and_where(next.giver)]}
 	var season: String = GameClock.SEASON_NAMES[(GameClock.season + wait) % 4]
+	if Memorials.is_gone(next.giver):
+		return {"quest": next, "objective": "Come %s, there's work to take up at %s" % [season.to_lower(), _who_and_where(next.giver)]}
 	return {"quest": next, "objective": "Come %s, %s has work for you" % [season.to_lower(), _who_and_where(next.giver)]}
 
 
@@ -648,6 +650,8 @@ func _who_and_where(character_id: String) -> String:
 	var character := get_character(character_id)
 	if character == null:
 		return character_id
+	if Memorials.is_gone(character_id):
+		return "the grave of %s (%s)" % [character.display_name, Memorials.near(character_id)]
 	var home := character.home_now(is_completed)
 	# Their day can take them off that spot (Routines): say where they are
 	# this hour too, so the card never sends you to an empty gate.
@@ -896,13 +900,20 @@ func objectives() -> PackedStringArray:
 	return result
 
 
+## The person who gave [param quest], for "Tell ...": by name, or their grave
+## once they've passed away.
+func _giver_text(quest: QuestData) -> String:
+	var giver := get_character(quest.giver)
+	var who := giver.display_name if giver else quest.giver
+	return "it at the grave of %s" % who if Memorials.is_gone(quest.giver) else who
+
+
 ## The quest's current objective. A climb that's already ticked says who to
 ## tell, since the quest finishes when you report it.
 func objective_text(quest: QuestData) -> String:
 	var step := current_step(quest)
 	if step.get("type") == "climbed" and is_step_done(step):
-		var giver := get_character(quest.giver)
-		return "Ticked! Tell %s" % (giver.display_name if giver else quest.giver)
+		return "Ticked! Tell %s" % _giver_text(quest)
 	if step.get("type") == "unlocked" and step.get("ability") == ThroughHike.DONE and ThroughHike.started():
 		return "%s. %s" % [step.get("objective", ""), ThroughHike.progress_text()]
 	if step.get("type") == "pressed":
@@ -910,9 +921,8 @@ func objective_text(quest: QuestData) -> String:
 	if step.get("type") == "logged":
 		return step.get("objective", "") + Naturalist.logged_progress(step)
 	if step.get("type") == "photographed":
-		var giver := get_character(quest.giver)
 		if is_step_done(step):
-			return "%s (done). Show %s" % [step.get("objective", ""), giver.display_name if giver else quest.giver]
+			return "%s (done). Show %s" % [step.get("objective", ""), _giver_text(quest)]
 		if step.has("shots") and int(step.get("count", 0)) == 0:
 			var shots: Array = step.shots
 			return "%s (%d of %d)" % [step.get("objective", ""), shots.filter(func(id: String) -> bool: return Photos.is_listed(id)).size(), shots.size()]
@@ -924,22 +934,19 @@ func objective_text(quest: QuestData) -> String:
 	if step.get("type") == "unlocked" and not QuestSights.round_sights(str(step.get("ability", ""))).is_empty():
 		# a round of things to see: how many so far, then who to tell
 		if is_step_done(step):
-			var giver := get_character(quest.giver)
-			return "%s (done). Tell %s" % [step.get("objective", ""), giver.display_name if giver else quest.giver]
+			return "%s (done). Tell %s" % [step.get("objective", ""), _giver_text(quest)]
 		return step.get("objective", "") + QuestSights.progress_text(str(step.ability))
 	if step.get("type") == "restored":
 		var site := str(step.get("site", ""))
 		if Restoration.has_reached(site, str(step.get("stage", ""))):
-			var giver := get_character(quest.giver)
-			return "%s (it has). Tell %s" % [step.get("objective", ""), giver.display_name if giver else quest.giver]
+			return "%s (it has). Tell %s" % [step.get("objective", ""), _giver_text(quest)]
 		var next := Restoration.next_stage_text(site)
 		return "%s (now: %s%s)" % [step.get("objective", ""), Restoration.stage_name(site).to_lower(), "; next change by " + next if next != "" else ""]
 	if step.get("type") == "work":
 		# a run of work steps goes on to the next one without a talk between
 		var work := Stewardship.next_work_step(quest)
 		if work.is_empty():
-			var giver := get_character(quest.giver)
-			return "All done. Tell %s" % (giver.display_name if giver else quest.giver)
+			return "All done. Tell %s" % _giver_text(quest)
 		return "%s (%d of %d done)" % [work.get("objective", ""), Stewardship.count(work.task), int(work.get("count", 1))]
 	return step.get("objective", "")
 
@@ -970,7 +977,14 @@ func _pressed_progress(step: Dictionary) -> String:
 ## standing (their spot or timetable stop, and the region), for small talk.
 ## With nothing else to say, the lines are everyday talk (SmallTalk, marked
 ## "everyday"), or none while a heart scene waits (HeartScenes).
+## For someone who has passed away this is a visit to their stone
+## (Gravestone): their quests go on, but nobody dead says anything.
 func talk_to(character_id: String, speaker_name := "", places := PackedStringArray()) -> Array[Dictionary]:
+	var lines := _talk_to(character_id, speaker_name, places)
+	return Memorials.quiet(lines, character_id if Memorials.is_gone(character_id) else "")
+
+
+func _talk_to(character_id: String, speaker_name: String, places: PackedStringArray) -> Array[Dictionary]:
 	var character := get_character(character_id)
 	var speaker := speaker_name if speaker_name != "" else (character.display_name if character else character_id)
 	var lines: Array[Dictionary] = []
@@ -1038,6 +1052,10 @@ func talk_to(character_id: String, speaker_name := "", places := PackedStringArr
 		lines.append({"speaker": "", "text": "New quest: %s. %s" % [offer.title, current_step(offer).get("objective", "")]})
 		quest_started.emit(offer)
 		changed.emit()
+		return lines
+
+	# At a gravestone there's no news and no small talk.
+	if Memorials.is_gone(character_id):
 		return lines
 
 	# With nothing of the story to say, a waiting heart scene comes before

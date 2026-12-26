@@ -132,6 +132,17 @@ func _seat_guests() -> void:
 		var character := QuestLog.get_character(entry[0])
 		if character == null or character.needs_tribal_review or seat >= SEATS.size():
 			continue
+		# a lantern keeps the seat of someone who has passed away
+		if Memorials.is_gone(character.id):
+			var lantern := Sprite2D.new()
+			lantern.name = "Lantern_" + character.id
+			lantern.texture = GuardianMirror.LANTERN
+			lantern.offset = Vector2(0, -GuardianMirror.LANTERN.get_height() / 2.0)
+			lantern.position = FIRE + SEATS[seat]
+			entities.add_child.call_deferred(lantern)
+			_guests.append(lantern)
+			seat += 1
+			continue
 		var npc: NPC = NPC_SCENE.instantiate()
 		npc.name = "Guest_" + character.id
 		npc.character = character
@@ -150,10 +161,13 @@ func _seat_guests() -> void:
 
 ## What you hear when you walk in, and what the HUD says.
 static func arrival_lines() -> Array[Dictionary]:
-	return GuardianMirror.narrate([
+	var lines := GuardianMirror.narrate([
 		"Everyone walks you home: down the talus, across the meadow in the last light, to your camp under the oaks.",
 		"Somebody has lit your fire. The Ahwahnee's chef has brought the kitchen. There's a new sign by your cabin door, carved by a lot of people and not very well: THE GUARDIAN'S CAMP.",
 	])
+	if not Memorials.gone.is_empty():
+		lines.append({"speaker": "", "text": "The lanterns have come down from the cave as well. Each one has been given a seat by the fire."})
+	return lines
 
 
 ## The first morning after the credits, the first of the Guardian's Year:
