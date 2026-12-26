@@ -76,8 +76,6 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/curry/tent_cabin_38.png" id="76_ygggr"]
 [ext_resource type="Texture2D" path="res://assets/sprites/curry/tent_cabin_39.png" id="77_inaet"]
 [ext_resource type="Texture2D" path="res://assets/sprites/curry/tent_cabin_40.png" id="78_jxvlo"]
-[ext_resource type="Texture2D" path="res://assets/sprites/curry/tent_cabin_41.png" id="79_d1p32"]
-[ext_resource type="Texture2D" path="res://assets/sprites/curry/tent_cabin_42.png" id="80_rr2w1"]
 [ext_resource type="Texture2D" path="res://assets/sprites/curry/tent_cabin_43.png" id="81_0cml8"]
 [ext_resource type="Texture2D" path="res://assets/sprites/curry/tent_cabin_44.png" id="82_33tcu"]
 [ext_resource type="Texture2D" path="res://assets/sprites/curry/tent_cabin_45.png" id="83_oq3bu"]
@@ -481,15 +479,6 @@ size = Vector2(60, 18)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_8pjjm"]
 size = Vector2(16, 8)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_fvopd"]
-size = Vector2(60, 18)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_ilssk"]
-size = Vector2(16, 8)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_ht43m"]
-size = Vector2(60, 18)
-
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_2ye0o"]
 size = Vector2(60, 18)
 
@@ -515,9 +504,6 @@ size = Vector2(68, 20)
 size = Vector2(68, 20)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_os20l"]
-size = Vector2(68, 20)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_plx0a"]
 size = Vector2(68, 20)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_e6e7b"]
@@ -2782,48 +2768,6 @@ offset = Vector2(0, -16)
 position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_8pjjm")
 
-[node name="TentCabin41" type="StaticBody2D" parent="Entities" unique_id=405163149]
-position = Vector2(512.4613, 2244.889)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="Entities/TentCabin41" unique_id=1824631560]
-texture = ExtResource("79_d1p32")
-offset = Vector2(0, -48)
-
-[node name="Collision" type="CollisionShape2D" parent="Entities/TentCabin41" unique_id=2118404729]
-position = Vector2(0, -9)
-shape = SubResource("RectangleShape2D_fvopd")
-
-[node name="Chair41" type="StaticBody2D" parent="Entities" unique_id=94026098]
-position = Vector2(586.0613, 2254.489)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="Entities/Chair41" unique_id=983724590]
-texture = ExtResource("41_0ouco")
-offset = Vector2(0, -16)
-
-[node name="Collision" type="CollisionShape2D" parent="Entities/Chair41" unique_id=1429765536]
-position = Vector2(0, -4)
-shape = SubResource("RectangleShape2D_ilssk")
-
-[node name="TentCabin42" type="StaticBody2D" parent="Entities" unique_id=1765926535]
-position = Vector2(724.684, 2238.0722)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="Entities/TentCabin42" unique_id=887920159]
-texture = ExtResource("80_rr2w1")
-offset = Vector2(0, -48)
-
-[node name="Collision" type="CollisionShape2D" parent="Entities/TentCabin42" unique_id=1822688845]
-position = Vector2(0, -9)
-shape = SubResource("RectangleShape2D_ht43m")
-
-[node name="NightLight" type="PointLight2D" parent="Entities/TentCabin42" unique_id=826302005]
-position = Vector2(0, -40)
-script = ExtResource("7_6qust")
-strength = 0.7
-radius = 52
-
 [node name="TentCabin43" type="StaticBody2D" parent="Entities" unique_id=2061468443]
 position = Vector2(1705.2135, 2242.393)
 collision_mask = 0
@@ -2937,18 +2881,6 @@ offset = Vector2(0, -40)
 [node name="Collision" type="CollisionShape2D" parent="Entities/Cabin4_34" unique_id=411921544]
 position = Vector2(0, -10)
 shape = SubResource("RectangleShape2D_os20l")
-
-[node name="Cabin88_28" type="StaticBody2D" parent="Entities" unique_id=1343875876]
-position = Vector2(2832, 992)
-collision_mask = 0
-
-[node name="Sprite" type="Sprite2D" parent="Entities/Cabin88_28" unique_id=538416870]
-texture = ExtResource("87_f6uea")
-offset = Vector2(0, -40)
-
-[node name="Collision" type="CollisionShape2D" parent="Entities/Cabin88_28" unique_id=206735608]
-position = Vector2(0, -10)
-shape = SubResource("RectangleShape2D_plx0a")
 
 [node name="CabinRope0" type="StaticBody2D" parent="Entities" unique_id=1633999264]
 position = Vector2(2016, 2195.2)
@@ -8923,13 +8855,6 @@ script = ExtResource("159_j4y0l")
 [node name="Cabin4_34WindowGlow" type="Sprite2D" parent="."]
 z_index = 4
 position = Vector2(102, 1104)
-texture = ExtResource("glow_cabin_a")
-centered = false
-script = ExtResource("159_j4y0l")
-
-[node name="Cabin88_28WindowGlow" type="Sprite2D" parent="."]
-z_index = 4
-position = Vector2(2790, 912)
 texture = ExtResource("glow_cabin_a")
 centered = false
 script = ExtResource("159_j4y0l")
