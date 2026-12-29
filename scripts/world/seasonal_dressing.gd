@@ -355,7 +355,7 @@ func _dress(snow: float) -> void:
 		_dress_sprites(day_left, day_snow, branch_snow)
 		_plant_tubs(day_left, day_snow)
 	var g := ground_look(left)
-	var ploughed := not HighCountry.is_high(region_id) or Park.is_open(SkiTouring.CLOSURE)
+	var ploughed := (not HighCountry.is_high(region_id) or Park.is_open(SkiTouring.CLOSURE)) and not WinterRim.buried_road(region_id)
 	for ground in _grounds:
 		var mat := ground.material as ShaderMaterial
 		mat.set_shader_parameter("tint", g["tint"])

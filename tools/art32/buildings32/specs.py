@@ -74,6 +74,9 @@ HOUSES: dict[str, dict] = {
     # ---------------------------------------------------------- Glacier Point
     "glacier/snack_stand": dict(unit=88, eave=38, wall="wood", trim="honey", roof="green", moss=3, windows=[12, 24, 64, 76],
                                 gable=44, gable_h=22, chimney=74, stone_to=8, double=True, door="crimson", sign="GIFTS - SNACKS"),
+    # the same building in winter (WinterRim)
+    "glacier/ski_hut": dict(unit=88, eave=38, siding="logs", wall="wood", trim="honey", roof="shake", windows=[12, 24, 64, 76],
+                            gable=44, gable_h=22, chimney=74, stone_to=8, porch=True, door="green", sign="SKI HUT"),
     "glacier/restrooms": dict(unit=40, eave=24, siding="stone", wall="stone", trim="wood", roof="green", windows=[8, 32],
                               door="wood", door_glass=False, sign="RESTROOMS"),
     # ---------------------------------------------------------- Wawona and the Grove

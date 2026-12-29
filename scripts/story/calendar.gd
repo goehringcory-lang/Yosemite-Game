@@ -186,7 +186,7 @@ func entries() -> Array[Dictionary]:
 	for key: String in Park.SEASONAL:
 		var road: Dictionary = Park.SEASONAL[key]
 		out.append({"id": "road:" + key, "kind": SPAN, "name": road.name,
-			"from": road.open, "to": road.close, "verb": "up" if key == "half_dome_cables" else "open",
+			"from": Park.opens(key), "to": Park.closes(key), "verb": "up" if key == "half_dome_cables" else "open",
 			"note": _road_note(key), "color": SPAN_COLORS.get("road:" + key, Color.WHITE)})
 	if not HighSierraCamps.all().is_empty():
 		out.append({"id": "hsc_season", "kind": SPAN, "name": "The High Sierra Camps",

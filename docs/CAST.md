@@ -150,7 +150,7 @@ Talking to a visitor gets one random line.
 | Mirror Lake | yosemite_valley · `mirror_lake` | Tenaya |
 | Glacier Point Apron | yosemite_valley · `apron_base` | the Apron climb |
 | Firefall Slab | curry_village · `apron_trailhead` | Wren Alvarez; the Firefall Slab climb. The lost rental shoes lie out front of the upper tent cabins. |
-| Glacier Point | glacier_point | McCauley, Enid Michael (at Sentinel Dome, once the Apron is climbed; before that she's in the Museum's garden in Yosemite Village), a painter |
+| Glacier Point | glacier_point | McCauley, Enid Michael (at Sentinel Dome, once the Apron is climbed; before that she's in the Museum's garden in Yosemite Village), a painter. Nobody in winter: McCauley is at Curry Village and Michael at the Museum |
 | Ostrander Lake (the Survey camp) | ostrander_lake · `survey_kitchen`, `survey_fire`, `survey_tent` | Tie Sing (while the high camps are open), the Survey's kitchen and stove |
 | Taft Point (the plane table) | taft_point · `plane_table` | François Matthes at his plane table, only while Tie Sing's lunch is on its way to him |
 | Tuolumne Meadows | tuolumne_meadows | Muir, Carrie Bethel, a backpacker; Cathedral Peak, Lyell Glacier |

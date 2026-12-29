@@ -36,7 +36,7 @@ func _ready() -> void:
 
 ## Every hub is open on day one, and no road or trail closes for the winter
 ## but the Tioga Road, which the snow shuts and the plows open each summer as
-## in the real park (Park.SEASONAL "open_world").
+## in the real park, and Glacier Point Road in winter (Park.SEASONAL "open_world").
 func _check_hubs_and_roads() -> void:
 	Park.start_new_game()
 	var locked := PackedStringArray()
@@ -54,9 +54,10 @@ func _check_hubs_and_roads() -> void:
 				shut.append(closure)
 		for hub in ParkAtlas.HUBS:
 			for leg in Park.legs_from(hub.id):
-				if not leg.open and not _over_tioga(leg):
+				if not leg.open and not _over_tioga(leg) and not (season == GameClock.Season.WINTER and "glacier_point" in [hub.id, leg.to]):
 					shut.append("%s->%s" % [hub.id, leg.to])
-		check(shut.is_empty(), "season %d: every road, trail and the cables are open but the Tioga Road (shut: %s)" % [season, ", ".join(shut)])
+		check(shut.is_empty(), "season %d: every road, trail and the cables are open but the ones the snow shuts (shut: %s)" % [season, ", ".join(shut)])
+		check(Park.is_open("glacier_point_road") == (season != GameClock.Season.WINTER), "season %d: Glacier Point Road is %s" % [season, "shut for winter" if season == GameClock.Season.WINTER else "open"])
 		check(Park.is_open("tioga_road") == (season == GameClock.Season.SUMMER), "season %d: the Tioga Road is %s" % [season, "plowed open" if season == GameClock.Season.SUMMER else "shut for snow"])
 	GameClock.season = GameClock.Season.FALL
 	GameClock.day = 23

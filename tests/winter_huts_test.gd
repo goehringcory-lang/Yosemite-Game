@@ -125,6 +125,39 @@ func test_ways() -> void:
 	Tracker._routes.clear()
 
 
+## Glacier Point in winter: the road shut, no cars, nobody about, and the ski
+## hut standing where the gift shop does (WinterRim). All back in spring.
+func test_rim(world: Node) -> void:
+	for season in [GameClock.Season.SUMMER, GameClock.Season.WINTER, GameClock.Season.SPRING]:
+		var winter: bool = season == GameClock.Season.WINTER
+		var name_of: String = GameClock.SEASON_NAMES[season]
+		GameClock.season = season
+		GameClock.day = 9
+		GameClock.minutes = 12 * 60
+		GameClock.day_started.emit(9, season, 1)
+		world._enter_region("glacier_point", "arrival")
+		await _settle(world)
+		var things: Array[Node] = world.region.entities.get_children()
+		var cars := things.filter(func(n: Node) -> bool: return str(n.name).begins_with("Car"))
+		check(cars.size() > 10 and cars.all(func(n: Node) -> bool: return n.visible != winter and (n.collision_layer == 0) == winter),
+			"%s: %s cars at Glacier Point" % [name_of, "no" if winter else "the"])
+		check(world.region.find_child("SkiHut", true, false).visible == winter and world.region.find_child("SnackStand", true, false).visible != winter,
+			"%s: %s" % [name_of, "the ski hut" if winter else "the gift shop"])
+		var about: Array = world.region.find_children("*", "NPC", true, false).filter(func(n: Node) -> bool: return n.is_visible_in_tree() and n.character != null)
+		check(about.is_empty() == winter, "%s: %s at the rim (%s)" % [name_of, "nobody" if winter else "people", about.map(func(n: Node) -> String: return n.character.id)])
+		check(Park.is_open(WinterRim.ROAD) != winter and Park.best_leg("yosemite_valley", "glacier_point").open != winter,
+			"%s: the road is %s" % [name_of, "shut" if winter else "open"])
+		check((QuestTarget.region_of("james_mccauley") == "curry_village") == winter, "%s: McCauley is %s" % [name_of, "down in the Valley" if winter else "at the rim"])
+	check(Chongo.HAUNTS.has("glacier_point") and TrailPassers.kind_of("glacier_point") == "busy", "and it's busy again")
+	GameClock.season = GameClock.Season.WINTER
+	for day in range(1, 29):
+		GameClock.day = day
+		for hour in [9, 14]:
+			GameClock.minutes = hour * 60
+			if Chongo.where_now() == "glacier_point":
+				check(false, "Chongo keeps off the rim in winter (day %d)" % day)
+
+
 func _settle(world: Node) -> void:
 	for i in 240:
 		await get_tree().process_frame
@@ -214,4 +247,5 @@ func test_world() -> void:
 		check(world.region.region_id == room and GameClock.day == 7 and world.player.global_position.distance_to(wake.global_position) < 40.0,
 			"%s: you wake by your bunk the next morning (%s, day %d)" % [id, world.region.region_id, GameClock.day])
 		check(Inventory.count("trail_mix") == had + 6, "%s: and nothing got at your food" % id)
+	await test_rim(world)
 	world.free()

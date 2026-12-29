@@ -106,10 +106,10 @@ static func roads_lines() -> PackedStringArray:
 			continue
 		var rule: Dictionary = Park.SEASONAL[key]
 		if Park.is_open(key):
-			lines.append("%s: open through %s." % [rule.name, _date(rule.close)])
+			lines.append("%s: open through %s." % [rule.name, _date(Park.closes(key))])
 		else:
-			var days := Calendar.days_until(rule.open[0], rule.open[1])
-			lines.append("%s: closed for snow until %s (%s). Beyond it: %s." % [rule.name, _date(rule.open), _days_text(days), BEYOND.get(key, "the high country")])
+			var days := Calendar.days_until(Park.opens(key)[0], Park.opens(key)[1])
+			lines.append("%s: closed for snow until %s (%s). Beyond it: %s." % [rule.name, _date(Park.opens(key)), _days_text(days), BEYOND.get(key, "the high country")])
 	if lines.is_empty():
 		lines.append("Every road and trail in the park is open.")
 	return lines

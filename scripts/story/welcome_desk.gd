@@ -123,7 +123,7 @@ static func status(h: Dictionary) -> Dictionary:
 	if key != "" and not _in_season(key):
 		var rule: Dictionary = Park.SEASONAL[key]
 		if not Park.is_open(key):
-			return {"level": Level.SHUT, "text": "%s is closed for snow until %s." % [_the(rule.name), ParkGuide._date(rule.open)]}
+			return {"level": Level.SHUT, "text": "%s is closed for snow until %s." % [_the(rule.name), ParkGuide._date(Park.opens(key))]}
 		return {"level": Level.CAREFUL, "text": str(rule.why)}
 	var goal: Dictionary = h.goal
 	var region := str(goal.region) if str(goal.region) != "" else str(h.start.region)
@@ -146,10 +146,11 @@ static func status(h: Dictionary) -> Dictionary:
 ## The calendar's word on a seasonal closure, whether or not this game
 ## enforces it.
 static func _in_season(key: String) -> bool:
-	var rule: Dictionary = Park.SEASONAL[key]
+	var from := Park.opens(key)
+	var to := Park.closes(key)
 	var on := GameClock.season * GameClock.DAYS_PER_SEASON + GameClock.day
-	return on >= int(rule.open[0]) * GameClock.DAYS_PER_SEASON + int(rule.open[1]) \
-			and on <= int(rule.close[0]) * GameClock.DAYS_PER_SEASON + int(rule.close[1])
+	return on >= int(from[0]) * GameClock.DAYS_PER_SEASON + int(from[1]) \
+			and on <= int(to[0]) * GameClock.DAYS_PER_SEASON + int(to[1])
 
 
 static func _the(road: String) -> String:

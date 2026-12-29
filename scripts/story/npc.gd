@@ -35,6 +35,8 @@ const FRAME_TIME := 0.18
 ## Only here when the winter rangers' day has them in this region
 ## (WinterRangers): one of these stands at each place they ski to.
 @export var on_winter_rounds := false
+## Gone for the winter (a visitor up at Glacier Point: WinterRim).
+@export var not_in_winter := false
 ## Never strolls, whatever the hour (the crowd in the Guardian's cave).
 @export var stands_still := false
 ## A day, as Stardew Valley's villagers keep one: stops like "9:00 plaza",
@@ -313,7 +315,7 @@ func _ready() -> void:
 		add_child(quest_marker)
 	if _comes_and_goes():
 		QuestLog.changed.connect(_refresh_stay)
-		if only_while_camps_open:
+		if only_while_camps_open or not_in_winter or (character and character.winters_at_early_home):
 			GameClock.day_started.connect(_refresh_stay.unbind(3))
 		if on_winter_rounds:
 			GameClock.time_changed.connect(_refresh_rounds.unbind(2))
@@ -727,7 +729,8 @@ func _greet_friend() -> bool:
 ## True if the story moves them about (see [member stays], [member only_on_step]
 ## and [member away_on_step]), or they'd come rafting with you.
 func _comes_and_goes() -> bool:
-	return stays != 0 or only_on_step != "" or away_on_step != "" or only_while_camps_open or on_winter_rounds \
+	return stays != 0 or only_on_step != "" or away_on_step != "" or only_while_camps_open or on_winter_rounds or not_in_winter \
+			or (character != null and character.winters_at_early_home) \
 			or (character != null and Rafting.MATES.has(character.id))
 
 
@@ -744,6 +747,8 @@ func is_here() -> bool:
 	if away_on_step != "" and _on_step(away_on_step):
 		return false
 	if only_while_camps_open and not HighSierraCamps.is_open(_camp_here()):
+		return false
+	if not_in_winter and GameClock.season == GameClock.Season.WINTER:
 		return false
 	if on_winter_rounds and _rounds_region() != WinterRangers.region_now():
 		return false
@@ -782,7 +787,7 @@ func _refresh_stay() -> void:
 
 ## Back from a region World kept aside: where they are may have changed since.
 func _enter_tree() -> void:
-	if on_winter_rounds and is_node_ready():
+	if is_node_ready() and _comes_and_goes():
 		_refresh_stay()
 
 

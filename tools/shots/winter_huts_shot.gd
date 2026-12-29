@@ -15,6 +15,8 @@ const SHOTS := [
 	["snow_creek", "snow_creek", Vector2(1694, 1060), 2, 15],
 	["ostrander", "ostrander_lake", Vector2(976, 1180), 2, 12],
 	["glacier_point", "glacier_point", Vector2(1616, 1250), 2, 12],
+	["glacier_point_lot", "glacier_point", Vector2(1616, 1590), 2, 12],
+	["glacier_point_night", "glacier_point", Vector2(1616, 1250), 2, 20],
 	["inside", "tuolumne_ranger_cabin", Vector2(440, 300), 2, 19],
 ]
 

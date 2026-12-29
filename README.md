@@ -718,6 +718,8 @@ Two rangers live at Tuolumne Meadows all winter, as they do in the real park: **
 
 Four places take you in for the night in winter (`WinterHuts`, `scripts/story/winter_huts.gd`): the **rangers' cabin**, **Snow Creek Cabin** (1929, off the trail in the woods east of Snow Creek), **Ostrander Ski Hut**, and **Glacier Point Ski Hut**, which is the snack stand building with the bunks out. Their doors open in winter only (`BuildingDoor.opens`), the bunks are `HutBunk`s in the rooms' story overlays, and food is safe from bears indoors. The rooms are built like every other (`_ski_hut_rooms()` in `tools/hubs/build_interiors.gd`).
 
+**Glacier Point in winter** (`WinterRim`, `scripts/world/winter_rim.gd`, a node in `scenes/story/content/glacier_point.tscn`). The road past Badger Pass is shut all winter and lies under the snow, so the lot is empty, nobody is at the rim, and the gift shop is a log **Ski Hut** with skis and firewood outside. James McCauley winters at Curry Village and Enid Michael at the Museum garden (`CharacterData.winters_at_early_home`). In the open world `Park.SEASONAL.glacier_point_road` shuts for the winter season only.
+
 Both quests come once Nic Fiore has given you cross-country skis. **What the Snow Weighs** (Laura, every winter) has you core the four courses, each at an orange sign, with `Stewardship`'s `snow_survey` task. **Hut to Hut** (Rob) wants a night in all four huts. Tests: `tests/winter_huts_test`. Pictures: `tools/shots/winter_huts_shot.tscn`. Laura gives you an orange beanie and Rob a striped hut scarf, both to wear (`Wardrobe`).
 
 ### The north rim: the Yosemite Falls Trail and the top of the falls

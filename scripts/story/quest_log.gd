@@ -932,6 +932,15 @@ func _giver_text(quest: QuestData) -> String:
 ## The quest's current objective. A climb that's already ticked says who to
 ## tell, since the quest finishes when you report it.
 func objective_text(quest: QuestData) -> String:
+	var text := _objective_text(quest)
+	# down off the rim for the winter (CharacterData.winters_at_early_home)
+	var mccauley := get_character("james_mccauley")
+	if "McCauley" in text and mccauley != null and mccauley.at_early_home(is_completed) and not Memorials.is_gone(mccauley.id):
+		text = text.replace("at Glacier Point", "at Curry Village").replace("on Glacier Point", "at Curry Village")
+	return text
+
+
+func _objective_text(quest: QuestData) -> String:
 	var step := current_step(quest)
 	if step.get("type") == "climbed" and is_step_done(step):
 		return "Ticked! Tell %s" % _giver_text(quest)
