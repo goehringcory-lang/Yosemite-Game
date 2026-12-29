@@ -662,6 +662,10 @@ const LINES := {
 		},
 		"after": {
 			"fiore_beginners": "Green run again today? Or the blue? Don't be shy. The blue is only the green, a little bit braver.",
+			"fiore_linked_turns": "I hear people on the chair talking about your turns. I tell them, I taught those knees.",
+			"fiore_slow_zone": "The little ones ask when you are coming down again. You slowed for them. They remember.",
+			"fiore_ski_test": "Wax the long skis before you go up. Skins on for the climb, off for the flats. And always a dry pair of socks.",
+			"fiore_high_snow": "Now when I say Tuolumne in winter, there are two of us who go quiet. That's nice, to have company in it.",
 		},
 		"loved": "For me? Merci! You are going to make an old ski teacher fat, and very happy.",
 	},

@@ -179,7 +179,7 @@ func _mr_exits() -> void:
 	# East up the canyon into Echo Valley: a seam, Echo Creek's map lying
 	# beside this one.
 	region_exit("ToEchoValley", tile_pos(W - 0.5, EAST_Y), Vector2(16, 64),
-		"Merced River Trail, up to Echo Valley", "echo_creek", "merced_river_trail")
+		"Merced River Trail, up to Echo Valley", "echo_creek", "merced_river_trail").set("closure", "tioga_road")
 	# The last stretch down to Little Yosemite Valley's camp: a trail post.
 	_trail_door("LittleYosemiteTrail", foot(1.5, WEST_Y - 1), "Merced River Trail, down to Little Yosemite Valley",
 		"little_yosemite_valley", "merced_lake_trail", 20)

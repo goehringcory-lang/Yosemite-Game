@@ -19,7 +19,7 @@ extends Node2D
 ## Snow cover below which nobody leaves tracks.
 const MIN_SNOW := 0.25
 ## Most prints kept at once; the oldest go first.
-const MAX_PRINTS := 600
+const MAX_PRINTS := 900
 ## World pixels walked between steps.
 const STRIDE := 7.0
 ## Seconds a print takes to fill in (and while snow is falling).
@@ -33,7 +33,9 @@ const GROUP := "leaves_tracks"
 var _pos := PackedVector2Array()
 ## +1 or -1: which foot, and so which side of the trail.
 var _side := PackedFloat32Array()
-## Which way the walker was going: 0 across (left/right), 1 up or down.
+## Which way the walker was going: 0 across (left/right), 1 up or down, or
+## SKI for a bit of a ski's track.
+const SKI := 2
 var _upright := PackedByteArray()
 var _born := PackedFloat32Array()
 var _next := 0
@@ -185,7 +187,11 @@ func _process(delta: float) -> void:
 			if not is_instance_id_valid(id):
 				_walkers.erase(id)
 	if world.player:
-		_step(world.player, world.player.global_position)
+		var skis: PlayerSkis = world.player.skis
+		if skis and skis.on:
+			_glide(world.player, world.player.global_position)
+		else:
+			_step(world.player, world.player.global_position)
 	for walker: Node in get_tree().get_nodes_in_group(GROUP):
 		if walker is Node2D and (walker as Node2D).is_visible_in_tree() and not Region.staged(walker):
 			_step(walker, (walker as Node2D).global_position)
@@ -231,16 +237,43 @@ func _step(walker: Node, at: Vector2) -> void:
 	_walkers[id] = [at, -foot]
 
 
-func _add(at: Vector2, foot: float, upright: bool) -> void:
+## Skis leave two unbroken lines, a dent for each side every few pixels.
+const SKI_STRIDE := 2.0
+## How far each ski runs from the middle.
+const SKI_APART := 3.0
+
+
+func _glide(walker: Node, at: Vector2) -> void:
+	var id := walker.get_instance_id()
+	var last: Array = _walkers.get(id, [])
+	if last.is_empty() or (at - last[0]).length_squared() > 900.0:
+		_walkers[id] = [at, 1.0]
+		return
+	var gone: Vector2 = at - last[0]
+	var steps := floori(gone.length() / SKI_STRIDE)
+	if steps < 1:
+		return
+	var way := gone.normalized()
+	var across := Vector2(-way.y, way.x) * SKI_APART
+	for i in range(1, steps + 1):
+		var p: Vector2 = last[0] + way * SKI_STRIDE * i
+		# (rounded: a hair either side of a whole pixel would leave gaps)
+		_add((p + across).round(), 0.0, false, SKI)
+		_add((p - across).round(), 0.0, false, SKI)
+	_walkers[id] = [last[0] + way * SKI_STRIDE * steps, last[1]]
+
+
+func _add(at: Vector2, foot: float, upright: bool, kind := -1) -> void:
+	var shape := kind if kind >= 0 else (1 if upright else 0)
 	if _pos.size() < MAX_PRINTS:
 		_pos.append(at)
 		_side.append(foot)
-		_upright.append(1 if upright else 0)
+		_upright.append(shape)
 		_born.append(_time)
 		return
 	_pos[_next] = at
 	_side[_next] = foot
-	_upright[_next] = 1 if upright else 0
+	_upright[_next] = shape
 	_born[_next] = _time
 	_next = (_next + 1) % MAX_PRINTS
 
@@ -268,7 +301,9 @@ func _draw() -> void:
 		var c := DENT.lerp(Color.WHITE, fade)
 		var p := _pos[i].floor()
 				# each boot 3 long along the way of walking and 2 wide
-		if _upright[i] == 0:
+		if _upright[i] == SKI:
+			draw_rect(Rect2(p + Vector2(-1, -1), Vector2(2, 2)), c)
+		elif _upright[i] == 0:
 			draw_rect(Rect2(p + Vector2(-1, 2.0 * _side[i] - 1), Vector2(3, 2)), c)
 		else:
 			draw_rect(Rect2(p + Vector2(2.0 * _side[i] - 1, -1), Vector2(2, 3)), c)

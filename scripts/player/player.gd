@@ -151,6 +151,8 @@ var _shiver_left := Warmth.SHIVER_EVERY * 0.5
 var headlamp: PlayerHeadlamp
 ## Dara Whitlow's green laser pointer, switched on with the laser key (PlayerLaser).
 var laser: PlayerLaser
+## Your cross-country skis, on your feet in the snow up high (PlayerSkis).
+var skis: PlayerSkis
 ## Seconds left standing still for something you're doing with your hands
 ## (the headlamp going on): walking input waits till it's done.
 var hold_still := 0.0
@@ -173,6 +175,10 @@ func _ready() -> void:
 	add_child(headlamp)
 	laser = PlayerLaser.new(self)
 	add_child(laser)
+	skis = PlayerSkis.new(self)
+	add_child(skis)
+	# the snow over the trails up in winter stops you, and nobody else
+	collision_mask |= SnowBank.LAYER
 	Gear.changed.connect(_refresh_pack)
 	# something you were wearing handed back, traded or lost comes off
 	Inventory.changed.connect(_settle_clothes.bind("item"))
@@ -307,12 +313,12 @@ func _physics_process(delta: float) -> void:
 	var running := can_act and input != Vector2.ZERO and (Input.is_action_pressed("run") != Settings.auto_run)
 	_run_blend = move_toward(_run_blend, 1.0 if running else 0.0, delta / (RUN_IN if running else RUN_OUT))
 	var speed := SPEED * (1.0 + Perks.bonus("muirs_stride") + Perks.bonus("park_walker")) \
-			* lerpf(1.0, RUN_BOOST, _run_blend) * Rescues.speed_factor() * Warmth.speed_factor() * Wardrobe.speed_factor()
+			* lerpf(1.0, RUN_BOOST, _run_blend) * Rescues.speed_factor() * Warmth.speed_factor() * Wardrobe.speed_factor() * skis.speed_factor()
 	if not can_act and steer == Vector2.ZERO:
 		# a scene has you (talking, a door, sleep): stand where you are
 		velocity = Vector2.ZERO
 	else:
-		velocity = _ramp(velocity, input * speed, speed, delta)
+		velocity = _ramp(velocity, input * speed, speed, delta, skis.stop_time())
 	_shiver(delta)
 	var from := global_position
 	move_and_slide()
@@ -327,6 +333,8 @@ func _physics_process(delta: float) -> void:
 	# the ground really covered (walls and corners included); still stepping
 	# for the few ticks you pull up in, so you don't glide to a stop standing
 	var pace := _real_speed if input != Vector2.ZERO or _real_speed > SPEED * 0.25 else 0.0
+	if skis.on and input == Vector2.ZERO:
+		pace = 0.0 # gliding: the skis run, the legs don't
 	_animate(delta, pace, running)
 	_catch_early_use(delta)
 
@@ -334,10 +342,11 @@ func _physics_process(delta: float) -> void:
 ## Eases [param current] toward [param target] one axis at a time, so a
 ## quarter turn brings the new way in while the old one dies away (no wide
 ## arcs), a reversal turns at twice the starting rate, and letting go pulls
-## up a touch quicker than starting. [param top] is full pace.
-static func _ramp(current: Vector2, target: Vector2, top: float, delta: float) -> Vector2:
+## up a touch quicker than starting. [param top] is full pace, and
+## [param stop_time] the seconds it takes to pull up from it (skis run on).
+static func _ramp(current: Vector2, target: Vector2, top: float, delta: float, stop_time := STOP_RAMP) -> Vector2:
 	var accel := top / WALK_RAMP
-	var stop := top / STOP_RAMP
+	var stop := top / stop_time
 	var out := current
 	for axis in 2:
 		var c: float = current[axis]
@@ -608,7 +617,7 @@ func _animate(delta: float, pace: float, running: bool) -> void:
 		var airborne := col == CharacterSheet.Col.RUN_A or col == CharacterSheet.Col.RUN_B
 		if airborne:
 			lift = RUN_LIFT * (0.55 + 0.45 * sin(fmod(_stride, 1.0) * PI))
-		elif not carrying and _feet and _feet.high_step():
+		elif not carrying and not skis.on and _feet and _feet.high_step():
 			lift = maxf(0.0, -sin(_stride * PI)) * 1.5
 	sprite.skew = move_toward(sprite.skew, lean, delta * 0.85)
 	sprite.offset.y = SPRITE_Y - lift

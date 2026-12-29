@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "fiore_ski_test"
+title = "The Ski Test"
+giver = "nic_fiore"
+requires = PackedStringArray("fiore_slow_zone")
+offered_in = 8
+out_of_season = PackedStringArray("The test is on snow, my friend. I will still be here in winter, and so will the hill.")
+intro = PackedStringArray("In summer I walk between the High Sierra Camps. Tuolumne, Vogelsang, Merced Lake. In winter all of it is asleep under the snow, and almost nobody sees it.", "The road is shut, the trails are buried. There is one way in: on long, thin skis, on your own two legs.", "I have a pair like that. I don't give them to a person who is brave. I give them to a person who is good.", "So show me. A silver medal on the blue, and then the black run, all the way to the bottom.")
+steps = [{"type": "unlocked", "fresh": true, "place": "badger_pass", "spot": "EagleLiftLoading", "ability": "skied_silver_blue", "objective": "Win a silver medal or better on the blue run", "reminder": "Silver on the blue. Link the turns, keep some speed, and stay on your feet: that's where the points are.", "done": ["Silver! That was not luck. Luck does not turn left and right that nicely."]}, {"type": "unlocked", "fresh": true, "place": "badger_pass", "spot": "EagleLiftLoading", "ability": "skied_black", "objective": "Ski the black run at Badger Pass to the bottom", "reminder": "The black is short and steep. Turn often, look at the snow and not at the trees. Fall if you must, but finish.", "done": ["Down the black, and still smiling. Bon. The test is finished."]}]
+outro = PackedStringArray("Here. Cross-country skis, light as bread. Skins for the climbs, wax for the flats. They have seen every camp I ever ran.", "With these the snow is not a wall any more. It is the road. Up past Mirror Lake by Snow Creek, or up the Tioga Road from Crane Flat.", "It is far, and the days are short. Carry food, carry your camp, and start in the morning. Then go and see my mountains asleep.")
+reward_gear = {"nordic_skis": 1}
+reward_items = {"trail_mix": 2, "chocolate_bar": 1}

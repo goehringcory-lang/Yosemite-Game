@@ -234,7 +234,7 @@ static func next_in_round(ability: String) -> Dictionary:
 ## Whether [param sight] can't be reached today: its area is only got to
 ## from a road that's shut for the season ("closure", a Park.SEASONAL id).
 static func snowed_in(sight: Dictionary) -> bool:
-	return sight.has("closure") and not Park.is_open(str(sight.closure))
+	return sight.has("closure") and not SkiTouring.way_open(str(sight.closure))
 
 
 ## Whether the step waiting on [param ability] has nowhere to send you
