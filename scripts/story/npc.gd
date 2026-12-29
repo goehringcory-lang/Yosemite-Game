@@ -32,6 +32,11 @@ const FRAME_TIME := 0.18
 ## Only here while the High Sierra Camps are open (Cobble, on crew at Glen
 ## Aulin through the summer and into early fall).
 @export var only_while_camps_open := false
+## Only here when the winter rangers' day has them in this region
+## (WinterRangers): one of these stands at each place they ski to.
+@export var on_winter_rounds := false
+## Gone for the winter (a visitor up at Glacier Point: WinterRim).
+@export var not_in_winter := false
 ## Never strolls, whatever the hour (the crowd in the Guardian's cave).
 @export var stands_still := false
 ## A day, as Stardew Valley's villagers keep one: stops like "9:00 plaza",
@@ -143,6 +148,9 @@ var _sit_shift := 0.0
 var _seat_check := 0.0
 ## Carrying a box on the way to work (IdleHabits.HAULERS).
 var _hauling := false
+## Whether a winter ranger was here at the last look, and which region this is.
+var _on_rounds_here := true
+var _rounds_at := ""
 ## A stroke of the axe landing: the figure dips a pixel for a moment.
 var _impact := 0.0
 var _glances := 0
@@ -307,8 +315,10 @@ func _ready() -> void:
 		add_child(quest_marker)
 	if _comes_and_goes():
 		QuestLog.changed.connect(_refresh_stay)
-		if only_while_camps_open:
+		if only_while_camps_open or not_in_winter or (character and character.winters_at_early_home):
 			GameClock.day_started.connect(_refresh_stay.unbind(3))
+		if on_winter_rounds:
+			GameClock.time_changed.connect(_refresh_rounds.unbind(2))
 		if character and Rafting.MATES.has(character.id):
 			Rafting.changed.connect(_refresh_stay)
 		_refresh_stay()
@@ -719,7 +729,8 @@ func _greet_friend() -> bool:
 ## True if the story moves them about (see [member stays], [member only_on_step]
 ## and [member away_on_step]), or they'd come rafting with you.
 func _comes_and_goes() -> bool:
-	return stays != 0 or only_on_step != "" or away_on_step != "" or only_while_camps_open \
+	return stays != 0 or only_on_step != "" or away_on_step != "" or only_while_camps_open or on_winter_rounds or not_in_winter \
+			or (character != null and character.winters_at_early_home) \
 			or (character != null and Rafting.MATES.has(character.id))
 
 
@@ -736,6 +747,10 @@ func is_here() -> bool:
 	if away_on_step != "" and _on_step(away_on_step):
 		return false
 	if only_while_camps_open and not HighSierraCamps.is_open(_camp_here()):
+		return false
+	if not_in_winter and GameClock.season == GameClock.Season.WINTER:
+		return false
+	if on_winter_rounds and _rounds_region() != WinterRangers.region_now():
 		return false
 	if Rafting.has_along(character.id):
 		return false
@@ -760,11 +775,37 @@ func _refresh_stay() -> void:
 	if _talking:
 		return
 	var here := is_here()
+	_on_rounds_here = here
+	if on_winter_rounds and here:
+		modulate.a = 1.0
 	visible = here
 	set_deferred("collision_layer", 1 if here else 0)
 	var hitbox := get_node_or_null("Hitbox") as Area2D
 	if hitbox:
 		hitbox.set_deferred("monitorable", here)
+
+
+## Back from a region World kept aside: where they are may have changed since.
+func _enter_tree() -> void:
+	if is_node_ready() and _comes_and_goes():
+		_refresh_stay()
+
+
+## The winter rangers set off and come home by the clock (WinterRangers):
+## they fade out or in, as visitors do, rather than blink.
+func _refresh_rounds() -> void:
+	if _talking or is_here() == _on_rounds_here:
+		return
+	_on_rounds_here = is_here()
+	_set_out(_on_rounds_here)
+
+
+## The region this node stands in, asked once.
+func _rounds_region() -> String:
+	if _rounds_at == "":
+		var region := _find_region()
+		_rounds_at = region.region_id if region else ""
+	return _rounds_at
 
 
 func _process(delta: float) -> void:
@@ -1410,7 +1451,7 @@ func interact(player: Player) -> void:
 		quest_marker.hidden_while_talking = true
 		quest_marker.refresh()
 	# someone met once on a quest (not in the cast) keeps no hearts
-	if character and not character.visitor and QuestLog.get_character(character.id):
+	if character and not character.visitor and not character.works_here_today and QuestLog.get_character(character.id):
 		Friendship.note_talk(character.id)
 	if character and not say_instead.is_empty():
 		var said: Array[Dictionary] = []
@@ -1485,7 +1526,7 @@ func places() -> PackedStringArray:
 
 ## True if this person keeps friendship hearts (visitors just pass through).
 func can_receive_gift() -> bool:
-	return character != null and not character.visitor and QuestLog.get_character(character.id) != null \
+	return character != null and not character.visitor and not character.works_here_today and QuestLog.get_character(character.id) != null \
 			and GiftGiving.possible(character.id)
 
 

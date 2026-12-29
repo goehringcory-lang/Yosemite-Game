@@ -257,6 +257,8 @@ func _draw() -> void:
 			_draw_reading_stake(done)
 		"snow_stake":
 			_draw_snow_stake(done)
+		"snow_course":
+			_draw_snow_course(done)
 		"graft":
 			_draw_graft(done)
 		"apples":
@@ -279,6 +281,25 @@ func _draw_snow_stake(done: bool) -> void:
 	else:
 		# the coring tube, lying ready against the stake
 		draw_line(Vector2(5, 0), Vector2(13, -24), Color("9aa4ac"), 2.0)
+
+
+## Where a snow course starts: an orange sign high on a post, clear of the
+## deepest snow, with the coring tube leaning on it until the work is done
+## and the tape's end pegged after.
+func _draw_snow_course(done: bool) -> void:
+	_oval(Vector2(0, 0), Vector2(14, 4), Color(0, 0, 0, 0.25))
+	draw_rect(Rect2(-2, -44, 4, 44).grow(1), MUD_DARK)
+	draw_rect(Rect2(-2, -44, 4, 44), STAKE)
+	var plate := PackedVector2Array([Vector2(0, -56), Vector2(10, -46), Vector2(0, -36), Vector2(-10, -46)])
+	draw_colored_polygon(plate, Color("8a3a14"))
+	draw_colored_polygon(PackedVector2Array([Vector2(0, -54), Vector2(8, -46), Vector2(0, -38), Vector2(-8, -46)]), Color("e8742a"))
+	draw_colored_polygon(PackedVector2Array([Vector2(0, -54), Vector2(8, -46), Vector2(0, -46), Vector2(-8, -46)]), Color("f49a48"))
+	if done:
+		draw_line(Vector2(3, -2), Vector2(26, 3), Color("f0ead8"), 1.0)
+		draw_rect(Rect2(25, 0, 3, 5), Color("b3362b"))
+	else:
+		draw_line(Vector2(6, 0), Vector2(15, -34), Color("6a747c"), 4.0)
+		draw_line(Vector2(6, 0), Vector2(15, -34), Color("aeb8c0"), 2.0)
 
 
 ## A grafted rootstock: a split stub waiting, or a bound and waxed whip in leaf.

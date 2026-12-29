@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Resource" path="res://data/characters/james_mccauley.tres" id="mc_r"]
 [ext_resource type="PackedScene" path="res://scenes/story/npc.tscn" id="1_r"]
 [ext_resource type="Resource" path="res://data/characters/jennie_curry.tres" id="2_r"]
 [ext_resource type="Resource" path="res://data/characters/visitors/visitor_camper.tres" id="3_r"]
@@ -135,3 +136,9 @@ position = Vector2(1880, 1264)
 script = ExtResource("stash_script")
 stash_id = "curry_store"
 store = "Curry Village Store"
+
+[node name="JamesMccauley" parent="." instance=ExtResource("1_r")]
+character = ExtResource("mc_r")
+spot = "registration_porch"
+offset = Vector2(108, 72)
+stays = 1

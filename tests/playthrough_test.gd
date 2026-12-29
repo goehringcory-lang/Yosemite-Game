@@ -29,6 +29,7 @@ const WORLD_ABILITIES := {
 	"skied_clean": "a run without a tumble at Badger Pass (SkiMinigame)",
 	"skied_silver_blue": "a silver medal on the blue run at Badger Pass (SkiMinigame)",
 	"skied_tuolumne": "skiing into Tuolumne Meadows with the road shut (SkiTouring)",
+	"hut_to_hut": "a winter night in each of the four huts (WinterHuts)",
 	"saw_ostrander_hut": "standing at the Ostrander ski hut (QuestSights)",
 	"melt_round": "seeing the snowmelt at Happy Isles, Mirror Lake and El Capitan Meadow (QuestSights)",
 	"first_walk_round": "walking the Mist Trail, Cook's Meadow and homestead signs (QuestSights)",
@@ -134,9 +135,13 @@ func _read_placed() -> void:
 		if not file.ends_with(".tscn"):
 			continue
 		var overlay: Node = (load(CONTENT_DIR + file) as PackedScene).instantiate()
+		var region_id := file.get_basename()
 		for npc: NPC in overlay.find_children("*", "NPC", true, false):
 			if npc.character == null:
 				continue
+			# the overlay stands in no region here, so the winter rangers' nodes
+			# have to be told where they are (WinterRangers.region_now)
+			npc._rounds_at = region_id
 			if not _placed.has(npc.character.id):
 				_placed[npc.character.id] = []
 			_placed[npc.character.id].append({"overlay": overlay, "npc": npc})
@@ -161,7 +166,7 @@ func _standing_somewhere(id: String) -> bool:
 
 func _people() -> Array[String]:
 	var ids: Array[String] = []
-	for c: CharacterData in QuestLog.CHARACTERS + QuestLog.STAFF + QuestLog.ONE_OFF:
+	for c: CharacterData in QuestLog.CHARACTERS + QuestLog.STAFF + QuestLog.RANGERS + QuestLog.ONE_OFF:
 		ids.append(c.id)
 	for shop in shops:
 		if shop.talk_target != "" and not shop.talk_target in ids:

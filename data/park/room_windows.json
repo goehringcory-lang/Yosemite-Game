@@ -759,6 +759,64 @@
    }
   ]
  },
+ "glacier_point_ski_hut": {
+  "lamps": [
+   {
+    "kind": "sconce",
+    "x": 236,
+    "y": 69
+   },
+   {
+    "kind": "sconce",
+    "x": 748,
+    "y": 69
+   }
+  ],
+  "panes": [
+   {
+    "at": [
+     109,
+     10
+    ],
+    "h": 72,
+    "kind": "sash",
+    "view": "window_glacier_point",
+    "w": 120,
+    "x": 360,
+    "y": 28
+   },
+   {
+    "at": [
+     139,
+     10
+    ],
+    "h": 72,
+    "kind": "sash",
+    "view": "window_glacier_point",
+    "w": 120,
+    "x": 524,
+    "y": 28
+   }
+  ],
+  "shafts": [
+   {
+    "len": 120,
+    "slant": 0.167,
+    "strength": 0.9,
+    "w": 120,
+    "x": 360,
+    "y": 160
+   },
+   {
+    "len": 120,
+    "slant": -0.167,
+    "strength": 0.9,
+    "w": 120,
+    "x": 524,
+    "y": 160
+   }
+  ]
+ },
  "glacier_snack_stand": {
   "panes": [
    {
@@ -929,6 +987,64 @@
    }
   ]
  },
+ "ostrander_hut": {
+  "lamps": [
+   {
+    "kind": "sconce",
+    "x": 328,
+    "y": 69
+   },
+   {
+    "kind": "sconce",
+    "x": 752,
+    "y": 69
+   }
+  ],
+  "panes": [
+   {
+    "at": [
+     115,
+     8
+    ],
+    "h": 64,
+    "kind": "sash",
+    "view": "window_tuolumne",
+    "w": 60,
+    "x": 232,
+    "y": 36
+   },
+   {
+    "at": [
+     185,
+     8
+    ],
+    "h": 64,
+    "kind": "sash",
+    "view": "window_tuolumne",
+    "w": 60,
+    "x": 668,
+    "y": 36
+   }
+  ],
+  "shafts": [
+   {
+    "len": 100,
+    "slant": 0.2,
+    "strength": 0.9,
+    "w": 60,
+    "x": 232,
+    "y": 160
+   },
+   {
+    "len": 100,
+    "slant": -0.2,
+    "strength": 0.9,
+    "w": 60,
+    "x": 668,
+    "y": 160
+   }
+  ]
+ },
  "parsons_lodge": {
   "panes": [
    {
@@ -972,6 +1088,102 @@
     "w": 60,
     "x": 756,
     "y": 160
+   }
+  ]
+ },
+ "snow_creek_cabin": {
+  "lamps": [
+   {
+    "kind": "sconce",
+    "x": 224,
+    "y": 53
+   },
+   {
+    "kind": "sconce",
+    "x": 544,
+    "y": 53
+   }
+  ],
+  "panes": [
+   {
+    "at": [
+     77,
+     52
+    ],
+    "h": 48,
+    "kind": "sash",
+    "view": "window_ahwahnee",
+    "w": 60,
+    "x": 124,
+    "y": 28
+   },
+   {
+    "at": [
+     131,
+     52
+    ],
+    "h": 48,
+    "kind": "sash",
+    "view": "window_ahwahnee",
+    "w": 60,
+    "x": 452,
+    "y": 28
+   }
+  ],
+  "shafts": [
+   {
+    "len": 100,
+    "slant": 0.0,
+    "strength": 0.9,
+    "w": 60,
+    "x": 124,
+    "y": 128
+   },
+   {
+    "len": 100,
+    "slant": 0.0,
+    "strength": 0.9,
+    "w": 60,
+    "x": 452,
+    "y": 128
+   }
+  ]
+ },
+ "tuolumne_ranger_cabin": {
+  "lamps": [
+   {
+    "kind": "sconce",
+    "x": 292,
+    "y": 53
+   },
+   {
+    "kind": "sconce",
+    "x": 472,
+    "y": 53
+   }
+  ],
+  "panes": [
+   {
+    "at": [
+     165,
+     18
+    ],
+    "h": 48,
+    "kind": "sash",
+    "view": "window_tuolumne",
+    "w": 60,
+    "x": 172,
+    "y": 28
+   }
+  ],
+  "shafts": [
+   {
+    "len": 100,
+    "slant": 0.0,
+    "strength": 0.9,
+    "w": 60,
+    "x": 172,
+    "y": 128
    }
   ]
  },

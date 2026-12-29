@@ -5,12 +5,30 @@
 [ext_resource type="Resource" path="res://data/characters/enid_michael.tres" id="3_r"]
 [ext_resource type="Resource" path="res://data/characters/visitors/visitor_painter.tres" id="4_r"]
 
+[ext_resource type="Script" path="res://scripts/world/winter_rim.gd" id="wr_rim"]
+[ext_resource type="Script" path="res://scripts/objects/info_sign.gd" id="wr_info"]
+[ext_resource type="Script" path="res://scripts/world/night_glow.gd" id="wr_night"]
+[ext_resource type="Texture2D" path="res://assets/sprites/glacier/ski_hut.png" id="wr_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/glacier/ski_hut_glow.png" id="wr_glow"]
+[ext_resource type="Texture2D" path="res://assets/sprites/badger_pass/ski_rack.png" id="wr_rack"]
+[ext_resource type="Texture2D" path="res://assets/sprites/curry/woodpile.png" id="wr_wood"]
+
+[sub_resource type="RectangleShape2D" id="wr_body"]
+size = Vector2(240, 48)
+
+[sub_resource type="RectangleShape2D" id="wr_hit"]
+size = Vector2(240, 56)
+
+[sub_resource type="RectangleShape2D" id="wr_small"]
+size = Vector2(40, 12)
+
 [node name="GlacierPointStory" type="Node2D"]
 
 [node name="JamesMccauley" parent="." instance=ExtResource("1_r")]
 character = ExtResource("2_r")
 spot = "apron_top"
 offset = Vector2(64, -32)
+stays = 2
 
 [node name="EnidMichael" parent="." instance=ExtResource("1_r")]
 character = ExtResource("3_r")
@@ -23,4 +41,64 @@ stays = 2
 character = ExtResource("4_r")
 spot = "apron_top"
 offset = Vector2(-80, 48)
+not_in_winter = true
 wander_radius = 48
+
+[node name="WinterRim" type="Node2D" parent="."]
+y_sort_enabled = true
+script = ExtResource("wr_rim")
+
+[node name="SkiHut" type="StaticBody2D" parent="WinterRim"]
+position = Vector2(1616, 1184)
+collision_mask = 0
+script = ExtResource("wr_info")
+title = "Glacier Point Ski Hut"
+text = "In summer this is the gift shop. When the snow shuts the road, the postcards go in boxes, the bunks come out, and it's a ski hut. The road is ten miles of snow back to Badger Pass, and there isn't a car or another soul at the rim."
+
+[node name="Sprite" type="Sprite2D" parent="WinterRim/SkiHut"]
+texture = ExtResource("wr_tex")
+offset = Vector2(0, -66)
+
+[node name="Glow" type="Sprite2D" parent="WinterRim/SkiHut"]
+z_index = 4
+position = Vector2(-128, -132)
+texture = ExtResource("wr_glow")
+centered = false
+script = ExtResource("wr_night")
+
+[node name="Collision" type="CollisionShape2D" parent="WinterRim/SkiHut"]
+position = Vector2(0, -24)
+shape = SubResource("wr_body")
+
+[node name="Hitbox" type="Area2D" parent="WinterRim/SkiHut"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape2D" parent="WinterRim/SkiHut/Hitbox"]
+position = Vector2(0, -34)
+shape = SubResource("wr_hit")
+
+[node name="SkiRack" type="StaticBody2D" parent="WinterRim"]
+position = Vector2(1712, 1208)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="WinterRim/SkiRack"]
+texture = ExtResource("wr_rack")
+offset = Vector2(0, -18)
+
+[node name="Collision" type="CollisionShape2D" parent="WinterRim/SkiRack"]
+position = Vector2(0, -6)
+shape = SubResource("wr_small")
+
+[node name="Woodpile" type="StaticBody2D" parent="WinterRim"]
+position = Vector2(1520, 1208)
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="WinterRim/Woodpile"]
+texture = ExtResource("wr_wood")
+offset = Vector2(0, -16)
+
+[node name="Collision" type="CollisionShape2D" parent="WinterRim/Woodpile"]
+position = Vector2(0, -6)
+shape = SubResource("wr_small")

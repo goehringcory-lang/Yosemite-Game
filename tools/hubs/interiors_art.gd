@@ -1109,6 +1109,19 @@ func _p_cot(o: Dictionary) -> Image:
 	return im
 
 
+## Two bunks, one over the other, foot toward you, with a ladder.
+func _p_bunk(o: Dictionary) -> Image:
+	var im := K.make(24, 52)
+	var wood := _wood(o)
+	K.shadow(im, 12.0, 50.0, 10.0, 1.5, 0.3)
+	K.rect(im, 1, 2, 22, 48, wood.darkened(0.3))
+	K.rect(im, 3, 4, 18, 26, c(o.get("color", "6a6a4a")))
+	K.rect(im, 5, 5, 14, 5, c("e8e4d8"))
+	K.rect(im, 3, 40, 18, 5, c("8a5a3a"))
+	K.outline(im)
+	return im
+
+
 func _p_dresser(o: Dictionary) -> Image:
 	var w: int = o.get("w", 28)
 	var im := K.make(w, 30)

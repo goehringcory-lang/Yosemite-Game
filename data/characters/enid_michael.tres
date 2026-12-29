@@ -19,5 +19,6 @@ color = Color(0.659, 0.627, 0.471, 1)
 home = "Sentinel Dome"
 early_home = "the Museum garden, Yosemite Village"
 early_until = "eichorn_apron"
+winters_at_early_home = true
 needs_tribal_review = false
 sources = "To verify: Yosemite Nature Notes archive; NPS history of women rangers."

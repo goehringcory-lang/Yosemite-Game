@@ -239,6 +239,10 @@ const QUESTS: Array[QuestData] = [
 	preload("res://data/quests/degnan_midwinter.tres"),
 	preload("res://data/quests/clark_teach_someone.tres"),
 	preload("res://data/quests/clark_first_walk.tres"),
+	# The Tuolumne winter rangers, once Nic Fiore's cross-country skis get
+	# you over the snow to them.
+	preload("res://data/quests/pilewski_snow_survey.tres"),
+	preload("res://data/quests/pilewski_hut_to_hut.tres"),
 ]
 
 const CHARACTERS: Array[CharacterData] = [
@@ -291,6 +295,15 @@ const STAFF: Array[CharacterData] = [
 	preload("res://data/characters/staff/cobble.tres"),
 	preload("res://data/characters/staff/dara_whitlow.tres"),
 	preload("res://data/characters/staff/tina.tres"),
+]
+
+## Real people who work in the park now (CharacterData.works_here_today): the
+## Tuolumne Meadows winter rangers (WinterRangers). They give quests, but they
+## aren't history, so not in the Register, and not invented, so not staff: the
+## game makes up no hearts or private talk for them.
+const RANGERS: Array[CharacterData] = [
+	preload("res://data/characters/rangers/laura_pilewski.tres"),
+	preload("res://data/characters/rangers/rob_pilewski.tres"),
 ]
 
 ## People met once, on one quest (a "talk" step's target), like the lost Pacific
@@ -375,7 +388,7 @@ func _ready() -> void:
 	add_to_group("persist")
 	for quest: QuestData in QUESTS:
 		_quests_by_id[quest.id] = quest
-	for character: CharacterData in CHARACTERS + STAFF:
+	for character: CharacterData in CHARACTERS + STAFF + RANGERS:
 		_characters_by_id[character.id] = character
 
 
@@ -919,6 +932,15 @@ func _giver_text(quest: QuestData) -> String:
 ## The quest's current objective. A climb that's already ticked says who to
 ## tell, since the quest finishes when you report it.
 func objective_text(quest: QuestData) -> String:
+	var text := _objective_text(quest)
+	# down off the rim for the winter (CharacterData.winters_at_early_home)
+	var mccauley := get_character("james_mccauley")
+	if "McCauley" in text and mccauley != null and mccauley.at_early_home(is_completed) and not Memorials.is_gone(mccauley.id):
+		text = text.replace("at Glacier Point", "at Curry Village").replace("on Glacier Point", "at Curry Village")
+	return text
+
+
+func _objective_text(quest: QuestData) -> String:
 	var step := current_step(quest)
 	if step.get("type") == "climbed" and is_step_done(step):
 		return "Ticked! Tell %s" % _giver_text(quest)
@@ -937,6 +959,10 @@ func objective_text(quest: QuestData) -> String:
 		return "%s (%d of %d)" % [step.get("objective", ""), _photo_progress(step), int(step.get("count", 0))]
 	if step.get("type") == "unlocked" and Blazes.is_blaze_ability(str(step.get("ability", ""))):
 		return step.get("objective", "") + Blazes.progress_text(str(step.ability))
+	if step.get("ability") == WinterHuts.ALL:
+		if is_step_done(step):
+			return "%s (done). Tell %s" % [step.get("objective", ""), _giver_text(quest)]
+		return step.get("objective", "") + WinterHuts.progress_text()
 	if step.get("ability") == GuardianRounds.WALKED:
 		return step.get("objective", "") + GuardianRounds.progress_text()
 	if step.get("type") == "unlocked" and not QuestSights.round_sights(str(step.get("ability", ""))).is_empty():

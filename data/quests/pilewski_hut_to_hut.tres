@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "pilewski_hut_to_hut"
+title = "Hut to Hut"
+giver = "rob_pilewski"
+requires = PackedStringArray("fiore_ski_test")
+offered_in = 8
+unhurried = true
+out_of_season = PackedStringArray("The huts are locked up till winter. Ask me again when there's snow on the roof.")
+intro = PackedStringArray("You've got the skis for it, so here's a winter's worth of going somewhere.", "There are four roofs in this park with a stove lit under them after the snow comes. Ours is one.", "Snow Creek, up above the Valley's north wall. Ostrander, under Horse Ridge. Glacier Point, out the end of its road.", "Sleep a night in each, in any order you like. Then come and tell me which stove smokes.")
+steps = [{"type": "unlocked", "ability": "hut_to_hut", "objective": "Sleep a winter night in all four huts", "reminder": "Our cabin here, Snow Creek Cabin, Ostrander Ski Hut and Glacier Point Ski Hut. The doors are only open in winter.", "done": ["All four! And you still like waking up cold. There's no cure for it, I'm sorry."]}]
+outro = PackedStringArray("Every hut's the same, really. Wet socks, somebody's soup, and a window you keep going back to.", "Take this for the next one. One stripe for each stove. And split some wood before you leave. Always leave wood.")
+reward_items = {"hut_scarf": 1, "trail_mix": 2}

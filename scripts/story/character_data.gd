@@ -48,6 +48,9 @@ extends Resource
 ## can stand at either home (see NPC.stays).
 @export var early_home := ""
 @export var early_until := ""
+## They go back to [member early_home] for the winter too (James McCauley and
+## Enid Michael come down off the rim when the road shuts: WinterRim).
+@export var winters_at_early_home := false
 ## An everyday park visitor from one of the park's eras, not a historical figure. Visitors
 ## only chat: they never give quests or appear in the Register.
 @export var visitor := false
@@ -56,6 +59,10 @@ extends Resource
 ## they never appear in the Register. They live in QuestLog.STAFF, not
 ## QuestLog.CHARACTERS.
 @export var staff := false
+## A real person doing their job in the park now (the Tuolumne winter
+## rangers), in QuestLog.RANGERS. They give quests and talk about the work,
+## and that's all: no hearts, no gifts, no private life made up for them.
+@export var works_here_today := false
 
 @export_group("Review")
 ## True until the associated tribes have reviewed this character and their dialogue.
@@ -109,6 +116,8 @@ func latest_beat(is_done: Callable, heard: Array = []) -> Dictionary:
 ## True while they're still at [member early_home]. [param is_done] reports
 ## whether a quest is finished (QuestLog.is_completed).
 func at_early_home(is_done: Callable) -> bool:
+	if winters_at_early_home and GameClock.season == GameClock.Season.WINTER:
+		return true
 	return early_until != "" and not is_done.call(early_until)
 
 

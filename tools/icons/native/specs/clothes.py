@@ -28,6 +28,11 @@ def wool_beanie():
 
 
 @icon
+def survey_beanie():
+    return beanie("orange", "rust")
+
+
+@icon
 def pom_toboggan():
     return beanie("red", "crimson", pom="white", stripes="white")
 
@@ -262,3 +267,11 @@ def paper_corsage():
             out.append(E(cx + dx, cy + dy, 3, 3, m))
         out += [E(cx, cy, 2.2, 2.2, "gold"), D(heart, (cx, cy))]
     return out + [L([(12, 24), (8, 29)], 1.8, "red"), L([(16, 26), (16, 30)], 1.8, "red")]
+
+
+@icon
+def hut_scarf():
+    out = [E(16, 9, 11, 6.5, "pine", "roll"), C(16, 7.5, 6, 2.6), G([(8, 11), (15, 13), (13, 27), (6, 26)], "pine", "flat"), G([(16, 13), (23, 11), (26, 23), (19, 25)], "pine", "flat")]
+    for y in (18, 20, 22, 24):
+        out += [S("snow", (8, y), (13, y + 1)), S("snow", (18, y - 1), (24, y - 3))]
+    return out

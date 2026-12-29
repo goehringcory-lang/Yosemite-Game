@@ -14,10 +14,38 @@ extends RegionDoor
 ## to (a building's second door into the same lobby): leaving the room puts
 ## you back here, by the door you came in.
 @export var exit_spawn := ""
+## The part of the year this door is a way in. The ski huts take guests in
+## winter (WinterHuts); Glacier Point's snack stand becomes one of them, so
+## one doorstep has two doors and only one of them there at a time.
+enum Opens { ALL_YEAR, WINTER, NOT_WINTER }
+@export var opens := Opens.ALL_YEAR
 
 ## Standing in front of a door, the door wins over the building's own sign
 ## (see Player.get_target).
 var interact_priority := 1
+
+
+func _ready() -> void:
+	if opens != Opens.ALL_YEAR:
+		GameClock.day_started.connect(func(_day: int, _season: int, _year: int) -> void: _refresh_season())
+		_refresh_season()
+
+
+## Back from a region World kept aside, perhaps in another season.
+func _enter_tree() -> void:
+	if opens != Opens.ALL_YEAR and is_node_ready():
+		_refresh_season()
+
+
+func in_season() -> bool:
+	return opens == Opens.ALL_YEAR or (opens == Opens.WINTER) == WinterHuts.is_open()
+
+
+## Out of season there is no door to reach, only the building's own sign.
+func _refresh_season() -> void:
+	var reach := get_node_or_null("Hitbox") as Area2D
+	if reach:
+		reach.set_deferred("collision_layer", 4 if in_season() else 0)
 
 
 func get_prompt() -> String:

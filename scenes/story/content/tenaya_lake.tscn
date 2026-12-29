@@ -3,6 +3,9 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/region_door.tscn" id="1_door"]
 [ext_resource type="PackedScene" path="res://scenes/objects/backcountry_camp.tscn" id="2_camp"]
 [ext_resource type="Script" path="res://scripts/fishing/fishing_water.gd" id="3_fw"]
+[ext_resource type="PackedScene" path="res://scenes/story/npc.tscn" id="wr_npc"]
+[ext_resource type="Resource" path="res://data/characters/rangers/laura_pilewski.tres" id="wr_laura"]
+[ext_resource type="Resource" path="res://data/characters/rangers/rob_pilewski.tres" id="wr_rob"]
 
 [node name="TenayaLakeStory" type="Node2D"]
 
@@ -25,3 +28,17 @@ target_region = "clouds_rest"
 target_spawn = "north"
 minutes = 70
 closure = "tioga_road"
+
+[node name="LauraPilewski" parent="." instance=ExtResource("wr_npc")]
+character = ExtResource("wr_laura")
+spot = "east_beach"
+offset = Vector2(124, -68)
+wander_radius = 8
+on_winter_rounds = true
+
+[node name="RobPilewski" parent="." instance=ExtResource("wr_npc")]
+character = ExtResource("wr_rob")
+spot = "east_beach"
+offset = Vector2(170, -76)
+wander_radius = 8
+on_winter_rounds = true

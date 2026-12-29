@@ -17,6 +17,9 @@ size = Vector2(56, 44)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3fknh"]
 size = Vector2(56, 44)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_nd61j"]
+size = Vector2(56, 44)
+
 [node name="TuolumneMeadowsDoors" type="Node2D" unique_id=1360231501]
 
 [node name="DoorToParsonsLodge" type="StaticBody2D" parent="." unique_id=2114110530]
@@ -133,3 +136,25 @@ shape = SubResource("RectangleShape2D_3fknh")
 
 [node name="tuolumne_lodge_door" type="Marker2D" parent="." unique_id=1481293541]
 position = Vector2(4144, 1768)
+
+[node name="DoorToTuolumneRangerCabin" type="StaticBody2D" parent="." unique_id=946116221]
+position = Vector2(2148, 1730)
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("1_1h7ij")
+opens = 1
+label = "Winter Rangers' Cabin"
+target_region = "tuolumne_ranger_cabin"
+target_spawn = "door"
+
+[node name="Hitbox" type="Area2D" parent="DoorToTuolumneRangerCabin" unique_id=1769868264]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape2D" parent="DoorToTuolumneRangerCabin/Hitbox" unique_id=2120008888]
+position = Vector2(0, -20)
+shape = SubResource("RectangleShape2D_nd61j")
+
+[node name="tuolumne_ranger_cabin_door" type="Marker2D" parent="." unique_id=1311017212]
+position = Vector2(2148, 1770)

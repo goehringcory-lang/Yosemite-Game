@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "pilewski_snow_survey"
+title = "What the Snow Weighs"
+giver = "laura_pilewski"
+requires = PackedStringArray("fiore_ski_test")
+offered_in = 8
+yearly = true
+unhurried = true
+out_of_season = PackedStringArray("The surveys are winter work. Look for us when the road's under snow.")
+intro = PackedStringArray("You skied in? Good. Then you've seen how much of it there is. We need to know what it weighs.", "Snow is the reservoir up here. Down in the valleys they plan the whole summer on what we measure.", "Four courses need cores: Tuolumne Meadows, Dana Meadows, Tenaya Lake and Snow Flat. Each one starts at an orange sign.", "Tube goes straight down to the ground. Read the depth, weigh it full, take off the weight of the tube. Write it down before your fingers quit.")
+steps = [{"type": "work", "task": "snow_survey", "count": 4, "objective": "Core the snow courses at Tuolumne, Dana Meadows, Tenaya Lake and Snow Flat", "reminder": "Look for the orange sign on a post at each one. The meadow here, Dana Meadows up by the pass, the east end of Tenaya Lake, and Snow Flat below May Lake.", "done": ["All four? Let me see the book. Depth, weight, water. And you can read your own writing. That puts you ahead of most people in January."]}]
+outro = PackedStringArray("Snow's a foot deep in one place and six in the next, and it all turns into the same river.", "These go to the state tonight. Somebody downstream will open a tap in August and never know you were cold.", "Here, this is yours. Orange, so Rob can find you.")
+again_intro = PackedStringArray("Another winter, and the snow hasn't weighed itself. Same four courses, if you're up for it.")
+again_outro = PackedStringArray("That's the round done. Same places, new numbers. That's the whole point of it.")
+reward_items = {"survey_beanie": 1, "chocolate_bar": 2}
+again_items = {"chocolate_bar": 1, "trail_mix": 2}

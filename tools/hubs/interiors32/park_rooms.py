@@ -67,6 +67,7 @@ FLOORS = {
     "valley_lodge_lobby": "honey", "village_store_inside": "fir", "wawona_hotel_dining": "cherry",
     "wawona_store": "honey", "wells_fargo": "fir", "wilderness_center": "weathered",
     "yosemite_chapel": "cherry", "yosemite_museum": "honey",
+    "tuolumne_ranger_cabin": "honey", "snow_creek_cabin": "walnut", "ostrander_hut": "honey", "glacier_point_ski_hut": "fir",
 }
 
 

@@ -106,6 +106,10 @@ ROOMS: dict[str, list[Shot]] = {
 	"tuolumne_visitor_center": [("vista_pothole_dome", 1330, 256, 1250, 16.6, SUMMER, 0.6)],
 	# the hotel's: Half Dome and the Royal Arches from its own meadow
 	"ahwahnee_lobby": [("story_ahwahnee", 720, 400, 760, 17.6, SPRING, 0.4)],
+	# the ski huts': the country they stand in, under snow
+	"snow_creek_cabin": [("north_dome", 1170, 290, 880, 12.0, WINTER, 0.0)],
+	"ostrander_hut": [("glacier_point", 1900, 330, 900, 9.0, WINTER, 0.2)],
+	"glacier_point_ski_hut": [("glacier_point", 2280, 330, 620, 17.0, WINTER, 0.0)],
 	"ahwahnee_guest_room": [("north_dome", 1170, 290, 880, 17.0, FALL, 0.5)],
 }
 
@@ -154,6 +158,10 @@ OUTLOOKS: dict[str, tuple[str, int, int, int]] = {
 	"grove_museum": ("grove", 0, 256, 79),
 	"parsons_lodge": ("tuolumne", 90, 400, 74),
 	"mccauley_cabin": ("tuolumne", 200, 415, 66),
+	"tuolumne_ranger_cabin": ("tuolumne", 120, 330, 66),
+	"snow_creek_cabin": ("ahwahnee", 40, 240, 100),
+	"ostrander_hut": ("tuolumne", 60, 300, 72),
+	"glacier_point_ski_hut": ("glacier_point", 20, 340, 82),
 	"tuolumne_visitor_center": ("tuolumne", 190, 415, 72),
 }
 # How far the view slides behind the glass as you cross a room (RoomWindows).

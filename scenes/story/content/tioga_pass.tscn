@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/story/npc.tscn" id="wr_npc"]
+[ext_resource type="Resource" path="res://data/characters/rangers/laura_pilewski.tres" id="wr_laura"]
+[ext_resource type="Resource" path="res://data/characters/rangers/rob_pilewski.tres" id="wr_rob"]
+
+[node name="TiogaPassStory" type="Node2D"]
+
+[node name="LauraPilewski" parent="." instance=ExtResource("wr_npc")]
+character = ExtResource("wr_laura")
+spot = "dana_meadows"
+offset = Vector2(78, -22)
+wander_radius = 8
+on_winter_rounds = true
+
+[node name="RobPilewski" parent="." instance=ExtResource("wr_npc")]
+character = ExtResource("wr_rob")
+spot = "dana_meadows"
+offset = Vector2(124, -30)
+wander_radius = 8
+on_winter_rounds = true

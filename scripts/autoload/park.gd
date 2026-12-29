@@ -26,8 +26,13 @@ const SEASONAL := {
 		"name": "Glacier Point Road",
 		"open": [0, 22],
 		"close": [2, 23],
-		"reopens": "May",
-		"why": "Glacier Point Road is closed beyond Badger Pass for winter. It usually reopens in May.",
+		"reopens": "spring",
+		"why": "Glacier Point Road is closed beyond Badger Pass for winter. From there it's skis, snowshoes or boots.",
+		# in the open world it's shut for winter itself and no longer, so a new
+		# game's first spring can still drive up
+		"open_world": true,
+		"open_world_open": [0, 1],
+		"open_world_close": [2, 28],
 	},
 	"four_mile_trail": {
 		"name": "Four Mile Trail",
@@ -128,7 +133,21 @@ func is_open_on(closure: String, season: int, day: int) -> bool:
 	if rule.is_empty():
 		return true
 	var on := _date_index(season, day)
-	return on >= _date_index(rule.open[0], rule.open[1]) and on <= _date_index(rule.close[0], rule.close[1])
+	var from := opens(closure)
+	var to := closes(closure)
+	return on >= _date_index(from[0], from[1]) and on <= _date_index(to[0], to[1])
+
+
+## The first and the last day [param closure] is open, as [season, day] (the
+## open world has its own for some: SEASONAL "open_world_open").
+func opens(closure: String) -> Array:
+	var rule: Dictionary = SEASONAL[closure]
+	return rule.get("open_world_open", rule.open) if open_world else rule.open
+
+
+func closes(closure: String) -> Array:
+	var rule: Dictionary = SEASONAL[closure]
+	return rule.get("open_world_close", rule.close) if open_world else rule.close
 
 
 ## Every way to leave [param hub_id], seen from that hub. Each entry has:
@@ -341,7 +360,8 @@ func nights_until_open(closure: String) -> int:
 	if rule.is_empty() or is_open(closure):
 		return 0
 	var year_days := 4 * GameClock.DAYS_PER_SEASON
-	return posmod(_date_index(rule.open[0], rule.open[1]) - _date_index(GameClock.season, GameClock.day), year_days)
+	var from := opens(closure)
+	return posmod(_date_index(from[0], from[1]) - _date_index(GameClock.season, GameClock.day), year_days)
 
 
 func _date_index(season: int, day: int) -> int:

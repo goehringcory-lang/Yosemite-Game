@@ -89,7 +89,9 @@ static func where_now() -> String:
 	var hour := GameClock.minutes / 60
 	if hour < OUT_HOUR or hour >= HOME_HOUR:
 		return ""
-	return haunt(_today(), hour >= MOVE_HOUR)
+	var at := haunt(_today(), hour >= MOVE_HOUR)
+	# nobody's up at the rim in winter (WinterRim)
+	return "yosemite_village" if at in WinterRim.ALONG_THE_ROAD and WinterRim.is_winter() else at
 
 
 ## Where he spends the morning (or [param afternoon]) of [param day]. The

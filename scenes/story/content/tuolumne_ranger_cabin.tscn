@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/objects/hut_bunk.tscn" id="wh_bunk"]
+[ext_resource type="PackedScene" path="res://scenes/story/npc.tscn" id="wr_npc"]
+[ext_resource type="Resource" path="res://data/characters/rangers/laura_pilewski.tres" id="wr_laura"]
+[ext_resource type="Resource" path="res://data/characters/rangers/rob_pilewski.tres" id="wr_rob"]
+
+[node name="TuolumneRangerCabinStory" type="Node2D"]
+
+[node name="SleepBunk1" parent="." instance=ExtResource("wh_bunk")]
+position = Vector2(76, 240)
+hut = "tuolumne"
+
+[node name="bunk" type="Marker2D" parent="."]
+position = Vector2(92, 284)
+
+[node name="LauraPilewski" parent="." instance=ExtResource("wr_npc")]
+character = ExtResource("wr_laura")
+spot = "door"
+offset = Vector2(-10, -170)
+wander_radius = 10
+on_winter_rounds = true
+
+[node name="RobPilewski" parent="." instance=ExtResource("wr_npc")]
+character = ExtResource("wr_rob")
+spot = "door"
+offset = Vector2(170, -170)
+wander_radius = 10
+on_winter_rounds = true

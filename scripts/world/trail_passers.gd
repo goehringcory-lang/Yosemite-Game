@@ -65,6 +65,8 @@ const KINDS := {
 	# going (CampLife: guests, backpackers, through-hikers)
 	"glen_aulin": "camp", "may_lake": "camp", "sunrise_camp": "camp", "merced_lake": "camp", "vogelsang": "camp",
 }
+## Where nobody walks in winter: the rim, with its road shut (WinterRim).
+const EMPTY_IN_WINTER := ["glacier_point", "bridalveil_creek"]
 const VALLEY_HUB := "yosemite_valley"
 ## Of the parties that come along, how many come up from behind (only while
 ## you stand about or dawdle: you walk faster than anyone), and how many sit
@@ -297,6 +299,8 @@ static func is_trail_cell(ground: TileMapLayer, cell: Vector2i) -> bool:
 
 ## The kind of trail [param region_id]'s are (a key of RATE).
 static func kind_of(region_id: String) -> String:
+	if region_id in EMPTY_IN_WINTER and GameClock.season == GameClock.Season.WINTER:
+		return "camp"
 	if KINDS.has(region_id):
 		return KINDS[region_id]
 	return "valley" if _hub_of(region_id) == VALLEY_HUB else "high"

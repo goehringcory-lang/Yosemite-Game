@@ -55,6 +55,8 @@ const TASKS := {
 	# they need: see BIKES): a bike ridden over to the Village's rack, and the
 	# ones visitors left a long way from any.
 	"bike_delivery": {"verb": "Return the bike", "minutes": 0, "where": "the Bike Share rack at Yosemite Village parking"},
+	# The Tuolumne winter rangers' snow courses (WinterRangers).
+	"snow_survey": {"verb": "Core the snow course", "minutes": 45, "where": "Tuolumne Meadows, Dana Meadows, Tenaya Lake and Snow Flat"},
 	"bike_strays": {"verb": "Ride it in", "minutes": 0, "where": "Happy Isles, Swinging Bridge and the foot of the Mirror Lake road"},
 }
 
@@ -142,6 +144,10 @@ const SPOTS := [
 	{"id": "cathedral_trail_1", "task": "meadow_trails", "region": "cathedral_lakes", "pos": Vector2(1610, 1150), "kind": "path"},
 	{"id": "cathedral_trail_2", "task": "meadow_trails", "region": "cathedral_lakes", "pos": Vector2(1676, 1098), "kind": "path"},
 	{"id": "cathedral_trail_3", "task": "meadow_trails", "region": "cathedral_lakes", "pos": Vector2(1672, 1212), "kind": "path"},
+	{"id": "survey_tuolumne", "task": "snow_survey", "region": "tuolumne_meadows", "pos": Vector2(2200, 1180), "kind": "snow_course"},
+	{"id": "survey_dana", "task": "snow_survey", "region": "tioga_pass", "pos": Vector2(3440, 946), "kind": "snow_course"},
+	{"id": "survey_tenaya", "task": "snow_survey", "region": "tenaya_lake", "pos": Vector2(2910, 580), "kind": "snow_course"},
+	{"id": "survey_snow_flat", "task": "snow_survey", "region": "may_lake", "pos": Vector2(3147, 1967), "kind": "snow_course"},
 	{"id": "bike_village", "task": "bike_delivery", "region": "yosemite_village", "pos": Vector2(3528, 1356), "kind": "bike_hub"},
 	{"id": "stray_happy_isles", "task": "bike_strays", "region": "happy_isles", "pos": Vector2(1086, 772), "kind": "bike", "way": Vector2i(1, 1)},
 	{"id": "stray_swinging_bridge", "task": "bike_strays", "region": "yosemite_village", "pos": Vector2(742, 1722), "kind": "bike", "way": Vector2i(-1, 0)},
@@ -161,6 +167,7 @@ const DONE_TEXT := {
 	"well": "At first light you lift the cap off the pipe and lower the tape. The water stands higher in the ground than it did when you plugged the gully. You write the number in the book.",
 	"seed": "You scatter seed collected from the next meadow over, rake it in lightly with your fingers, and step off the bare ground without treading on it.",
 	"snow_stake": "You drive the tube down until it bites dirt, draw it out full, and hang it on the spring scale. Depth and weight go in the book.",
+	"snow_course": "You run the tape out from the orange sign and core the snow all along it: tube down to the dirt, read the depth, weigh it full, take off the weight of the tube. What's left is water.",
 	"graft": "You split the rootstock, seat the cutting so the green layers meet, bind it with twine and seal it with wax.",
 	"apples": "You pick the tree from the bottom up, twisting each apple so the spur stays for next year. The sack gets heavy fast.",
 	"river_sign": "You drive the post in above the high-water line. The card says the water is snowmelt, and faster than it looks.",

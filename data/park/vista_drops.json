@@ -27,14 +27,18 @@
 		"res://assets/sprites/interiors/el_portal_market.png": 544,
 		"res://assets/sprites/interiors/el_portal_post_office.png": 448,
 		"res://assets/sprites/interiors/geology_hut.png": 448,
+		"res://assets/sprites/interiors/glacier_point_ski_hut.png": 512,
 		"res://assets/sprites/interiors/glacier_snack_stand.png": 544,
 		"res://assets/sprites/interiors/grove_museum.png": 448,
 		"res://assets/sprites/interiors/hill_studio.png": 480,
 		"res://assets/sprites/interiors/hodgdon_cabin.png": 416,
 		"res://assets/sprites/interiors/leconte_lodge.png": 480,
 		"res://assets/sprites/interiors/mccauley_cabin.png": 416,
+		"res://assets/sprites/interiors/ostrander_hut.png": 512,
 		"res://assets/sprites/interiors/parsons_lodge.png": 480,
+		"res://assets/sprites/interiors/snow_creek_cabin.png": 416,
 		"res://assets/sprites/interiors/tuolumne_lodge.png": 544,
+		"res://assets/sprites/interiors/tuolumne_ranger_cabin.png": 448,
 		"res://assets/sprites/interiors/tuolumne_store.png": 544,
 		"res://assets/sprites/interiors/tuolumne_visitor_center.png": 544,
 		"res://assets/sprites/interiors/valley_lodge_lobby.png": 544,
@@ -224,6 +228,10 @@
 			448,
 			448
 		],
+		"res://assets/sprites/interiors/glacier_point_ski_hut.png": [
+			512,
+			512
+		],
 		"res://assets/sprites/interiors/glacier_snack_stand.png": [
 			544,
 			544
@@ -248,13 +256,25 @@
 			416,
 			416
 		],
+		"res://assets/sprites/interiors/ostrander_hut.png": [
+			512,
+			512
+		],
 		"res://assets/sprites/interiors/parsons_lodge.png": [
 			480,
 			480
 		],
+		"res://assets/sprites/interiors/snow_creek_cabin.png": [
+			416,
+			416
+		],
 		"res://assets/sprites/interiors/tuolumne_lodge.png": [
 			544,
 			544
+		],
+		"res://assets/sprites/interiors/tuolumne_ranger_cabin.png": [
+			448,
+			448
 		],
 		"res://assets/sprites/interiors/tuolumne_store.png": [
 			544,

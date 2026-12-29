@@ -385,6 +385,33 @@ def cot(wool):
     return make
 
 
+def bunk(low, high):
+    """Two bunks, one over the other, foot toward you, and a ladder to the
+    top one."""
+    def make(w, h):
+        M = Model()
+        L = h - 58
+        for y in (0, L - 3):
+            for x in (1.5, w - 5.5):
+                M.box(x, x + 4, y, y + 4, 0, 52, OAK, ch=0.8)
+        for z, wool in ((6, low), (34, high)):
+            for x in (2.2, w - 4.2):
+                M.box(x, x + 2, 2, L, z, z + 4, OAK, ch=0.4)
+            M.box(3, w - 3, 0.6, 3, z, z + 4.6, OAK, ch=0.5)
+            M.cushion(4.5, w - 4.5, 3, L - 1, z + 3, z + 9, mat("T2", "cloth"), sq=0.16)
+            M.cushion(4, w - 4, 2.6, L - 14, z + 5, z + 10.6, mat(wool, "cloth", 0.2), sq=0.2)
+            M.box(4.4, w - 4.4, L - 20, L - 17.6, z + 10.2, z + 11.2, mat("N", "cloth"), ch=0.2)
+            M.cushion(8, w - 8, L - 13, L - 2, z + 7, z + 13, WHITE, sq=0.42)
+        M.box(3, w - 3, L - 1, L + 0.6, 34, 50, OAK, ch=0.5)
+        M.box(3, w - 3, 0.2, 1.8, 45, 48, OAK, ch=0.5)
+        for x in (w - 17, w - 8.5):
+            M.box(x, x + 2, -2.4, -0.6, 3, 47, PINE, ch=0.4)
+        for z in (8, 17, 26, 35):
+            M.box(w - 16, w - 7.5, -2.2, -0.8, z, z + 2, PINE, ch=0.4)
+        return M
+    return make
+
+
 # ----------------------------------------------------------------- tables
 
 def long_table(look):
@@ -627,7 +654,7 @@ SEATS = {
     "chair": chair, "chair_ahw": lambda w, h: chair(w, h, WALNUT, mat("A0", "cloth"), True), "rocker": rocker, "stool": stool,
     "bench": bench, "bench_ahw_dark": bench_ahw, "pew": pew,
     "bed_green": bed("green"), "bed_quilt": bed("quilt"), "bed_white": bed("white"), "bed_ahw": bed("ahw"),
-    "cot": cot("P1"), "cot_brown": cot("B2"),
+    "cot": cot("P1"), "cot_brown": cot("B2"), "bunk": bunk("R", "P1"),
     **{"table_long_" + k: long_table(k) for k in ("pine", "check", "picnic", "plain", "paints", "ahw_linen", "ahw_feast")},
     **{"table_round_" + k: round_table(k) for k in ("red", "white", "linen", "green", "ahw_tea", "ahw_vase")},
     "coffee_table": coffee_table, "coffee_table_ahw": lambda w, h: coffee_table(w, h, WALNUT, True),

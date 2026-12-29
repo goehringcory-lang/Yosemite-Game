@@ -47,6 +47,7 @@ def hsc_all_open(s, d):
 EVENTS = {
     # ability: (hours, days spent, can happen today?)
     "first_photograph": (0.3, 0, lambda s, d: True),
+    "hut_to_hut": (30.0, 4, lambda s, d: s == 3),
     "slackline_gold": (2.0, 0, lambda s, d: True),
     "night_out": (3.0, 1, lambda s, d: s != 3),
     "lnt_camp": (3.0, 1, lambda s, d: s != 3),

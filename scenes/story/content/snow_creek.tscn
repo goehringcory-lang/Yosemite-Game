@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/objects/info_sign.gd" id="wh_info"]
+[ext_resource type="Texture2D" path="res://assets/sprites/snow_creek/snow_creek_cabin.png" id="wh_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/snow_creek/snow_creek_cabin_glow.png" id="wh_glow"]
+[ext_resource type="Script" path="res://scripts/world/night_glow.gd" id="wh_night"]
+
+[sub_resource type="RectangleShape2D" id="wh_body"]
+size = Vector2(116, 45)
+
+[sub_resource type="RectangleShape2D" id="wh_hit"]
+size = Vector2(128, 65)
+
+[node name="SnowCreekStory" type="Node2D"]
+
+[node name="SnowCreekCabin" type="StaticBody2D" parent="."]
+position = Vector2(1694, 1000)
+collision_mask = 0
+script = ExtResource("wh_info")
+title = "Snow Creek Cabin"
+text = "Built in 1929 like a Swiss chalet, for skiers who climbed up out of the Valley. No trail comes here and no sign points the way. It takes six a night in winter. The rest of the year it is shuttered and locked."
+
+[node name="Sprite" type="Sprite2D" parent="SnowCreekCabin"]
+texture = ExtResource("wh_tex")
+offset = Vector2(0, -63)
+
+[node name="Glow" type="Sprite2D" parent="SnowCreekCabin"]
+z_index = 4
+position = Vector2(-64, -126)
+texture = ExtResource("wh_glow")
+centered = false
+script = ExtResource("wh_night")
+
+[node name="Collision" type="CollisionShape2D" parent="SnowCreekCabin"]
+position = Vector2(0, -23)
+shape = SubResource("wh_body")
+
+[node name="Hitbox" type="Area2D" parent="SnowCreekCabin"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape2D" parent="SnowCreekCabin/Hitbox"]
+position = Vector2(0, -33)
+shape = SubResource("wh_hit")
