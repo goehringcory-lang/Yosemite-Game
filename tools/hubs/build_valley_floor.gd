@@ -1347,7 +1347,8 @@ func _little_yosemite_valley() -> void:
 	_trail_door("HalfDomeTrail", foot(57, _foot_of_wall(57) + 1), "Half Dome Trail, up through the forest to Sub Dome", "half_dome", "trailhead", 90)
 	# Up Sunrise Creek on the John Muir Trail and over the high trail to Echo
 	# Valley (build_echo_creek.gd).
-	_trail_door("SunriseCreekTrail", foot(52, 14), "John Muir Trail, up Sunrise Creek and over the high trail to Echo Valley", "echo_creek", "high_trail", 150)
+	_trail_door("SunriseCreekTrail", foot(52, 14), "John Muir Trail, up Sunrise Creek and over the high trail to Echo Valley", "echo_creek", "high_trail", 150,
+			"tioga_road")
 	# Up the canyon into the Merced River wilderness section
 	# (build_merced_river.gd), on toward Echo Valley and Merced Lake.
 	_trail_door("MercedLakeTrail", foot(61, 26), "Merced River Trail, up the canyon toward Lost Valley, Echo Valley and Merced Lake", "merced_river", "west", 20)

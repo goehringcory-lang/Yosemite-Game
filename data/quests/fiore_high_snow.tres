@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "fiore_high_snow"
+title = "My Mountains Asleep"
+giver = "nic_fiore"
+requires = PackedStringArray("fiore_ski_test")
+offered_in = 8
+out_of_season = PackedStringArray("The road is open and the skis are resting. Next winter we talk again about the high snow.")
+intro = PackedStringArray("Those skis are not for hanging on the wall of a cabin. A ski on a wall is a very sad thing.", "Every summer I know Tuolumne with tents, and mules, and people asking when is dinner. In winter I must imagine it.", "Go up and stand in the meadow for me. Then come and tell me what it sounds like.")
+steps = [{"type": "unlocked", "ability": "skied_tuolumne", "place": "tuolumne_meadows", "objective": "Ski to Tuolumne Meadows while the Tioga Road is shut", "reminder": "The short way is past Mirror Lake, up Snow Creek and over to Tenaya Lake. The long way is the road from Crane Flat. Skis with you, not on the rack at camp.", "done": ["You stood in the meadow? In the middle, with no tracks but your own? Then I don't need to explain it."]}]
+outro = PackedStringArray("Nothing. It sounds like nothing at all. Yes. That's how I remember it.", "So now it is yours too, all winter, every winter: the camps, the lakes, the whole high Sierra. Be careful with it, and with yourself.")
+reward_items = {"chocolate_bar": 2, "trail_mix": 2}

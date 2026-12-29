@@ -12,7 +12,8 @@ const GROUP := "region_doors"
 ## How long the walk takes, in game minutes. 0 for a gate.
 @export var minutes := 0
 ## A seasonal closure in Park.SEASONAL (like "four_mile_trail") that shuts
-## this way in winter. Empty if it's always open.
+## this way in winter. Empty if it's always open. The high country's
+## ("tioga_road") opens to cross-country skis (SkiTouring).
 @export var closure := ""
 ## A quest id: the way is only open once that quest is under way or done
 ## (the gap in the talus, which Clark sends you to at the very end).
@@ -50,8 +51,8 @@ func interact(_player: Player) -> void:
 		return
 	var world := get_tree().get_first_node_in_group("world")
 	var leaving: bool = world != null and world.has_method("snow_lets_you_out") and world.call("snow_lets_you_out", target_region)
-	if closure != "" and not Park.is_open(closure) and not leaving:
-		get_tree().call_group("hud", "show_message", Calendar.closure_text(closure))
+	if not SkiTouring.way_open(closure) and not leaving:
+		get_tree().call_group("hud", "show_message", SkiTouring.shut_text(closure))
 		Sound.play("ui_back", -6.0)
 		return
 	# Like driving, you must arrive by 1 AM.

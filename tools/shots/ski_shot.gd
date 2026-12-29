@@ -32,6 +32,7 @@ func _ready() -> void:
 
 func _shoot(moment: String, hour: String) -> void:
 	if moment == "top":
+		QuestLog.active["fiore_slow_zone"] = 0
 		Perks.record("ski_medal_green", 3)
 		Perks.record("ski_best_green", 3120)
 		Perks.record("ski_medal_blue", 1)

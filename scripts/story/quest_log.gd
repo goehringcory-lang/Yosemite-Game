@@ -174,6 +174,12 @@ const QUESTS: Array[QuestData] = [
 	# Then Nic Fiore, who ran the Yosemite ski school from 1947, sends you
 	# down the green run: "where do the beginners ski?"
 	preload("res://data/quests/fiore_beginners.tres"),
+	# ...and on to his ski test, whose skis open the high country in winter
+	# (SkiTouring).
+	preload("res://data/quests/fiore_linked_turns.tres"),
+	preload("res://data/quests/fiore_slow_zone.tres"),
+	preload("res://data/quests/fiore_ski_test.tres"),
+	preload("res://data/quests/fiore_high_snow.tres"),
 	# A prank between camp crews (SignRaid), after the camp mail.
 	preload("res://data/quests/kochakji_sign_raid.tres"),
 	# The camps' festivals (Festivals.CAMP_FESTIVALS): each needs something
@@ -565,6 +571,8 @@ func snowed_in_text() -> String:
 	var meanwhile := things_to_do_now(3)
 	if not meanwhile.is_empty():
 		text += " Meanwhile: %s." % ", ".join(meanwhile)
+	if SkiTouring.can_ski():
+		text += " Or go up now on your cross-country skis."
 	text += " Or sleep through to the thaw in your cabin."
 	return text
 

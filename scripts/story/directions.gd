@@ -99,7 +99,7 @@ static func way_text(from: String, to: String) -> String:
 		return text
 	# the high country with the Tioga Road shut: it's the long way, walking
 	if QuestTarget.hub_of(to) == "tuolumne_meadows" and QuestTarget.hub_of(from) != "tuolumne_meadows" and not Park.is_open("tioga_road"):
-		return text + " The Tioga Road's shut, so it's all on foot. Pack food for a night out."
+		return text + " The Tioga Road's shut, so it's all on %s. Pack food for a night out." % ("skis" if SkiTouring.can_ski() else "foot")
 	return text + " Pack food for a night out."
 
 

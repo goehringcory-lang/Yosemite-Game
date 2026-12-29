@@ -3939,5 +3939,19 @@
    "item:santa_hat",
    "clothes:santa_hat"
   ]
+ },
+ {
+  "key": "nordic_skis",
+  "cat": "gear",
+  "name": "Cross-Country Skis",
+  "src": "assets/sprites/gear/nordic_skis.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "gear:nordic_skis"
+  ]
  }
 ]

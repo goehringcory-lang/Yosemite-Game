@@ -394,6 +394,7 @@ label = "John Muir Trail, up Sunrise Creek and over the high trail to Echo Valle
 target_region = "echo_creek"
 target_spawn = "high_trail"
 minutes = 150
+closure = "tioga_road"
 
 [node name="MercedLakeTrail" parent="Entities" unique_id=1916070401 instance=ExtResource("5_n22qb")]
 position = Vector2(1968, 864)

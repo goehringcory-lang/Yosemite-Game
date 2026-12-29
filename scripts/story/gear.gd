@@ -71,6 +71,8 @@ const GEAR: Array[GearData] = [
 	preload("res://data/gear/puffy_jacket.tres"),
 	# Telemark skis from the Badger Pass Nordic Center (SkiArea, quest "solberg_kick_and_glide").
 	preload("res://data/gear/skis.tres"),
+	# Cross-country skis from Nic Fiore: the high country in winter (SkiTouring).
+	preload("res://data/gear/nordic_skis.tres"),
 	# The camera Ansel Adams lends you, and his other lenses (Photos).
 	preload("res://data/gear/camera.tres"),
 	preload("res://data/gear/camera_lenses.tres"),

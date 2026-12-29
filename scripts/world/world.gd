@@ -548,6 +548,16 @@ func _drive_road(exit: RegionExit, spawn: String, to_region := "") -> void:
 	await go_to_region(to, spawn, exit.minutes, {"title": exit.label, "miles": exit.miles, "drive": true})
 
 
+## The Tioga Road with the snow lying on it, from one stop to the next on
+## cross-country skis (SkiTouring): hours, where the drive is minutes.
+func _ski_road(exit: RegionExit) -> void:
+	var minutes := SkiTouring.road_minutes(exit.miles, exit.minutes)
+	if GameClock.is_too_late_for(minutes):
+		hud.show_message("It's %s on skis from here. It's too late to set out today." % Park.format_minutes(minutes))
+		return
+	await go_to_region(exit.stop_region, exit.stop_spawn, minutes, {"title": exit.label, "on_foot": true, "skis": true})
+
+
 ## True while you're up in the high country (HighCountry.REGIONS) and heading
 ## out of it (to = the place or hub you're bound for): the snow that shuts the
 ## Tioga Road keeps people out, never in, so the way down stays open to
@@ -561,12 +571,15 @@ func snow_lets_you_out(to: String) -> bool:
 ## minutes and miles are what is left of the drive from here.
 func _drive_on(exit: RegionExit) -> void:
 	var leg := Park.best_leg(region.hub_id, exit.drive_to, "drive")
+	if exit.stop_region != "" and not leg.get("locked", false) and SkiTouring.skis_road(region.region_id, exit.stop_region):
+		_ski_road(exit)
+		return
 	if leg.is_empty() and exit.stop_region != "":
 		# A stop on a road inside this hub's own country (White Wolf east to
 		# the Yosemite Creek bridge, both under Tuolumne's hub): no leg
 		# between hubs to hold, so the road's own seasonal closure does.
 		if exit.closure != "" and not Park.is_open(exit.closure) and not snow_lets_you_out(exit.drive_to):
-			hud.show_message(Calendar.closure_text(exit.closure))
+			hud.show_message(SkiTouring.shut_text(exit.closure))
 			return
 		_drive_road(exit, exit.stop_spawn, exit.stop_region)
 		return
@@ -574,7 +587,8 @@ func _drive_on(exit: RegionExit) -> void:
 		open_travel_map(exit.drive_to)
 		return
 	if not leg.open and not (snow_lets_you_out(exit.drive_to) and Park.is_hub_unlocked(leg.to)):
-		hud.show_message(leg.closed_reason)
+		var on_skis: bool = exit.stop_region != "" and HighCountry.is_high(exit.stop_region) and not leg.locked
+		hud.show_message(leg.closed_reason + (SkiTouring.hint() if on_skis else ""))
 		return
 	if exit.stop_region != "":
 		_drive_road(exit, exit.stop_spawn, exit.stop_region)
@@ -1112,6 +1126,7 @@ func _arrive(walking := false) -> void:
 	GuideRack.attach(region)
 	region_changed.emit(region)
 	Calendar.entered_region(region.region_id)
+	SkiTouring.arrived(region)
 	_update_location()
 	_preload_neighbors()
 	_budget_textures()

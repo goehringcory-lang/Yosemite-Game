@@ -267,6 +267,16 @@ def telemark_skis():
 
 
 @icon
+def nordic_skis():
+    # long and thin, tips up
+    out = []
+    for dx, dy in ((0, 0), (6, 3)):
+        out += [L([(4 + dx, 22 + dy), (19 + dx, 8 + dy), (21 + dx, 4 + dy)], 2.4, "red"), S("snow", (8 + dx, 18 + dy), (11 + dx, 15 + dy)),
+                R(11 + dx, 13 + dy, 14 + dx, 16 + dy, "ink", c=1)]
+    return out
+
+
+@icon
 def box_brownie():
     return [L([(10, 7), (12, 3), (20, 3), (22, 7)], 1.8, "brown"), R(5, 7, 27, 28, "ink", "flat", c=2), R(5, 7, 27, 10, "iron", "flat"),
             E(16, 19, 6.5, 6.5, "metal"), E(16, 19, 4, 4, "navy"), D("merced5", (14, 17), (15, 17)), R(8, 12, 11, 15, "sky"), R(21, 12, 24, 15, "sky"), D("oak3", (7, 25), (24, 25)), S("granite1", (10, 27), (21, 27))]

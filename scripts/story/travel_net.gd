@@ -149,12 +149,20 @@ static func ways_from(region_id: String) -> Array[Dictionary]:
 		match way.kind:
 			"exit":
 				if way.target_region != "":
+					# a trail over a map edge that the snow shuts (SnowBank)
+					if not SkiTouring.way_open(way.closure) and not HighCountry.snow_lets_out(region_id, way.target_region):
+						continue
 					var minutes := int(way.minutes)
 					out.append(_way(region_id, way.target_region, way.target_spawn,
 							minutes if minutes > 0 else _walk(way.target_region), "road" if minutes > 0 else "walk",
 							way.label, float(way.miles)))
 				elif way.drive_to != "":
 					var leg := Park.best_leg(hub, way.drive_to, "drive")
+					# the shut Tioga Road, on skis (as World._drive_on)
+					if way.stop_region != "" and not leg.get("locked", false) and SkiTouring.skis_road(region_id, way.stop_region):
+						out.append(_way(region_id, way.stop_region, way.stop_spawn, SkiTouring.road_minutes(float(way.miles), int(way.minutes)),
+								"trail", way.label, float(way.miles)))
+						continue
 					# A road on to a stop in the same hub (the Tioga Road east
 					# from White Wolf to Yosemite Creek and Tenaya Lake) has no
 					# leg: World._drive_on drives it anyway, held by its own
@@ -175,7 +183,7 @@ static func ways_from(region_id: String) -> Array[Dictionary]:
 				elif way.travel_to != "":
 					out.append_array(_drives(region_id, hub))
 			"door":
-				if way.closure != "" and not Park.is_open(way.closure) and not HighCountry.snow_lets_out(region_id, way.target_region):
+				if not SkiTouring.way_open(way.closure) and not HighCountry.snow_lets_out(region_id, way.target_region):
 					continue
 				if not _door_unlocked(way):
 					continue

@@ -324,6 +324,34 @@ func _teach(steer: float, pull: float) -> void:
 		Lessons.did("skiing", "flow")
 
 
+## The first thing Nic Fiore's lesson still wants shown on this hill (a
+## "skied_" event), or "".
+static func _nic_step() -> String:
+	for step in _nic_steps():
+		if not QuestLog.is_unlocked(step.ability):
+			return step.ability
+	return ""
+
+
+## What it is in words, for the card at the top, or "" when there's nothing
+## left to show him.
+static func nic_asks() -> String:
+	for step in _nic_steps():
+		if not QuestLog.is_unlocked(step.ability):
+			return step.objective
+	return ""
+
+
+## The steps still open in the lesson you're on with him, that this hill does.
+static func _nic_steps() -> Array:
+	for id: String in QuestLog.active:
+		var quest := QuestLog.get_quest(id)
+		if quest != null and quest.giver == "nic_fiore":
+			return quest.steps.slice(int(QuestLog.active[id])).filter(func(step: Dictionary) -> bool:
+				return step.type == "unlocked" and step.get("place", "") == SkiArea.REGION)
+	return []
+
+
 ## Down at the lodge: scores the run and opens the results card.
 func _finish_run() -> void:
 	runs += 1
@@ -331,8 +359,10 @@ func _finish_run() -> void:
 	new_best = Perks.record("ski_best_" + run_id, state.score)
 	Perks.record("ski_medal_" + run_id, last_medal)
 	Perks.note("ski_runs")
-	# Nic Fiore's lesson (fiore_beginners) asks for the green run, top to lodge.
-	QuestLog.mark_event(SKIED + run_id)
+	# What Nic Fiore's lessons ask for (data/quests/fiore_*.tres).
+	var asked := _nic_step()
+	for event in state.shown():
+		QuestLog.mark_event(SKIED + event)
 	Sound.play("climb_topout")
 	Rumble.play("top")
 	_fx.confetti(_skier_screen() + Vector2(0, -20), 40)
@@ -356,6 +386,8 @@ func _finish_run() -> void:
 		note = "Gold at %d. Carry your speed through linked turns, and stay on your feet." % r.gold
 	else:
 		note = "Gold. They'll be talking about that one on the sundeck."
+	if asked != "" and QuestLog.is_unlocked(asked):
+		note = "That's what Nic Fiore asked for. Go and see him by the chair. " + note
 	if not another_chair():
 		note += " That was the last chair: the lifts close at four."
 	_result = {
@@ -613,7 +645,10 @@ func _draw_lift_card(ci: CanvasItem) -> void:
 
 ## The top: pick a run.
 func _draw_top_card(ci: CanvasItem) -> void:
+	var ask := nic_asks()
 	var r := Rect2(70, 34, SCREEN.x - 140, 194)
+	if ask != "":
+		r = r.grow_individual(0, 8, 0, 8)
 	MiniArt.panel(ci, r)
 	UI.ink(ci, Vector2(r.get_center().x, r.position.y + 18), "Top of Eagle: pick a way down", UiInk.HEADING, 11, -1, HORIZONTAL_ALIGNMENT_CENTER)
 	var y := r.position.y + 30
@@ -644,6 +679,9 @@ func _draw_top_card(ci: CanvasItem) -> void:
 		for k in mini(blurb.size(), 2):
 			UI.ink(ci, row.position + Vector2(24, 27 + k * 9), blurb[k], UiInk.DIM, 8)
 		y += 48
+	if ask != "":
+		var line := UI.wrap_lines("Nic: " + ask, r.size.x - 24, 8)
+		UI.ink(ci, Vector2(r.get_center().x, y + 7), line[0] + ("..." if line.size() > 1 else ""), UiInk.HEADING, 8, -1, HORIZONTAL_ALIGNMENT_CENTER)
 	var keys := "[%s] Ski it    [%s] Ride back down" % [_button("E", "A"), _button("Esc", "B")]
 	UI.keys(ci, Vector2(r.get_center().x, r.end.y - 8), keys, UiInk.TEXT, 10, HORIZONTAL_ALIGNMENT_CENTER)
 

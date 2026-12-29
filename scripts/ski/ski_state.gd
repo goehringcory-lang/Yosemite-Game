@@ -61,6 +61,8 @@ const TURN_EDGE := 0.32
 ## Turns this far apart (seconds) are linked and build flow.
 const RHYTHM := Vector2(0.45, 2.3)
 const MAX_FLOW := 5
+## The flow that counts as linking your turns (Nic Fiore's "Soft Knees").
+const LINKED_FLOW := 4
 const TURN_POINTS := 10
 const AIR_POINTS := 40
 const FINISH_POINTS := 200
@@ -125,6 +127,9 @@ var _side := 0
 var _since_turn := 99.0
 var _in_slow_zone := false
 var _slow_warned := false
+## Times you came into the slow zone, and times you were called on it.
+var _zones := 0
+var _called := 0
 var _events: Array[Dictionary] = []
 var _track_wait := 0.0
 var _grace := 0.0
@@ -350,9 +355,11 @@ func _hit_things() -> void:
 					return
 	if _in_slow_zone and not was_in_zone:
 		_slow_warned = false
+		_zones += 1
 		_events.append({"kind": "slow_zone"})
 	if _in_slow_zone and speed > SLOW_ZONE_SPEED and not _slow_warned:
 		_slow_warned = true
+		_called += 1
 		flow = 1
 		linked = 0
 		_events.append({"kind": "too_fast"})
@@ -396,6 +403,27 @@ func medal() -> int:
 	if score >= int(run.silver):
 		return 2
 	return 1
+
+
+## What this run showed Nic Fiore, down at the lodge: the run itself, and
+## "linked" (turns linked up to a flow of LINKED_FLOW), "slow_zone" (past the
+## ski school without being called on it), "clean" (no tumbles) and
+## "silver_<run>" (a silver medal or better). SkiMinigame marks each as a
+## QuestLog event, "skied_linked" and so on.
+func shown() -> PackedStringArray:
+	var out: PackedStringArray = []
+	if status != Status.DOWN:
+		return out
+	out.append(run.id)
+	if best_flow >= LINKED_FLOW:
+		out.append("linked")
+	if _zones > 0 and _called == 0:
+		out.append("slow_zone")
+	if tumbles == 0:
+		out.append("clean")
+	if medal() >= 2:
+		out.append("silver_" + str(run.id))
+	return out
 
 
 ## How far down, 0 to 1.
