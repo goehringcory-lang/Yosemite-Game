@@ -49,6 +49,8 @@ static func attach(region: Region) -> void:
 	# Old marks on the high country's trees: the Army's T blazes and the
 	# herders' carvings (Blazes).
 	Blazes.dress(region)
+	# The deep snow across a trail over the edge, while it's shut.
+	SnowBank.dress(region)
 	# Wren's slackline can be rigged between trees in any outdoor region.
 	if not region.indoors:
 		region.add_child(TravelSlackline.new())

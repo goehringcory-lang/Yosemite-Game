@@ -5,7 +5,9 @@ extends Node
 ## a run (SkiState: steering, turns and flow, tumbles, the slow zone, a medal
 ## at the bottom) and the ski screen (SkiMinigame) from the ride up to the
 ## results card. Then Nic Fiore's lesson ("Where Do the Beginners Ski?"),
-## which a run down the green finishes.
+## which a run down the green finishes, the lessons after it up to the ski test
+## (each asks for something a run shows, SkiState.shown), and what the
+## cross-country skis he gives open (SkiTouring, PlayerSkis, SnowBank).
 ## Run: godot --headless --path . res://tests/ski_test.tscn
 ## Exit code is the number of failed checks.
 
@@ -30,7 +32,10 @@ func _ready() -> void:
 	test_season()
 	test_runs()
 	test_tumbles_and_slow_zone()
+	test_lessons()
+	test_fair()
 	await test_screen()
+	await test_touring()
 	SaveManager.delete_save()
 	print("\n%s: %d failure(s)" % ["OK" if failures == 0 else "FAILED", failures])
 	get_tree().quit(failures)
@@ -117,6 +122,116 @@ func test_fiore() -> void:
 	QuestLog.mark_event(SkiMinigame.SKIED + "green")
 	QuestLog.talk_to("nic_fiore")
 	check(QuestLog.is_completed(FIORE_QUEST) and Inventory.count("chocolate_bar") > chocolate, "a run down the green finishes it")
+
+
+## Nic's lessons, one after another: turns, manners, the test, the high snow.
+func test_lessons() -> void:
+	new_game(GameClock.Season.WINTER)
+	QuestLog.completed.append_array(["clark_register", "solberg_kick_and_glide", FIORE_QUEST])
+	Gear.add(SkiArea.SKIS)
+	# showing off before he has asked doesn't count: he wants to see it
+	QuestLog.mark_event(SkiMinigame.SKIED + "black")
+	var chain := {
+		"fiore_linked_turns": ["linked", "blue"],
+		"fiore_slow_zone": ["slow_zone", "clean"],
+		"fiore_ski_test": ["silver_blue", "black"],
+	}
+	for id: String in chain:
+		check(not SkiTouring.has_skis(), "no cross-country skis before %s is done" % id)
+		check(QuestLog.available_from("nic_fiore") == QuestLog.get_quest(id), "next Nic asks for %s" % id)
+		QuestLog.talk_to("nic_fiore")
+		check(SkiMinigame.nic_asks() != "", "the card at the top of the lift says what he asked")
+		for event: String in chain[id]:
+			QuestLog.talk_to("nic_fiore")
+			check(not QuestLog.is_completed(id), "%s waits for %s" % [id, event])
+			QuestLog.mark_event(SkiMinigame.SKIED + event)
+			QuestLog.talk_to("nic_fiore")
+		check(QuestLog.is_completed(id), "and both of them finish it")
+	check(SkiTouring.has_skis() and SkiTouring.can_ski(), "the ski test earns the cross-country skis")
+	check(SkiMinigame.nic_asks() == "", "and nothing's left to show him on the hill")
+	check(QuestLog.available_from("nic_fiore") == QuestLog.get_quest("fiore_high_snow"), "then he sends you to see his mountains asleep")
+	QuestLog.talk_to("nic_fiore")
+	QuestLog.mark_event(SkiTouring.REACHED)
+	QuestLog.talk_to("nic_fiore")
+	check(QuestLog.is_completed("fiore_high_snow"), "skiing in to Tuolumne Meadows finishes it")
+
+
+## What he asks can be done without skiing like the autopilot: someone who
+## reacts a quarter second late and misses one push in ten still shows it.
+func test_fair() -> void:
+	for ask: Array in [["blue", "linked", 0.8], ["blue", "slow_zone", 0.6], ["green", "clean", 0.15], ["blue", "silver_blue", 0.6], ["black", "black", 1.0]]:
+		var got := 0
+		for hill in 20:
+			var s := SkiState.new(hill, ask[0])
+			var rng := RandomNumberGenerator.new()
+			rng.seed = hill
+			var steer := 0.0
+			var wait := 0.0
+			while s.status != SkiState.Status.DOWN and s.time < 400.0:
+				wait -= DT
+				if wait <= 0.0:
+					wait = 0.25
+					var want := s.autopilot()
+					steer = signf(want) if absf(want) > 0.3 and rng.randf() > 0.1 else 0.0
+				var near := s.things.any(func(t: Dictionary) -> bool: return t.kind == "slow_zone" and absf(t.y - s.y) < t.r + 14.0)
+				s.step(DT, steer, -1.0 if near and s.speed > 4.0 else 0.0)
+			if ask[1] in s.shown():
+				got += 1
+		check(got >= 20 * ask[2], "a so-so skier shows '%s' on the %s in %d runs of 20" % [ask[1], ask[0], got])
+
+
+## The skis in the world: on your feet up high, off in the Valley, and the
+## snow across the Merced River Trail that only they cross.
+func test_touring() -> void:
+	new_game(GameClock.Season.WINTER, 12)
+	var world: Node = load("res://scenes/world/world.tscn").instantiate()
+	add_child(world)
+	await get_tree().process_frame
+	GameClock.season = GameClock.Season.WINTER
+	GameClock.day = 12
+	GameClock.minutes = 10 * 60
+	await world.go_to_region("merced_river", "")
+	GameClock.paused = true
+	var player: Player = world.player
+	var bank: SnowBank = null
+	for child in world.region.get_children():
+		if child is SnowBank:
+			bank = child
+	check(bank != null, "snow lies across the trail up to Echo Valley")
+	if bank == null:
+		return
+	var gate := world.region.to_local(bank.exit.global_position) as Vector2
+	player.global_position = world.region.to_global(Vector2(bank.position.x - 60, gate.y))
+	for i in 5:
+		await get_tree().physics_frame
+	var stopped := player.move_and_collide(Vector2(50, 0), true)
+	check(bank.visible and stopped != null and stopped.get_collider() == bank, "and on foot it stops you")
+	player.global_position.x = bank.global_position.x + 12
+	for i in 5:
+		await get_tree().physics_frame
+	stopped = player.move_and_collide(Vector2(-50, 0), true)
+	check(stopped == null or stopped.get_collider() != bank, "coming down over the edge, it lets you by")
+	Gear.add(SkiTouring.SKIS)
+	player.global_position.x = bank.global_position.x - 60
+	for i in 5:
+		await get_tree().physics_frame
+	stopped = player.move_and_collide(Vector2(50, 0), true)
+	check(not bank.visible and (stopped == null or stopped.get_collider() != bank), "with cross-country skis the way is open")
+	await world.go_to_region("curry_village", "")
+	for i in 5:
+		await get_tree().physics_frame
+	check(not player.skis.on, "no skis on your feet in the Valley")
+	await world.go_to_region("tuolumne_meadows", "")
+	for i in 5:
+		await get_tree().physics_frame
+	check(player.skis.on and player.skis.visible, "in Tuolumne Meadows they're on")
+	check(QuestLog.is_unlocked("skied_tuolumne"), "and getting there is noted for Nic")
+	Gear.unpack(SkiTouring.SKIS)
+	for i in 5:
+		await get_tree().physics_frame
+	check(not player.skis.on, "left at camp, they're not")
+	world.queue_free()
+	await get_tree().process_frame
 
 
 func test_season() -> void:

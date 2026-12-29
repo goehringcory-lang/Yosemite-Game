@@ -205,6 +205,30 @@ def space_camp_patch():
 
 
 @icon
+def ski_school_pin():
+    """Crossed skis on snow, in enamel."""
+    return [E(16, 16, 13.5, 13.5, "gold"), E(16, 16, 11, 11, "red", "flat"), G([(6.5, 20), (12, 17), (20, 18), (25.5, 20), (22, 25), (16, 27), (10, 25)], "white", "flat"),
+            L([(10, 23), (20, 10), (21, 8)], 2, "yellow"), L([(22, 23), (12, 10), (11, 8)], 2, "yellow"), D("snow", (9, 9), (10, 8))]
+
+
+@icon
+def nics_aviators():
+    lens = [(3, 12), (13, 12), (14, 16), (11, 22), (6, 22), (3, 18)]
+    out = [L([(3, 11), (29, 11)], 1.8, "gold"), L([(13, 15), (16, 13.5), (19, 15)], 1.8, "gold")]
+    for side in (lens, [(32 - x, y) for x, y in lens]):
+        out += [G(side, "gold", "flat"), G([(8 + (x - 8) * 0.76 if side is lens else 24 + (x - 24) * 0.76, 17 + (y - 17) * 0.76) for x, y in side], "leaf", "dark")]
+    return out + [S("snow", (6, 17), (9, 14)), S("snow", (22, 17), (25, 14))]
+
+
+@icon
+def ski_sweater():
+    out = _shirt("red", "cream") + [R(11, 2.5, 21, 7, "cream", c=1), R(2.5, 21, 8.4, 25, "cream"), R(23.6, 21, 29.5, 25, "cream"), R(8.5, 26, 23.5, 29, "cream")]
+    for x in (11, 15, 19):
+        out.append(D("snow", (x, 14), (x + 1, 13), (x + 2, 14), (x + 1, 15)))
+    return out + [S("snow", (10, 18), (22, 18))]
+
+
+@icon
 def museum_pin():
     """The Yosemite Museum in enamel: dark timber over granite, under a cliff."""
     return [E(16, 16, 13.5, 13.5, "gold"), E(16, 16, 11, 11, "sky", "flat"), G([(18, 22), (18, 11), (21, 8), (25, 11), (26.5, 16), (25.5, 22)], "stone", "flat"),

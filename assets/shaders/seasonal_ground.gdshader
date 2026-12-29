@@ -97,6 +97,9 @@ uniform float heat : hint_range(0.0, 1.0) = 0.0;
 uniform float wet : hint_range(0.0, 1.0) = 0.0;
 uniform float rain : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 puddle_sky : source_color = vec3(0.6, 0.63, 0.66);
+// False on a road the winter has shut (the Tioga Road): nobody ploughs it, and
+// it lies under the snow as a smooth, faintly shaded lane.
+uniform bool ploughed_roads = true;
 const vec3 SNOW = vec3(0.95, 0.97, 1.0);
 const vec3 SNOW_SHADE = vec3(0.76, 0.83, 0.93);
 // Refracted light on the painted bed (0 leaves the water still).
@@ -530,7 +533,7 @@ void fragment() {
 		// A ploughed road is bare while the snow is thin (the late patches of
 		// a high-country summer used to lie on the Tioga Road and its
 		// bridges); a drift or two creeps back onto it once the snow is deep.
-		float ploughed = asphalt * mix(1.0, 0.94, smoothstep(0.55, 0.9, snow_px));
+		float ploughed = ploughed_roads ? asphalt * mix(1.0, 0.94, smoothstep(0.55, 0.9, snow_px)) : 0.0;
 		// (the same on grass and bare ground: weighed per pixel, the tufts
 		// of a meadow freckled every drift's edge)
 		// (granite in shade is a little blue: it is not water by half)
@@ -579,6 +582,7 @@ void fragment() {
 				s = edge < 0.012 ? SNOW_SHADE : mix(SNOW, SNOW_SHADE, floor(clamp(0.62 - d, 0.0, 0.6) * 5.0) / 3.0 * 0.4);
 			}
 			if (hash(px + 17.0) > 0.994) s = vec3(1.0);
+			if (!ploughed_roads && asphalt > 0.5) s *= vec3(0.92, 0.95, 0.985);
 			rgb = s * (0.96 + lum * 0.04);
 			snowed = true;
 		} else if (lie > 0.0 && drift(px - vec2(0.0, 1.0)) > level) {

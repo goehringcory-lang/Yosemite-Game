@@ -158,7 +158,7 @@ func closed_reason(id: String) -> String:
 			shut.append(closure)
 	if shut.has("tioga_road"):
 		if HighCountry.is_high(str(point.get("region", ""))):
-			return str(Park.SEASONAL.tioga_road.why)
+			return str(Park.SEASONAL.tioga_road.why) + SkiTouring.hint()
 		shut.erase("tioga_road")
 	if not shut.is_empty():
 		return str(Park.SEASONAL[shut[0]].why)

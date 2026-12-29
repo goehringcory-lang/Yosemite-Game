@@ -959,7 +959,7 @@ func _on_foot_text() -> String:
 		if exit.target_region != "" and exit.minutes == 0 and exit.label.contains("Trail, down"):
 			trails.append(exit.label)
 	for door in _region.find_children("*", "RegionDoor", true, false):
-		if door.minutes > 0 and door.is_unlocked() and (door.closure == "" or Park.is_open(door.closure)):
+		if door.minutes > 0 and door.is_unlocked() and SkiTouring.way_open(door.closure):
 			trails.append(door.label)
 	return "" if trails.is_empty() else " On foot: %s." % "; ".join(trails)
 

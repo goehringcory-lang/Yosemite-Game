@@ -11090,6 +11090,7 @@ script = ExtResource("42_wwk5m")
 label = "Merced River Trail, up to Echo Valley"
 target_region = "echo_creek"
 target_spawn = "merced_river_trail"
+closure = "tioga_road"
 
 [node name="Shape" type="CollisionShape2D" parent="Exits/ToEchoValley" unique_id=1017234507]
 shape = SubResource("RectangleShape2D_yp45y")

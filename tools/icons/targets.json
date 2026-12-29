@@ -3856,6 +3856,51 @@
   ]
  },
  {
+  "key": "ski_school_pin",
+  "cat": "item",
+  "name": "Ski School Pin",
+  "src": "assets/sprites/wardrobe/ski_school_pin.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:ski_school_pin",
+   "clothes:ski_school_pin"
+  ]
+ },
+ {
+  "key": "nics_aviators",
+  "cat": "item",
+  "name": "Nic's Spare Aviators",
+  "src": "assets/sprites/wardrobe/nics_aviators.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:nics_aviators",
+   "clothes:nics_aviators"
+  ]
+ },
+ {
+  "key": "ski_sweater",
+  "cat": "item",
+  "name": "Ski Sweater",
+  "src": "assets/sprites/wardrobe/ski_sweater.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:ski_sweater",
+   "clothes:ski_sweater"
+  ]
+ },
+ {
   "key": "ornament_glen_aulin",
   "cat": "item",
   "name": "Pie-Tin Star",
@@ -3938,6 +3983,20 @@
   "uses": [
    "item:santa_hat",
    "clothes:santa_hat"
+  ]
+ },
+ {
+  "key": "nordic_skis",
+  "cat": "gear",
+  "name": "Cross-Country Skis",
+  "src": "assets/sprites/gear/nordic_skis.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "gear:nordic_skis"
   ]
  }
 ]

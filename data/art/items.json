@@ -375,6 +375,10 @@
 		13,
 		5
 	],
+	"res://assets/sprites/gear/nordic_skis.png|0,0": [
+		11,
+		14
+	],
 	"res://assets/sprites/gear/nut_big.png|0,0": [
 		6,
 		9
@@ -388,23 +392,23 @@
 		9
 	],
 	"res://assets/sprites/gear/ornament_glen_aulin.png|0,0": [
-		2,
-		14
-	],
-	"res://assets/sprites/gear/ornament_may_lake.png|0,0": [
-		3,
-		14
-	],
-	"res://assets/sprites/gear/ornament_merced_lake.png|0,0": [
 		5,
 		14
 	],
+	"res://assets/sprites/gear/ornament_may_lake.png|0,0": [
+		6,
+		14
+	],
+	"res://assets/sprites/gear/ornament_merced_lake.png|0,0": [
+		8,
+		14
+	],
 	"res://assets/sprites/gear/ornament_sunrise.png|0,0": [
-		4,
+		7,
 		14
 	],
 	"res://assets/sprites/gear/ornament_vogelsang.png|0,0": [
-		6,
+		9,
 		14
 	],
 	"res://assets/sprites/gear/paper_corsage.png|0,0": [
@@ -803,6 +807,10 @@
 		1,
 		14
 	],
+	"res://assets/sprites/wardrobe/nics_aviators.png|0,0": [
+		3,
+		14
+	],
 	"res://assets/sprites/wardrobe/nordic_toboggan.png|0,0": [
 		4,
 		7
@@ -824,7 +832,15 @@
 		8
 	],
 	"res://assets/sprites/wardrobe/santa_hat.png|0,0": [
-		7,
+		10,
+		14
+	],
+	"res://assets/sprites/wardrobe/ski_school_pin.png|0,0": [
+		2,
+		14
+	],
+	"res://assets/sprites/wardrobe/ski_sweater.png|0,0": [
+		4,
 		14
 	],
 	"res://assets/sprites/wardrobe/sport_harness.png|0,0": [

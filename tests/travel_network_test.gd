@@ -82,7 +82,8 @@ func _check_seasons(outdoors: PackedStringArray) -> void:
 			elif open_world:
 				var low: PackedStringArray = []
 				for id in cut:
-					if not HighCountry.is_high(id):
+					# (Pate Valley is low, but the only ways there come down from the high country)
+					if not HighCountry.is_high(id) and id != "pate_valley":
 						low.append(id)
 				check(low.is_empty(), "%s, %s: the snow shuts only high country (%d areas shut%s)" % [date[0], mode, cut.size(), (": not " + ", ".join(low)) if not low.is_empty() else ""])
 	Park.open_world = true
@@ -102,7 +103,35 @@ func _check_seasons(outdoors: PackedStringArray) -> void:
 	check(not drive.is_empty() and drive.minutes < 3 * 60, "...and from Tuolumne Meadows you can drive down (%s min)" % str(drive.get("minutes", "no way")))
 	var up := TravelNet.route(HOME, "ten_lakes")
 	check(up.is_empty(), "but there's no way up to Ten Lakes in winter")
+	_check_skis()
 	_set_date(1, 14)
+
+
+## Nic Fiore's cross-country skis open all of it, by the trails and the shut
+## road (SkiTouring); Marit's telemark skis don't.
+func _check_skis() -> void:
+	var high: Array = HighCountry.REGIONS
+	var on_foot := _reach(HOME, false)
+	check(high.all(func(id: String) -> bool: return not on_foot.has(id)), "in winter nobody walks into the high country")
+	Gear.add("skis")
+	check(not SkiTouring.can_ski(), "the lift skis don't change that")
+	Gear.add(SkiTouring.SKIS)
+	check(SkiTouring.can_ski() and not Park.is_open("tioga_road"), "with cross-country skis, and the road still shut...")
+	for date: Array in [[3, 4], [3, 20], [0, 3], [0, 26]]:
+		_set_date(date[0], date[1])
+		var reach := _reach(HOME, false)
+		var back := _reach(HOME, true)
+		var missed := high.filter(func(id: String) -> bool: return not reach.has(id) or not back.has(id))
+		check(missed.is_empty(), "...every high country area can be skied to and home from (season %d, day %d)%s" % [date[0], date[1], (": not " + ", ".join(missed)) if missed else ""])
+	_set_date(3, 10)
+	var road: Array = TravelNet.ways_from("crane_flat").filter(func(way: Dictionary) -> bool: return way.to == "white_wolf")
+	check(road.size() == 1 and road[0].mode == "trail" and road[0].minutes > 240, "the road from Crane Flat is a day's ski, not a drive (%s min)" % (str(road[0].minutes) if road else "none"))
+	var trip := TravelNet.route(HOME, "tuolumne_meadows")
+	check(not trip.is_empty() and trip.minutes < 14 * 60, "Tuolumne Meadows is a long day on skis (%s min, by %s)" % [str(trip.get("minutes", "no way")), trip.get("via", "")])
+	Gear.unpack(SkiTouring.SKIS)
+	check(not SkiTouring.can_ski() and SkiTouring.hint().contains("rack"), "left on the rack at camp they're no use, and the closed trail says so")
+	Gear.start_new_game()
+	check(SkiTouring.hint().contains("Nic Fiore"), "without any, a closed trail says who to ask")
 
 
 ## Every area reachable from (or, with [param inbound], that reaches)

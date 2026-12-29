@@ -354,6 +354,7 @@ func _dress(snow: float) -> void:
 		_dress_sprites(day_left, day_snow, branch_snow)
 		_plant_tubs(day_left, day_snow)
 	var g := ground_look(left)
+	var ploughed := not HighCountry.is_high(region_id) or Park.is_open(SkiTouring.CLOSURE)
 	for ground in _grounds:
 		var mat := ground.material as ShaderMaterial
 		mat.set_shader_parameter("tint", g["tint"])
@@ -362,6 +363,7 @@ func _dress(snow: float) -> void:
 		mat.set_shader_parameter("frost", g["frost"])
 		mat.set_shader_parameter("flower_fill", g["fill"])
 		mat.set_shader_parameter("snow", snow)
+		mat.set_shader_parameter("ploughed_roads", ploughed)
 	_ease_snow_edges()
 	if _cap_material == null:
 		_cap_material = ShaderMaterial.new()

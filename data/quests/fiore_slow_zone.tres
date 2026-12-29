@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "fiore_slow_zone"
+title = "Easy Past the Children"
+giver = "nic_fiore"
+requires = PackedStringArray("fiore_linked_turns")
+offered_in = 8
+out_of_season = PackedStringArray("No children on the hill, no lesson in passing them. In winter, come back.")
+intro = PackedStringArray("You see the little ones, at the bottom of the green? Five of them, following their teacher like ducks.", "The best skier on a hill is not the fastest. It is the one nobody's mother has to worry about.", "Come past them slowly, tips together in a snowplow. And then give me one whole run without falling.")
+steps = [{"type": "unlocked", "fresh": true, "place": "badger_pass", "spot": "EagleLiftLoading", "ability": "skied_slow_zone", "objective": "Ski past the ski school at slow-zone speed, on the green or the blue", "reminder": "Near the bottom of the green or the blue there is a slow zone. Hold Down for the snowplow before you reach it, not after.", "done": ["You slowed down, and one of them waved at you. You saw? Now you are the big skier they want to be."]}, {"type": "unlocked", "fresh": true, "place": "badger_pass", "spot": "EagleLiftLoading", "ability": "skied_clean", "objective": "Ski any run from top to bottom without a tumble", "reminder": "One run, any color, on your feet all the way. Choose the easy one, it's allowed.", "done": ["Not one fall! Me, I fell on Tuesday. Don't tell the school."]}]
+outro = PackedStringArray("Turns, and manners, and you stay on your feet. I start to have an idea about you.", "This pin is from the ski school. The little ones chose you. But first there is a test. There is always a test.")
+reward_items = {"chocolate_bar": 1, "ski_school_pin": 1}

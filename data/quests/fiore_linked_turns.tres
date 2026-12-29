@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/quest_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = "fiore_linked_turns"
+title = "Soft Knees"
+giver = "nic_fiore"
+requires = PackedStringArray("fiore_beginners")
+offered_in = 8
+out_of_season = PackedStringArray("The turns will keep until the snow comes back. Practice in your kitchen. I did.")
+intro = PackedStringArray("You came down the green. Now I teach you to dance down it.", "One turn is a turn. Five turns, each growing out of the last one, that is skiing. We call it linking them.", "Any run you like. Left, right, left, in one rhythm, like a song you know. Then take that song down the blue.")
+steps = [{"type": "unlocked", "fresh": true, "place": "badger_pass", "spot": "EagleLiftLoading", "ability": "skied_linked", "objective": "Link your turns down any run until your flow reaches x4", "reminder": "Left, right, left, never rushing, never waiting. When you find the rhythm, keep it. Flow of four, any run.", "done": ["There! I counted out loud, up here, like a crazy man. You didn't fight the hill once."]}, {"type": "unlocked", "fresh": true, "place": "badger_pass", "spot": "EagleLiftLoading", "ability": "skied_blue", "objective": "Ski the blue run at Badger Pass", "reminder": "Same chair, blue run, down the middle. Turn before you need to, and it stays gentle.", "done": ["The blue! And your knees were still soft at the bottom."]}]
+outro = PackedStringArray("So now you have the turns. Next comes manners, and that one takes people longer.", "Here, my spare sunglasses. You can't link your turns if you're squinting. And eat something.")
+reward_items = {"chocolate_bar": 1, "nics_aviators": 1}

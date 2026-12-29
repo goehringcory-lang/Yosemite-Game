@@ -90,6 +90,8 @@ static func way_text(from: String, to: String) -> String:
 	var trip := Tracker.route(from, to)
 	if trip.is_empty():
 		var bearing := compass(MapFog.region_lonlat(from), MapFog.region_lonlat(to))
+		if bearing != "" and SkiTouring.snowed_in(to):
+			return "%s? That's %s of here, and the snow has it shut until the Tioga Road opens.%s" % [name, bearing, SkiTouring.hint()]
 		return "%s? That's %s of here, and there's no way open to it just now." % [name, bearing] if bearing != "" else ""
 	var ways := way_names(trip.steps)
 	var time := spoken_time(int(trip.minutes))
@@ -99,7 +101,7 @@ static func way_text(from: String, to: String) -> String:
 		return text
 	# the high country with the Tioga Road shut: it's the long way, walking
 	if QuestTarget.hub_of(to) == "tuolumne_meadows" and QuestTarget.hub_of(from) != "tuolumne_meadows" and not Park.is_open("tioga_road"):
-		return text + " The Tioga Road's shut, so it's all on foot. Pack food for a night out."
+		return text + " The Tioga Road's shut, so it's all on %s. Pack food for a night out." % ("skis" if SkiTouring.can_ski() else "foot")
 	return text + " Pack food for a night out."
 
 

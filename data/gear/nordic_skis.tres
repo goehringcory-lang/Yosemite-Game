@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GearData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/gear_data.gd" id="1_gear"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gear/nordic_skis.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_gear")
+id = "nordic_skis"
+display_name = "Cross-Country Skis"
+description = "Nic Fiore's own light touring skis, with skins for the climbs. While the snow has the Tioga Road shut they take you up the trails and along the road into the high country. You wear them by themselves on snow above 6,000 feet, as long as they're with you."
+icon = ExtResource("2_icon")
+tier = 1
+trade_value = 0
+keepsake = true
+kind = "camp"
