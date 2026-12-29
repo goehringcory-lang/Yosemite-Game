@@ -31,6 +31,8 @@ func _ready() -> void:
 	var world: Node = load("res://scenes/world/world.tscn").instantiate()
 	add_child(world)
 	await get_tree().process_frame
+	# without the skis the shut road turns you back (SkiTouring)
+	Gear.add("nordic_skis")
 	QuestLog.active["pilewski_snow_survey"] = 0
 	QuestLog.changed.emit()
 	for shot: Array in SHOTS:

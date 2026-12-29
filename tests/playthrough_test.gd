@@ -135,9 +135,13 @@ func _read_placed() -> void:
 		if not file.ends_with(".tscn"):
 			continue
 		var overlay: Node = (load(CONTENT_DIR + file) as PackedScene).instantiate()
+		var region_id := file.get_basename()
 		for npc: NPC in overlay.find_children("*", "NPC", true, false):
 			if npc.character == null:
 				continue
+			# the overlay stands in no region here, so the winter rangers' nodes
+			# have to be told where they are (WinterRangers.region_now)
+			npc._rounds_at = region_id
 			if not _placed.has(npc.character.id):
 				_placed[npc.character.id] = []
 			_placed[npc.character.id].append({"overlay": overlay, "npc": npc})

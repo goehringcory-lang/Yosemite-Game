@@ -28,6 +28,7 @@ func _ready() -> void:
 	test_rounds()
 	test_survey_quest()
 	test_hut_quest()
+	test_ways()
 	await test_world()
 	SaveManager.delete_save()
 	print("\n%s: %d failure(s)" % ["OK" if failures == 0 else "FAILED", failures])
@@ -104,6 +105,24 @@ func test_hut_quest() -> void:
 	check(QuestLog.is_unlocked(WinterHuts.ALL), "a night in all four is the round")
 	QuestLog.talk_to(WinterRangers.ROB)
 	check(QuestLog.is_completed(HUTS), "and Rob hears about it")
+
+
+## On Nic Fiore's skis, everywhere the rangers and the huts are can be reached
+## from the Valley all winter; without them the high ones can't.
+func test_ways() -> void:
+	new_game(GameClock.Season.WINTER, 14)
+	var places: Array[String] = WinterRangers.ROUNDS.duplicate()
+	for id: String in WinterHuts.HUTS:
+		if not WinterHuts.HUTS[id].of in places:
+			places.append(WinterHuts.HUTS[id].of)
+	for region: String in WinterRangers.ROUNDS:
+		Tracker._routes.clear()
+		check(Tracker.route("yosemite_village", region).is_empty(), "no way to %s without the skis" % region)
+	Gear.add(SkiTouring.SKIS)
+	for region in places:
+		Tracker._routes.clear()
+		check(not Tracker.route("yosemite_village", region).is_empty(), "a way to %s on skis" % region)
+	Tracker._routes.clear()
 
 
 func _settle(world: Node) -> void:
