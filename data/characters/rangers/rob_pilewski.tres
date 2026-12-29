@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/story/character_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/rob_pilewski.png" id="2_sprite"]
+
+[resource]
+script = ExtResource("1_s")
+id = "rob_pilewski"
+display_name = "Rob Pilewski"
+affiliation = "Tuolumne Meadows winter ranger, National Park Service"
+bio = "One of the two rangers who live at Tuolumne Meadows all winter, when the Tioga Road is under snow. With Laura Pilewski, patrols on skis, surveys the snow and looks in on the travelers who come over the passes."
+idle_lines = PackedStringArray("The road's all still there. It's just at the bottom of everything.", "Weigh the tube empty, weigh it full, take one from the other. What's left is water nobody has drunk yet.", "Ski the lake edges with some thought. Ice near an inlet is a lot thinner than it looks.", "If you're out past three, the light goes fast. Turn toward the cabin while you can still see your own tracks.", "Coyote went right down the middle of the road last night. Kept to the lane and everything.", "Somebody has been surveying Dana Meadows since nineteen twenty-six. We're just the ones holding the tube this year.")
+sprite_sheet = ExtResource("2_sprite")
+color = Color(0.3, 0.36, 0.42, 1)
+home = "The winter rangers' cabin at Tuolumne Meadows, or out on a snow survey"
+works_here_today = true
+sources = "A real person: Laura and Rob Pilewski are the Tuolumne Meadows winter rangers, and sign the park's Tuolumne winter updates (nps.gov/yose, December 16 and 23, 2026). Everything said here is about the work, from those updates and the park's posts on snow surveys (February 2, 2017; February 28, 2024; April 1, 2026) and Unofficial Networks, March 13, 2025: the winter rangers since 1973, five courses including Dana Meadows (1926), Snow Flat and Tenaya Lake, the orange signs, the tube and hanging scale, the snow stake, tracks of marten and weasel. The lines are written for the game and are not quotations."

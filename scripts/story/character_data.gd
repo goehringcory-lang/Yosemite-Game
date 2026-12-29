@@ -56,6 +56,10 @@ extends Resource
 ## they never appear in the Register. They live in QuestLog.STAFF, not
 ## QuestLog.CHARACTERS.
 @export var staff := false
+## A real person doing their job in the park now (the Tuolumne winter
+## rangers), in QuestLog.RANGERS. They give quests and talk about the work,
+## and that's all: no hearts, no gifts, no private life made up for them.
+@export var works_here_today := false
 
 @export_group("Review")
 ## True until the associated tribes have reviewed this character and their dialogue.

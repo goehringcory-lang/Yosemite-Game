@@ -8,6 +8,9 @@ size = Vector2(56, 44)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_q8eet"]
 size = Vector2(56, 44)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_61q0y"]
+size = Vector2(56, 44)
+
 [node name="GlacierPointDoors" type="Node2D" unique_id=434423928]
 
 [node name="DoorToGlacierSnackStand" type="StaticBody2D" parent="." unique_id=1304875447]
@@ -17,6 +20,7 @@ collision_mask = 0
 script = ExtResource("1_u51yk")
 open_hour = 9
 close_hour = 18
+opens = 2
 label = "Glacier Point Gifts & Snacks"
 target_region = "glacier_snack_stand"
 target_spawn = "door"
@@ -53,3 +57,25 @@ shape = SubResource("RectangleShape2D_q8eet")
 
 [node name="geology_hut_door" type="Marker2D" parent="." unique_id=1678124003]
 position = Vector2(2256, 648)
+
+[node name="DoorToGlacierPointSkiHut" type="StaticBody2D" parent="." unique_id=1307700384]
+position = Vector2(1616, 1184)
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("1_u51yk")
+opens = 1
+label = "Glacier Point Ski Hut"
+target_region = "glacier_point_ski_hut"
+target_spawn = "door"
+
+[node name="Hitbox" type="Area2D" parent="DoorToGlacierPointSkiHut" unique_id=2143875338]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape2D" parent="DoorToGlacierPointSkiHut/Hitbox" unique_id=2083745146]
+position = Vector2(0, -20)
+shape = SubResource("RectangleShape2D_61q0y")
+
+[node name="glacier_point_ski_hut_door" type="Marker2D" parent="." unique_id=1967425071]
+position = Vector2(1616, 1224)

@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/objects/building_door.gd" id="1_8wmu0"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6gt2k"]
+size = Vector2(56, 44)
+
+[node name="OstranderLakeDoors" type="Node2D" unique_id=1796388782]
+
+[node name="DoorToOstranderHut" type="StaticBody2D" parent="." unique_id=1030415161]
+position = Vector2(976, 1120)
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("1_8wmu0")
+opens = 1
+label = "Ostrander Ski Hut"
+target_region = "ostrander_hut"
+target_spawn = "door"
+
+[node name="Hitbox" type="Area2D" parent="DoorToOstranderHut" unique_id=280478370]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape2D" parent="DoorToOstranderHut/Hitbox" unique_id=687492412]
+position = Vector2(0, -20)
+shape = SubResource("RectangleShape2D_6gt2k")
+
+[node name="ostrander_hut_door" type="Marker2D" parent="." unique_id=30708367]
+position = Vector2(976, 1160)

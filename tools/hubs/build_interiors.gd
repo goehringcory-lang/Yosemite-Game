@@ -32,7 +32,7 @@ const SIGN := "res://assets/sprites/info_sign.png"
 const REGION_LABELS := {
 	"yosemite_village": "Yosemite Village", "curry_village": "Curry Village", "the_ahwahnee": "The Ahwahnee grounds",
 	"glacier_point": "Glacier Point", "el_portal": "El Portal", "wawona": "Wawona", "mariposa_grove": "Mariposa Grove", "tuolumne_meadows": "Tuolumne Meadows",
-	"housekeeping_camp": "Southside Drive",
+	"housekeeping_camp": "Southside Drive", "ostrander_lake": "Ostrander Lake", "snow_creek": "Snow Creek",
 }
 
 var _art: InteriorsArt
@@ -328,6 +328,7 @@ func _build_doors(specs: Array) -> void:
 				var hours: Vector2i = o.get("hours", Vector2i(0, 24))
 				d.set("open_hour", hours.x)
 				d.set("close_hour", hours.y)
+				d.set("opens", {"winter": BuildingDoor.Opens.WINTER, "not_winter": BuildingDoor.Opens.NOT_WINTER}.get(o.get("season", ""), BuildingDoor.Opens.ALL_YEAR))
 				root.add_child(d)
 				# A spot outside each door. The room's way out leads to the
 				# first; a second door remembers its own, so you come back out
@@ -368,6 +369,7 @@ func rooms() -> Array:
 	out.append_array(_wawona_rooms())
 	out.append_array(_tuolumne_rooms())
 	out.append_array(_southside_rooms())
+	out.append_array(_ski_hut_rooms())
 	# a room with a building around it opens onto the region outside
 	for spec: Dictionary in out:
 		if not spec.has("doors"):
@@ -718,7 +720,7 @@ func _glacier_rooms() -> Array:
 	const G := "glacier_point"
 	return [
 		{"id": "glacier_snack_stand", "name": "Glacier Point Gifts & Snacks", "size": Vector2i(30, 17), "rows": 4, "seed": 101,
-			"outside": {"region": G, "node": "SnackStand", "hours": Vector2i(9, 18)},
+			"outside": {"region": G, "node": "SnackStand", "hours": Vector2i(9, 18), "season": "not_winter"},
 			"floor": ["planks", "8e6a46"], "wall": ["logs", "8a5a36"], "beams": true,
 			"deco": [["window", 32, 10, 60, 30, 60, 20], ["window", 388, 10, 60, 30, 60, -20], ["frame", 140, 10, 60, 36, "menu"],
 				["rack", 230, 14, 70], ["frame", 330, 12, 40, 30, "photo"], ["print", 104, 12, 26, 36, "dome"]],
@@ -1005,6 +1007,76 @@ func _southside_rooms() -> Array:
 				["read", "case", 348, 150, {"w": 40, "contents": "photos", "wood": "5a3e28"}, "A young caretaker",
 					"Ansel Adams joined the Sierra Club in 1919 and kept this lodge as its summer custodian from 1920 to 1923, years before his photographs of the Sierra made him famous."],
 				["book_table", 60, 150, {}], ["plush_bin", 92, 150, {}],
+			]},
+	]
+
+
+## The four places you can sleep in winter (scripts/story/winter_huts.gd):
+## the Tuolumne winter rangers' cabin and the ski huts. Their doors open in
+## winter only, and the story overlays lay a place to sleep on their bunks.
+func _ski_hut_rooms() -> Array:
+	return [
+		{"id": "tuolumne_ranger_cabin", "name": "Winter Rangers' Cabin", "size": Vector2i(24, 14), "rows": 4, "seed": 1973,
+			"outside": {"region": "tuolumne_meadows", "node": "RangerCabin", "season": "winter"},
+			"floor": ["planks", "8a6440"], "wall": ["logs", "7a4f31"], "light": 0.9,
+			"deco": [["window", 86, 14, 30, 24, 50, 0], ["skis", 32, 6], ["snowshoes", 52, 10], ["frame", 172, 12, 46, 32, "map"],
+				["shelf", 262, 18, 70, "crockery"], ["sconce", 146, 24], ["sconce", 236, 24]],
+			"rugs": [[150, 146, 84, 40, "2f4a34", "e8d8a8", "6a3a2a"]],
+			"props": [
+				["stove", 296, 86, {}], ["log_box", 340, 86, {}],
+				["read", "desk", 194, 86, {"w": 40, "items": "lamp", "look": "lamp"}, "The snow book",
+					"Every morning, seven days a week, somebody reads the snow stake outside and writes it here: depth of snow, new snow, high, low, wind. The surveys are in the back, five courses a round, each with its depths and its water in inches."],
+				["bed", 122, 104, {"look": "quilt"}],
+				["bunk", 38, 118, {"foot": Vector2(20, 26)}],
+				["read", "bookcase", 74, 98, {"w": 34}, "The rangers' shelf",
+					"Tracks of the Sierra, an avalanche handbook, a field guide with a feather in it, and a row of winter logs. The oldest is from 1973, the first winter rangers lived up here."],
+				["table_long", 296, 146, {"w": 48, "look": "plain"}], ["chair", 268, 160, {}], ["chair", 324, 160, {}],
+				["rocker", 246, 122, {}], ["trunk", 40, 176, {}],
+				["read", "coat_rack", 350, 186, {}, "The snow sampler",
+					"By the coats leans an aluminum tube in screw-together lengths, with steel teeth at one end and a scale to hang it from. Down through the snow, up again, weigh it: that's how much water is waiting in the pack."],
+			]},
+		{"id": "snow_creek_cabin", "name": "Snow Creek Cabin", "size": Vector2i(22, 13), "rows": 4, "seed": 1929,
+			"outside": {"region": "snow_creek", "node": "SnowCreekCabin", "season": "winter"},
+			"floor": ["planks", "7a5232"], "wall": ["boards", "9a7048"], "beams": true, "light": 0.88,
+			"deco": [["window", 62, 14, 30, 24, 50, 0], ["window", 226, 14, 30, 24, 50, 0], ["skis", 130, 6], ["frame", 182, 12, 32, 26, "photo"], ["sconce", 112, 24], ["sconce", 272, 24]],
+			"props": [
+				["bunk", 36, 112, {"foot": Vector2(20, 26)}], ["bunk", 104, 112, {"foot": Vector2(20, 26)}], ["bunk", 314, 112, {"foot": Vector2(20, 26)}],
+				["stove", 172, 86, {}], ["log_box", 216, 86, {}],
+				["table_long", 262, 146, {"w": 48, "look": "plain"}], ["bench", 262, 164, {"w": 48}],
+				["read", "trunk", 44, 176, {}, "Snow Creek Cabin",
+					"The Yosemite Park and Curry Company built this cabin in 1929, in the style of a Swiss chalet, for skiers at a time when Yosemite had no ski hill. Badger Pass opened a few years later and the cabin closed in 1934. Volunteers and the park brought it back in 2006. It sleeps six."],
+				["coat_rack", 322, 182, {}],
+			]},
+		{"id": "ostrander_hut", "name": "Ostrander Ski Hut", "size": Vector2i(30, 16), "rows": 5, "seed": 1941,
+			"outside": {"region": "ostrander_lake", "node": "OstranderHut", "season": "winter"},
+			"floor": ["planks", "8e6a46"], "wall": ["granite", "8a8278"], "beams": true, "light": 0.88,
+			"deco": [["window", 116, 18, 30, 32, 50, 10], ["window", 334, 18, 30, 32, 50, -10], ["skis", 176, 12], ["frame", 284, 16, 34, 28, "photo"],
+				["pegs", 390, 38, 70, "kitchen"], ["sconce", 164, 32], ["sconce", 376, 32]],
+			"rugs": [[112, 172, 100, 42, "2f4a34", "e8d8a8", "6a3a2a"]],
+			"props": [
+				["bunk", 34, 128, {"foot": Vector2(20, 26)}], ["bunk", 66, 128, {"foot": Vector2(20, 26)}], ["bunk", 98, 128, {"foot": Vector2(20, 26)}],
+				["stove", 240, 104, {}], ["log_box", 286, 104, {}],
+				["counter", 390, 104, {"w": 96, "register": false, "items": ["cups"], "look": "serving"}],
+				["table_long", 330, 168, {"w": 112, "look": "pine"}], ["bench", 330, 186, {"w": 48}],
+				["read", "bookcase", 190, 104, {"w": 34}, "The hut's logbooks",
+					"Winters of skiers, in pencil. Who broke trail from Badger, who fell through the lake ice fetching water, who stayed a week because it wouldn't stop snowing. The first entries are from 1941."],
+				["bench", 160, 168, {"w": 48}], ["coat_rack", 454, 200, {}], ["trunk", 40, 212, {}],
+			]},
+		{"id": "glacier_point_ski_hut", "name": "Glacier Point Ski Hut", "size": Vector2i(30, 16), "rows": 5, "seed": 3214,
+			"outside": {"region": "glacier_point", "node": "SnackStand", "season": "winter"},
+			"floor": ["planks", "8e6a46"], "wall": ["logs", "8a5a36"], "beams": true, "light": 0.92,
+			"deco": [["window", 180, 14, 60, 36, 60, 10], ["window", 262, 14, 60, 36, 60, -10], ["skis", 344, 12], ["frame", 128, 16, 34, 28, "photo"],
+				["sconce", 118, 32], ["sconce", 374, 32]],
+			"rugs": [[196, 130, 108, 50, "8a2f2f", "e8d8a8", "2f4a34"]],
+			"props": [
+				["bunk", 34, 128, {"foot": Vector2(20, 26)}], ["bunk", 66, 128, {"foot": Vector2(20, 26)}], ["bunk", 98, 128, {"foot": Vector2(20, 26)}],
+				["stove", 250, 104, {}], ["log_box", 294, 104, {}],
+				["sofa", 204, 150, {"w": 56}], ["sofa", 296, 150, {"w": 56}], ["coffee_table", 250, 156, {"w": 30}],
+				["counter", 388, 104, {"w": 72, "register": false, "items": ["cups"], "look": "serving"}],
+				["table_long", 402, 180, {"w": 112, "cloth": "c8402e", "set": "dinner", "look": "check"}], ["bench", 402, 198, {"w": 48}],
+				["read", "table_lamp", 150, 108, {}, "The hut's visitor book",
+					"Ten and a half miles from Badger Pass on a groomed road, and then this window. 'Half Dome at sunrise, pink, then gold, then breakfast.' Every page says it one way or another."],
+				["coat_rack", 454, 218, {}], ["trunk", 40, 212, {}],
 			]},
 	]
 

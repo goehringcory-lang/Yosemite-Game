@@ -1915,6 +1915,13 @@
 					],
 					"label": "Geology Hut"
 				},
+				"glacier_point_ski_hut": {
+					"at": [
+						1616,
+						1184
+					],
+					"label": "Glacier Point Ski Hut"
+				},
 				"glacier_snack_stand": {
 					"at": [
 						1616,
@@ -1947,6 +1954,7 @@
 			"exits": [
 				"bridalveil_creek",
 				"geology_hut",
+				"glacier_point_ski_hut",
 				"glacier_snack_stand",
 				"illilouette",
 				"taft_point",
@@ -1960,6 +1968,46 @@
 				37.7306
 			],
 			"name": "Glacier Point"
+		},
+		{
+			"corners": [
+				[
+					-119.57631,
+					37.73166
+				],
+				[
+					-119.57129,
+					37.73166
+				],
+				[
+					-119.57129,
+					37.72954
+				],
+				[
+					-119.57631,
+					37.72954
+				]
+			],
+			"exit_points": {
+				"glacier_point": {
+					"at": [
+						480,
+						504
+					],
+					"label": "Glacier Point"
+				}
+			},
+			"exits": [
+				"glacier_point"
+			],
+			"hub": "glacier_point",
+			"id": "glacier_point_ski_hut",
+			"indoors": true,
+			"lonlat": [
+				-119.5738,
+				37.7306
+			],
+			"name": "Glacier Point Ski Hut"
 		},
 		{
 			"corners": [
@@ -3356,6 +3404,46 @@
 		{
 			"corners": [
 				[
+					-119.5531,
+					37.62936
+				],
+				[
+					-119.5481,
+					37.62936
+				],
+				[
+					-119.5481,
+					37.62724
+				],
+				[
+					-119.5531,
+					37.62724
+				]
+			],
+			"exit_points": {
+				"ostrander_lake": {
+					"at": [
+						480,
+						504
+					],
+					"label": "Ostrander Lake"
+				}
+			},
+			"exits": [
+				"ostrander_lake"
+			],
+			"hub": "glacier_point",
+			"id": "ostrander_hut",
+			"indoors": true,
+			"lonlat": [
+				-119.5506,
+				37.6283
+			],
+			"name": "Ostrander Ski Hut"
+		},
+		{
+			"corners": [
+				[
 					-119.54401,
 					37.62393
 				],
@@ -3379,10 +3467,18 @@
 						1536
 					],
 					"label": "Ostrander Lake Trail, back to Glacier Point Road"
+				},
+				"ostrander_hut": {
+					"at": [
+						976,
+						1120
+					],
+					"label": "Ostrander Ski Hut"
 				}
 			},
 			"exits": [
-				"bridalveil_creek"
+				"bridalveil_creek",
+				"ostrander_hut"
 			],
 			"hub": "glacier_point",
 			"id": "ostrander_lake",
@@ -3503,10 +3599,17 @@
 			"exit_points": {
 				"north_dome": {
 					"at": [
-						136,
-						608
+						120,
+						560
 					],
 					"label": "Pack trail west, toward Indian Rock and North Dome"
+				},
+				"snow_creek_cabin": {
+					"at": [
+						1694,
+						1000
+					],
+					"label": "Snow Creek Cabin"
 				},
 				"tenaya_canyon": {
 					"at": [
@@ -3517,14 +3620,15 @@
 				},
 				"tenaya_lake": {
 					"at": [
-						1616,
-						96
+						1608,
+						72
 					],
 					"label": "Snow Creek Trail, north to the Tioga Road"
 				}
 			},
 			"exits": [
 				"north_dome",
+				"snow_creek_cabin",
 				"tenaya_canyon",
 				"tenaya_lake"
 			],
@@ -3536,6 +3640,46 @@
 				37.762
 			],
 			"name": "Snow Creek"
+		},
+		{
+			"corners": [
+				[
+					-119.53084,
+					37.76286
+				],
+				[
+					-119.52716,
+					37.76286
+				],
+				[
+					-119.52716,
+					37.76114
+				],
+				[
+					-119.53084,
+					37.76114
+				]
+			],
+			"exit_points": {
+				"snow_creek": {
+					"at": [
+						352,
+						408
+					],
+					"label": "Snow Creek"
+				}
+			},
+			"exits": [
+				"snow_creek"
+			],
+			"hub": "yosemite_valley",
+			"id": "snow_creek_cabin",
+			"indoors": true,
+			"lonlat": [
+				-119.529,
+				37.762
+			],
+			"name": "Snow Creek Cabin"
 		},
 		{
 			"corners": [
@@ -4341,6 +4485,13 @@
 					],
 					"label": "Tuolumne Meadows Lodge"
 				},
+				"tuolumne_ranger_cabin": {
+					"at": [
+						2148,
+						1730
+					],
+					"label": "Winter Rangers' Cabin"
+				},
 				"tuolumne_store": {
 					"at": [
 						2768,
@@ -4372,6 +4523,7 @@
 				"tenaya_lake",
 				"tioga_pass",
 				"tuolumne_lodge",
+				"tuolumne_ranger_cabin",
 				"tuolumne_store",
 				"tuolumne_visitor_center",
 				"vogelsang"
@@ -4384,6 +4536,46 @@
 				37.8736
 			],
 			"name": "Tuolumne Meadows"
+		},
+		{
+			"corners": [
+				[
+					-119.36171,
+					37.87453
+				],
+				[
+					-119.3577,
+					37.87453
+				],
+				[
+					-119.3577,
+					37.87267
+				],
+				[
+					-119.36171,
+					37.87267
+				]
+			],
+			"exit_points": {
+				"tuolumne_meadows": {
+					"at": [
+						384,
+						440
+					],
+					"label": "Tuolumne Meadows"
+				}
+			},
+			"exits": [
+				"tuolumne_meadows"
+			],
+			"hub": "tuolumne_meadows",
+			"id": "tuolumne_ranger_cabin",
+			"indoors": true,
+			"lonlat": [
+				-119.3597,
+				37.8736
+			],
+			"name": "Winter Rangers' Cabin"
 		},
 		{
 			"corners": [

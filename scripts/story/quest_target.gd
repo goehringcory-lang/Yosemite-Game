@@ -192,6 +192,10 @@ static func _target(quest: QuestData, region: String, route: String, point := ""
 static func region_of(character_id: String) -> String:
 	if Memorials.is_gone(character_id):
 		return Memorials.region_of(character_id)
+	# out on their rounds by day, home in the cabin the rest of it
+	if WinterRangers.is_ranger(character_id):
+		var now := WinterRangers.region_now()
+		return now if now != "" else WinterRangers.CABIN
 	_read_overlays()
 	var places: Array = _people.get(character_id, [])
 	if places.is_empty():
@@ -237,6 +241,8 @@ static func ability_region(ability: String) -> String:
 				if Festivals.cage_boxes(cage) > 0:
 					return str(_stashes[cage])
 		return "glen_aulin"
+	elif WinterHuts.ability_region(ability) != "":
+		return WinterHuts.ability_region(ability)
 	# a round of things to go and see: the next one not yet seen
 	var sight := QuestSights.next_in_round(ability)
 	if not sight.is_empty() and not QuestSights.snowed_in(sight):

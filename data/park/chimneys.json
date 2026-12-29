@@ -215,6 +215,10 @@
   99,
   2
  ],
+ "res://assets/sprites/snow_creek/snow_creek_cabin.png": [
+  105,
+  2
+ ],
  "res://assets/sprites/tioga/entrance_station.png": [
   153,
   2
@@ -265,6 +269,10 @@
  ],
  "res://assets/sprites/tuolumne/parsons_lodge.png": [
   141,
+  2
+ ],
+ "res://assets/sprites/tuolumne/ranger_cabin.png": [
+  23,
   2
  ],
  "res://assets/sprites/tuolumne/store_tent.png": [

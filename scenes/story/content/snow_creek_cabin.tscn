@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/objects/hut_bunk.tscn" id="wh_bunk"]
+
+[node name="SnowCreekCabinStory" type="Node2D"]
+
+[node name="SleepBunk1" parent="." instance=ExtResource("wh_bunk")]
+position = Vector2(72, 228)
+hut = "snow_creek"
+
+[node name="SleepBunk2" parent="." instance=ExtResource("wh_bunk")]
+position = Vector2(208, 228)
+hut = "snow_creek"
+
+[node name="SleepBunk3" parent="." instance=ExtResource("wh_bunk")]
+position = Vector2(628, 228)
+hut = "snow_creek"
+
+[node name="bunk" type="Marker2D" parent="."]
+position = Vector2(140, 264)

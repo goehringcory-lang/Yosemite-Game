@@ -70,6 +70,9 @@ CAST = {
     "hsc_may_lake_manager": _p(1, 0.66, weight=0.55),
     "hsc_may_lake_cook": _p(0, 0.55),
     "ranger_dick_ewart": _p(1, 0.88, weight=0.48),
+    # real rangers at work today: a plain face each, not a likeness
+    "laura_pilewski": _p(0, 0.6, like=(STRONG,)),
+    "rob_pilewski": _p(1, 0.62, weight=0.42),
     # the rest of the cast, invented
     "chongo": _p(1, 0.64, weight=0.4, like=(THIN,)),
     "crow": _p(1, 0.56, LATIN, weight=0.4, like=(THIN,)),

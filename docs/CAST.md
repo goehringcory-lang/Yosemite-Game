@@ -95,6 +95,20 @@ Two invented people work at the Curry Village Mountain Shop. They're not histori
 - **Dara Whitlow** (2020s, invented, `data/characters/staff/dara_whitlow.tres`), a Conservancy naturalist. She keeps the Valley Welcome Center by day (from 1 PM out front) and leads the night sky program after dark: 9 PM at the Welcome Center, the walk to the Valley School field in Ahwahnee Meadow, the telescopes until 11 (`AstronomyProgram`, `Stargazing`). She walks as a Traveler, not from a story overlay (`QuestTarget.COUNTER_PEOPLE` names her area for the map). Quests: *Look Up* (attend a program; red headlamp filter) and *Darker Than You Think* (five sky-quality readings; the green laser and a planisphere). Everyday talk, 3- and 5-heart scenes (a Fresno childhood with ten stars; lying on the infield after the group's gone), loves yerba buena tea and chocolate, a seat at the Guardian's supper and a line in the mirror scene. Voice: unhurried, turns numbers into time and distance, "please" on light etiquette, never "amazing". Sources: the Conservancy's Yosemite Valley Stargazing program (Welcome Center, 9 to 11 PM), NPS Night Skies and Yosemite's dark night sky pages.
 - **Tina** (2020s, invented, `data/characters/staff/tina.tres`; the name and the look, a beautiful blonde woman, are Cory's), who runs the Conservancy's free Bike Share from its blue canopy at Curry Village (`scenes/story/content/curry_village.tscn`, marker `bike_share`; her day is in `routines.json`). No surname. Long blonde hair, the Bike Share's blue shirt, and always a snack within reach. Quests: *Borrowed Wheels* (a bike to the Village hub; signs you up, a riding cap) and *Strays* (three bikes ridden in; your own bike, comes round each year). Everyday talk, 3- and 5-heart scenes (her dad letting go of the seat at the first mailbox; the list she keeps of what the free bikes have done, for the people who gave them), a seat at the Guardian's supper and a line in the mirror scene. Voice: see [WRITING.md](WRITING.md).
 
+### The Tuolumne winter rangers
+
+Laura Pilewski and Rob Pilewski are **real people doing this job now**. They sign the park's Tuolumne Meadows winter updates (nps.gov/yose, December 16 and 23, 2026). Cory asked for the current rangers by name.
+
+- **What they say** is about the work, and drawn from what the park has published: snow courses and how they are measured, the snow stake, avalanche care, animal tracks, the cabin. The lines are written for the game. They aren't quotations.
+- **What they don't have:** hearts, gifts, heart scenes, a gravestone, or any private life made up for them. `tests/winter_huts_test` checks this.
+- **How they look** isn't a likeness: a winter uniform and a plain face.
+- **Before release:** ask them both. If either would rather not be named, change the `display_name`s, bios and cabin text and nothing else breaks.
+
+| Who | Where | Quest |
+|---|---|---|
+| **Laura Pilewski** | The rangers' cabin at Tuolumne Meadows; out on a snow course from 9 to 4 (winter) | What the Snow Weighs (every winter) |
+| **Rob Pilewski** | With Laura | Hut to Hut |
+
 ### Visitors
 
 Visitors are everyday people from each era who wander the trails and roads: a stagecoach couple at Wawona (1880s), a railroad passenger at El Portal (1910s), a motorist (1920s), a CCC worker and an angler (1930s), a camper (1950s), a Camp 4 climber, a climber in the Mountain Shop, and a backpacker (1970s), a landscape painter (1900s) at Glacier Point, and around Curry Village a tourist (1930s), a Pavilion cook, a ranger-naturalist, and a shopper in the store (1950s).

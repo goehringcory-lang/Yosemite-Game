@@ -449,6 +449,20 @@ const LOOKS := {
 		"top": "c8402a", "top_style": "sweater", "top2": "f0ead8", "bottom": "2a3448", "bottom_style": "knickers",
 		"socks": "c8402a", "shoes": "2a2420",
 	},
+	# The Tuolumne Meadows winter rangers, in the winter uniform: green parka,
+	# gray shirt, dark green trousers, a wool hat, a pack and a ski pole. They
+	# are real people; these are not likenesses.
+	"laura_pilewski": {
+		"skin": SKIN_LIGHT, "hair": "6a4a30", "hair_style": "braid", "hat": "beanie", "hat_color": "3a4a34",
+		"top": "3f5238", "top_style": "jacket", "top2": "b8b4a4", "bottom": "39432f", "bottom_style": "pants",
+		"belt": "2a2018", "badge": "e0c060", "shoes": "2a2420", "pack": "pack", "pack_color": "a8482e", "carry": ["ski_pole"],
+	},
+	"rob_pilewski": {
+		"skin": SKIN_FAIR, "hair": "5a4a3c", "hair_style": "short", "beard": "short", "beard_color": "6a5a4a",
+		"hat": "beanie", "hat_color": "8a7a52", "top": "3f5238", "top_style": "jacket", "top2": "b8b4a4",
+		"bottom": "39432f", "bottom_style": "pants", "belt": "2a2018", "badge": "e0c060", "shoes": "2a2420",
+		"pack": "pack", "pack_color": "2f5a78", "carry": ["ski_pole"],
+	},
 	# Tina, who runs Yosemite Conservancy's Bike Share from the blue canopy at
 	# Curry Village: long blonde waves, blue eyes, a shirt in the bikes' blue.
 	"tina": {

@@ -81,6 +81,8 @@ func _check_room_scene(spec: Dictionary) -> void:
 func _walk_in_and_out(world: Node, spec: Dictionary, index := 0) -> void:
 	var outside: String = spec.outside.region
 	var player: Player = world.player
+	# the ski huts' doors are there in winter only (WinterHuts)
+	GameClock.season = GameClock.Season.WINTER if str(spec.outside.get("season", "")) == "winter" else GameClock.Season.SPRING
 	world._enter_region(outside, "")
 	var suffix := "" if index == 0 else str(index + 1)
 	var door: BuildingDoor = world.region.find_child("DoorTo" + spec.id.to_pascal_case() + suffix, true, false)
@@ -88,6 +90,8 @@ func _walk_in_and_out(world: Node, spec: Dictionary, index := 0) -> void:
 	if door == null or step == null:
 		check(false, "%s has a door and a doorstep in %s (%s)" % [spec.name, outside, "DoorTo" + spec.id.to_pascal_case() + suffix])
 		return
+	for shared in world.region.find_children("DoorTo*", "BuildingDoor", true, false):
+		(shared as BuildingDoor)._refresh_season()
 	player.global_position = step.global_position
 	player.facing = Vector2i.UP
 	player.interaction_area.position = Vector2(0, -24)
@@ -188,6 +192,7 @@ func _can_use(player: Player, target: Node2D) -> bool:
 ## open by day. Hotels never close.
 func _check_hours(world: Node, by_id: Dictionary) -> void:
 	var player: Player = world.player
+	GameClock.season = GameClock.Season.SPRING
 	world._enter_region("yosemite_village", "degnans_door")
 	var degnans: BuildingDoor = world.region.find_child("DoorToDegnans", true, false)
 	GameClock.minutes = 23 * 60

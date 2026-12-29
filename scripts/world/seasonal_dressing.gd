@@ -27,7 +27,8 @@ const SNOW_CAP_SHADER := preload("res://assets/shaders/snow_cap.gdshader")
 const CAP_DIRS := ["buildings", "cars", "curry", "wawona", "el_portal", "glacier", "tuolumne", "ahwahnee", "lamon",
 	"badger_pass", "crane_flat", "hub_buildings", "mariposa_grove", "may_lake", "merced_lake", "tioga",
 	"vogelsang", "white_wolf", "lyell", "tuolumne_canyon", "scenery",
-	"echo_creek", "fletcher_creek", "long_meadow", "mcgee_lake", "merced_river", "north_rim", "sunrise_lakes"]
+	"echo_creek", "fletcher_creek", "long_meadow", "mcgee_lake", "merced_river", "north_rim", "sunrise_lakes",
+	"snow_creek"]
 ## Pictures that never hold snow: lit windows, shadows, the falls and walls,
 ## the painted ground, and the trees and plants.
 const NO_CAP := ["glow", "shadow", "light", "window", "_fall_", "_mist_", "_wall", "ground_", "water", "pool", "rink",
@@ -668,6 +669,25 @@ static func _is_drawn(path: String, look: String) -> bool:
 	if not _drawn.has(file):
 		_drawn[file] = ResourceLoader.exists(file)
 	return _drawn[file]
+
+
+## Takes in the buildings a story overlay has just stood in [param region]
+## (StoryContent comes after this dressing looked round), so snow lies on
+## their roofs too: only those with a roof drawn under snow.
+static func take_in_roofs(region: Node, added: Array[Node]) -> void:
+	for dressing in region.get_children():
+		if not dressing.get_script() == load("res://scripts/world/seasonal_dressing.gd"):
+			continue
+		for node in added:
+			for sprite: Sprite2D in node.find_children("*", "Sprite2D", true, false):
+				if sprite.texture == null or sprite.material != null or sprite in dressing._caps:
+					continue
+				var path := sprite.texture.resource_path
+				if _holds_snow(path) and _is_drawn(path, "_snow"):
+					dressing._caps.append(sprite)
+					dressing._cap_state = -1
+		if dressing._cap_state == -1:
+			dressing._dress(dressing._snow_here())
 
 
 ## The snowed pictures the scene at [param scene_path] will want in area

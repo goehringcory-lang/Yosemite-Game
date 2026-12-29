@@ -104,6 +104,13 @@ HOUSES: dict[str, dict] = {
                                    windows=[12, 48], gable=30, gable_h=22, gable_wall="wood", chimney=51, double=True, door="green"),
     "tuolumne/mccauley_cabin": dict(unit=44, eave=24, siding="logs", wall="wood", trim="honey", roof="shake", moss=3,
                                     windows=[9], chimney=35, door="wood", door_glass=False),
+    # the Tuolumne winter rangers' cabin by the campground, and the 1929 ski
+    # hut above Snow Creek, built like a Swiss chalet
+    "tuolumne/ranger_cabin": dict(unit=52, eave=26, siding="logs", wall="wood", trim="honey", roof="shake", moss=2,
+                                  windows=[11, 41], chimney=10, door="green", door_glass=False, lantern=True),
+    "snow_creek/snow_creek_cabin": dict(unit=58, eave=38, siding="logs", wall="wood", trim="honey", roof="shake", stone_to=6,
+                                           windows=[11, 47], gable=29, gable_h=28, gable_run=1, gable_wall="honey",
+                                           gable_window=True, chimney=48, door="crimson", door_glass=False),
     "tuolumne/visitor_center": dict(unit=64, eave=32, wall="wood", trim="honey", roof="green", windows=[10, 22, 42, 54], gable=32,
                                     gable_h=22, chimney=57, stone_to=8, double=True, door="honey", sign="VISITOR CENTER"),
     "white_wolf/lodge": dict(unit=104, eave=33, siding="clapboard", wall="cream", trim="cream", roof="green",

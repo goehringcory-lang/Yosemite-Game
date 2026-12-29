@@ -52,13 +52,17 @@ static func attach(region: Region) -> void:
 	# Wren's slackline can be rigged between trees in any outdoor region.
 	if not region.indoors:
 		region.add_child(TravelSlackline.new())
+	var added: Array[Node] = []
 	for path in overlay_paths(region.region_id):
 		var overlay: Node = load(path).instantiate()
 		for child in overlay.get_children():
 			overlay.remove_child(child)
 			child.owner = null
 			region.entities.add_child(child)
+			added.append(child)
 		overlay.free()
+	if not region.indoors:
+		Region.SeasonalDressing.take_in_roofs(region, added)
 	# The Merced for the summer rafts: what stands in it, the stand they rent
 	# from and the beach they come out on.
 	RiverDressing.dress(region)

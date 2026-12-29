@@ -15,6 +15,13 @@
 [ext_resource type="Resource" path="res://data/characters/joseph_grinnell.tres" id="grinnell_r"]
 [ext_resource type="Texture2D" uid="uid://dap8x3patiubl" path="res://assets/sprites/trail_signs/story_content_tuolumne_meadows__GlenAulinTrailSign.png" id="ts1"]
 [ext_resource type="Texture2D" uid="uid://b3nilmlxj623h" path="res://assets/sprites/trail_signs/story_content_tuolumne_meadows__JMTCathedralSign.png" id="ts2"]
+[ext_resource type="Script" path="res://scripts/objects/info_sign.gd" id="wh_info"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/ranger_cabin.png" id="wh_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tuolumne/ranger_cabin_glow.png" id="wh_glow"]
+[ext_resource type="Script" path="res://scripts/world/night_glow.gd" id="wh_night"]
+[ext_resource type="PackedScene" path="res://scenes/story/npc.tscn" id="wr_npc"]
+[ext_resource type="Resource" path="res://data/characters/rangers/laura_pilewski.tres" id="wr_laura"]
+[ext_resource type="Resource" path="res://data/characters/rangers/rob_pilewski.tres" id="wr_rob"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_board_col"]
 size = Vector2(72, 12)
@@ -27,6 +34,12 @@ size = Vector2(24, 8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sign_hit"]
 size = Vector2(36, 28)
+
+[sub_resource type="RectangleShape2D" id="wh_body"]
+size = Vector2(116, 35)
+
+[sub_resource type="RectangleShape2D" id="wh_hit"]
+size = Vector2(128, 55)
 
 [node name="TuolumneMeadowsStory" type="Node2D"]
 
@@ -162,3 +175,48 @@ spot = "soda_springs"
 offset = Vector2(-56, -20)
 wander_radius = 24
 stays = 2
+
+[node name="RangerCabin" type="StaticBody2D" parent="."]
+position = Vector2(2148, 1730)
+collision_mask = 0
+script = ExtResource("wh_info")
+title = "Winter Rangers' Cabin"
+text = "Two rangers live here all winter, with the road shut and the nearest plowed pavement days away on skis. They patrol, read the snow stake and survey the snow. Skiers are welcome to a bunk. In summer it is locked, and the rangers are elsewhere."
+
+[node name="Sprite" type="Sprite2D" parent="RangerCabin"]
+texture = ExtResource("wh_tex")
+offset = Vector2(0, -49)
+
+[node name="Glow" type="Sprite2D" parent="RangerCabin"]
+z_index = 4
+position = Vector2(-64, -98)
+texture = ExtResource("wh_glow")
+centered = false
+script = ExtResource("wh_night")
+
+[node name="Collision" type="CollisionShape2D" parent="RangerCabin"]
+position = Vector2(0, -18)
+shape = SubResource("wh_body")
+
+[node name="Hitbox" type="Area2D" parent="RangerCabin"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape2D" parent="RangerCabin/Hitbox"]
+position = Vector2(0, -28)
+shape = SubResource("wh_hit")
+
+[node name="LauraPilewski" parent="." instance=ExtResource("wr_npc")]
+character = ExtResource("wr_laura")
+spot = "meadow"
+offset = Vector2(310, 20)
+wander_radius = 8
+on_winter_rounds = true
+
+[node name="RobPilewski" parent="." instance=ExtResource("wr_npc")]
+character = ExtResource("wr_rob")
+spot = "meadow"
+offset = Vector2(356, 12)
+wander_radius = 8
+on_winter_rounds = true
