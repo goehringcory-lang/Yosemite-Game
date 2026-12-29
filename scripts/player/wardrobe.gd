@@ -86,6 +86,16 @@ const WEARABLES := {
 	"museum_pin": {"from": "item", "slot": "pin", "name": "Museum Pin",
 		"text": "An enamel pin of the Yosemite Museum, granite below and dark timber above. For reading every exhibit in the place.",
 		"look": {"patch": "8a5a36"}},
+	# ---- Nic Fiore's, one for each thing he teaches you at Badger Pass
+	"ski_school_pin": {"from": "item", "slot": "pin", "name": "Ski School Pin",
+		"text": "An enamel pin of the Yosemite Ski School, skis crossed on snow, from Nic Fiore. For passing the children slowly.",
+		"look": {"patch": "d8a63b"}},
+	"nics_aviators": {"from": "item", "slot": "eyes", "name": "Nic's Spare Aviators",
+		"text": "Nic Fiore's second-best sunglasses, green glass in a gold frame. He has squinted at half the skiers in California through them.",
+		"look": {"glasses": true, "shades": "3c4a3a"}},
+	"ski_sweater": {"from": "item", "slot": "top", "name": "Ski Sweater",
+		"text": "A thick red ski sweater with white at the neck and cuffs, from Nic Fiore, for skiing in to Tuolumne Meadows. It is older than the chairlift.",
+		"look": {"top": "b3362b", "top_style": "sweater", "top2": "f5eee0"}},
 	# ---- harnesses: a belt on the walk, the harness on the wall
 	"alpine_harness": {"from": "item", "slot": "harness", "name": "Alpine Harness",
 		"text": "A light orange harness with skinny leg loops, made to fold into a fist. From the Mountain Shop.",

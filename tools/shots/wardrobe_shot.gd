@@ -18,6 +18,7 @@ const OUTFITS := [
 	["Patch", ["space_camp_patch"]],
 	["Winter", ["pom_toboggan", "wool_scarf", "flannel_shirt"]],
 	["Nordic", ["nordic_toboggan", "rain_shell"]],
+	["Ski school", ["ski_sweater", "nics_aviators", "ski_school_pin"]],
 	["Trapper", ["trapper_hat", "puffy_jacket"]],
 	["Summer", ["tassel_cap", "binoculars"]],
 	["Bandana", ["summer_bandana", "green_slippers"]],
