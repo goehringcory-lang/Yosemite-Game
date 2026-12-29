@@ -90,6 +90,8 @@ static func way_text(from: String, to: String) -> String:
 	var trip := Tracker.route(from, to)
 	if trip.is_empty():
 		var bearing := compass(MapFog.region_lonlat(from), MapFog.region_lonlat(to))
+		if bearing != "" and SkiTouring.snowed_in(to):
+			return "%s? That's %s of here, and the snow has it shut until the Tioga Road opens.%s" % [name, bearing, SkiTouring.hint()]
 		return "%s? That's %s of here, and there's no way open to it just now." % [name, bearing] if bearing != "" else ""
 	var ways := way_names(trip.steps)
 	var time := spoken_time(int(trip.minutes))
