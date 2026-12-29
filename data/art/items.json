@@ -376,7 +376,7 @@
 		5
 	],
 	"res://assets/sprites/gear/nordic_skis.png|0,0": [
-		8,
+		10,
 		14
 	],
 	"res://assets/sprites/gear/nut_big.png|0,0": [
@@ -795,6 +795,10 @@
 		12,
 		7
 	],
+	"res://assets/sprites/wardrobe/hut_scarf.png|0,0": [
+		8,
+		14
+	],
 	"res://assets/sprites/wardrobe/jmt_sun_cap.png|0,0": [
 		13,
 		7
@@ -828,7 +832,7 @@
 		8
 	],
 	"res://assets/sprites/wardrobe/santa_hat.png|0,0": [
-		7,
+		9,
 		14
 	],
 	"res://assets/sprites/wardrobe/sport_harness.png|0,0": [
@@ -842,6 +846,10 @@
 	"res://assets/sprites/wardrobe/summer_bandana.png|0,0": [
 		7,
 		7
+	],
+	"res://assets/sprites/wardrobe/survey_beanie.png|0,0": [
+		7,
+		14
 	],
 	"res://assets/sprites/wardrobe/swami_belt.png|0,0": [
 		1,

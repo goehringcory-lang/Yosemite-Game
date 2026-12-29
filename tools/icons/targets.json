@@ -3926,6 +3926,36 @@
   ]
  },
  {
+  "key": "survey_beanie",
+  "cat": "item",
+  "name": "Snow Survey Beanie",
+  "src": "assets/sprites/wardrobe/survey_beanie.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:survey_beanie",
+   "clothes:survey_beanie"
+  ]
+ },
+ {
+  "key": "hut_scarf",
+  "cat": "item",
+  "name": "Hut Scarf",
+  "src": "assets/sprites/wardrobe/hut_scarf.png",
+  "region": [],
+  "size": [
+   32,
+   32
+  ],
+  "uses": [
+   "item:hut_scarf",
+   "clothes:hut_scarf"
+  ]
+ },
+ {
   "key": "santa_hat",
   "cat": "item",
   "name": "Santa Hat",

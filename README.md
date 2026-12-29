@@ -718,7 +718,7 @@ Two rangers live at Tuolumne Meadows all winter, as they do in the real park: **
 
 Four places take you in for the night in winter (`WinterHuts`, `scripts/story/winter_huts.gd`): the **rangers' cabin**, **Snow Creek Cabin** (1929, off the trail in the woods east of Snow Creek), **Ostrander Ski Hut**, and **Glacier Point Ski Hut**, which is the snack stand building with the bunks out. Their doors open in winter only (`BuildingDoor.opens`), the bunks are `HutBunk`s in the rooms' story overlays, and food is safe from bears indoors. The rooms are built like every other (`_ski_hut_rooms()` in `tools/hubs/build_interiors.gd`).
 
-Both quests come once Nic Fiore has given you cross-country skis. **What the Snow Weighs** (Laura, every winter) has you core the four courses, each at an orange sign, with `Stewardship`'s `snow_survey` task. **Hut to Hut** (Rob) wants a night in all four huts. Tests: `tests/winter_huts_test`. Pictures: `tools/shots/winter_huts_shot.tscn`.
+Both quests come once Nic Fiore has given you cross-country skis. **What the Snow Weighs** (Laura, every winter) has you core the four courses, each at an orange sign, with `Stewardship`'s `snow_survey` task. **Hut to Hut** (Rob) wants a night in all four huts. Tests: `tests/winter_huts_test`. Pictures: `tools/shots/winter_huts_shot.tscn`. Laura gives you an orange beanie and Rob a striped hut scarf, both to wear (`Wardrobe`).
 
 ### The north rim: the Yosemite Falls Trail and the top of the falls
 
