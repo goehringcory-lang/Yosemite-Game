@@ -77,6 +77,18 @@ static func shut_text(closure: String) -> String:
 	return text + hint() if closure == CLOSURE else text
 
 
+## True for a place the snow keeps you out of just now: one up in the high
+## country, or a room there.
+static func snowed_in(region_id: String) -> bool:
+	if way_open(CLOSURE):
+		return false
+	if HighCountry.is_high(region_id):
+		return true
+	var g := TravelNet.graph()
+	return g.has(region_id) and bool(g[region_id].indoors) \
+			and TravelNet.ways_from(region_id).any(func(way: Dictionary) -> bool: return HighCountry.is_high(way.to))
+
+
 ## The line about skis that goes after a closure's reason.
 static func hint() -> String:
 	if has_skis():

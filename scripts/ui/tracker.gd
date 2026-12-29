@@ -253,7 +253,7 @@ static func best_exit(region: Region, goal: Vector2, goal_region: String) -> Dic
 static func route(from: String, to: String) -> Dictionary:
 	if from == "" or to == "" or from == to:
 		return {}
-	var key := from + ">" + to
+	var key := from + ">" + to + (" on skis" if SkiTouring.can_ski() else "")
 	var now := Time.get_ticks_msec()
 	if _routes.has(key) and now - int(_routes[key][0]) < ROUTE_KEEP_MS:
 		return _routes[key][1]
@@ -333,6 +333,10 @@ static func way_node(region: Region, exits: Array, step: Dictionary) -> Node2D:
 	if mode != "drive":
 		for exit: Node in exits:
 			if is_instance_valid(exit) and exit is Node2D and str(exit.get("target_region")) == to:
+				return exit
+		# the shut road, on skis (SkiTouring): it starts where the drive does
+		for exit: Node in exits:
+			if is_instance_valid(exit) and exit is RegionExit and (exit as RegionExit).stop_region == to:
 				return exit
 	else:
 		for exit: Node in exits:

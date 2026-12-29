@@ -43,6 +43,9 @@ func _routes() -> void:
 	# back to Tuolumne for May Lake; the trail goes on past McGee Lake
 	check(_first("glen_aulin", "may_lake") == "mcgee_lake", "from Glen Aulin, May Lake is on past McGee Lake (%s)" % _first("glen_aulin", "may_lake"))
 	check(_first("tuolumne_meadows", "glen_aulin") == "glen_aulin", "from Tuolumne Meadows, Glen Aulin is straight up its trail")
+	# (it's spring and the snow has the high country shut: skis go up anyway)
+	check(Tracker.route("ahwahnee_meadow", "tuolumne_meadows").is_empty(), "no way up to Tuolumne through the spring snow on foot")
+	Gear.add(SkiTouring.SKIS)
 	var trip := Tracker.route("ahwahnee_meadow", "tuolumne_meadows")
 	check(not trip.is_empty() and int(trip.minutes) > 60, "the Valley to Tuolumne is a long way (%s min)" % trip.get("minutes", "?"))
 	check(Tracker.time_text(45) == "45 min" and Tracker.time_text(84) == "1 h 20 min" and Tracker.time_text(240) == "4 h", "times read nicely")

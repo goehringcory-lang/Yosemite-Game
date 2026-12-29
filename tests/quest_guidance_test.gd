@@ -134,7 +134,9 @@ func _has_node(region: String, node_name: String) -> bool:
 	return false
 
 
-## From the Valley, every step's area can be reached in every season.
+## From the Valley, every step's area can be reached in every season: on foot,
+## but for the high country while the snow has it shut, and all of it with
+## cross-country skis (SkiTouring).
 func _check_reach() -> void:
 	var areas := {}
 	for quest: QuestData in QuestLog.QUESTS:
@@ -147,12 +149,19 @@ func _check_reach() -> void:
 		for day in [1, 20]:
 			GameClock.season = season
 			GameClock.day = day
-			Tracker._routes.clear()
-			for region: String in areas:
-				if region == "yosemite_village":
-					continue
-				var trip := Tracker.route("yosemite_village", region)
-				check(not trip.is_empty(), "%s %d: a way from the Valley to %s (for %s)" % [GameClock.SEASON_NAMES[season], day, region, areas[region]])
+			for skis in [false, true]:
+				Gear.start_new_game()
+				if skis:
+					Gear.add(SkiTouring.SKIS)
+				Tracker._routes.clear()
+				for region: String in areas:
+					if region == "yosemite_village":
+						continue
+					var trip := Tracker.route("yosemite_village", region)
+					var snowed_in: bool = not skis and not Park.is_open(SkiTouring.CLOSURE) \
+							and (HighCountry.is_high(region) or region == "tuolumne_store")
+					check(trip.is_empty() == snowed_in, "%s %d%s: %s from the Valley to %s (for %s)" % [GameClock.SEASON_NAMES[season], day, " on skis" if skis else "", "no way through the snow" if snowed_in else "a way", region, areas[region]])
+	Gear.start_new_game()
 
 
 func _check_objective_line() -> void:
@@ -173,6 +182,11 @@ func _check_directions() -> void:
 	check(Directions.compass(Vector2(-119.6, 37.7), Vector2(-119.6, 37.8)) == "north", "compass: north is up")
 	check(Directions.compass(Vector2(-119.6, 37.7), Vector2(-119.5, 37.7)) == "east", "compass: east is right")
 	check(Directions.spoken_time(20) == "20 minutes" and Directions.spoken_time(90) == "an hour and a half" and Directions.spoken_time(660) == "11 hours", "spoken times read naturally")
+	Tracker._routes.clear()
+	var shut := Directions.way_text("yosemite_village", "vogelsang")
+	check(shut.contains("until the Tioga Road opens") and shut.contains("Nic Fiore"), "in the snow, the way to Vogelsang says when it opens and who has skis: %s" % shut)
+	# (just earned, they count at once, not when the remembered way runs out)
+	Gear.add(SkiTouring.SKIS)
 	var far := Directions.way_text("yosemite_village", "vogelsang")
 	check(far.begins_with("Vogelsang? From here it's ") and far.contains("Allow about"), "the way to Vogelsang in words: %s" % far)
 	# Ansel reminds you of the Diving Board: he tells you the way to Half Dome
